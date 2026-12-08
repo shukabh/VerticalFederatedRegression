@@ -58,7 +58,77 @@ For fixed symmetric $\bG$ and a masked symmetric noise matrix $\bE$ of scale $\s
 \end{proof}
 
 \begin{remark}[What the lemma gives, and what remains open]\label{rem:S8open}
-On the simulation population ($\Sigma$ of the clipped, standardized design, eigenvalues $0.599,0.621,0.680,0.754,\dots$, $p=11$), at $n=n_{\mathrm{off}}$ under setting I and $\varepsilon=1$, (b) bounds the downward bias by $3.19\,\sigma_1$, against $1.70\,\sigma_1$ in simulation, and $2\sigma_1\Ex\|\bg\|\approx6.5\,\sigma_1$ for $\bG\propto\bI$ (script \texttt{experiments/proofs\_check/lmin\_bias\_bound.py}). Combined with (c), it guarantees the switch-off with probability $0.95$ from $1.4\,n_{\mathrm{off}}$ under setting I (above $1.5\,n_{\mathrm{off}}$ under P), which is weaker than the bracket's $1.35$ (and $1.58$). By Proposition~\ref{prop:S8}(c) no bound in terms of $\lmin(\bG)$ alone can do better than the bracket; the empirical factors $1.2$ (I) and $1.4$ (P) reflect the spread of the population's spectrum. Turning them into bounds needs a tail bound for $\lmin(\bG+\bE)$ that uses the spectrum and is sharp to within much less than the factor $1.9$ that the comparison of (b) loses: second-order perturbation, $\lmin(\bG+\bE)\approx\mu_1+\bu_1^\top\bE\bu_1-\sum_{k\ge2}(\bu_k^\top\bE\bu_1)^2/(\mu_k-\mu_1)$, needs gaps $\mu_k-\mu_1$ above about $2\|\bE\|$, and at $n_{\mathrm{off}}$ the three smallest eigenvalues of $n\Sigma$ lie within $0.1\,n\ell\approx2.4\,\sigma_1$ of each other. This remains \status{open}.
+On the simulation population ($\Sigma$ of the clipped, standardized design, eigenvalues $0.599,0.621,0.680,0.754,\dots$, $p=11$), at $n=n_{\mathrm{off}}$ under setting I and $\varepsilon=1$, (b) bounds the downward bias by $3.19\,\sigma_1$, against $1.70\,\sigma_1$ in simulation, and $2\sigma_1\Ex\|\bg\|\approx6.5\,\sigma_1$ for $\bG\propto\bI$ (script \texttt{experiments/proofs\_check/lmin\_bias\_bound.py}). Combined with (c), it guarantees the switch-off with probability $0.95$ from $1.4\,n_{\mathrm{off}}$ under setting I (above $1.5\,n_{\mathrm{off}}$ under P), which is weaker than the bracket's $1.35$ (and $1.58$). By Proposition~\ref{prop:S8}(c) no bound in terms of $\lmin(\bG)$ alone can do better than the bracket; the empirical factors $1.2$ (I) and $1.4$ (P) reflect the spread of the population's spectrum. Turning them into bounds needs a tail bound for $\lmin(\bG+\bE)$ that uses the spectrum and is sharp to within much less than the factor $1.9$ that the comparison of (b) loses: second-order perturbation, $\lmin(\bG+\bE)\approx\mu_1+\bu_1^\top\bE\bu_1-\sum_{k\ge2}(\bu_k^\top\bE\bu_1)^2/(\mu_k-\mu_1)$, needs gaps $\mu_k-\mu_1$ above about $2\|\bE\|$, and at $n_{\mathrm{off}}$ the three smallest eigenvalues of $n\Sigma$ lie within $0.1\,n\ell\approx2.4\,\sigma_1$ of each other. Theorem~\ref{thm:S8b} below avoids perturbation theory altogether: it compares the masked noise with a rotation-invariant one, whose law depends on the spectrum only, and replaces the empirical factors by proved ones ($1.23$ and $1.41$; Remark~\ref{rem:S8bnum}).
+\end{remark}
+
+
+\subsection*{S8b: a spectral bound on the switch-off}
+
+The bracket of Proposition~\ref{prop:S8}(a) uses only $\lmin(\bG)$, and by (c) it cannot do better. The following bound uses the whole spectrum of $\bG$, but not its eigenvectors, and so does not depend on how the weak directions sit relative to the two parties' blocks. It compares the masked noise with a rotation-invariant one, at the cost of a factor $2$ in probability. Let $\bW$ be a GOE matrix: symmetric, with independent entries $W_{ij}\sim\mathcal N(0,1)$ for $i<j$ and $W_{ii}\sim\mathcal N(0,2)$. For $\bmu=(\mu_1\le\dots\le\mu_p)$ and $\sigma>0$ let
+\[
+  X_{\bmu,\sigma}=\lmin\bigl(\operatorname{diag}(\bmu)+\sigma\bW\bigr),\qquad F_{\bmu,\sigma}(x)=\Pr[X_{\bmu,\sigma}\le x].
+\]
+
+\begin{theorem}[S8b: spectral bound on the switch-off]\label{thm:S8b}
+Let $\bG$ be a fixed symmetric matrix with eigenvalues $\bmu$, and $\bE$ a masked symmetric noise matrix of scale $\sigma$: zero on the $d_A\times d_A$ block, independent $\mathcal N(0,\sigma^2)$ on the released entries (the upper triangle of the $\Op$ block with its diagonal, and the cross block), mirrored. Then:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item for every $x\in\R$ and $s\ge0$,
+  \[
+    \Pr[\lmin(\bG+\bE)\le x]\le\frac{F_{\bmu,\sigma}(x+s)}{\Phi\bigl(s/(\sqrt2\,\sigma)\bigr)},\qquad\text{in particular}\qquad\Pr[\lmin(\bG+\bE)\le x]\le2F_{\bmu,\sigma}(x);
+  \]
+  \item $F_{\bmu,\sigma}$ depends on $\bG$ only through $\bmu$, and is non-increasing in each $\mu_k$: if $\mu_k\le\mu'_k$ for all $k$ then $F_{\bmu',\sigma}\le F_{\bmu,\sigma}$;
+  \item under Assumption~\ref{ass:N}, conditionally on the data, the stage-1 rule returns $\lambda>0$ with probability at most $2F_{\bmu,\sigma_1}(g^\star_1)$, where $\bmu$ is the spectrum of $\bG$; under the protocol, $g^\star_1$ moves by $\sqrt2\,\bar w_1$ and the probability by $\pi_1$ (Proposition~\ref{prop:S7}(d)).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Let $\bE'$ be independent of $\bE$, symmetric and centred Gaussian, with independent entries $E'_{ij}\sim\mathcal N(0,\sigma^2)$ for $i<j$ both in the $\Rp$ block, $E'_{ii}\sim\mathcal N(0,2\sigma^2)$ for $i$ in the $\Rp$ block, $E'_{ii}\sim\mathcal N(0,\sigma^2)$ for $i$ in the $\Op$ block, and zero elsewhere. The entries of $\bE+\bE'$ on and above the diagonal are independent with variance $\sigma^2$ off the diagonal and $2\sigma^2$ on it, so $\bE+\bE'$ has the law of $\sigma\bW$. With $\bG=\bQ\operatorname{diag}(\bmu)\bQ^\top$ and $\bQ^\top\bW\bQ\overset d=\bW$, $X:=\lmin(\bG+\bE+\bE')$ has the law $F_{\bmu,\sigma}$. Let $Y=\lmin(\bG+\bE)$ and let $\bv$ be a unit eigenvector of $\bG+\bE$ for $Y$, chosen as a Borel function of $\bE$. Then
+\[
+  X\le\bv^\top(\bG+\bE+\bE')\bv=Y+\zeta,\qquad\zeta:=\bv^\top\bE'\bv .
+\]
+Conditionally on $\bE$, $\zeta$ is centred Gaussian with variance $\tau^2=\sigma^2\bigl(2(\sum_{i\in A}v_i^2)^2+\sum_{i\in O}v_i^4\bigr)\le2\sigma^2$, so $\Pr[\zeta\le s\mid\bE]=\Phi(s/\tau)\ge\Phi(s/(\sqrt2\sigma))$ for $s\ge0$ (with $\Phi(s/0)=1$). Hence
+\[
+  F_{\bmu,\sigma}(x+s)=\Pr[X\le x+s]\ge\Pr[Y\le x,\ \zeta\le s]=\Ex\bigl[\mathbf 1\{Y\le x\}\Pr[\zeta\le s\mid\bE]\bigr]\ge\Phi\bigl(s/(\sqrt2\sigma)\bigr)\Pr[Y\le x].
+\]
+(b) The first claim was shown in (a). If $\bmu\le\bmu'$ coordinatewise, $\operatorname{diag}(\bmu)+\sigma\bW\preceq\operatorname{diag}(\bmu')+\sigma\bW$ for every $\bW$, so $X_{\bmu,\sigma}\le X_{\bmu',\sigma}$ pointwise. (c) The rule returns $\lambda>0$ iff $\lmin(\hat\bG_1)<g^\star_1$ (Section~\ref{sec:S8}), and $\hat\bG_1=\bG+\bE_1$ with $\bE_1$ masked of scale $\sigma_1$; apply (a) with $s=0$. The transfer is that of Proposition~\ref{prop:S8}.
+\end{proof}
+
+The factor $2$ cannot be removed for a bound in terms of $\bmu$ alone: if the bottom eigenvector of $\bG$ lies in the $\Rp$ block and $\mu_1$ is well separated, $\lmin(\bG+\bE)=\mu_1+O(\sigma^2/(\mu_2-\mu_1))$, while $X_{\bmu,\sigma}\approx\mu_1+\sqrt2\sigma g$, so $F_{\bmu,\sigma}(\mu_1)\to1/2$. The optimization over $s$ in (a) did not improve on $s=0$ at the evaluation settings.
+
+\paragraph{The switch-off size.} With $\bG=n\Sigma$, $\ell=\lmin(\Sigma)$, $n_{\mathrm{off}}=g^\star_1/\ell$ and $t=g^\star_1/\sigma_1$, write $n=m\,n_{\mathrm{off}}$ and $\bD=\operatorname{diag}(\bmu(\Sigma))/\ell$. Then $\operatorname{diag}(n\bmu(\Sigma))/\sigma_1=mt\bD$, and the function $m\mapsto\lmin(mt\bD+\bW)$ is continuous, concave and strictly increasing ($\bD\succeq\bI$). Let
+\[
+  m^*=\inf\{m\ge0:\lmin(mt\bD+\bW)\ge t\},
+\]
+the switch-off multiple of the GOE comparison, a random variable whose law depends only on $t$ and on the spectrum of $\Sigma/\ell$. Then $\{X_{n\bmu(\Sigma),\sigma_1}<g^\star_1\}=\{m^*>m\}$, and by Theorem~\ref{thm:S8b}(c)
+\[
+  \Pr[\lambda>0\text{ at }\bG=m\,n_{\mathrm{off}}\Sigma]\le2\Pr[m^*>m].
+\]
+So the ridge is off with probability at least $1-\alpha$ from $m_\alpha\,n_{\mathrm{off}}$ on, where $m_\alpha$ is the $(1-\alpha/2)$ quantile of $m^*$, and, by (b), at every larger $n$. Since $\sigma_2/\sigma_1=(\Delta/\Delta_G)\sqrt{f_1/(1-f_1)}$ by the calibration (both s.d.\ scale as $1/\sqrt{\rho_{\mathrm{run}}}$), $t=2\vartheta^\star\sqrt p\,\sigma_2/\sigma_1+r_1/\sigma_1$ does not depend on $\varepsilon$, and neither does $m_\alpha$.
+
+\begin{corollary}[S8c: Monte Carlo switch-off size with exact level]\label{cor:S8c}
+Draw $M$ independent copies of $m^*$ (each the root of a concave increasing function, found by Newton's method from $m=0$, which increases monotonically to it), sort them, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(M,1-\alpha/2)\le j]\ge c$, and set $\hat m_\alpha=m^*_{(j+1)}$. Then $\Pr[\hat m_\alpha\ge m_\alpha]\ge c$ over the draws, and with draws independent of the release the ridge is on at $\bG=\hat m_\alpha n_{\mathrm{off}}\Sigma$ with probability at most $2(M-j)/(M+1)$.
+\end{corollary}
+\begin{proof}
+As Proposition~\ref{prop:S7}(b),(c), with $m^*$ in place of $\lmax(\bE)$. For (b) no continuity is needed: with $q=m_\alpha=\inf\{x:\Pr[m^*\le x]\ge1-\alpha/2\}$ the number of draws below $q$ is binomial with success probability $\Pr[m^*<q]\le1-\alpha/2$, and $\hat m_\alpha<q$ requires at least $j+1$ of them. For the exact level, $m^*$ has a continuous law because $\lmin(mt\bD+\bW)$ does for each $m$, so $\Pr[m^*_{\mathrm{new}}>\hat m_\alpha]=(M-j)/(M+1)$, and Theorem~\ref{thm:S8b}(c) at $m=\hat m_\alpha$ doubles it.
+\end{proof}
+
+\paragraph{From $n\Sigma$ to the sample Gram.} Theorem~\ref{thm:S8b} is conditional on $\bG$. Write $\bG=n\Sigma^{1/2}\bK\Sigma^{1/2}$. By Ostrowski's theorem $\mu_k(\bG)\ge\lmin(\bK)\,n\mu_k(\Sigma)$ for every $k$, so by (b) the bound at $n$ holds whenever $\lmin(\bK)\,n\ge m_\alpha n_{\mathrm{off}}$: the sampling fluctuation enters only through the one scalar $\lmin(\bK)$, which is $1-O(n^{-1/2})$. In the evaluation's cohorts $\lmin(\bG)/(n\ell)$ lies within $5\%$ of $1$ at $n_{\mathrm{off}}$ and within $4\%$ at $1.2$ and $1.4\,n_{\mathrm{off}}$ (all three populations and settings checked). A rigorous finite-$n$ statement needs a lower tail bound for $\lmin(\bK)$, for example the matrix Chernoff bound, which for bounded designs is loose at these $n$; it is not pursued here.
+
+\begin{remark}[Numbers]\label{rem:S8bnum}
+Script \texttt{experiments/proofs\_check/switchoff\_bound.py}, $M=10^6$, $c=0.99$; output \texttt{out/switchoff\_bound.\{json,txt\}}. On the simulation population ($\bmu(\Sigma)/\ell=1,1.042,1.134,1.260,\dots$) the ridge is off with probability at least $0.95$ from
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+setting & $t=g^\star_1/\sigma_1$ & $\hat m_{0.05}$ & $\hat m_{0.01}$ & bracket, $\alpha'=0.05$ & simulated share off at $1.2$ / $1.4$ \\
+\midrule
+I & $18.10$ & $1.225$ & $1.266$ & $1.348$ & $0.95$--$0.995$ / $1$ \\
+previous & $17.70$ & $1.231$ & $1.273$ & $1.356$ & $0.945$--$0.99$ / $1$ \\
+P & $10.85$ & $1.407$ & $1.473$ & $1.581$ & $0.455$--$0.625$ / $0.98$--$0.99$ \\
+P$_0$ & $6.79$ & $1.692$ & $1.793$ & $1.928$ & $0.04$--$0.105$ /$0.555$--$0.70$ \\
+P, block-normalized & $26.27$ & $1.138$ & $1.168$ & $1.240$ & $0.985$--$1$ / $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+times $n_{\mathrm{off}}$, at every $\varepsilon$ (exact level of each order statistic: $2(M-j)/(M+1)=0.049$ at $\alpha=0.05$ and 0.0097 at $\alpha=0.01$). The checks agree with the bound in every cell: with $\bG=m\,n_{\mathrm{off}}\Sigma$ and the population's own eigenvectors the masked-noise probability that the ridge is on is 0.022 (I), 0.027 (previous) and 0.009 (P) at $m=1.2$, $1.2$, $1.4$, against the bounds 0.112, 0.133 and 0.057; averaged over the evaluation's own cohorts at $\varepsilon=1$ the bound is 0.128, 0.142 and 0.061 against simulated shares on of $0.03$, $0.03$ and $0.01$ (the stage-1 rule on those cohorts reproduces the evaluation's shares exactly). The bound is conservative by a factor of about $5$ to $7$ in probability at these points, of which $2$ is the factor of Theorem~\ref{thm:S8b}(a) and the rest the extra noise that the GOE puts on the $\Rp$ block; in $n$ it is conservative by about $0.05\,n_{\mathrm{off}}$ (I) and $0.08\,n_{\mathrm{off}}$ (P) against the masked-noise $95\%$ point with $\bG=m\,n_{\mathrm{off}}\Sigma$ (about $1.18$ and $1.33$), and the bracket by about $0.18$ and $0.25\,n_{\mathrm{off}}$.
 \end{remark}
 
 % ======================================================================

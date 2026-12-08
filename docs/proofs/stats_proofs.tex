@@ -75,6 +75,8 @@
 \newcommand{\bZ}{\mathbf{Z}}
 \newcommand{\bz}{\mathbf{z}}
 \newcommand{\bw}{\mathbf{w}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\bW}{\mathbf{W}}
 \DeclareMathOperator{\Var}{Var}
 \DeclareMathOperator{\Cov}{Cov}
 \DeclareMathOperator{\diag}{diag}
@@ -119,7 +121,7 @@ S4 & $\|\bbeta\|^2\le\Ex[\by^\top\by\mid\bX]/\lmin(\bG)$, also for the projectio
 S5 & Exact Gaussian first-order term, exact resolvent remainder identity, rigorous finite-sample coverage inequality for the oracle Wald interval; AKK inequality and union bound for the $\beta_j$ interval. & plug-in \status{first order}; normality of sampling term \status{asymptotic} \\
 S6 & Second-order RSS bias in closed form; $\Corr$ removes it up to a relative $O(\vartheta_0^{-2})$ remainder; bootstrap covariance consistent to relative $O_p(\vartheta_0^{-1})$. & \status{first order}; constants not explicit \\
 S7 & Exact stage-1 radius: exact level $(M-j)/(M+1)$ with fresh Monte Carlo draws, confidence $c$ over the draws; transfer to the protocol with the proved TV constant and offset bound. & exact \\
-S8 & Bracket for the switch-off, tight among Gram matrices with a given $\lmin$; spectral lower bound on $\Ex\lmin(\bG+\bE)$ by Sudakov--Fernique. & exact; a spectrum-sharp tail bound \status{open} \\
+S8 & Bracket for the switch-off, tight among Gram matrices with a given $\lmin$; spectral lower bound on $\Ex\lmin(\bG+\bE)$ by Sudakov--Fernique; spectral tail bound $\Pr[\lambda>0]\le2F_{\bmu(\bG),\sigma_1}(g^\star_1)$ by comparison with a GOE matrix (S8b), and its switch-off size by a Monte Carlo order statistic with exact level (S8c). & exact, conditional on $\bG$; the step from $\bG$ to $n\Sigma$ is numerical (Ostrowski reduces it to $\lmin(\bK)$) \\
 S9 & Leading-order mechanism bias, ridge version and decay in $\lambda$, with explicit remainder constants. & exact remainder bounds \\
 S10 & Bias of FWS's plug-in RSS with explicit remainder; a valid bias-aware interval under binding clipping with a public variance bound; closed form of the full-record sensitivity for blocks of dimension $\ge2$ (S10c) and its exact enumeration for a block of dimension $1$ (S10d); the full-record circuit's $B_{\mathrm{tot}}$, centre sensitivity and decoding offset (S10e). & exact; data-driven variance under clipping \status{open} \\
 \bottomrule
@@ -735,7 +737,7 @@ State whether coverage is unconditional (refusal = no claim) or conditional on p
   \item Lemma~S6: the constants $c_k$, $C_\eta$ and the scale $\mathcal S_2$ are given in order of magnitude only; the remainder orders are rigorous in form but not in constants.
   \item Proposition~S5: replacing the oracle quantities ($\bV_0$, $\bP_\lambda$ in $\bar b_j$, $v_j$) by plug-ins is first order. Normality of the sampling term is asymptotic. The variation of $\bV_0$ with $\btheta_\lambda$ is neglected.
   \item The homoskedastic variance is not valid under binding clipping (Correction~\ref{corr:estimand}). A public variance bound gives a valid interval (Proposition~\ref{prop:S10b}); a guarantee with the data-driven $\tilde s^2$ is open.
-  \item The size of the downward bias of $\lmin(\hat\bG_1)$ is bounded only by the comparison of Lemma~\ref{lem:S8bias}, which is about a factor $1.9$ loose on the simulation population; the empirical switch-off factors $1.2$ and $1.4$ are not bounds (Remark~\ref{rem:S8open}).
+  \item The switch-off factors are now bounds conditional on the Gram matrix (Theorem~\ref{thm:S8b}, Corollary~\ref{cor:S8c}: $1.23\,n_{\mathrm{off}}$ under I, $1.41\,n_{\mathrm{off}}$ under P at $\alpha=0.05$ for $\bG=n\Sigma$). Open: a finite-$n$ lower tail bound for $\lmin(\Sigma^{-1/2}\bG\Sigma^{-1/2}/n)$ sharp enough to make the step from $n\Sigma$ to the sample Gram rigorous at these $n$; a bound that removes the factor $2$ when the eigenvectors of $\bG$ are known.
 \end{enumerate}
 
 % ======================================================================

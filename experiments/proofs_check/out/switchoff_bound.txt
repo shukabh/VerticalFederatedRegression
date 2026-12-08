@@ -1,0 +1,86 @@
+sigma_2/sigma_1 at f1 = 0.25 (std population), by eps: {0.5: 0.644493, 1.0: 0.644493, 2.0: 0.644493, 4.0: 0.644493, 8.0: 0.644493}
+
+[I] pop=std t = g*_1/sigma_1 = 18.1027  (theta*=2.5, q=7.4150, sigma2/sigma1=0.6445); ell=0.59850; mu/ell[:4]=[1.     1.0422 1.1339 1.2597]
+   alpha = 0.05: ridge off w.p. >= 1 - alpha from m = 1.2250 n_off (point 1.2245; exact level of P[m* > m_hat] = 0.02464)
+   alpha = 0.01: ridge off w.p. >= 1 - alpha from m = 1.2663 n_off (point 1.2655; exact level of P[m* > m_hat] = 0.00484)
+   bracket (Weyl, worst case over spectra) at alpha 0.05: 1.3482 n_off
+   m   | bound on P(on) | direct P(on), G = m n_off Sigma | simulated share on (fresh cohorts, by eps)
+   1.0 | 1.0000 | 0.9653 | 0.970 0.970 0.965 0.965 0.960
+   1.1 | 1.0000 | 0.3908 | 
+   1.2 | 0.1123 | 0.0217 | 0.005 0.030 0.010 0.050 0.050
+   1.3 | 0.0020 | 0.0001 | 
+   1.4 | 0.0000 | 0.0000 | 0.000 0.000 0.000 0.000 0.000
+   1.5 | 0.0000 | 0.0000 | 
+   [78s]
+
+[prev] pop=std t = g*_1/sigma_1 = 17.6993  (theta*=2.5, q=11.5287, sigma2/sigma1=0.3721); ell=0.59850; mu/ell[:4]=[1.     1.0422 1.1339 1.2597]
+   alpha = 0.05: ridge off w.p. >= 1 - alpha from m = 1.2309 n_off (point 1.2305; exact level of P[m* > m_hat] = 0.02464)
+   alpha = 0.01: ridge off w.p. >= 1 - alpha from m = 1.2732 n_off (point 1.2723; exact level of P[m* > m_hat] = 0.00484)
+   bracket (Weyl, worst case over spectra) at alpha 0.05: 1.3561 n_off
+   m   | bound on P(on) | direct P(on), G = m n_off Sigma | simulated share on (fresh cohorts, by eps)
+   1.0 | 1.0000 | 0.9680 | 0.970 0.960 0.960 0.965 0.950
+   1.1 | 1.0000 | 0.4167 | 
+   1.2 | 0.1326 | 0.0265 | 0.010 0.030 0.015 0.045 0.055
+   1.3 | 0.0029 | 0.0003 | 
+   1.4 | 0.0000 | 0.0000 | 0.000 0.000 0.000 0.000 0.000
+   1.5 | 0.0000 | 0.0000 | 
+   [161s]
+
+[P] pop=std t = g*_1/sigma_1 = 10.8545  (theta*=1.5, q=4.4418, sigma2/sigma1=0.6445); ell=0.59850; mu/ell[:4]=[1.     1.0422 1.1339 1.2597]
+   alpha = 0.05: ridge off w.p. >= 1 - alpha from m = 1.4068 n_off (point 1.4062; exact level of P[m* > m_hat] = 0.02464)
+   alpha = 0.01: ridge off w.p. >= 1 - alpha from m = 1.4730 n_off (point 1.4716; exact level of P[m* > m_hat] = 0.00484)
+   bracket (Weyl, worst case over spectra) at alpha 0.05: 1.5807 n_off
+   m   | bound on P(on) | direct P(on), G = m n_off Sigma | simulated share on (fresh cohorts, by eps)
+   1.0 | 1.0000 | 0.9972 | 0.990 1.000 1.000 1.000 1.000
+   1.1 | 1.0000 | 0.8663 | 
+   1.2 | 1.0000 | 0.4207 | 0.400 0.375 0.465 0.400 0.545
+   1.3 | 0.3687 | 0.0912 | 
+   1.4 | 0.0574 | 0.0087 | 0.020 0.010 0.020 0.010 0.010
+   1.5 | 0.0045 | 0.0004 | 
+   [247s]
+
+[P0] pop=std t = g*_1/sigma_1 = 6.7908  (theta*=0.5, q=4.9396, sigma2/sigma1=0.5581); ell=0.59850; mu/ell[:4]=[1.     1.0422 1.1339 1.2597]
+   alpha = 0.05: ridge off w.p. >= 1 - alpha from m = 1.6922 n_off (point 1.6912; exact level of P[m* > m_hat] = 0.02464)
+   alpha = 0.01: ridge off w.p. >= 1 - alpha from m = 1.7933 n_off (point 1.7916; exact level of P[m* > m_hat] = 0.00484)
+   bracket (Weyl, worst case over spectra) at alpha 0.05: 1.9282 n_off
+   m   | bound on P(on) | direct P(on), G = m n_off Sigma | simulated share on (fresh cohorts, by eps)
+   1.0 | 1.0000 | 0.9999 | 1.000 1.000 1.000 1.000 1.000
+   1.1 | 1.0000 | 0.9939 | 
+   1.2 | 1.0000 | 0.9154 | 0.905 0.895 0.930 0.920 0.960
+   1.3 | 1.0000 | 0.6659 | 
+   1.4 | 1.0000 | 0.3416 | 0.345 0.300 0.410 0.410 0.445
+   1.5 | 0.4992 | 0.1223 | 
+   [346s]
+
+[P_bn] pop=bn t = g*_1/sigma_1 = 26.2680  (theta*=1.5, q=4.4418, sigma2/sigma1=2.1936); ell=0.10467; mu/ell[:4]=[1.     1.041  1.2009 1.4641]
+   alpha = 0.05: ridge off w.p. >= 1 - alpha from m = 1.1376 n_off (point 1.1373; exact level of P[m* > m_hat] = 0.02464)
+   alpha = 0.01: ridge off w.p. >= 1 - alpha from m = 1.1676 n_off (point 1.1670; exact level of P[m* > m_hat] = 0.00484)
+   bracket (Weyl, worst case over spectra) at alpha 0.05: 1.2399 n_off
+   m   | bound on P(on) | direct P(on), G = m n_off Sigma | simulated share on (fresh cohorts, by eps)
+   1.0 | 1.0000 | 0.8642 | 0.855 0.855 0.865 0.890 0.930
+   1.1 | 0.2378 | 0.0784 | 
+   1.2 | 0.0012 | 0.0001 | 0.000 0.000 0.000 0.000 0.015
+   1.3 | 0.0000 | 0.0000 | 
+   1.4 | 0.0000 | 0.0000 | 0.000 0.000 0.000 0.000 0.000
+   1.5 | 0.0000 | 0.0000 | 
+   [443s]
+
+[I] cohorts of the evaluation (eps = 1, 200 each):
+   m = 1.0: rule share off = 0.030 (reported 0.03); mean over cohorts of the bound on P(on) = 1.0000; lmin(G)/(n_off ell) in [0.968 1.027]
+   m = 1.2: rule share off = 0.970 (reported 0.97); mean over cohorts of the bound on P(on) = 0.1282; lmin(G)/(n_off ell) in [1.166 1.228]
+   m = 1.4: rule share off = 1.000 (reported 1.0); mean over cohorts of the bound on P(on) = 0.0000; lmin(G)/(n_off ell) in [1.365 1.43 ]
+
+[P] cohorts of the evaluation (eps = 1, 200 each):
+   m = 1.0: rule share off = 0.000 (reported 0.0); mean over cohorts of the bound on P(on) = 1.0000; lmin(G)/(n_off ell) in [0.96  1.039]
+   m = 1.2: rule share off = 0.625 (reported 0.625); mean over cohorts of the bound on P(on) = 0.9995; lmin(G)/(n_off ell) in [1.151 1.241]
+   m = 1.4: rule share off = 0.990 (reported 0.99); mean over cohorts of the bound on P(on) = 0.0607; lmin(G)/(n_off ell) in [1.357 1.433]
+
+[P_bn] cohorts of the evaluation (eps = 1, 200 each):
+   m = 1.0: rule share off = 0.145 (reported 0.145); mean over cohorts of the bound on P(on) = 1.0000; lmin(G)/(n_off ell) in [0.95  1.024]
+   m = 1.2: rule share off = 1.000 (reported 1.0); mean over cohorts of the bound on P(on) = 0.0022; lmin(G)/(n_off ell) in [1.162 1.234]
+   m = 1.4: rule share off = 1.000 (reported 1.0); mean over cohorts of the bound on P(on) = 0.0000; lmin(G)/(n_off ell) in [1.353 1.439]
+
+[prev] cohorts of the evaluation (eps = 1, 200 each):
+   m = 1.0: rule share off = 0.040 (reported 0.04); mean over cohorts of the bound on P(on) = 1.0000; lmin(G)/(n_off ell) in [0.975 1.028]
+   m = 1.2: rule share off = 0.970 (reported 0.97); mean over cohorts of the bound on P(on) = 0.1424; lmin(G)/(n_off ell) in [1.172 1.226]
+   m = 1.4: rule share off = 1.000 (reported 1.0); mean over cohorts of the bound on P(on) = 0.0000; lmin(G)/(n_off ell) in [1.373 1.426]
