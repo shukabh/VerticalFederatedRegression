@@ -1,0 +1,82 @@
+% =====================================================================================================
+% Draft: paper check item "Composition" (the \tocheck after the proof sketch of Proposition prop:compose).
+%
+% How to merge (mechanical): each block runs from "%R-BEGIN <id>" to "%R-END <id>" and names its target file
+% (all main.tex). The lines starting with "%OLD| " give the exact old text (strip the 6-character prefix "%OLD| ";
+% join with newlines). Each old text occurs exactly once in main.tex as of commit 71a3e89. Replace it by the lines
+% between "%NEW-BEGIN" and "%NEW-END", verbatim. Block C06 narrows the Composition \tocheck to the bibliographic
+% details, which could not be confirmed (no access to the proceedings or arXiv pages). New labels: none.
+%
+% What changed and why (proofs, Part C = docs/proofs/composition/composition_proof.tex, current build):
+%  (a) The first admission rule tested e^E delta(rho, eps_L - 2E) + (1 + e^(eps_L - E)) Gamma <= delta_L on the
+%      running sums. Proved only for requests fixed in advance (Theorem 4.2(e)); with adaptive requests its shape is
+%      not a filter: with the Gaussian's exact privacy profile in place of delta, an adaptive two-run coalition that
+%      satisfies the rule with equality on every trajectory has E_eps = 1.5195 delta_L at (eps_L, delta_L) = (1, 1e-6)
+%      and 1.00009 delta_L at (10, 1e-6) (Proposition 5.11; experiments/proofs_check/rule_n_adaptive.py). With the
+%      CKS conversion delta itself the question is open, and not used. Corrected rule: commit the plan's totals at
+%      creation and test each sum against them (Proposition 5.10), valid for every adaptive coalition; the
+%      implementation's Ledger(mode='fixed') now requires the plan (implementation/vfr/dp.py, committed_caps).
+%  (b) The cut-off of the exact sampler inside the reductions is written out: the reductions use the budgeted
+%      sampler at failure bound 2^-lambda, strict polynomial time, 2^-lambda per draw (Lemma 4.6).
+%  (c) The per-run results taken from Part A were checked against their statements (Part C, Section 7, U1-U12):
+%      stale numbers fixed (Prop 4.4 -> 5.4, Thm 4.11 -> 5.11, Assumptions 4.9/4.10 -> 5.9/5.10), and the
+%      hypotheses now cite Lemma 4.3 (decoupled scales) and Lemma 4.1 (OpenFHE's key switching, M3'). No change to
+%      the paper's text is needed for (c): the paper cites Part C, not these numbers.
+%  (d) Bibliographic details: not confirmed (network); still flagged (C06).
+% =====================================================================================================
+
+%R-BEGIN C01 main.tex, subsection "The ledger and composition across runs", admission: the first rule becomes a committed plan
+%OLD|   \item \emph{Runs fixed in advance}, with the parameters and inputs of every run fixed before the first run and independent of any output: admit iff $e^{E^+}\delta(\rho^+, \varepsilon_L - 2E^+) + (1 + e^{\varepsilon_L - E^+})\Gamma^+ \le \delta_L$.
+%NEW-BEGIN
+  \item \emph{Runs planned in advance}: when the ledger is created, $\Op$ commits to a plan, a list of run costs whose totals $(\rho^*, E^*, \Gamma^*)$ satisfy $e^{E^*}\delta(\rho^*, \varepsilon_L - 2E^*) + (1 + e^{\varepsilon_L - E^*})\Gamma^* \le \delta_L$, and then admits a run iff $\rho^+ \le \rho^*$, $E^+ \le E^*$ and $\Gamma^+ \le \Gamma^*$. Every planned run is admitted, in any order, and the runs' scopes, models and cohorts may be chosen after seeing earlier results. An earlier version tested the inequality on the running sums $(\rho^+, E^+, \Gamma^+)$ instead. That is proved only when every request is fixed before the first run, and the shape of that rule is not a filter: with the exact privacy profile of the Gaussian in place of $\delta$, a coalition that continues with a zCDP-heavy run only where its first result is unusually revealing, and spends the rest of $\delta_L$ on slack elsewhere, satisfies the rule on every trajectory and reaches $1.52\,\delta_L$ at $(\varepsilon_L, \delta_L) = (1, 10^{-6})$ (proofs, composition appendix, Proposition~5.11).
+%NEW-END
+%R-END C01
+
+%R-BEGIN C02 main.tex, same subsection: the sentence after the admission rules
+%OLD| Either rule makes the joint view $(\varepsilon_L, \delta_L)$-IND-CDP (Proposition~\ref{prop:compose}; proofs, composition appendix, Corollary~5.4). A register on which a single run is allowed is covered by Theorem~\ref{thm:output} alone, with cap $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$, which that run fills exactly; $\kappa_L$ plays no role there. The earlier accounting, which measures the smudging step in statistical distance, has two sums, $\Gamma_L = \zeta_L\delta_L/(1 + e^{\varepsilon_L})$ and the raw slack $\gamma = n_{\mathrm{rel}}(\delta_B + 2^{-\kappa}(1 + 2^{-80}) + 2^{-97} + \xi_T)$ per run; it is also proved (Theorem~4.2 there) and remains an option of the implementation, but it multiplies the $2^{-\kappa}$ part by $e^{\varepsilon_L}$.
+%NEW-BEGIN
+Either rule caps the three sums at constants that satisfy the conversion, so either makes the joint view $(\varepsilon_L, \delta_L)$-IND-CDP against every adaptive coalition (Proposition~\ref{prop:compose}; proofs, composition appendix, Corollary~5.4 and Proposition~5.10). The second rule is the first with the split $(\rho_L, E'_L, \Gamma_L)$ fixed by the shares $\zeta_L$ and $\xi_L$. A register on which a single run is allowed is covered by Theorem~\ref{thm:output} alone, with cap $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$, which that run fills exactly; $\kappa_L$ plays no role there. The earlier accounting, which measures the smudging step in statistical distance, has two sums, $\Gamma_L = \zeta_L\delta_L/(1 + e^{\varepsilon_L})$ and the raw slack $\gamma = n_{\mathrm{rel}}(\delta_B + 2^{-\kappa}(1 + 2^{-80}) + 2^{-97} + \xi_T)$ per run; it is also proved (Theorem~4.2 there) and remains an option of the implementation, but it multiplies the $2^{-\kappa}$ part by $e^{\varepsilon_L}$.
+%NEW-END
+%R-END C02
+
+%R-BEGIN C03 main.tex, Proposition prop:compose: both rules, every PPT coalition
+%OLD| Then the joint view of all researchers is $(\varepsilon_L, \delta_L)$-IND-CDP for $\sim_{\mathrm b}$ in two cases: under the second (filter) rule, for every PPT coalition; and under the first rule, when the runs are fixed in advance.
+%NEW-BEGIN
+Then the joint view of all researchers is $(\varepsilon_L, \delta_L)$-IND-CDP for $\sim_{\mathrm b}$ under either rule, for every PPT coalition.
+%NEW-END
+%R-END C03
+
+%R-BEGIN C04 main.tex, proof sketch of prop:compose: the reductions' noise (the cut-off, written out)
+%OLD| \emph{Computational hybrids, run by run.} In admission order, replace each run's re-randomized $c_1'$ and then $\Op$'s key shares by uniform elements. The reduction for a step has $D$ as advice. It plays earlier runs ideally and later runs honestly, and it computes the adaptively chosen parameters by running the coalition, which is PPT, together with \textsc{Calibrate} and the ledger, which are deterministic and efficient. It announces the step's ring parameters before receiving its RLWE challenge, at a loss of the menu's size. The number of steps is at most $(n_{\mathrm{rel}} + 1)$ times the coalition's running time; under the filter it is also at most $(n_{\mathrm{rel}} + 1)\Gamma_L/\min_k\gamma_k$.
+%NEW-BEGIN
+\emph{Computational hybrids, run by run.} In admission order, replace each run's re-randomized $c_1'$ and then $\Op$'s key shares by uniform elements. The reduction for a step has $D$ as advice. It plays earlier runs ideally and later runs honestly, and it computes the adaptively chosen parameters by running the coalition, which is PPT, together with \textsc{Calibrate} and the ledger, which are deterministic and efficient. It announces the step's ring parameters before receiving its RLWE challenge, at a loss of the menu's size. It draws the exact noise of the releases it plays with the budgeted sampler at failure bound $2^{-\lambda}$, so it runs in strict polynomial time, at a cost of $2^{-\lambda}$ per draw (composition appendix, Lemma~4.6). The number of steps is at most $(n_{\mathrm{rel}} + 1)$ times the coalition's running time; under the filter it is also at most $(n_{\mathrm{rel}} + 1)\Gamma_L/\min_k\gamma_k$.
+%NEW-END
+%R-END C04
+
+%R-BEGIN C05 main.tex, proof sketch of prop:compose: conversion under the first rule
+%OLD| \emph{Conversion.} Chaining as in Lemma~\ref{lem:sim2ind} gives $(\varepsilon, \delta(\rho^*, \varepsilon) + (1 + e^{\varepsilon})\Gamma^*)$ for every $\varepsilon$, where $\Gamma^*$ bounds $\sum_{\mathrm{admitted}}\gamma_k$ pointwise. Under the statistical-distance filter $(\rho^*, \Gamma^*) = (\rho_L, \Gamma_L)$ with $\Gamma_L = \zeta_L\delta_L/(1 + e^{\varepsilon_L})$, and the $\delta$ budget is used exactly. For runs fixed in advance, the admitted set is deterministic, and the first rule at the last admission gives the same bound. With the hockey-stick ledger, the statistical step is the $(\varepsilon'(\kappa), \delta')$ step of Remark~\ref{rem:sharperslack}, applied before every computational step so that the computational losses only add, and the conversion is Corollary~5.4 there: $\varepsilon = (1 - \xi_L)\varepsilon_L$, $E^* = E'_L$, and $e^{E'_L}\delta(\rho_L, \varepsilon) + (1 + e^{\varepsilon_L - E'_L})\Gamma_L \le \delta_L$.
+%NEW-BEGIN
+\emph{Conversion.} Chaining as in Lemma~\ref{lem:sim2ind} gives $(\varepsilon, \delta(\rho^*, \varepsilon) + (1 + e^{\varepsilon})\Gamma^*)$ for every $\varepsilon$, where $\Gamma^*$ bounds $\sum_{\mathrm{admitted}}\gamma_k$ pointwise. Under the statistical-distance filter $(\rho^*, \Gamma^*) = (\rho_L, \Gamma_L)$ with $\Gamma_L = \zeta_L\delta_L/(1 + e^{\varepsilon_L})$, and the $\delta$ budget is used exactly. Under the first rule the sums are bounded pointwise by the plan's committed totals, which satisfy the same inequality (Proposition~5.10 there). With the hockey-stick ledger, the statistical step is the $(\varepsilon'(\kappa), \delta')$ step of Remark~\ref{rem:sharperslack}, applied before every computational step so that the computational losses only add, and the conversion is Corollary~5.4 there: $\varepsilon = (1 - \xi_L)\varepsilon_L$, $E^* = E'_L$, and $e^{E'_L}\delta(\rho_L, \varepsilon) + (1 + e^{\varepsilon_L - E'_L})\Gamma_L \le \delta_L$.
+%NEW-END
+%R-END C05
+
+%R-BEGIN C06 main.tex, the Composition tocheck (narrowed to the bibliographic details)
+%OLD| \tocheck{Composition: the proof, including the adaptive hybrid and the hockey-stick ledger, is written out in the composition appendix of the proofs (Theorems~4.2 and~5.2, Corollary~5.4), with a self-contained R\'enyi filter, so the cited filter results are attributions only. Not proved there: that the first rule (runs fixed in advance) is valid when the requests are chosen adaptively, where the proof gives only $\delta(\sup\rho_\Sigma, \varepsilon_L) + (1 + e^{\varepsilon_L})\sup\Gamma_\Sigma$, which can approach $2\delta_L$; and the cut-off argument for the expected-polynomial-time exact sampler inside the reductions, which is stated but not written out. The per-run results it takes from Part~A of the proofs were not re-verified. The bibliographic details of the filter literature were checked only through search-engine extracts: Feldman and Zrnic's theorem number in the NeurIPS version, the pages of Rogers et al.\ (1921--1929), and the volume and pages of Whitehouse et al.\ (PMLR~202, 36990--37007).}
+%NEW-BEGIN
+\tocheck{Composition: the bibliographic details of the filter literature were checked only through search-engine extracts (the proceedings and arXiv pages were not reachable): Feldman and Zrnic's theorem number in the NeurIPS version, the pages of Rogers et al.\ (1921--1929), and the volume and pages of Whitehouse et al.\ (PMLR~202, 36990--37007). The proof itself is written out in the composition appendix of the proofs (Theorems~4.2 and~5.2, Corollary~5.4, Proposition~5.10), with a self-contained R\'enyi filter, reductions that run in strict polynomial time (Lemma~4.6), and the per-run results of Part~A checked against their uses (Section~7 there); the cited filter results are attributions only.}
+%NEW-END
+%R-END C06
+
+%R-BEGIN C07 main.tex, Table tab:params: the admission rule row
+%OLD| admission rule & runs fixed in advance, or chosen adaptively; a run's full cost is charged at admission, atomically, without refund & the filter rule unless every run is fixed in advance (Section~\ref{sec:privacy:ledger}) & fixed (one run) \\
+%NEW-BEGIN
+admission rule & a split committed in advance (from a plan of runs), or the filter with the shares $\zeta_L$, $\xi_L$; both valid for adaptively chosen runs; a run's full cost is charged at admission, atomically, without refund & the filter rule, or a plan when the runs are planned in advance (Section~\ref{sec:privacy:ledger}) & fixed (one run) \\
+%NEW-END
+%R-END C07
+
+%R-BEGIN C08 main.tex, Summary and open items (Other open items): the adaptive first rule is no longer open
+%OLD| \paragraph{Other open items.} Whether the rule for runs fixed in advance stays valid when requests are chosen adaptively (Proposition~\ref{prop:compose}); a proof of the subgaussianity of OpenFHE's error sampler, which is checked only numerically, and of the match between OpenFHE's key switching and the model in which the error bound is proved, which rests on reading its source; the free-set boundary for $\by^\top\by$ and a closed form for $d_O = 1$; explicit constants for the bootstrap RSS correction; a guarantee for the working-model interval, with the data-driven variance, when clipping binds (the reported bias-aware interval uses a public variance bound and is valid); a bound on the downward bias of $\lambda_{\min}(\hat\bG_1)$ sharp enough to turn the switch-off factors $1.2$ and $1.4$ into bounds; and sixteen citation details flagged for verification in the proofs. The no-wraparound condition at the earlier levels, which earlier drafts listed here, is proved, and \textsc{Calibrate}, which sizes the modulus chain, is proved sound.
+%NEW-BEGIN
+\paragraph{Other open items.} A proof of the subgaussianity of OpenFHE's error sampler, which is checked only numerically, and of the match between OpenFHE's key switching and the model in which the error bound is proved, which rests on reading its source; the free-set boundary for $\by^\top\by$ and a closed form for $d_O = 1$; explicit constants for the bootstrap RSS correction; a guarantee for the working-model interval, with the data-driven variance, when clipping binds (the reported bias-aware interval uses a public variance bound and is valid); a bound on the downward bias of $\lambda_{\min}(\hat\bG_1)$ sharp enough to turn the switch-off factors $1.2$ and $1.4$ into bounds; and sixteen citation details flagged for verification in the proofs. The no-wraparound condition at the earlier levels, which earlier drafts listed here, is proved, and \textsc{Calibrate}, which sizes the modulus chain, is proved sound. The question whether the rule for runs fixed in advance, applied to the running sums, stays valid for adaptive requests is settled in the negative for its shape (proofs, composition appendix, Proposition~5.11); the ledger now commits a plan instead, which is valid adaptively.
+%NEW-END
+%R-END C08

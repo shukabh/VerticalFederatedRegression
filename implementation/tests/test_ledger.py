@@ -81,36 +81,87 @@ def test_filter_has_no_tolerance(tmp_path):
     assert L.spent() == dict(rho=Fraction(cap['rho']), eps=Fraction(cap['eps_prime']), gamma=Fraction(cap['gamma']))
 
 
-def test_statistical_distance_fixed_rule_has_no_tolerance(tmp_path):
-    """Runs fixed in advance: delta(rho, eps_L) + (1 + e^eps_L) Gamma <= delta_L, tested without the earlier
-    +1e-9 tolerance on log delta."""
-    L = _ledger(tmp_path, mode='fixed', xi=None, delta_prime=None)
+def test_statistical_distance_fixed_rule_has_no_tolerance():
+    """The rule for runs fixed in advance: delta(rho, eps_L) + (1 + e^eps_L) Gamma <= delta_L, tested without the
+    earlier +1e-9 tolerance on log delta."""
     gam = 1e-13
     rho_max = dp.rho_tight(10.0, 1e-6 - (1 + math.exp(10.0)) * gam * (1 + 1e-9))
-    assert L.admits(dict(rho=rho_max, gamma=gam))
-    assert not L.admits(dict(rho=rho_max * (1 + 1e-9), gamma=gam))
+    assert dp.fixed_rule_holds(rho_max, 0, gam, 10.0, 1e-6, hs=False)
+    assert not dp.fixed_rule_holds(rho_max * (1 + 1e-9), 0, gam, 10.0, 1e-6, hs=False)
+
+
+def _max_plan(cost, hs=True):
+    """The largest n such that n copies of cost satisfy the rule for runs fixed in advance."""
+    n = 0
+    while dp.fixed_rule_holds(Fraction(cost['rho']) * (n + 1), Fraction(cost.get('eps_prime', 0.0)) * (n + 1),
+                              Fraction(cost['gamma']) * (n + 1), 10.0, 1e-6, hs):
+        n += 1
+    return n
 
 
 def test_hockey_stick_fixed_rule(tmp_path):
-    """Runs fixed in advance under the hockey-stick accounting: e^E delta(rho, eps_L - 2E) + (1 + e^(eps_L - E)) Gamma
-    <= delta_L.  Such a ledger admits at least as many runs as the filter with the same cap."""
+    """Runs planned in advance under the hockey-stick accounting: the plan's totals satisfy e^E delta(rho, eps_L - 2E)
+    + (1 + e^(eps_L - E)) Gamma <= delta_L, and the ledger then admits exactly the plan.  It admits at least as many
+    runs as the filter with the same cap."""
     cost = dict(rho=0.02, eps_prime=4e-11, gamma=2 * (2.0 ** -50 + DP100))
+    n_plan = _max_plan(cost)
     counts = {}
     for mode in ('fixed', 'filter'):
-        L = _ledger(tmp_path, f'{mode}.json', mode=mode)
+        kw = dict(plan=[cost] * n_plan) if mode == 'fixed' else {}
+        L = _ledger(tmp_path, f'{mode}.json', mode=mode, **kw)
         n = 0
         while L.admit_run(cost, 'R', 'p')[0]:
             n += 1
         counts[mode] = n
-        sp = L.spent()
-        if mode == 'fixed':
-            E, rho, gam = float(sp['eps']), float(sp['rho']), float(sp['gamma'])
-            lhs = math.exp(E + dp.log_delta_cks(rho, 10.0 - 2 * E)) + (1 + math.exp(10.0 - E)) * gam
-            assert lhs <= 1e-6
-            E2, rho2, gam2 = E + cost['eps_prime'], rho + cost['rho'], gam + cost['gamma']
-            lhs2 = math.exp(E2 + dp.log_delta_cks(rho2, 10.0 - 2 * E2)) + (1 + math.exp(10.0 - E2)) * gam2
-            assert lhs2 > 1e-6
-    assert counts['fixed'] >= counts['filter'] == 76
+    assert counts['fixed'] == n_plan >= counts['filter'] == 76
+    with pytest.raises(ValueError, match='exceed'):
+        _ledger(tmp_path, 'over.json', mode='fixed', plan=[cost] * (n_plan + 1))
+
+
+def test_fixed_mode_needs_a_committed_plan(tmp_path):
+    with pytest.raises(ValueError, match='plan'):
+        _ledger(tmp_path, mode='fixed')
+    with pytest.raises(ValueError, match='only in mode'):
+        _ledger(tmp_path, 'f.json', mode='filter', plan=[dict(rho=0.1, eps_prime=0.0, gamma=0.0)])
+    with pytest.raises(ValueError, match='ledger_plan'):
+        dp.ledger_cap(dp.Agreement(n_R_max=600, n_bar_O=4096, d_R=4, d_O=6, B_R=1.0, B_O=1.0, B_y=1.0,
+                                   ledger_eps=10.0, ledger_delta=1e-6, ledger_mode='fixed'))
+    # a mode 'fixed' ledger file of the earlier rule (running sums, no committed plan) is refused
+    p = tmp_path / 'old_fixed.json'
+    L = _ledger(tmp_path, 'old_fixed.json')
+    d = json.load(open(p))
+    d.update(mode='fixed')
+    d.pop('committed')
+    p.write_text(json.dumps(d))
+    with pytest.raises(RuntimeError, match='committed plan'):
+        _ledger(tmp_path, 'old_fixed.json', mode='fixed')
+    del L
+
+
+def test_committed_plan_is_a_filter_for_adaptive_requests(tmp_path):
+    """The earlier mode 'fixed' tested the rule on the running sums, so after a cheap first run an adaptive coalition
+    could spend the rest of delta_L either on rho or on slack, depending on the outcome; that rule is not a filter
+    (composition proof, Proposition 5.11).  The committed plan caps each sum at its planned total: any sub-multiset of
+    the plan is admitted in any order, and a request that trades rho for slack beyond the plan is refused although
+    the rule on the running sums would have admitted it."""
+    a = dict(rho=0.3, eps_prime=1e-11, gamma=1e-16)
+    b = dict(rho=0.9, eps_prime=1e-11, gamma=1e-16)
+    plan = [a, a, b]
+    L = _ledger(tmp_path, mode='fixed', plan=plan)
+    assert L.d['committed'] and L.d['rho_cap'] >= 1.5 and L.d['rho_cap'] == pytest.approx(1.5, rel=1e-15)
+    for c in (b, a):                                         # out of order and only part of the plan
+        assert L.admit_run(c, 'R', 'p')[0]
+    sp = L.spent()
+    room = 1e-6 - math.exp(float(sp['eps']) + dp.log_delta_cks(float(sp['rho']), 10.0 - 2 * float(sp['eps'])))
+    slack_heavy = dict(rho=0.0, eps_prime=0.0, gamma=0.5 * room / (1 + math.exp(10.0)))
+    assert dp.fixed_rule_holds(sp['rho'], sp['eps'], sp['gamma'] + Fraction(slack_heavy['gamma']), 10.0, 1e-6, True)
+    assert not L.admit_run(slack_heavy, 'R', 'p')[0]         # beyond the planned slack: refused
+    assert L.admit_run(a, 'R', 'p')[0]                       # the rest of the plan
+    assert not L.admit_run(dict(rho=1e-9, eps_prime=0.0, gamma=0.0), 'R', 'p')[0]
+    # reopening with the same plan is accepted, with another plan refused
+    _ledger(tmp_path, mode='fixed', plan=plan)
+    with pytest.raises(RuntimeError, match='committed plan differs'):
+        _ledger(tmp_path, mode='fixed', plan=[a, b])
 
 
 def test_smudging_budget_can_bind(tmp_path):
