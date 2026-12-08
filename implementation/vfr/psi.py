@@ -117,7 +117,9 @@ class PSIParams:
         """Worst-case l2 bound of the error of a reply after the modulus switch, excluding terms that are
         functions of the decrypted plaintext (which R learns anyway): rounding e0 + e1 s of the switched
         evaluation result and of the switched Enc_pk(0) (each <= sqrt(N)/2 + N^1.5/2, ternary s), plus 1
-        for the scaled evaluation noise (measured 2^-72 at the default chain; not a proven bound)."""
+        for the scaled evaluation noise: a worst-case bound for OpenFHE 1.5.1's BFVrns at the default chain gives
+        <= 2^-28.4 (crypto proofs, Part A, Corollary 7.11, resting on a code reading of OpenFHE's RNS primitives; measured
+        2^-72; tests/test_bfv_noise.py)."""
         N = self.N_B
         return 2 * (math.sqrt(N) / 2 + N ** 1.5 / 2) + 1.0
 
