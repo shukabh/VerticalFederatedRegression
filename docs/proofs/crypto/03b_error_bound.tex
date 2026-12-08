@@ -29,15 +29,15 @@ Dummy and unmatched rows have $V=0$, or are bounded in the same way. For the sec
 \begin{proposition}[Bounds on the terms]\label{prop:terms}
 Assume (M1)--(M5), and let $\tilde Q_{\max}=\max_j\tilde Q_j$. Fix all public randomness: the expansions $a_h$, the common random strings $a,a_j$, and the dataset $D$ in the clipped domain. Then each of the following bounds fails with probability at most $\delta_B/n_{\mathrm{ev}}$ over $(s_R,s_O,u,\text{all errors})$; the bound on $T_6$ uses five of these events.
 \begin{align*}
-  \nrm{T_1}&\le B_1=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\tfrac{N}{2q_2}\,\sqrt2\,\sigma_e\,M_V\,\tau_t ,\\
+  \nrm{T_1}&\le B_1=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\tfrac{N}{2q_2}\,\sqrt2\,M_V\,\bigl(\sigma_e\tau_t+\bar\mu_e\sqrt{mN}\bigr) ,\\
   \nrm{T_2}&\le B_2=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\tfrac N2\Bigl(\sqrt{|\mathcal E|/2}+\sqrt{v_s}\sqrt{2|\mathcal E|}\,\tfrac{\sqrt N}{2}\,\tau_t\Bigr),\\
-  \nrm{T_3}&\le B_3=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\sqrt2\,\sigma_e\,\bigl(|\mathcal E|\,L\,d_{\mathrm{num}}\bigr)^{1/2}\,\frac{\varsigma_\uparrow N^{3/2}\tilde Q_{\max}}{2P}\,\tau_t ,\\
+  \nrm{T_3}&\le B_3=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\bigl(|\mathcal E|\,L\,d_{\mathrm{num}}\bigr)^{1/2}\,\frac{\varsigma_\uparrow N^{3/2}\tilde Q_{\max}}{2P}\,\bigl(\sqrt2\,\sigma_e\tau_t+2\bar\mu_e\sqrt{L\,d_{\mathrm{num}}N}\bigr) ,\\
   \nrm{T_4}&\le B_4=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\sqrt{|\mathcal E|}\Bigl(\tfrac N2\sum_{i<L}2^{(L-1-i)/2}+\sqrt{v_s}\,L\,\tfrac{N^{3/2}}{2}\,\tau_t\Bigr),\\
   \nrm{T_5}&\le B_5=|\mathcal E|\tfrac{\sqrt N}{2}+\sqrt{v_s}\,|\mathcal E|\,\tfrac N2\,\tau_t ,\\
-  \nrm{T_6}&\le B_6=\bigl(N(v_u\beta_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\beta_s^2)\bigr)^{1/2}+\bigl(2t(v_u\gamma_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\gamma_s^2)\bigr)^{1/2},\\
+  \nrm{T_6}&\le B_6=\bigl(N(v_u\beta_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\beta_s^2)\bigr)^{1/2}+\bigl(2t(v_u\gamma_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\gamma_s^2)\bigr)^{1/2}+\bar\mu_e\sqrt N(1+\gamma_s),\\
   \nrm{T_7}&\le B_7=\sqrt N/2,\qquad \nrm{T_8}\le B_8\ \ (\text{defined in the proof}).
 \end{align*}
-Here $\beta_{\mathrm{pk}}=\sqrt2\sigma_e(\sqrt N+\sqrt{2t})$, $\gamma_{\mathrm{pk}}=(4\sigma_e^2N\ell_N)^{1/2}$, $\beta_s=\sqrt{v_s}(\sqrt N+\sqrt{2t})$ and $\gamma_s=(2v_sN\ell_N)^{1/2}$.
+Here $\beta_{\mathrm{pk}}=\sqrt2\sigma_e(\sqrt N+\sqrt{2t})+2\bar\mu_e\sqrt N$, $\gamma_{\mathrm{pk}}=(4\sigma_e^2N\ell_N)^{1/2}+2\bar\mu_eN$, $\beta_s=\sqrt{v_s}(\sqrt N+\sqrt{2t})$ and $\gamma_s=(2v_sN\ell_N)^{1/2}$.
 \end{proposition}
 \begin{proof}
 Three facts are used throughout.
@@ -47,19 +47,19 @@ Three facts are used throughout.
   \item The deterministic roundings $\varepsilon_0$, $\varepsilon'_0$ and $\mathrm{rd}_0$ are bounded only through $\nrm\cdot_\infty\le\frac12$.
 \end{itemize}
 
-\emph{$T_1$.} By Lemma~\ref{lem:trace}, $\tau(\Tr x)_k=\tfrac N2(x_0+ix_{N/2})$. The coefficients $(fg)_0$ and $(fg)_{N/2}$ are inner products of $f$ with signed permutations of $g$. So $e_R\mapsto(\tfrac N2x^R_{e,0},\tfrac N2x^R_{e,N/2})_e$ is linear with Frobenius norm $\tfrac N{2q_2}\sqrt2(\sum_{e,h}\nrm{m_{V_e,h}}^2)^{1/2}\le\tfrac N{2q_2}\sqrt2M_V$, by Lemma~\ref{lem:data}. Entries that share $\Rp$'s ciphertext share $e_R$; the general form of Corollary~\ref{cor:polyhkz} allows this. The coordinates of $e_R$ are $\sigma_e^2$-subgaussian (Lemma~\ref{lem:proxy}).
+\emph{$T_1$.} By Lemma~\ref{lem:trace}, $\tau(\Tr x)_k=\tfrac N2(x_0+ix_{N/2})$. The coefficients $(fg)_0$ and $(fg)_{N/2}$ are inner products of $f$ with signed permutations of $g$. So $e_R\mapsto(\tfrac N2x^R_{e,0},\tfrac N2x^R_{e,N/2})_e$ is linear with Frobenius norm $\tfrac N{2q_2}\sqrt2(\sum_{e,h}\nrm{m_{V_e,h}}^2)^{1/2}\le\tfrac N{2q_2}\sqrt2M_V$, by Lemma~\ref{lem:data}. Entries that share $\Rp$'s ciphertext share $e_R$; the general form of Corollary~\ref{cor:polyhkz} allows this. The coordinates of $e_R-\mu_e\mathbf 1$ are mean-zero and $\sigma_e^2$-subgaussian by (M5). The mean part is bounded by Corollary~\ref{cor:polyhkz} (with a mean): a coordinate of the map depends only on the $mN$ coefficients of the errors of the $m$ chunks of one of $\Rp$'s vectors, so it adds $\bar\mu_e\sqrt{mN}$ times the Frobenius norm.
 
 \emph{$T_2$.} The deterministic part satisfies $\tfrac N2|\varepsilon_{0,0}+i\varepsilon_{0,N/2}|\le\tfrac N2\cdot\tfrac1{\sqrt2}$ per entry. The random part is linear in $s$. Its $2|\mathcal E|$ rows have norm at most $\tfrac N2\nrm{\varepsilon_{1,e}}\le\tfrac N2\cdot\tfrac{\sqrt N}2$.
 
-\emph{$T_3$.} Apply Lemma~\ref{lem:slotfun} with $f=P^{-1}\tilde D_{e,i,j}$ and $\Hg'=\Hg_{i+1}$. This gives coefficient vectors with $\nrm\beta\le N\nrm f_2\le N\cdot\sqrt N\varsigma_\uparrow\tilde Q_j/(2P)$. The coordinates of $e^{\mathrm{rk}}=e^{\mathrm{rk}}_R+e^{\mathrm{rk}}_O$ are $2\sigma_e^2$-subgaussian, and different $(i,j)$ have independent errors. Sum the squared norms over $(e,i,j)$.
+\emph{$T_3$.} Apply Lemma~\ref{lem:slotfun} with $f=P^{-1}\tilde D_{e,i,j}$ and $\Hg'=\Hg_{i+1}$. This gives coefficient vectors with $\nrm\beta\le N\nrm f_2\le N\cdot\sqrt N\varsigma_\uparrow\tilde Q_j/(2P)$. The centred coordinates of $e^{\mathrm{rk}}=e^{\mathrm{rk}}_R+e^{\mathrm{rk}}_O$ are $2\sigma_e^2$-subgaussian, and different $(i,j)$ have independent errors. Sum the squared norms over $(e,i,j)$. The means are at most $2\bar\mu_e$, and the slot of one entry depends on the $L\,d_{\mathrm{num}}N$ coefficients of the key errors, so the mean part adds $2\bar\mu_e\sqrt{Ld_{\mathrm{num}}N}$ times the Frobenius norm (Corollary~\ref{cor:polyhkz}, with a mean).
 
 \emph{$T_4$.} For $\mathrm{rd}_0$, Lemma~\ref{lem:slotfun} with $f=1$ gives $|\sum_{g\in\Hg'}\sigma(\mathrm{rd}_0)_{hg}|\le\nrm{\mathrm{rd}_0}_2\sqrt{N|\Hg'|}\le\tfrac N2\sqrt{|\Hg_{i+1}|}$. For $\mathrm{rd}_1s$, take $f=\mathrm{rd}_1$: then $\nrm\beta\le N\nrm{\mathrm{rd}_1}\le N^{3/2}/2$ for each $i$, and at most $LN^{3/2}/2$ after summing over $i$ for a fixed entry.
 
 \emph{$T_5$.} The deterministic part has $\nrm{\sum_e\varepsilon'_{0,e}}\le|\mathcal E|\sqrt N/2$. For the random part, $F=\sum_e\varepsilon'_{1,e}$ is independent of $s$, with $\nrm F_2\le|\mathcal E|\sqrt N/2$ and $\cann F\le\nrm F_1\le|\mathcal E|N/2$. Apply Corollary~\ref{cor:polyhkz}.
 
-\emph{$T_6$.} Condition on $(e^{\mathrm{pk}},s)$, which is independent of the fresh $(u,e_0,e_1)$. Apply Corollary~\ref{cor:polyhkz} with $(f_j)=(e^{\mathrm{pk}},1,s)$. Then bound $\nrm{e^{\mathrm{pk}}},\cann{e^{\mathrm{pk}}},\nrm s,\cann s$ by Lemma~\ref{lem:randnorm}, which costs four further events.
+\emph{$T_6$.} Condition on $(e^{\mathrm{pk}},s)$, which is independent of the fresh $(u,e_0,e_1)$. Apply Corollary~\ref{cor:polyhkz} with $(f_j)=(e^{\mathrm{pk}},1,s)$ to $(u,e_0-\mu_e\mathbf 1,e_1-\mu_e\mathbf 1)$. The mean part $\mu_e(\mathbf 1+\mathbf 1s)$ has norm at most $\bar\mu_e\sqrt N(1+\cann s)$. Then bound $\nrm{e^{\mathrm{pk}}},\cann{e^{\mathrm{pk}}},\nrm s,\cann s$ by Lemma~\ref{lem:randnorm} ($e^{\mathrm{pk}}$ with its mean, at most $2\bar\mu_e$ per coefficient), which costs four further events.
 
-\emph{$T_8$.} By Lemma~\ref{lem:mask}, $\nrm{T_8}\le\frac N{2q_1}\sum_e\nrm{Y_e}$. We have $\nrm{\Tr y}_2=\tfrac N2(y_0^2+y_{N/2}^2)^{1/2}$, which is at most $\sqrt{N/2}(q_1/\Omega_u)(B_1+B_2)$ for each entry, and $\nrm{T_{i+1}w}\le|\Hg_{i+1}|\nrm w$. A union bound over the $|\mathcal E|L$ key switchings with $t'=t+\ln(|\mathcal E|L)$ bounds each $\nrm{e_{\mathrm{ks}}}$ by $\epsilon_{\mathrm{ks}}=\sqrt2\sigma_ed_{\mathrm{num}}\tfrac{N\tilde Q_{\max}}{2P}\tau_{t'}+\tfrac{\sqrt N}2+\sqrt{v_s}\tfrac N2\tau_{t'}$. This gives
+\emph{$T_8$.} By Lemma~\ref{lem:mask}, $\nrm{T_8}\le\frac N{2q_1}\sum_e\nrm{Y_e}$. We have $\nrm{\Tr y}_2=\tfrac N2(y_0^2+y_{N/2}^2)^{1/2}$, which is at most $\sqrt{N/2}(q_1/\Omega_u)(B_1+B_2)$ for each entry, and $\nrm{T_{i+1}w}\le|\Hg_{i+1}|\nrm w$. A union bound over the $|\mathcal E|L$ key switchings with $t'=t+\ln(|\mathcal E|L)$ bounds each $\nrm{e_{\mathrm{ks}}}$ by $\epsilon_{\mathrm{ks}}=\sqrt2\sigma_ed_{\mathrm{num}}\tfrac{N\tilde Q_{\max}}{2P}\tau_{t'}+2\bar\mu_ed_{\mathrm{num}}\tfrac{N^{3/2}\tilde Q_{\max}}{2P}+\tfrac{\sqrt N}2+\sqrt{v_s}\tfrac N2\tau_{t'}$; the second term is the mean part of the key-error term, $2\bar\mu_e\sqrt N\sum_j\cann{P^{-1}\tilde D_j}$ with $\cann{P^{-1}\tilde D_j}\le\nrm{P^{-1}\tilde D_j}_1\le N\tilde Q_{\max}/(2P)$ (Corollary~\ref{cor:polyhkz}, with a mean). This gives
 \[
   B_8=\tfrac N{2q_1}\bigl(|\mathcal E|\sqrt{N/2}\,(q_1/\Omega_u)(B_1+B_2)+|\mathcal E|\tfrac N2\epsilon_{\mathrm{ks}}\bigr).
 \]
@@ -103,11 +103,11 @@ The first term is $\Omega_U\Omega_V$ times the change of entry $e$, and these ch
 \subsection{Numerical evaluation}
 \label{sec:numeric}
 
-Take the example parameters: $N=2^{14}$, $L=13$, $d_R=4$, $d_O=6$, $\bar n_O=10^6$ (so $m=123$), $B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\sigma_e=3.2$, ternary $s_R,s_O,u$, $\delta_B=2^{-50}$ (so $t=37.1$ and $\tau_t=9.62$), $d_{\mathrm{num}}=2$ and $\varsigma_\uparrow=1$. Then $|\mathcal E_G|=51$, $|\mathcal E_2|=63$ (joint mode), $\Gamma_{\mathcal E_G}=1711$ and $\Gamma_{\mathcal E_2}=2147$.
+Take the example parameters: $N=2^{14}$, $L=13$, $d_R=4$, $d_O=6$, $\bar n_O=10^6$ (so $m=123$), $B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\sigma_e=3.2$, $\bar\mu_e=2^{-43}$, ternary $s_R,s_O,u$, $\delta_B=2^{-50}$ (so $t=37.1$ and $\tau_t=9.62$), $d_{\mathrm{num}}=2$ and $\varsigma_\uparrow=1$. Then $|\mathcal E_G|=51$, $|\mathcal E_2|=63$ (joint mode), $\Gamma_{\mathcal E_G}=1711$ and $\Gamma_{\mathcal E_2}=2147$.
 
 The budget is $\varepsilon=1$ and $\delta_{\mathrm{run}}=10^{-9}$, with three releases, $\kappa=40$ and $f_1=0.1$. The conversion of Proposition~\ref{prop:conv} gives $\rho_{\mathrm{run}}=0.01496$ and a stage-2 slot s.d.\ of $525$.
 
-The column $\log_2\Omega$ is the least scale meeting \textsc{Calibrate}'s condition $\sigma_{c,s}\ge2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi}$, with $\sigma_{c,s}=\Delta_{\mathrm{enc},s}/\sqrt{2\rho_s}$. The condition is binding for stage~2. Script: \texttt{scratch/btot.py}.
+The column $\log_2\Omega$ is the least scale meeting \textsc{Calibrate}'s condition $\sigma_{c,s}\ge2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi}$, with $\sigma_{c,s}=\Delta_{\mathrm{enc},s}/\sqrt{2\rho_s}$. The condition is binding for stage~2. Script: \texttt{scratch/btot.py}. The mean terms of (M5), with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}), change every $B_i$ of every row by a relative amount below $2^{-37.4}$, so the table is unchanged; at the evaluation setting of Lemma~\ref{lem:gadget} they change $B_{\mathrm{tot},s}$ by a relative $2^{-39.4}$ (\texttt{implementation/vfr/btot.py}, field \texttt{mu\_e}).
 
 \begin{table}[h]
 \centering\small

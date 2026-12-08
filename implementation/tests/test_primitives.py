@@ -149,6 +149,25 @@ def test_btot_reproduces_proof_table():
     assert abs(math.log2(bt.delta_x(cp, 2, True, 86.18)) - 18.8) < 0.1
 
 
+def test_btot_mean_terms():
+    """Model (M5) with a mean |E X| <= mu_e (Part A, Proposition terms; Lemma ofhedgg gives mu_e = 2^-43 for OpenFHE's
+    sampler): the mean terms enter T1, T3, T6 and T8 only, vanish for mu_e = 0, and change no term by more than 2^-37."""
+    import dataclasses
+    Om = 2 ** 52.5
+    cp = bt.CircuitParams(N=2 ** 14, n_bar=10 ** 6, d_R=4, d_O=6, B_R=5.59, B_O=6.24, B_y=2.89, q1=Om, q2=Om,
+                          Omega_U=Om, Omega_V=Om, Omega_u=Om, Qtilde_max_A=1, Qtilde_max_C=1, P=1, k_digit_A=1,
+                          k_digit_C=1, dnum_A=2, dnum_C=2, k_P=1, varsigma_up=1, varsigma_down=1)
+    assert cp.mu_e == 2.0 ** -43
+    cp0 = dataclasses.replace(cp, mu_e=0.0)
+    for v in ('A', 'C'):
+        T, T0 = bt.bounds(cp, 2, True, v), bt.bounds(cp0, 2, True, v)
+        for k in T:
+            if k in ('T1', 'T6', 'T8') or k.startswith('T3'):
+                assert T0[k] < T[k] <= T0[k] * (1 + 2.0 ** -37)
+            else:
+                assert T[k] == T0[k]
+
+
 def test_calibrate_flooding_and_q0():
     from vfr import common as C
     ck = C.make_ckks(C.CKKSParams())

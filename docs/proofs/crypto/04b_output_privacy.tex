@@ -1,7 +1,7 @@
 \subsection{Assumptions}
 
 \begin{assumption}[RLWE for the re-randomizer]\label{as:rlweu}
-Let $a\gets\Rr_{q_0}$ be uniform, $u\gets\chikey$ (uniform ternary) and $e_1\gets\chierr=\DG(0,\sigma_e^2)^N$. Then $(a,au+e_1)\approx_c(a,\mathrm{U}(\Rr_{q_0}))$. This is decision-RLWE with one sample, a ternary secret and discrete Gaussian error with $\sigma_e=3.2$. Let $\mathrm{Adv}_1$ denote the best advantage.
+Let $a\gets\Rr_{q_0}$ be uniform, $u\gets\chikey$ (uniform ternary) and $e_1\gets\chierr$ (model (M5)). Then $(a,au+e_1)\approx_c(a,\mathrm{U}(\Rr_{q_0}))$. This is decision-RLWE with one sample, a ternary secret and the error law $\chierr$: a discrete Gaussian with $\sigma_e=3.2$ in the model, and OpenFHE's table sampler at $\sigma=3.19$ in the implementation (Lemma~\ref{lem:ofhedgg}). Let $\mathrm{Adv}_1$ denote the best advantage.
 \end{assumption}
 
 \begin{assumption}[RLWE with circular security for $\Op$'s key shares]\label{as:rlweO}
