@@ -144,9 +144,18 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         ch.send('refuse', meta=dict(reason=why))
         return dict(refused=why, transcript=tr.records)
     led = cal['ledger']                                 # public cap of the base register
-    ledger = dp.Ledger(opts.get('ledger_path') or os.path.join(opts.get('workdir', '.'), 'ledger_O.json'),
-                       eps_cap=led['eps'], delta_cap=led['delta'], zeta=led['zeta'], mode=led['mode'],
-                       xi=led['xi'], delta_prime=led['delta_prime'], quota=opts.get('quota', 10 ** 6))
+    # mode 'fixed' commits the planned costs when the ledger is created; a single-run ledger's plan is this run
+    plan = led.get('plan')
+    if led['mode'] == 'fixed' and plan is None:
+        plan = [cal['ledger_cost']]
+    try:
+        ledger = dp.Ledger(opts.get('ledger_path') or os.path.join(opts.get('workdir', '.'), 'ledger_O.json'),
+                           eps_cap=led['eps'], delta_cap=led['delta'], zeta=led['zeta'], mode=led['mode'],
+                           xi=led['xi'], delta_prime=led['delta_prime'], quota=opts.get('quota', 10 ** 6),
+                           plan=plan, check_plan=led.get('plan') is not None)
+    except ValueError as exc:                           # a plan that does not fit the cap: refuse, charge nothing
+        ch.send('refuse', meta=dict(reason=f'Ledger: {exc}'))
+        return dict(refused=f'Ledger: {exc}', transcript=tr.records)
     # admission charges the run's full planned cost (every release) atomically; nothing is refunded on an abort
     ok, why = ledger.admit_run(cal['ledger_cost'], ag.researcher, ag.project,
                                meta=dict(kappa=cal['kappa'], n_rel=cal['n_rel'], eps_run=ag.eps_run,

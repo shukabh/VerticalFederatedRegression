@@ -137,7 +137,7 @@ def test_single_run_ledger_is_filled_exactly(ctx, tmp_path):
     assert (led['eps'], led['delta'], led['mode'], led['xi']) == (4.0, 1e-9, 'fixed', None)
     assert c['ledger'] == led
     L = dp.Ledger(str(tmp_path / 'l.json'), eps_cap=led['eps'], delta_cap=led['delta'], zeta=led['zeta'],
-                  mode=led['mode'], xi=led['xi'])
+                  mode=led['mode'], xi=led['xi'], plan=[c['ledger_cost']])
     assert L.admit_run(c['ledger_cost'], 'R', 'p')[0]
     assert not L.admit_run(dict(rho=1e-6, gamma=0.0), 'R', 'p')[0]
 

@@ -232,7 +232,11 @@ class Agreement:
     ledger_eps: float | None = None
     ledger_delta: float | None = None
     ledger_zeta: float = 0.1       # share of delta_L reserved for the statistical slack of all runs
-    ledger_mode: str = 'filter'    # 'filter' (adaptively chosen runs) or 'fixed' (runs fixed in advance)
+    ledger_mode: str = 'filter'    # 'filter' (split zeta_L, xi_L) or 'fixed' (split committed from a plan of runs)
+    # ledger_mode 'fixed' with a ledger cap: the planned run costs (dicts rho, eps_prime, gamma), committed when the
+    # ledger is created; the ledger caps each sum at the plan's total (composition proof, Proposition 5.10).  Unused
+    # for a single-run ledger (ledger_eps None), whose plan is the run itself.
+    ledger_plan: tuple | None = None
     # share xi_L of eps_L reserved for the smudging of the encryption error (hockey-stick ledger, composition proof
     # Section 5); None selects the earlier statistical-distance ledger, which converts all of the slack at eps_L
     ledger_xi: float | None = 1e-3
@@ -423,9 +427,14 @@ def ledger_cap(ag: Agreement) -> dict:
                     delta_prime=None)
     if ag.ledger_delta is None:
         raise ValueError('ledger_delta must be given with ledger_eps')
+    if ag.ledger_mode == 'fixed' and not ag.ledger_plan:
+        raise ValueError("ledger_mode 'fixed' needs ledger_plan, the planned run costs committed at creation")
     xi = None if ag.ledger_xi is None else float(ag.ledger_xi)
-    return dict(eps=float(ag.ledger_eps), delta=float(ag.ledger_delta), zeta=float(ag.ledger_zeta),
-                mode=ag.ledger_mode, xi=xi, delta_prime=None if xi is None else float(ag.ledger_delta_prime))
+    out = dict(eps=float(ag.ledger_eps), delta=float(ag.ledger_delta), zeta=float(ag.ledger_zeta),
+               mode=ag.ledger_mode, xi=xi, delta_prime=None if xi is None else float(ag.ledger_delta_prime))
+    if ag.ledger_mode == 'fixed':
+        out['plan'] = [dict(c) for c in ag.ledger_plan]
+    return out
 
 
 def ledger_capacities(eps_L: float, delta_L: float, zeta_L: float, xi_L: float | None = None) -> dict:
@@ -627,6 +636,42 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
 # =============================================================================================
 
 
+def fixed_rule_holds(rho, E, gamma, eps_cap: float, delta_cap: float, hs: bool) -> bool:
+    """The inequality of the rule for runs fixed in advance, at the sums (rho, E, gamma) (fractions or floats):
+      statistical-distance accounting: delta(rho, eps_cap) + (1 + e^eps_cap) gamma <= delta_cap;
+      hockey-stick accounting:          e^E delta(rho, eps_cap - 2E) + (1 + e^(eps_cap - E)) gamma <= delta_cap.
+    Evaluated with the sums rounded up and without tolerance."""
+    rho, E, gamma = Fraction(rho), Fraction(E), Fraction(gamma)
+    E_up = _ceil_float(E)
+    eps_eff = _down(eps_cap - 2 * E_up) if hs else eps_cap
+    slack = _up((1 + math.exp(eps_cap - E_up if hs else eps_cap)) * _ceil_float(gamma))
+    if slack >= delta_cap or eps_eff <= 0:
+        return False
+    if rho == 0:
+        return True
+    lhs = log_delta_cks(_ceil_float(rho), eps_eff) + (E_up if hs else 0.0)
+    return lhs <= math.log(_down(delta_cap - slack)) - _LOG_MARGIN
+
+
+def committed_caps(plan, eps_cap: float, delta_cap: float, hs: bool) -> dict:
+    """The caps that a ledger in mode 'fixed' commits to when it is created: the sums of the planned run costs, each
+    rounded up, after checking that they satisfy fixed_rule_holds (composition proof, Proposition 5.10).  Raises
+    ValueError if the plan is empty or does not fit the cap."""
+    if not plan:
+        raise ValueError("mode 'fixed' needs a non-empty plan of run costs")
+    tot = dict(rho=Fraction(0), E=Fraction(0), gamma=Fraction(0))
+    for c in plan:
+        tot['rho'] += Fraction(c['rho'])
+        tot['E'] += Fraction(c.get('eps_prime', 0.0))
+        tot['gamma'] += Fraction(c['gamma'])
+    if not hs and tot['E'] != 0:
+        raise ValueError('a plan with smudging costs eps_prime needs the hockey-stick accounting')
+    caps = {k: _ceil_float(v) for k, v in tot.items()}
+    if not fixed_rule_holds(caps['rho'], caps['E'], caps['gamma'], eps_cap, delta_cap, hs):
+        raise ValueError('the planned runs together exceed the ledger cap')
+    return dict(rho=caps['rho'], E=caps['E'] if hs else None, Gamma=caps['gamma'])
+
+
 class Ledger:
     """O's ledger for one base register, shared by all researchers and scopes (paper, Section 7.4; composition proof,
     Definitions 2.3 and 5.3).
@@ -642,19 +687,25 @@ class Ledger:
     refunding the delta_B part would not be sound).  The sums are kept as exact fractions, the capacities are rounded
     down and the costs up, and the tests have no tolerance.
 
-    Statistical-distance accounting, costs (rho, gamma) with gamma = n_rel (delta_B + 2^-kappa (1 + 2^-80) + 2^-97 + xi_T):
-      mode 'fixed'  (runs fixed in advance): admit iff delta(rho+, eps_cap) + (1 + e^eps_cap) Gamma+ <= delta_cap;
-      mode 'filter' (runs chosen after seeing earlier outputs): admit iff rho+ <= rho_cap and Gamma+ <= Gamma_cap.
-    Hockey-stick accounting, costs (rho, eps', gamma) with eps' = n_rel eps'(kappa, delta'), gamma = n_rel (delta_B + delta' + xi_T):
-      mode 'fixed':  admit iff e^E+ delta(rho+, eps_cap - 2 E+) + (1 + e^(eps_cap - E+)) Gamma+ <= delta_cap;
-      mode 'filter': admit iff rho+ <= rho_cap, E+ <= E_cap and Gamma+ <= Gamma_cap.
-    Here x+ is the sum after adding the run, and the capacities are those of ledger_capacities.  Either way the joint
-    view of all researchers is (eps_cap, delta_cap)-IND-CDP.  The cap is fixed when the ledger file is created."""
+    Costs: statistical-distance accounting (rho, gamma) with gamma = n_rel (delta_B + 2^-kappa (1 + 2^-80) + 2^-97 + xi_T);
+    hockey-stick accounting (rho, eps', gamma) with eps' = n_rel eps'(kappa, delta'), gamma = n_rel (delta_B + delta' + xi_T).
+    In both modes a run is admitted iff rho+ <= rho_cap, Gamma+ <= Gamma_cap and (hockey-stick) E+ <= E_cap, where x+
+    is the sum after adding the run.  The modes differ only in how the caps are fixed when the ledger is created:
+      mode 'filter': the split of ledger_capacities (shares zeta of delta_cap and xi of eps_cap);
+      mode 'fixed':  the totals of a plan of run costs committed at creation (committed_caps), which must satisfy
+                     the rule for runs fixed in advance, fixed_rule_holds.
+    Either way the caps are constants that satisfy the conversion inequality, so the joint view of all researchers is
+    (eps_cap, delta_cap)-IND-CDP for every adaptive coalition (composition proof, Corollary 5.4 and Proposition 5.10).
+    The earlier mode 'fixed' tested fixed_rule_holds on the running sums instead; that rule is proved only for runs
+    fixed in advance and is not a filter in general (composition proof, Remark 4.4 and Proposition 5.11).
+    The caps are fixed when the ledger file is created.  Reopening a file with a plan checks that it commits the same
+    totals (check_plan=False skips this, for a single-run ledger whose implicit plan is the run being admitted)."""
 
     VERSION = 3
 
     def __init__(self, path: str, eps_cap: float, delta_cap: float, zeta: float = 0.1, mode: str = 'filter',
-                 quota: int = 100, xi: float | None = 1e-3, delta_prime: float | None = 2.0 ** -100):
+                 quota: int = 100, xi: float | None = 1e-3, delta_prime: float | None = 2.0 ** -100,
+                 plan: list | None = None, check_plan: bool = True):
         if mode not in ('filter', 'fixed'):
             raise ValueError(mode)
         if xi is None:
@@ -664,16 +715,29 @@ class Ledger:
         self.path = path
         params = dict(eps_cap=float(eps_cap), delta_cap=float(delta_cap), zeta=float(zeta), mode=mode,
                       xi=None if xi is None else float(xi), delta_prime=None if delta_prime is None else float(delta_prime))
+        if mode == 'filter' and plan is not None:
+            raise ValueError("a plan is committed only in mode 'fixed'")
         with self._locked():
             if os.path.exists(path):
                 self._load()
                 if any(self.d.get(k) != v for k, v in params.items()):
                     raise RuntimeError(f'{path}: the ledger cap differs from the agreement')
+                if mode == 'fixed' and not self.d.get('committed'):
+                    raise RuntimeError(f"{path}: a mode 'fixed' ledger without a committed plan (earlier rule); "
+                                       'it cannot be converted')
+                if plan is not None and check_plan:
+                    cap = committed_caps(plan, eps_cap, delta_cap, xi is not None)
+                    if (cap['rho'], cap['E'], cap['Gamma']) != (self.d['rho_cap'], self.d['E_cap'], self.d['gamma_cap']):
+                        raise RuntimeError(f'{path}: the committed plan differs from the one given')
             else:
-                cap = ledger_capacities(eps_cap, delta_cap, zeta, xi)
+                if mode == 'fixed':
+                    cap = committed_caps(plan, eps_cap, delta_cap, xi is not None)
+                else:
+                    cap = ledger_capacities(eps_cap, delta_cap, zeta, xi)
                 self.d = dict(version=self.VERSION, **params, accounting='sd' if xi is None else 'hs',
                               rho_cap=cap['rho'], E_cap=cap['E'], gamma_cap=cap['Gamma'],
-                              rho_spent='0', eps_spent='0', gamma_spent='0', runs=[], oprf_runs={}, quota=quota)
+                              rho_spent='0', eps_spent='0', gamma_spent='0', runs=[], oprf_runs={}, quota=quota,
+                              committed=mode == 'fixed')
                 self._save()
 
     # -------------------------------------------------------------------------------- storage and locking
@@ -724,19 +788,10 @@ class Ledger:
         E = sp['eps'] + Fraction(cost.get('eps_prime', 0.0))
         gam = sp['gamma'] + Fraction(cost['gamma'])
         hs = self.d['accounting'] == 'hs'
-        if self.d['mode'] == 'filter':
-            ok = rho <= Fraction(self.d['rho_cap']) and gam <= Fraction(self.d['gamma_cap'])
-            return ok and (not hs or E <= Fraction(self.d['E_cap']))
-        eps_cap, delta_cap = self.d['eps_cap'], self.d['delta_cap']
-        E_up = _ceil_float(E)
-        eps_eff = _down(eps_cap - 2 * E_up) if hs else eps_cap
-        slack = _up((1 + math.exp(eps_cap - E_up if hs else eps_cap)) * _ceil_float(gam))
-        if slack >= delta_cap or eps_eff <= 0:
+        if not hs and E != 0:
             return False
-        if rho == 0:
-            return True
-        lhs = log_delta_cks(_ceil_float(rho), eps_eff) + (E_up if hs else 0.0)
-        return lhs <= math.log(_down(delta_cap - slack)) - _LOG_MARGIN
+        ok = rho <= Fraction(self.d['rho_cap']) and gam <= Fraction(self.d['gamma_cap'])
+        return ok and (not hs or E <= Fraction(self.d['E_cap']))
 
     def check_run(self, cost: dict, researcher, project):
         """Test the quota and the cap on the state held in memory, without charging anything."""
