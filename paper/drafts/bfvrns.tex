@@ -1,0 +1,67 @@
+% =====================================================================================================
+% Draft: paper check item "G4, second layer" (Section 8): the evaluation noise of the PSI replies for the algorithm
+% that OpenFHE 1.5.1's BFVrns runs.
+%
+% How to merge (mechanical): each block runs from "%R-BEGIN <id>" to "%R-END <id>" and names its target file
+% (main.tex in every block). The lines starting with "%OLD| " give the exact old text (strip the 6-character prefix
+% "%OLD| "; join with newlines). Each old text occurs exactly once in main.tex as of commit 71a3e89. Replace it by the
+% lines between "%NEW-BEGIN" and "%NEW-END", verbatim. Block B02 narrows the \tocheck of the item to its literature
+% half (CLR17, CHLR18), which could not be checked: the ePrint server was not reachable from the environment.
+% New bibliography keys: halevi2019improved (B05), kim2021revisiting (B06); both cited in B01. New labels: none.
+%
+% Sources: docs/proofs (Part A, Section 7.2: Lemma 7.9, Proposition 7.10, Corollary 7.11, Remark 7.12);
+% experiments/proofs_check/bpsi_openfhe.py; implementation/tests/test_bfv_noise.py; OpenFHE source at tag v1.5.1
+% (bfvrns-leveledshe.cpp, bfvrns-cryptoparameters.cpp, dcrtpoly-impl.h, keyswitch-bv.cpp, packedencoding.cpp).
+% =====================================================================================================
+
+%R-BEGIN B01 main.tex, Section 8 (G4): the paragraph on the evaluation settings of SanitizeBFV (the evaluation noise is bounded for OpenFHE 1.5.1)
+%OLD| At the evaluation settings the implementation uses $\kappa_\psi = 40$ and $\sigma_\psi = 2^{\kappa_\psi}B_{\mathrm{err}} \approx 2^{61}$, with $B_{\mathrm{err}} = 2(\sqrt{N_B}/2 + N_B^{3/2}/2) + 1 \approx 2^{21}$: the worst-case rounding terms of the two switches for a ternary key, plus $1$. This $\sigma_\psi$ meets the flooding requirement for every $B_\psi \le \sqrt{2\pi}\,B_{\mathrm{err}} \approx 2^{22.3}$, which covers the rounding terms in the worst case, the rounding of $\varphi(m)$ included. With $q'$ of two 60-bit limbs, $q'/(2t) \approx 2^{87}$ against $t_\eta\sigma_\psi + B_\psi + t \approx 2^{64.3}$ at $t_\eta = 10$. In the textbook BFV model a worst-case bound covers the switched evaluation noise as well: for every input of $\Op$ its $\ell_2$ norm is at most $2^{-31}$ after the switch (product trees of depth $3$, $65$ coefficients per polynomial, $q_B$ of seven limbs and $q'$ of two; proofs, Part~A, Proposition~7.7 and Corollary~7.8), against $2^{-72}$ measured. Whether OpenFHE's BFVrns, whose multiplication and scaling are RNS approximations, satisfies that model was not checked, so for the implementation the $+1$ still rests on the measurement.
+%NEW-BEGIN
+At the evaluation settings the implementation uses $\kappa_\psi = 40$ and $\sigma_\psi = 2^{\kappa_\psi}B_{\mathrm{err}} \approx 2^{61}$, with $B_{\mathrm{err}} = 2(\sqrt{N_B}/2 + N_B^{3/2}/2) + 1 \approx 2^{21}$: the worst-case rounding terms of the two switches for a ternary key, plus $1$. This $\sigma_\psi$ meets the flooding requirement for every $B_\psi \le \sqrt{2\pi}\,B_{\mathrm{err}} \approx 2^{22.3}$, which covers the rounding terms in the worst case, the rounding of $\varphi(m)$ included. With $q'$ of two 60-bit limbs, $q'/(2t) \approx 2^{87}$ against $t_\eta\sigma_\psi + B_\psi + t \approx 2^{64.3}$ at $t_\eta = 10$. In the textbook BFV model a worst-case bound covers the switched evaluation noise as well: for every input of $\Op$ its $\ell_2$ norm is at most $2^{-31}$ after the switch (product trees of depth $3$, $65$ coefficients per polynomial, $q_B$ of seven limbs and $q'$ of two; proofs, Part~A, Proposition~7.7 and Corollary~7.8). OpenFHE~1.5.1's BFVrns does not run that model. It encodes $\lceil q_B/t\rceil m$ with $m \in [0, t)^{N_B}$; it multiplies by the ``$P$ over $Q$'' RNS variant of Kim, Polyakov and Zucca~\cite{kim2021revisiting}, built on the scaling of Halevi, Polyakov and Shoup~\cite{halevi2019improved}, whose floating-point step adds up to $2^{13}$ per coefficient; before the last product and its relinearization it drops one limb, a choice fixed by the degrees of the operands and therefore public; and it relinearizes with one digit per $60$-bit limb, an error of up to $2^{80.6}$, or $2^{140.3}$ after the drop. We therefore bound the noise of the algorithm it runs directly: for every input of $\Op$ the switched evaluation noise has $\ell_2$ norm at most $2^{-28.4}$ (proofs, Part~A, Proposition~7.10 and Corollary~7.11), against $2^{-72}$ measured, so the $+1$ covers it and the parameters of \textsc{SanitizeBFV} need no change. The bound rests on a reading of OpenFHE's source at tag v1.5.1 (its scaling, base-conversion and key-switching primitives; Lemma~7.9 there), which, as for its CKKS key switching above, is a statement about a program and is not proved.
+%NEW-END
+%R-END B01
+
+%R-BEGIN B02 main.tex, Section 8 (G4): the tocheck of the second layer (narrowed to the literature check)
+%OLD| \tocheck{G4, second layer: check that OpenFHE~1.5.1's BFVrns (its RNS multiplication, scaling and relinearization) satisfies the BFV model of the proofs' bound on the evaluation noise (Part~A, Proposition~7.7), or bound that noise directly for it. The circuit-privacy statements of CLR17 and the role of OPRF preprocessing in CHLR18 were checked only through search-engine extracts; confirm against the full texts, including whether CHLR18 state that OPRF preprocessing removes the need for circuit privacy.}
+%NEW-BEGIN
+\tocheck{G4: the circuit-privacy statements of CLR17 and the role of OPRF preprocessing in CHLR18 were checked only through search-engine extracts; confirm against the full texts, including whether CHLR18 state that OPRF preprocessing removes the need for circuit privacy (the ePrint server could not be reached when the BFVrns half of this item was resolved). Confirm also the venues of HPS19 and KPZ21 in the bibliography, given from memory.}
+%NEW-END
+%R-END B02
+
+%R-BEGIN B03 main.tex, Discussion: the list item on the PSI parameters
+%OLD|   \item PSI parameters with explicit failure probabilities (correctness only, not charged to $\delta$). The item length now meets them at $\bar n_O = 10^6$: two felts per item and a label-consistency test give $p_{\mathrm{pass}} = 2^{-67.5}$ there with $n_R^{\max} = 20{,}000$ (Appendix~\ref{app:psi}), and \textsc{Setup} checks the bound. The cuckoo-hashing failure probability is now bounded for an insertion that finds an assignment whenever one exists, which the implementation's augmenting-path fallback provides, and the worst-case bound $B_\psi$ on the evaluation noise of the PSI replies, which \textsc{SanitizeBFV} floods, is proved for the textbook BFV model; checking OpenFHE's BFVrns against that model remains.
+%NEW-BEGIN
+  \item PSI parameters with explicit failure probabilities (correctness only, not charged to $\delta$). The item length now meets them at $\bar n_O = 10^6$: two felts per item and a label-consistency test give $p_{\mathrm{pass}} = 2^{-67.5}$ there with $n_R^{\max} = 20{,}000$ (Appendix~\ref{app:psi}), and \textsc{Setup} checks the bound. The cuckoo-hashing failure probability is now bounded for an insertion that finds an assignment whenever one exists, which the implementation's augmenting-path fallback provides, and the worst-case bound $B_\psi$ on the evaluation noise of the PSI replies, which \textsc{SanitizeBFV} floods, is proved for the textbook BFV model and, through a reading of OpenFHE's source, for the algorithm that OpenFHE~1.5.1 runs.
+%NEW-END
+%R-END B03
+
+%R-BEGIN B04 main.tex, status table: the row of G4
+%OLD| G4 with \textsc{SanitizeBFV} & proven (random oracles, CDH) & first layer without circuit privacy; second layer proven for the textbook BFV model (evaluation noise $\le 2^{-31}$ after the switch), with OpenFHE's BFVrns not checked against the model \\
+%NEW-BEGIN
+G4 with \textsc{SanitizeBFV} & proven (random oracles, CDH) & first layer without circuit privacy; second layer proven for the textbook BFV model (evaluation noise $\le 2^{-31}$ after the switch) and for the algorithm of OpenFHE~1.5.1's BFVrns ($\le 2^{-28.4}$), the latter resting on a reading of its source \\
+%NEW-END
+%R-END B04
+
+%R-BEGIN B05 main.tex, bibliography: Halevi, Polyakov and Shoup (2019), before hall2011secure
+%OLD| \bibitem{hall2011secure}
+%NEW-BEGIN
+\bibitem{halevi2019improved}
+S.~Halevi, Y.~Polyakov, and V.~Shoup,
+``An improved RNS variant of the BFV homomorphic encryption scheme,''
+in \textit{Topics in Cryptology -- CT-RSA 2019}, LNCS 11405, 2019. Cryptology ePrint Archive, Paper 2018/117.
+
+\bibitem{hall2011secure}
+%NEW-END
+%R-END B05
+
+%R-BEGIN B06 main.tex, bibliography: Kim, Polyakov and Zucca (2021), before kluczniak2025circuit
+%OLD| \bibitem{kluczniak2025circuit}
+%NEW-BEGIN
+\bibitem{kim2021revisiting}
+A.~Kim, Y.~Polyakov, and V.~Zucca,
+``Revisiting homomorphic encryption schemes for finite fields,''
+in \textit{Advances in Cryptology -- ASIACRYPT 2021}, LNCS 13092, 2021. Cryptology ePrint Archive, Paper 2021/204.
+
+\bibitem{kluczniak2025circuit}
+%NEW-END
+%R-END B06
