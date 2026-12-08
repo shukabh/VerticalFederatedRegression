@@ -1,7 +1,9 @@
 """Worst-case, data-independent bound B_tot on every flooded error term (Obligation O1).
 
 Port of the proof review's scratch/btot.py (crypto/03a_error_model.tex, 03b_error_bound.tex), generalized
-in four ways that the implementation needs, all inside the proof's own model (M1)-(M5):
+in four ways that the implementation needs, all inside the proof's own model (M1)-(M5) (with (M5) allowing a mean
+|E X| <= mu_e for each error coefficient, which adds the mean terms of Proposition terms; mu_e = 0 gives the
+mean-zero formulas):
 
   * separate encoding scales Omega_U (R), Omega_V (O's data), Omega_u (masks) and primes q1, q2
     (model (M2) allows this; the final scale is Omega_f = Omega_U Omega_V Omega_u / (q1 q2));
@@ -56,6 +58,11 @@ class CircuitParams:
     dnum_C: int
     k_P: int                   # number of special primes
     sigma_e: float = 3.2       # error s.d. (OpenFHE uses 3.19; 3.2 is an upper bound)
+    # bound on |E X| for one error coefficient X (model (M5) with a mean).  The implementation draws its errors with
+    # OpenFHE 1.5.1's inversion-table sampler, which is mean zero only up to 2^-43 and whose centred law is
+    # 3.2^2-subgaussian (Part A, Lemma ofhedgg; experiments/proofs_check/ofhe_sampler_subgauss.py).  0 for an exact
+    # (symmetric) discrete Gaussian.
+    mu_e: float = 2.0 ** -43
     delta_B: float = 2.0 ** -50
     n_ev: int = 12
     v_s: float = 4 / 3         # s = s_R + s_O, both uniform ternary
@@ -184,34 +191,38 @@ def bounds(cp: CircuitParams, stage, joint: bool, variant: str = 'A', fresh: boo
     QtP = (cp.Qtilde_max_A if variant == 'A' else cp.Qtilde_max_C) / cp.P
     dnum = cp.dnum_A if variant == 'A' else cp.dnum_C
     v_rk = 2 * sig_e ** 2                         # e_rk = e_rk,R + e_rk,O
+    me = cp.mu_e                                  # |mean| of one error coefficient; e_rk and e_pk have mean <= 2 me
     T = {}
     # T1: R's encryption errors times O's data, traced and masked
     mV = cp.Omega_V * sq * sqrt(cp.n_bar * Gam) + sqrt(nE * m * N) / 2
-    T['T1'] = sq * mu * (N / 2) / cp.q2 * sig_e * sqrt(2) * mV * tt
+    T['T1'] = sq * mu * (N / 2) / cp.q2 * sqrt(2) * mV * (sig_e * tt + me * sqrt(N * m))
     s2 = sqrt(v_s) * (sqrt(N) + sqrt(2 * t))      # ||s|| bound
     scan = sqrt(2 * v_s * N * lnN)                 # canonical-norm bound of s
-    epk_can = sqrt(2 * 2 * sig_e ** 2 * N * lnN)
-    epk2 = sqrt(2) * sig_e * (sqrt(N) + sqrt(2 * t))
+    epk_can = sqrt(2 * 2 * sig_e ** 2 * N * lnN) + 2 * me * N        # canonical norm of e_pk (mean part: 2 me N)
+    epk2 = sqrt(2) * sig_e * (sqrt(N) + sqrt(2 * t)) + 2 * me * sqrt(N)
+    ks_key = sqrt(v_rk) * tt + 2 * me * sqrt(N * L * dnum)            # key errors: centred part and mean part
     rd_det = (N / 2) * sum(2 ** ((L - 1 - i) / 2) for i in range(L))
     if variant == 'A':
         T['T2'] = sq * mu * (N / 2) * (sqrt(nE / 2) + sqrt(v_s) * sqrt(2 * nE) * (sqrt(N) / 2) * tt)
-        T['T3'] = sq * mu * sqrt(v_rk) * sqrt(nE * L * dnum) * vsU * N ** 1.5 / 2 * QtP * tt
+        T['T3'] = sq * mu * sqrt(nE * L * dnum) * vsU * N ** 1.5 / 2 * QtP * ks_key
         T['T4'] = sq * mu * sqrt(nE) * (rd_det + sqrt(v_s) * L * N ** 1.5 / 2 * tt) * vsD
         T['T5'] = nE * sqrt(N) / 2 + sqrt(v_s) * nE * (N / 2) * tt
     elif variant == 'C':
         T['T2'] = sq * mu * (sqrt(nE) * N / 2 + 0.5 * sqrt(N) * scan * (sqrt(nE) + sqrt(2 * t)))
-        T['T3+T4'] = (sq * sqrt(v_rk) * sqrt(nE * L * dnum) * vsU * N ** 1.5 / 2 * QtP * tt
+        T['T3+T4'] = (sq * sqrt(nE * L * dnum) * vsU * N ** 1.5 / 2 * QtP * ks_key
                       + sq * sqrt(nE) * (rd_det + sqrt(v_s) * L * N ** 1.5 / 2 * tt) * vsD) * mu / cp.q2
         T['T5'] = 0.5 * (sqrt(N) + sqrt(N) * s2 + sqrt(2 * t) * (1 + scan))
     else:
         raise ValueError(variant)
     # T6: fresh-encryption error e_pk u + e0 + e1 s of the re-randomization
     T['T6'] = (sqrt(N * (v_u * epk2 ** 2 + sig_e ** 2 + sig_e ** 2 * s2 ** 2))
-               + sqrt(2 * t * (v_u * epk_can ** 2 + sig_e ** 2 + sig_e ** 2 * scan ** 2))) if fresh else 0.0
+               + sqrt(2 * t * (v_u * epk_can ** 2 + sig_e ** 2 + sig_e ** 2 * scan ** 2))
+               + me * sqrt(N) * (1 + scan)) if fresh else 0.0          # mean part of e0 + e1 s
     T['T7'] = sqrt(N) / 2
     # T8: spill of the errors through the mask rounding r_u
     tp = 1 + sqrt(2 * (t + log(nE * L)))
-    eks = sqrt(v_rk) * dnum * N * QtP * vsU / 2 * tp + vsD * (sqrt(N) / 2 + sqrt(v_s) * (N / 2) * tp)
+    eks = (sqrt(v_rk) * dnum * N * QtP * vsU / 2 * tp + 2 * me * dnum * N ** 1.5 * QtP * vsU / 2
+           + vsD * (sqrt(N) / 2 + sqrt(v_s) * (N / 2) * tp))
     if variant == 'C':
         eks = eks / cp.q2
     T['T8'] = N / (2 * cp.q1) * (nE * sqrt(N / 2) * (cp.q1 / cp.Omega_u) * (T['T1'] + T['T2'])

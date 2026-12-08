@@ -1,0 +1,71 @@
+% =====================================================================================================
+% Draft: paper check item (T4) Model (M5) for OpenFHE's error sampler -- the mean term and a certified check.
+%
+% How to merge (mechanical): each block runs from "%R-BEGIN <id>" to "%R-END <id>" and names its target file
+% (main.tex). The lines starting with "%OLD| " give the exact old text (strip the 6-character prefix "%OLD| ";
+% "%OLD|" alone is an empty line; join with newlines). Each old text occurs exactly once in main.tex as of commit
+% 71a3e89. Replace it by the lines between "%NEW-BEGIN" and "%NEW-END", verbatim (an empty NEW deletes the old
+% text). Block S03 removes the \tocheck of T4. New label: none.
+%
+% What changed: model (M5) now allows a mean |E X| <= mubar_e per error coefficient, with the centred law
+% sigma_e^2-subgaussian; the term bounds of Theorem O1 carry the mean terms (Part A, Proposition 3.11, Corollary 3.3
+% and Lemma 3.4 "with a mean"). Part A, Lemma 4.6 (new, Section 4.4) proves (M5) for OpenFHE 1.5.1's inversion-table
+% sampler with sigma_e = 3.2 and mubar_e = 2^-43, computer-assisted in exact rational arithmetic, for every table that
+% faithfully rounded exp can produce; Remarks 4.7 (what is not proved) and 4.8 (the exact-sampler alternative, not
+% implemented). vfr/btot.py carries the mean terms (CircuitParams.mu_e = 2^-43).
+%
+% Sources: experiments/proofs_check/ofhe_sampler_subgauss.py and out/ofhe_sampler_subgauss.json (certified numbers:
+% exact law of the correctly rounded table: E X = -3431 * 2^-64, Var X = 10.1761004, support {-27..27}; every admissible
+% table: |E X| <= 6.19e-14, exception probability <= 513 * 2^-64; certified proxy 256/25 with lambda0 = 2^-10,
+% Lambda = 5.275, 205 + 212 intervals, largest bound 1 - 3.0e-8); docs/proofs/crypto/03a-03c; relative change of
+% B_tot at the evaluation settings 2^-39.4 (per term below 2^-37.4).
+% =====================================================================================================
+
+%R-BEGIN S01 main.tex, Section 7 (Theorem btot): model (M5) with a mean
+%OLD| For the circuit of Algorithm~\ref{alg:aggregate} there is an explicit bound $B_{\mathrm{tot},s}$, a function of public parameters only ($N$, $\bar n_O$, $d_R$, $d_O$, $B_R$, $B_O$, $B_y$, the primes and the key-switching gadget, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\delta_B$ and the error distribution), such that $\Pr[\|e_{\mathrm{tot},s}\|_2 \le B_{\mathrm{tot},s}] \ge 1 - \delta_B$ for every dataset in the clipped domain, the probability being over keys and fresh randomness only (proofs, Part~A, Theorem~O1). The bound assumes, as model (M5) of the proofs, that every secret and error is drawn independently and honestly from its specified distribution, the errors from a mean-zero $\sigma_e^2$-subgaussian distribution with $\sigma_e = 3.2$.
+%NEW-BEGIN
+For the circuit of Algorithm~\ref{alg:aggregate} there is an explicit bound $B_{\mathrm{tot},s}$, a function of public parameters only ($N$, $\bar n_O$, $d_R$, $d_O$, $B_R$, $B_O$, $B_y$, the primes and the key-switching gadget, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\delta_B$ and the error distribution), such that $\Pr[\|e_{\mathrm{tot},s}\|_2 \le B_{\mathrm{tot},s}] \ge 1 - \delta_B$ for every dataset in the clipped domain, the probability being over keys and fresh randomness only (proofs, Part~A, Theorem~O1). The bound assumes, as model (M5) of the proofs, that every secret and error is drawn independently and honestly from its specified distribution, the errors with independent coefficients whose mean is at most $\bar\mu_e$ in absolute value and whose centred law is $\sigma_e^2$-subgaussian, with $\sigma_e = 3.2$. The bound includes the deterministic terms that the mean adds; they vanish for $\bar\mu_e = 0$.
+%NEW-END
+%R-END S01
+
+%R-BEGIN S02 main.tex, Section 7, after Theorem btot: (M5) for OpenFHE's sampler is proved, not checked
+%OLD| Every term of $B_{\mathrm{tot}}$ is an analytic bound; none is an estimate or a measurement. The implementation draws its errors with OpenFHE's inversion-table sampler at $\sigma = 3.19$, whose support is $|x| \le 27$. From the sampler's table we checked numerically that it is subgaussian with variance proxy $3.19^2 \le 3.2^2$, as (M5) requires; this is a check, not a proof. Neither party uses OpenFHE's noise estimation, its \texttt{NOISE\_FLOODING\_DECRYPT} mode or its multiparty decryption. $\Op$'s share is computed directly on the polynomials, and $\eta$ is the only noise added.
+%NEW-BEGIN
+Every term of $B_{\mathrm{tot}}$ is an analytic bound; none is an estimate or a measurement. The implementation draws its errors with OpenFHE's inversion-table sampler at $\sigma = 3.19$, and (M5) holds for it with $\sigma_e = 3.2$ and $\bar\mu_e = 2^{-43}$ (proofs, Part~A, Lemma~4.6). The proof is computer-assisted and uses exact rational arithmetic. It covers the sampler as written in OpenFHE~1.5.1, with its double-precision table and its 53-bit uniform variable, for every table that faithfully rounded exponentials can produce. Its output lies in $\{-27, \dots, 27\}$, its mean is at most $6.2 \cdot 10^{-14}$ in absolute value ($-2^{-52.3}$ for the table built with correctly rounded exponentials), and its centred law is $3.2^2$-subgaussian; its variance is $10.18$, so the proxy $3.2^2 = 10.24$ leaves a margin of $0.06$. The proof assumes an ideal pseudorandom generator, a faithfully rounded \texttt{exp}, IEEE double arithmetic and libstdc++'s uniform real distribution; these are statements about the platform and are not proved. The mean adds deterministic terms to $B_{\mathrm{tot}}$, which change it by a relative $2^{-39.4}$ at the evaluation settings. Neither party uses OpenFHE's noise estimation, its \texttt{NOISE\_FLOODING\_DECRYPT} mode or its multiparty decryption. $\Op$'s share is computed directly on the polynomials, and $\eta$ is the only noise added.
+%NEW-END
+%R-END S02
+
+%R-BEGIN S03 main.tex, Section 7: the T4 tocheck (removed)
+%OLD|
+%OLD| \tocheck{(T4) Model (M5) assumes mean-zero subgaussian errors. OpenFHE's floating-point inversion-table sampler was checked to be $3.2^2$-subgaussian only numerically. The check is tight: its table gives the variance proxy $10.1761 = 3.19^2$, perturbing every probability by $+2^{-53}$, the granularity of its uniform generator, gives $10.2392 \le 10.24 = 3.2^2$, and a perturbation of $2^{-52}$ would fail it ($10.32$). Its mean is zero only to about $2^{-53}$, which changes the bound by a relative term below $2^{-38}$ at the evaluation sizes. Add the mean term and the numerical check to the proofs, or draw the errors with an exact sampler.}
+%NEW-BEGIN
+%NEW-END
+%R-END S03
+
+%R-BEGIN S04 main.tex, table of protocol parameters: the secret and error distributions
+%OLD| secret and error distributions & RLWE assumptions of Theorem~\ref{thm:output} and G1 & uniform ternary secrets; discrete Gaussian errors, mean zero and $\sigma_e^2$-subgaussian (model (M5)), sampled honestly by both parties & $\sigma_e = 3.19$ (bounds use $3.2$); OpenFHE's table sampler, subgaussianity checked numerically \\
+%NEW-BEGIN
+secret and error distributions & RLWE assumptions of Theorem~\ref{thm:output} and G1 & uniform ternary secrets; errors with independent coefficients of mean at most $\bar\mu_e$ in absolute value, $\sigma_e^2$-subgaussian about it (model (M5)), sampled honestly by both parties & $\sigma = 3.19$ (bounds use $\sigma_e = 3.2$, $\bar\mu_e = 2^{-43}$); OpenFHE's table sampler, (M5) proven by computer for its code, under assumptions on the platform \\
+%NEW-END
+%R-END S04
+
+%R-BEGIN S05 main.tex, Section 14, remaining obligations: O1
+%OLD|   \item The worst-case error bound: proven for the circuit as written, as an explicit function of the parameters, for centred key switching ($B_{\mathrm{tot}} \approx 2^{25.3}$ at the proofs' example) and for OpenFHE's uncentred key switching in the model it defines ($2^{26.6}$ at the evaluation settings), with decoupled scales; that OpenFHE~1.5.1 realizes the model rests on reading its source, and (M5) for its sampler on a numerical check. Proofs for the restructured circuit, which is not used, are open.
+%NEW-BEGIN
+  \item The worst-case error bound: proven for the circuit as written, as an explicit function of the parameters, for centred key switching ($B_{\mathrm{tot}} \approx 2^{25.3}$ at the proofs' example) and for OpenFHE's uncentred key switching in the model it defines ($2^{26.6}$ at the evaluation settings), with decoupled scales; that OpenFHE~1.5.1 realizes the model rests on reading its source, and (M5) for its sampler on a computer-assisted proof whose hypotheses on the platform (an ideal generator, a faithfully rounded \texttt{exp}, libstdc++'s uniform distribution) are not proved. Proofs for the restructured circuit, which is not used, are open.
+%NEW-END
+%R-END S05
+
+%R-BEGIN S06 main.tex, Section 14, other open items: the sampler item is closed
+%OLD| \paragraph{Other open items.} Whether the rule for runs fixed in advance stays valid when requests are chosen adaptively (Proposition~\ref{prop:compose}); a proof of the subgaussianity of OpenFHE's error sampler, which is checked only numerically, and of the match between OpenFHE's key switching and the model in which the error bound is proved, which rests on reading its source; the free-set boundary for $\by^\top\by$ and a closed form for $d_O = 1$; explicit constants for the bootstrap RSS correction; a guarantee for the working-model interval, with the data-driven variance, when clipping binds (the reported bias-aware interval uses a public variance bound and is valid); a bound on the downward bias of $\lambda_{\min}(\hat\bG_1)$ sharp enough to turn the switch-off factors $1.2$ and $1.4$ into bounds; and sixteen citation details flagged for verification in the proofs. The no-wraparound condition at the earlier levels, which earlier drafts listed here, is proved, and \textsc{Calibrate}, which sizes the modulus chain, is proved sound.
+%NEW-BEGIN
+\paragraph{Other open items.} Whether the rule for runs fixed in advance stays valid when requests are chosen adaptively (Proposition~\ref{prop:compose}); a proof of the match between OpenFHE's key switching and the model in which the error bound is proved, which rests on reading its source; the free-set boundary for $\by^\top\by$ and a closed form for $d_O = 1$; explicit constants for the bootstrap RSS correction; a guarantee for the working-model interval, with the data-driven variance, when clipping binds (the reported bias-aware interval uses a public variance bound and is valid); a bound on the downward bias of $\lambda_{\min}(\hat\bG_1)$ sharp enough to turn the switch-off factors $1.2$ and $1.4$ into bounds; and sixteen citation details flagged for verification in the proofs. The no-wraparound condition at the earlier levels, which earlier drafts listed here, is proved, and \textsc{Calibrate}, which sizes the modulus chain, is proved sound.
+%NEW-END
+%R-END S06
+
+%R-BEGIN S07 main.tex, status table: worst-case B_tot
+%OLD| Worst-case $B_{\mathrm{tot}}$ (Theorem~\ref{thm:btot}) & proven, explicit & $\approx 2^{25.3}$ for the circuit as written with centred key switching; $\approx 2^{26.6}$ for OpenFHE's key switching, proven for the model it defines, whose match with OpenFHE~1.5.1 rests on reading its source; assumes (M5) and honestly sampled errors; measured errors $7.8$--$8.7$ bits below it \\
+%NEW-BEGIN
+Worst-case $B_{\mathrm{tot}}$ (Theorem~\ref{thm:btot}) & proven, explicit & $\approx 2^{25.3}$ for the circuit as written with centred key switching; $\approx 2^{26.6}$ for OpenFHE's key switching, proven for the model it defines, whose match with OpenFHE~1.5.1 rests on reading its source; assumes (M5), proven by computer for OpenFHE's sampler (mean at most $2^{-43}$, $3.2^2$-subgaussian about it), and honestly sampled errors; measured errors $7.8$--$8.7$ bits below it \\
+%NEW-END
+%R-END S07

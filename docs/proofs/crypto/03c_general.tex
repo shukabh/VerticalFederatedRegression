@@ -12,7 +12,7 @@ The evaluation runs circuit~(A) with \emph{decoupled} encoding scales ($\Omega_U
 In the notation of Proposition~\ref{prop:terms}, (M3$'$) gives $\nrm{\tilde D_j}_\infty<k_j\tilde Q_j\le\varsigma_\uparrow\tilde Q_{\max}/2$ with $\varsigma_\uparrow=2\max_jk_j$, and $\nrm{\mathrm{rd}}_\infty<k_P=\varsigma_\downarrow/2$ with $\varsigma_\downarrow=2k_P$, against $\varsigma_\uparrow\le\max_jk_j$ and $\varsigma_\downarrow=1$ for the centred gadget of (M3).
 
 \begin{lemma}[Uncentred digits and ModDown rounding]\label{lem:gadget}
-Assume (M1), (M2), (M3$'$), (M4), (M5). Then Proposition~\ref{prop:decomp} holds verbatim with every $\tilde D_{e,i,j}$, $e^{\mathrm{rk},(i)}_j$, $\mathrm{rd}_{0,e,i}$, $\mathrm{rd}_{1,e,i}$ replaced by its image under the automorphism $\psi_{g_i}$ of rotation $i$. Proposition~\ref{prop:terms} and Theorem~\ref{thm:O1} hold with $\varsigma_\uparrow=2\max_jk_j$ in $B_3$ and $\epsilon_{\mathrm{ks}}$, and with the ModDown terms (all of $B_4$, and the terms $\sqrt N/2$ and $\sqrt{v_s}\tfrac N2\tau_{t'}$ of $\epsilon_{\mathrm{ks}}$) multiplied by $\varsigma_\downarrow=2k_P$. $B_1$, $B_2$, $B_5$, $B_6$, $B_7$ are unchanged. No mean-zero or symmetry property of the digits or of the roundings is used.
+Assume (M1), (M2), (M3$'$), (M4), (M5). Then Proposition~\ref{prop:decomp} holds verbatim with every $\tilde D_{e,i,j}$, $e^{\mathrm{rk},(i)}_j$, $\mathrm{rd}_{0,e,i}$, $\mathrm{rd}_{1,e,i}$ replaced by its image under the automorphism $\psi_{g_i}$ of rotation $i$. Proposition~\ref{prop:terms} and Theorem~\ref{thm:O1} hold with $\varsigma_\uparrow=2\max_jk_j$ in $B_3$ and $\epsilon_{\mathrm{ks}}$ (in $\epsilon_{\mathrm{ks}}$ it multiplies both key-error terms, the centred one and the mean part), and with the ModDown terms (all of $B_4$, and the terms $\sqrt N/2$ and $\sqrt{v_s}\tfrac N2\tau_{t'}$ of $\epsilon_{\mathrm{ks}}$) multiplied by $\varsigma_\downarrow=2k_P$. $B_1$, $B_2$, $B_5$, $B_6$, $B_7$ are unchanged. No mean-zero or symmetry property of the digits or of the roundings is used.
 \end{lemma}
 \begin{proof}
 \emph{The switch.} Let $c_0+c_1s\equiv\mu\pmod{Q_1}$. Modulo $PQ_1$, $\sum_j\tilde D_j(c_1)(b_j+a_j\psi_g^{-1}(s))=P\sum_j\tilde D_j(c_1)\mathsf g_js+\sum_j\tilde D_j(c_1)e^{\mathrm{rk}}_j$, and $\sum_j\tilde D_j(c_1)\mathsf g_j\equiv c_1\pmod{Q_1}$ by the CRT, because $\tilde D_j(c_1)\equiv c_1\pmod{\tilde Q_j}$ holds for uncentred digits as well. $\mathrm{MD}(x)\bmod Q_1$ depends only on $x\bmod PQ_1$ (adding $PQ_1K$ to $x$ adds $Q_1K$ to $\mathrm{MD}(x)$). Dividing by $P$ and adding the roundings, the switched pair $(c_0',c_1')$ satisfies
@@ -25,7 +25,7 @@ Assume (M1), (M2), (M3$'$), (M4), (M5). Then Proposition~\ref{prop:decomp} holds
 \]
 This is the form of Lemma~\ref{lem:ks}. The proof of Proposition~\ref{prop:decomp} only adds such errors and applies the traces $T_{i+1}$ to them, so the decomposition holds with the starred quantities.
 
-\emph{The hypotheses of the bounds.} (a) $\psi_g$ is a signed permutation of coefficients (Lemma~\ref{lem:norms}), so the starred digits and roundings have the same $\ell_\infty$, $\ell_2$ and $\ell_1$ norms as the unstarred ones. (b) The coordinates of $e^\star_j$ are those of $e^{\mathrm{rk}}_j$ up to order and sign; a sign flip preserves $v$-subgaussianity, so $e^\star_j$ has independent $2\sigma_e^2$-subgaussian coordinates, independent across $(i,j)$. (c) $\tilde D^\star_j$ and $\mathrm{rd}^\star_1$ are functions of the $c_1$-component, which by the induction of Lemma~\ref{lem:c1indep} (the new step outputs $\psi_g(\mathrm{MD}(\sum_j\tilde D_j(c_1)a_j))$ and uses neither $c_0$, nor a secret, nor an error) is a function of the public randomness and the data only. (d) The rescales are those of (M1). The proofs of $B_3$, $B_4$ and $B_8$ use only $\nrm{\tilde D}_\infty$, $\nrm{\mathrm{rd}}_\infty$, the proxy of the key errors, (c), and Lemma~\ref{lem:slotfun}, which holds for every polynomial $f$; so they hold with the stated factors.
+\emph{The hypotheses of the bounds.} (a) $\psi_g$ is a signed permutation of coefficients (Lemma~\ref{lem:norms}), so the starred digits and roundings have the same $\ell_\infty$, $\ell_2$ and $\ell_1$ norms as the unstarred ones. (b) The coordinates of $e^\star_j$ are those of $e^{\mathrm{rk}}_j$ up to order and sign; a sign flip preserves $v$-subgaussianity of the centred coordinates and the bound $2\bar\mu_e$ on the absolute value of each mean (the mean parts of Corollary~\ref{cor:polyhkz} need only that bound, not a constant mean), so $e^\star_j$ has independent coordinates of the kind (M5) describes for $e^{\mathrm{rk}}_j$, independent across $(i,j)$. (c) $\tilde D^\star_j$ and $\mathrm{rd}^\star_1$ are functions of the $c_1$-component, which by the induction of Lemma~\ref{lem:c1indep} (the new step outputs $\psi_g(\mathrm{MD}(\sum_j\tilde D_j(c_1)a_j))$ and uses neither $c_0$, nor a secret, nor an error) is a function of the public randomness and the data only. (d) The rescales are those of (M1). The proofs of $B_3$, $B_4$ and $B_8$ use only $\nrm{\tilde D}_\infty$, $\nrm{\mathrm{rd}}_\infty$, the proxy of the key errors, (c), and Lemma~\ref{lem:slotfun}, which holds for every polynomial $f$; so they hold with the stated factors.
 \end{proof}
 
 \begin{remark}[Conformance of OpenFHE~1.5.1 to (M3$'$); a code reading, not a proof]\label{rem:ofhecode}
@@ -36,7 +36,7 @@ We re-read the relevant code at tag \texttt{v1.5.1} (the headers installed with 
   \item \texttt{pke/lib/schemebase/base-leveledshe.cpp}, \texttt{EvalAutomorphism}: \texttt{KeySwitchInPlace}, then \texttt{AutomorphismTransform} of both components; CKKS does not override it. \texttt{base-multiparty.cpp}, \texttt{MultiEvalAutomorphismKeyGen}: the new key is $\psi_{g^{-1}}(s_P)$.
   \item The implementation (\texttt{implementation/native/vfr\_native.cpp}) builds the rotation-key shares in this layout itself (\texttt{rotkey\_share}: $b_j=-a_j\psi_g^{-1}(s)+e+P\mathsf g_js$), sums them, calls the scheme's \texttt{EvalAutomorphism} inside its own \textsc{EvalSum}, and uses its own centred deterministic rescale (\texttt{rescale\_poly}, remainder in $(-q/2,q/2]$), its own encodings and its own release. So (M1) holds as stated and only key switching is OpenFHE's.
 \end{itemize}
-These are statements about a program and are not proved. (M5) for OpenFHE's table sampler, which draws the errors, remains a numerical check (Section~\ref{sec:empirical}; the paper's Check~(T4)).
+These are statements about a program and are not proved. (M5) for OpenFHE's table sampler, which draws the errors, is Lemma~\ref{lem:ofhedgg} below: a computer-assisted proof for the sampler as written at tag \texttt{v1.5.1}, under stated hypotheses on its environment.
 \end{remark}
 
 \subsection{The sensitivity of the centre with decoupled scales}
@@ -121,3 +121,75 @@ The first term has norm at most $A_s$ over the entries. For the second, $\nrm{(\
   \item $d_{\max}=2^{30.3}$ at $\bar n_O=10^6$ with $n_{\max}=2{,}000$, and $2^{38.6}$ with $n_{\max}=10^6$.
 \end{itemize}
 A brute-force check at $N=16$ with decoupled scales gives a largest ratio $0.07$ of the offset to $\bar d_s$.
+
+\subsection{OpenFHE's error sampler satisfies (M5)}
+\label{sec:ofhedgg}
+
+The implementation draws every error coefficient of the circuit (both parties' public-key and rotation-key shares, $\Rp$'s uploads, and the re-randomization errors $e_0,e_1$ of every release) with OpenFHE~1.5.1's \texttt{DiscreteGaussianGeneratorImpl} at the library's default standard deviation, the binary32 constant \texttt{3.19f}, that is $\tilde\sigma=3.190000057\ldots$ (\texttt{CKKSCore::error\_poly} in \texttt{implementation/native/vfr\_native.cpp}). Since $\tilde\sigma<300$, \texttt{GenerateIntVector} uses the inversion-table sampler \texttt{GenerateInt} (\texttt{core/include/math/discretegaussiangenerator-impl.h} at tag \texttt{v1.5.1}). Writing $\mathrm{fl}$ for rounding to the nearest double, it is the following program.
+\begin{itemize}[nosep]
+  \item \emph{Table} (\texttt{Initialize}). $n_t=\lceil\mathrm{fl}(\tilde\sigma\cdot12.00610553538285)\rceil=39$ and $V=\mathrm{fl}(2\tilde\sigma\cdot\tilde\sigma)$. Then $c_0=0$ and $c_x=\mathrm{fl}(c_{x-1}+E_x)$ for $x=1,\dots,39$, where $E_x$ is the value \texttt{std::exp} returns at $-\mathrm{fl}(x^2/V)$; $a=\mathrm{fl}(1/\mathrm{fl}(2c_{39}+1))$ and $T_x=\mathrm{fl}(c_xa)$.
+  \item \emph{Sample} (\texttt{GenerateInt}). $U=\mathrm{fl}(g)/2^{64}$ for $g$ uniform on $\{0,\dots,2^{64}-1\}$, replaced by $1-2^{-53}$ if it equals $1$; $\vartheta=\mathrm{fl}(U-\frac12)$ and $\tau=\mathrm{fl}(|\vartheta|-a/2)$. The output is $X=0$ if $\tau\le0$, and $X=\sgn(\vartheta)\min\{x:T_x\ge\tau\}$ otherwise. If $\tau>T_{39}$ the program throws an exception.
+\end{itemize}
+
+\begin{lemma}[OpenFHE~1.5.1's error sampler; computer-assisted]\label{lem:ofhedgg}
+Assume:
+\begin{enumerate}[nosep,label=(H\arabic*)]
+  \item the 32-bit words of OpenFHE's pseudorandom generator are independent and uniform;
+  \item every value \texttt{std::exp} returns while the table is built is one of the two doubles adjacent to the exact value (faithful rounding);
+  \item binary64 arithmetic is rounded to nearest, ties to even, and \texttt{std::uniform\_real\_distribution<double>} is libstdc++'s \texttt{generate\_canonical<double,53>}, which returns $\mathrm{fl}(g_1+2^{32}g_2)/2^{64}$ for two words $g_1,g_2$ and replaces a result $\ge1$ by $1-2^{-53}$; so $U$ is as above.
+\end{enumerate}
+Then, for every table that (H2) allows, an exception has probability at most $513\cdot2^{-64}<2^{-55}$ per coefficient, and conditionally on no exception the output $X$ satisfies:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item $X\in\{-27,\dots,27\}$;
+  \item $|\Ex X|\le6.19\cdot10^{-14}<2^{-43}$;
+  \item $X-\Ex X$ is $3.2^2$-subgaussian.
+\end{enumerate}
+For the table built with correctly rounded exponentials the law of $X$ is computed exactly: no exception occurs, $\Ex X=-3431\cdot2^{-64}\approx-2^{-52.26}$, and $\mathrm{Var}\,X=10.1761004$. The same conclusions hold, with $|\Ex X|\le6.33\cdot10^{-14}$ in (b), if the uniform generator redraws instead of clamping, and they hold if \texttt{std::exp} is only within two ulps.
+\end{lemma}
+
+The coefficients are drawn independently and an exception aborts the run, so conditioning on no exception leaves them independent, with the conditional law. Hence (M5) holds for the implementation with $\sigma_e=3.2$ and $\bar\mu_e=2^{-43}$.
+
+\begin{proof}
+The proof is computer-assisted: \texttt{experiments/proofs\_check/ofhe\_sampler\_subgauss.py}, with its output in \texttt{experiments/proofs\_check/out/ofhe\_sampler\_subgauss.json}. It uses exact integer and rational arithmetic, except in the emulated program itself, whose floating-point operations are the same IEEE-754 operations in Python as in C++. Contraction into fused multiply-adds changes none of them, because every product in the program is exact or is not followed by an addition.
+
+\emph{(i) The law as integer counts.} On $\{\vartheta>0\}$ the maps $g\mapsto U\mapsto\vartheta\mapsto\tau$ are nondecreasing, and on $\{\vartheta<0\}$ $\tau$ is nonincreasing in $g$, because rounding to nearest is monotone. So, for a given table, each event $\{X=x\}$ and the exception are intervals of $g$. The script finds their endpoints by binary search on the emulated program, so the law is a vector of integers over $2^{64}$.
+
+\emph{(ii) The exponentials.} Each $e^{-\mathrm{fl}(x^2/V)}$ is enclosed by rational bounds (a Taylor series with remainder on a range-reduced argument, then repeated squaring, all with directed rounding), tight enough to determine its two adjacent doubles and the correctly rounded one.
+
+\emph{(iii) Every admissible table; (a) and (b).} Rounding is monotone, so every $c_x$ lies between the sums $c_x^-$ and $c_x^+$ built from the lower and the upper adjacent doubles, $a$ is one of two doubles, and $T_x\in[\mathrm{fl}(c_x^-a),\mathrm{fl}(c_x^+a)]$. All admissible sums lie in $[2,4)$, where the ulp is $2^{-51}$, and the upper adjacent double of $E_x$ is below $2^{-52}$ for $x\ge28$. So $c_x=c_{27}$ and $T_x=T_{27}$ for every $x\ge27$, and $\tau\le T_{39}$ forces $|X|\le27$, which is (a). Counting as in (i) at the ends of these intervals encloses every probability. With $p^*$ the law for correctly rounded exponentials and $p$ any admissible law, $|p_x-p^*_x|\le d_x$, where $\sum_xd_x\le4.6\cdot10^{-15}$ and $\max_xd_x\le1.7\cdot10^{-16}$. Hence $|\Ex_pX-\Ex_{p^*}X|\le\Delta\mu:=\sum_x|x|d_x\le6.17\cdot10^{-14}$, which gives (b).
+
+\emph{(iv) Subgaussianity; (c).} Let $\mu^*=\Ex_{p^*}X$, $\mu_p=\Ex_pX$, $Y=X-\mu_p$ and $v=256/25$.
+\begin{itemize}[nosep]
+  \item \emph{Small $|\lambda|$.} From $e^z\le1+z+\tfrac{z^2}2e^{|z|}$ and $\Ex Y=0$, $\Ex e^{\lambda Y}\le1+\tfrac{\lambda^2}2\Ex[Y^2e^{\lambda_0|Y|}]$ for $|\lambda|\le\lambda_0$. With $\lambda_0=2^{-10}$,
+  \[
+    \Ex_p[Y^2e^{\lambda_0|Y|}]\le\sum_x(p^*_x+d_x)(|x-\mu^*|+\Delta\mu)^2e^{\lambda_0(|x-\mu^*|+\Delta\mu)}\le10.2269\le v ,
+  \]
+  so $\Ex e^{\lambda Y}\le1+v\lambda^2/2\le e^{v\lambda^2/2}$.
+  \item \emph{Large $|\lambda|$.} $|Y|\le K=27+|\mu^*|+\Delta\mu$, so $\Ex e^{\lambda Y}e^{-v\lambda^2/2}\le e^{|\lambda|K-v\lambda^2/2}\le1$ for $|\lambda|\ge\Lambda=5.275\ge2K/v$.
+  \item \emph{The rest.} $\delta=p-p^*$ sums to zero, so
+  \[
+    \Ex_pe^{\lambda Y}=e^{-\lambda(\mu_p-\mu^*)}\Bigl(\Ex_{p^*}e^{\lambda(X-\mu^*)}+\sum_x\delta_x\bigl(e^{\lambda(x-\mu^*)}-1\bigr)\Bigr)\le e^{|\lambda|\Delta\mu}\Bigl(\Ex_{p^*}e^{\lambda(X-\mu^*)}+\sum_xd_x\bigl(e^{|\lambda||x-\mu^*|}-1\bigr)\Bigr).
+  \]
+  The script covers $[\lambda_0,\Lambda]$ by $205$ intervals $[a,b]$, and $[-\Lambda,-\lambda_0]$ by $212$ (through the reflected law). On each it bounds $h(\lambda)=\Ex_{p^*}e^{\lambda(X-\mu^*)-v\lambda^2/2}$ by $h(a)+(b-a)\max(h'(a),0)+\tfrac{(b-a)^2}2\max(\sup_{[a,b]}h'',0)$. Each term of $h''=\sum_xp^*_x\bigl((x-\mu^*-v\lambda)^2-v\bigr)e^{\lambda(x-\mu^*)-v\lambda^2/2}$ is enclosed through the extreme values on $[a,b]$ of a convex quadratic and of a concave quadratic exponent. The resulting bound on $e^{-v\lambda^2/2}\Ex_pe^{\lambda Y}$ is at most $1-3.0\cdot10^{-8}$ on every interval.
+\end{itemize}
+The variants in the last sentence of the lemma are the script's options \texttt{--uniform reject} and \texttt{--ulps 2}.
+\end{proof}
+
+\begin{remark}[What Lemma~\ref{lem:ofhedgg} does and does not prove]\label{rem:ofhedgg}
+\begin{itemize}[nosep]
+  \item It is a theorem about the sampler as written at tag \texttt{v1.5.1}, under (H1)--(H3). That the installed library is built from that source, and (H1)--(H3) themselves, are statements about the platform and are not proved. (H2) is met by glibc's \texttt{exp}, whose source (\texttt{sysdeps/ieee754/dbl-64/e\_exp.c}) bounds its error by $0.5+1.11/128$ ulp plus the polynomial error. On the machine of the evaluation (glibc~2.39) it is not correctly rounded at $x=19$, which (H2) allows. (H3) holds for GCC's libstdc++ (GCC~13 there); another standard library, such as libc++, computes $U$ differently and is not covered. With \texttt{exp} errors of up to four ulps the enclosure of step~(iii) is too coarse and the certification fails, by $1.5\cdot10^{-11}$ near $\lambda=1.84$; we do not know whether (c) fails then.
+  \item The bound $\bar\mu_e=2^{-43}$ is not tight: the exact table has $|\Ex X|\approx2^{-52.3}$, and $2^{-43}$ covers every admissible table. The smallest variance proxy of the exact law is, numerically, its variance $10.1761$, approached as $\lambda\to0$, so the certified $3.2^2$ leaves a margin of $0.064$ there and the check is tight only near $\lambda=0$.
+  \item A sanity check, not part of the proof: a histogram of $2.0\cdot10^8$ samples from the installed library (\texttt{experiments/proofs\_check/ofhe\_dgg\_freq.cpp}) against $p^*$ gives $\chi^2=41.3$ on $34$ degrees of freedom.
+  \item The RLWE assumptions (Assumptions~\ref{as:rlweu}, \ref{as:rlweO} and~\ref{as:G1}) are about $\chierr$, that is, about the law this sampler produces, as for every deployment of OpenFHE. The ternary secrets come from libstdc++'s \texttt{uniform\_int\_distribution<int32\_t>(-1,1)}, which is exactly uniform under (H1).
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Drawing the errors with an exact sampler instead]\label{rem:exacterr}
+Every error of the circuit comes from one function, \texttt{CKKSCore::error\_poly}, called by \texttt{pk\_share}, \texttt{rotkey\_share}, \texttt{encrypt\_seeded} and \texttt{rerand\_partial\_decrypt}. Passing its coefficients in from Python, as $\eta$ already is, and drawing them with an exact sampler would give (M5) with $\bar\mu_e=0$ by Lemma~\ref{lem:proxy}(b), with no computer-assisted step. We have not made this change, for three reasons.
+\begin{enumerate}[nosep,label=(\arabic*)]
+  \item The budgeted exact sampler (\texttt{vfr/sampler.py}, \textsc{SampleDGBudget}) needs an integer $\sigma^2$, and $3.2^2=10.24$ is not one. $\sigma^2=10$ falls below the $\sigma\approx3.19$ that the RLWE security estimates for these moduli assume, and $\sigma^2=11$ raises the error terms of $\Btot$ by a factor $1.036$. An exact sampler for $\sigma^2=256/25$ needs either the plain sampler (\texttt{discrete\_gaussian}, exact for a rational $\sigma^2$ but with a value-dependent running time, one coefficient at a time in Python) or a rational-variance version of the budgeted one.
+  \item Condition (CT) of Section~\ref{sec:corr} also covers $\Op$'s re-randomization errors $e_0,e_1$, and $e_1$ must stay hidden for the RLWE step of Theorem~\ref{thm:output}. A replacement must therefore run in value-independent time, which the budgeted sampler provides under (W) and the plain one does not. (OpenFHE's table sampler has not been analysed for (CT) either; that open item is separate from (M5).)
+  \item Four native functions and their callers in \texttt{vfr/party\_r.py} and \texttt{vfr/party\_o.py} change, and about $10^7$ coefficients are drawn in Python per run at $\bar n_O=10^6$.
+\end{enumerate}
+Lemma~\ref{lem:ofhedgg} makes the change unnecessary for the guarantee; it remains an option.
+\end{remark}

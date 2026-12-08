@@ -41,9 +41,11 @@ Let $\xi_1,\dots,\xi_m\in\Z^N$ be independent random vectors with independent co
   \Bigl\|\sum_j f_j\xi_j\Bigr\|_2\le\Bigl(N\sum_jv_j\nrm{f_j}_2^2\Bigr)^{1/2}+\Bigl(2t\sum_jv_j(\cann{f_j})^2\Bigr)^{1/2}.
 \]
 More generally, for any fixed real-linear map $\ell:(\R^N)^m\to\R^d$ with matrix $A$ in the scaled variables $\xi_j/\sqrt{v_j}$, $\nrm{\ell(\xi)}\le\nrm A_F(1+\sqrt{2t})$ with probability at least $1-e^{-t}$.
+
+\emph{With a mean.} Suppose instead that the coordinates are not mean-zero, but that $\xi-\Ex\xi$ satisfies the hypotheses above (its coordinates need not be integers: the proof does not use integrality) and $|\Ex\xi_{j,k}|\le\bar\mu$ for every coordinate. Then the bounds hold with a deterministic \emph{mean part} added: $\nrm{\ell(\Ex\xi)}_2\le\bar\mu\sqrt{s}\,\nrm{A'}_F$, where $A'$ is the matrix of $\ell$ in the unscaled variables and $s$ the largest number of nonzero entries in a row of $A'$; and, for the products, $\nrm{\sum_jf_j\Ex\xi_j}_2\le\bar\mu\sqrt N\sum_j\cann{f_j}$.
 \end{corollary}
 \begin{proof}
-Multiplication by $f$ has the matrix $M_f=N^{-1}W^*\mathrm{diag}(\sigma(f))W$. This matrix is normal, so $\nrm{M_f}_F^2=\nrm{\sigma(f)}^2=N\nrm f^2$ and $\nrm{M_f}_{\mathrm{op}}=\cann f$. Apply Lemma~\ref{lem:hkz} to the block matrix $[\sqrt{v_1}M_{f_1}\mid\cdots\mid\sqrt{v_m}M_{f_m}]$. Its operator norm satisfies $\nrm A_{\mathrm{op}}^2\le\sum_jv_j\nrm{M_{f_j}}_{\mathrm{op}}^2$. For the general form, use $\nrm A_{\mathrm{op}}\le\nrm A_F$. When the $f_j$ are random and independent of the $\xi_j$, condition on them.
+Multiplication by $f$ has the matrix $M_f=N^{-1}W^*\mathrm{diag}(\sigma(f))W$. This matrix is normal, so $\nrm{M_f}_F^2=\nrm{\sigma(f)}^2=N\nrm f^2$ and $\nrm{M_f}_{\mathrm{op}}=\cann f$. Apply Lemma~\ref{lem:hkz} to the block matrix $[\sqrt{v_1}M_{f_1}\mid\cdots\mid\sqrt{v_m}M_{f_m}]$. Its operator norm satisfies $\nrm A_{\mathrm{op}}^2\le\sum_jv_j\nrm{M_{f_j}}_{\mathrm{op}}^2$. For the general form, use $\nrm A_{\mathrm{op}}\le\nrm A_F$. When the $f_j$ are random and independent of the $\xi_j$, condition on them. With a mean, $\ell(\xi)=\ell(\xi-\Ex\xi)+\ell(\Ex\xi)$; the first term is bounded as before, and for each row $a$ of $A'$ Cauchy--Schwarz over its at most $s$ nonzero entries gives $|\langle a,\Ex\xi\rangle|\le\bar\mu\sqrt s\nrm a_2$; sum the squares over the rows. For the products, $\nrm{f_j\Ex\xi_j}_2\le\nrm{M_{f_j}}_{\mathrm{op}}\nrm{\Ex\xi_j}_2\le\cann{f_j}\,\bar\mu\sqrt N$.
 \end{proof}
 
 \begin{lemma}[Norms of random polynomials]\label{lem:randnorm}
@@ -52,6 +54,7 @@ Let $\xi\in\Z^N$ have independent, mean-zero, $v$-subgaussian coordinates. Then:
   \item $\nrm\xi_2\le\sqrt v(\sqrt N+\sqrt{2t})$ with probability at least $1-e^{-t}$;
   \item $\cann\xi\le\sqrt{2vN\ln(2N/\delta)}$ with probability at least $1-\delta$.
 \end{itemize}
+If instead $\xi-\Ex\xi$ satisfies these hypotheses and $|\Ex\xi_k|\le\bar\mu$ for every $k$, the bounds hold with $\bar\mu\sqrt N$ and $\bar\mu N$ added, because $\nrm{\Ex\xi}_2\le\bar\mu\sqrt N$ and $\cann{\Ex\xi}\le\nrm{\Ex\xi}_1\le\bar\mu N$.
 \end{lemma}
 \begin{proof}
 The first bound is Lemma~\ref{lem:hkz} with $A=\bI$.
@@ -75,7 +78,7 @@ The specification fixes the circuit only up to standard choices for CKKS~\cite{C
     \item \emph{The switch.} $\mathrm{KS}(c_0,c_1)=\bigl(c_0+\lfloor P^{-1}\sum_j\tilde D_j(c_1)b_j\rceil,\ \lfloor P^{-1}\sum_j\tilde D_j(c_1)a_j\rceil\bigr)$. The ModDown rounding errors $\mathrm{rd}_0,\mathrm{rd}_1$ lie in $[-\frac12,\frac12]^N$.
   \end{itemize}
   \item \emph{Release} is Algorithm~5 at level~0, with $p_0=-as+e^{\mathrm{pk}}\bmod q_0$ and $e^{\mathrm{pk}}=e^{\mathrm{pk}}_R+e^{\mathrm{pk}}_O$. After two rescales the ciphertext is at $q_0$. The ``modulus switch to $q_0$'' of Algorithm~4 is therefore a no-op, or an exact limb drop.
-  \item \emph{Distributions.} $s_R,s_O,u\gets\chikey$, uniform ternary. Every error is drawn from $\chierr=\DG(0,\sigma_e^2)^N$, with $\sigma_e=3.2$.
+  \item \emph{Distributions.} $s_R,s_O,u\gets\chikey$, uniform ternary. Every error polynomial is drawn from $\chierr=\mathcal D_e^N$, independently of all other secrets, errors and coins: its $N$ coefficients are independent with a common law $\mathcal D_e$ on $\Z$ whose mean $\mu_e$ satisfies $|\mu_e|\le\bar\mu_e$ and whose centred version $X-\mu_e$ is $\sigma_e^2$-subgaussian, with $\sigma_e=3.2$. For $\mathcal D_e=\DG(0,\sigma_e^2)$ this holds with $\bar\mu_e=0$ (Lemma~\ref{lem:proxy}(b); the law is symmetric). The implementation draws its errors with OpenFHE~1.5.1's inversion-table sampler at $\sigma=3.19$, for which it holds with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}, computer-assisted). Earlier versions of (M5) required $\mu_e=0$, which that sampler meets only to about $2^{-52}$; the bounds of Section~\ref{sec:bounds} now carry the mean terms, which vanish when $\bar\mu_e=0$. A sum of two parties' errors ($e^{\mathrm{pk}}$, $e^{\mathrm{rk}}$) has coefficients with mean at most $2\bar\mu_e$ and centred proxy $2\sigma_e^2$.
 \end{enumerate}
 
 \begin{lemma}[Key switching]\label{lem:ks}

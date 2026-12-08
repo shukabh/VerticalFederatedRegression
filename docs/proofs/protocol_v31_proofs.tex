@@ -32,8 +32,8 @@ Claim & Status & Notes \\
 \endhead
 Lemma 1: encoding sensitivity & proven & $\sqrt{2/N}$ and the $\sqrt N$ rounding term are correct \\
 Lemma 2: smudging & proven & $\mathrm{SD}\le\|e\|_2/(\sqrt{2\pi}\sigma_1)+4\epsilon/(1-\epsilon)$ with $\sigma_1=\sqrt{\sigma_c^2-2.1^2}$; the per-release form $2^{-\kappa}(1+2^{-80})+2^{-97}$ needs $\sigma_c\ge2^{42}$ (A, Corollary 2.4, corrected from $2^{20}$); the hockey-stick form needs no floor (C, Lemma 5.1) \\
-Obligation O1: worst-case $B_{\mathrm{tot}}$ & proven (explicit) & $\approx2^{25.3}$ for the circuit as specified; errors measured in OpenFHE runs stay 6--8 bits below it (no OpenFHE noise estimate is used); assumes (M5) \\
-O1 for OpenFHE's gadget, decoupled scales & proven for model (M3$'$) (A, Lemma~4.1) & $\varsigma_\uparrow=2\max_jk_j$, $\varsigma_\downarrow=2k_P$; $B_{\mathrm{tot},2}=2^{26.59}$ at the evaluation setting; match of OpenFHE~1.5.1 with (M3$'$) by code reading; (M5) for OpenFHE's sampler numerical \\
+Obligation O1: worst-case $B_{\mathrm{tot}}$ & proven (explicit) & $\approx2^{25.3}$ for the circuit as specified; errors measured in OpenFHE runs stay 6--8 bits below it (no OpenFHE noise estimate is used); assumes (M5), which now allows a mean $|\mu_e|\le\bar\mu_e$ and carries the mean terms (relative change $<2^{-37}$) \\
+O1 for OpenFHE's gadget, decoupled scales & proven for model (M3$'$) (A, Lemma~4.1) & $\varsigma_\uparrow=2\max_jk_j$, $\varsigma_\downarrow=2k_P$; $B_{\mathrm{tot},2}=2^{26.59}$ at the evaluation setting; match of OpenFHE~1.5.1 with (M3$'$) by code reading; (M5) for OpenFHE's sampler proven, computer-assisted, under hypotheses on the platform (A, Lemma~4.6: $3.2^2$-subgaussian about a mean $|\mu_e|\le2^{-43}$) \\
 Centre sensitivity, decoupled scales & proven (A, Lemma~4.3) & $\Delta_{x,2}=2^{27.57}$, remainder $\epsilon_x=2^{-36.5}$ covered by the ``$+1$''; exact rounding in $\mathsf{Ecd}$ assumed \\
 Decoding offset & proven (A, Proposition~4.5) & $\bar d_2$ between $10^{-8}$ and $5\cdot10^{-6}$; coefficient-domain $d_{\max}\le2^{38.6}$ \\
 zCDP of the ideal mechanism; tight conversion & proven & $\rho_{\mathrm{run}}=0.01496$ matches the specification \\
