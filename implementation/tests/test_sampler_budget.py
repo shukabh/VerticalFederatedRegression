@@ -118,12 +118,16 @@ def test_small_sigma_pmf():
     rng = S.CSPRNG()
     s2, n = 3, 60000
     xs = np.array(S.sample_budgeted(s2, n, rng))
-    ks = np.arange(-10, 11)
-    p = np.exp(-ks ** 2 / (2 * s2))
-    p /= np.exp(-np.arange(-60, 61) ** 2 / (2 * s2)).sum()
-    emp = np.array([(xs == k).sum() for k in ks])
+    # cells k = -5..5 and the pooled tails |k| >= 6 (expected >= 35 each); unpooled cells out to |k| = 10
+    # expect under 1 draw, and one draw there would dominate the statistic
+    support = np.arange(-60, 61)
+    w = np.exp(-support ** 2 / (2 * s2))
+    w /= w.sum()
+    ks = np.arange(-5, 6)
+    p = np.array([w[support <= -6].sum()] + [w[support == k][0] for k in ks] + [w[support >= 6].sum()])
+    emp = np.array([(xs <= -6).sum()] + [(xs == k).sum() for k in ks] + [(xs >= 6).sum()])
     chi2 = (((emp - n * p) ** 2) / (n * p)).sum()
-    assert chi2 < 60          # 21 cells; P[chi2_21 > 60] ~ 1e-5
+    assert chi2 < 51          # 13 cells; P[chi2_12 > 51] ~ 1e-6
     assert abs(xs.var() - s2) < 0.1
 
 
