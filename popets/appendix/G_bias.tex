@@ -1,0 +1,167 @@
+%% Ported mechanically by appendix/port.py, then edited by hand.
+\section{Mechanism bias and the optional correction}\label{app:bias}
+
+
+Throughout this section $\sigma$ denotes the stage-2 slot s.d.\ $\sigma_2$, and $(\lambda, \Psi)$ is fixed independently of the stage-2 noise (Lemma~\ref{B:lem:S3}(a)).
+
+\subsection{Noise model}
+
+Write the stage-2 statistics as $\hat\bG_2 = \bG + \bE$ and $\hat\bc_2 = \bc + \bff$, with
+\begin{equation}
+  \bE = \begin{bmatrix} \mathbf{0} & \bE_{C} \\ \bE_{C}^{\top} & \bE_{B} \end{bmatrix}, \qquad
+  \bff = \begin{bmatrix} \bff_{R} \\ \bff_{O} \end{bmatrix}.
+  \label{G:eq:noise_structure}
+\end{equation}
+The top-left block of $\bE$ is identically zero, since $\bA$ is exact. Each independent entry on and above the diagonal of the $\Op$-dependent blocks is drawn with variance $\sigma^{2}$ and mirrored, so every entry, the diagonal included, has variance $\sigma^{2}$. With $\chi_{ij} = 0$ iff $i, j$ both lie in $\Rp$'s block and $\chi_{ij} = 1$ otherwise,
+\begin{equation}
+  \E[E_{ij}E_{kl}] = \sigma^{2}\chi_{ij}\bigl(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk} - \delta_{ij}\delta_{ik}\delta_{il}\bigr).
+  \label{G:eq:noise_cov}
+\end{equation}
+The last term removes the diagonal double-count of the GOE convention. $\bE$ and $\bff$ occupy disjoint entries of the release, are independent, and are symmetric about zero. (The lattice noise induces slot-domain noise with these first and second moments; the CKKS error is flooded and of lower order.)
+
+Condition on the realized sample, so $\hat{\bbeta} = \bG^{-1}\bc$ is fixed, and set $\bP = \bG^{-1}$,
+\begin{equation}
+  \vartheta_0 = \frac{\lambda_{\min}(\bG)}{2\sigma\sqrt{p}}, \qquad
+  \mathcal{E}_{\eta} = \bigl\{\|\bG^{-1/2}\bE\bG^{-1/2}\|_{\mathrm{op}} \le \eta\bigr\} \quad (0 < \eta < 1).
+  \label{G:eq:event}
+\end{equation}
+$\mathcal{E}_{\eta}$ is invariant under $\bE \mapsto -\bE$. Define
+\begin{equation}
+  M(\bP) = \bigl(\bP^{2} + \tr(\bP)\bP - \bP\diag(\bP)\bigr)\PiO + \bigl(\bP\PiO\bP + \tr(\PiO\bP)\bP\bigr)\PiR,
+  \label{G:eq:M}
+\end{equation}
+where $\diag(\bP)$ is the diagonal matrix formed from the diagonal of $\bP$.
+
+\begin{remark}[The unconditional mean does not exist]
+With Gaussian $\bE$, $(\bG + \bE)^{-1}(\bc + \bff)$ has no finite mean: already for $p = 1$, $\E[1/(a + e)]$ diverges. Statements about its bias must therefore be conditional, or about a truncated estimator. We condition on $\mathcal{E}_{\eta}$, whose complement has exponentially small probability.
+\end{remark}
+
+\subsection{Result}
+
+\begin{theorem}[Leading-order conditional bias]
+\label{G:thm:bias}
+Fix $\eta \in (0,1)$ with $\eta\vartheta_0 > 1$. Then, for $\tilde\bbeta = (\bG + \bE)^{-1}(\bc + \bff)$,
+\[
+  \E\bigl[\tilde{\bbeta} \mid \mathcal{E}_{\eta}\bigr] - \hat{\bbeta}
+  = \sigma^{2} M(\bP)\,\hat{\bbeta} + O(\sigma^{4}) + O\bigl(e^{-p(\eta\vartheta_0 - 1)^{2}/2}\bigr),
+\]
+where the constants are explicit: in the norm $\|\mathbf v\|_{\bG} = (\mathbf v^\top\bG\mathbf v)^{1/2}$ the remainder is at most $\Pr(\mathcal E_\eta)^{-1}\bigl[\kappa_p^4\vartheta_0^{-4}(1 - \eta)^{-1}(\|\hat\bbeta\|_{\bG} + \sigma\sqrt{\tr\bP}) + 2\sqrt2\,\kappa_p^2\vartheta_0^{-2}e^{-p(\eta\vartheta_0 - 1)^2/2}\|\hat\bbeta\|_{\bG}\bigr]$, with $\kappa_p = (2\sqrt p + 2.512 + 2\sqrt2)/(2\sqrt p)$, which is $1.81$ at $p = 11$ (Theorem~\ref{B:thm:S9}). The moment-vector noise $\bff$ contributes nothing at this order; it is variance-only. The term $-\bP\diag(\bP)\PiO$ is the single-draw correction to the GOE contraction.
+\end{theorem}
+
+The proof is given in Section~\ref{G:app:proof}. Setting $\PiO \to \bI$ and $\PiR \to \mathbf{0}$ recovers the homogeneous-Gram bias, the correct check when every block is noised.
+
+\begin{remark}[When the expansion is valid]
+\label{G:rem:validity}
+$\bP\bE$ is similar to $\bG^{-1/2}\bE\bG^{-1/2}$, so the Neumann series for $(\bI + \bP\bE)^{-1}$ converges iff $-\bG \prec \bE \prec \bG$; on $\mathcal{E}_{\eta}$ it converges geometrically with ratio $\eta$. For the largest eigenvalue, $\E\lambda_{\max}(\bE) \le 2\sigma\sqrt{p}$, and $\lambda_{\max}(\bE)$ has sub-Gaussian tails above its mean; $\lambda_{\max}(-\bE)$ has the same law. Bounding the two one-sided tails of $\|\bE\|_{\mathrm{op}} = \max\{\lambda_{\max}(\bE), \lambda_{\max}(-\bE)\}$ separately gives $\Pr(\mathcal{E}_{\eta}^{c}) \le 2\exp(-p(\eta\vartheta_0 - 1)^{2})$ for $\eta\vartheta_0 > 1$. Whether $\E\|\bE\|_{\mathrm{op}} \le 2\sigma\sqrt p$ also holds is not proved. Since $\lambda_{\min}(\bG)$ grows linearly in $n$ while $\sigma$ does not depend on $n$, the condition holds with high probability once $n$ is large enough; below that, a ridge is required.
+\end{remark}
+
+\subsection{Schur-complement reading}
+
+Let $\bS = \bB - \bC^{\top}\bA^{-1}\bC$ be the Schur complement of $\bA$ in $\bG$. Block inversion gives $\PiO\bP\PiO = \bS^{-1}$, hence
+\begin{equation}
+  \tr(\PiO\bP) = \tr(\bS^{-1}), \qquad
+  \tr(\bP) = \tr(\bA^{-1}) + \tr\bigl(\bA^{-1}\bC\bS^{-1}\bC^{\top}\bA^{-1}\bigr) + \tr(\bS^{-1}).
+  \label{G:eq:traces}
+\end{equation}
+The two trace weights governing the leading bias are $\tr(\bG^{-1})$ for the $\Op$-coefficients and $\tr(\bS^{-1})$ for the $\Rp$-coefficients. When $\Op$'s features carry little signal beyond $\Rp$'s, $\bS$ is near-singular and the private estimator is worst-biased in $\Rp$'s own coefficients.
+
+\subsection{Ridge}
+
+Let $\bG_{\lambda} = \bG + \lambda\Psi$, $\bP_{\lambda} = \bG_{\lambda}^{-1}$, and let $\vartheta_{\lambda}$ and $\mathcal{E}_{\eta,\lambda}$ be as in~\eqref{G:eq:event} with $\bG$ replaced by $\bG_{\lambda}$.
+
+\begin{theorem}[Ridge mechanism bias]
+\label{G:thm:ridge}
+Suppose $(\lambda, \Psi)$ is independent of $(\bE, \bff)$ and $\eta\vartheta_{\lambda} > 1$. Then
+\[
+  \E\bigl[\tilde{\btheta} \mid \mathcal{E}_{\eta,\lambda}\bigr] - \btheta_{\lambda}
+  = \sigma^{2} M(\bP_{\lambda})\,\btheta_{\lambda} + O(\sigma^{4}) + O\bigl(e^{-p(\eta\vartheta_{\lambda} - 1)^{2}/2}\bigr),
+\]
+with the moment-vector noise $\bff$ again variance-only.
+\end{theorem}
+
+The proof is that of Theorem~\ref{G:thm:bias} under $\bG \mapsto \bG_{\lambda}$, which leaves $\bE$, its covariance~\eqref{G:eq:noise_cov} and $\bff$ untouched.
+
+\begin{proposition}[Total bias against least squares: shrinkage split]
+\label{G:prop:shrink}
+If the estimand is $\hat{\bbeta} = \bG^{-1}\bc$, the total bias of the private ridge splits as
+\[
+  \E[\tilde{\btheta} \mid \mathcal{E}_{\eta,\lambda}] - \hat{\bbeta}
+  = \underbrace{\btheta_{\lambda} - \hat{\bbeta}}_{\text{deterministic}}
+  + \underbrace{\E[\tilde{\btheta} \mid \mathcal{E}_{\eta,\lambda}] - \btheta_{\lambda}}_{\text{mechanism}},
+  \qquad
+  \btheta_{\lambda} - \hat{\bbeta} = -\lambda\bP_{\lambda}\Psi\hat{\bbeta}.
+\]
+The deterministic term grows in $\lambda$. The leading mechanism term decays in $\lambda$: for $\Psi = \bI$, $\|\sigma^2 M(\bP_\lambda)\btheta_\lambda\| \le (3 + p + d_O)\,\sigma^2\|\bc\|/(\lambda_{\min}(\bG) + \lambda)^3$, which is $O(\sigma^2/\lambda^3)$; for $\Psi = \PiO$ with $\bA$ invertible it is $O(\sigma^2/\lambda)$.
+\end{proposition}
+
+For $\Psi = \bI$, $\lambda_{\min}(\bG_{\lambda}) = \lambda_{\min}(\bG) + \lambda$ grows without bound. For $\Psi = \PiO$, $\lambda_{\min}(\bG + \lambda\PiO) \to \lambda_{\min}(\bA)$ as $\lambda \to \infty$, so the $\Op$-block ridge cannot validate the expansion when $\lambda_{\min}(\bA)$ is too small, which is why the stage-1 rule falls back to $\Psi = \bI$.
+
+\subsection{Why the ridge must not depend on the estimation noise}
+\label{G:sec:bias:lambda}
+
+Earlier drafts chose $(\lambda, \Psi)$ from the same noisy Gram matrix used for estimation. That choice is post-processing and costs no privacy, but it makes $\lambda$ a function of $\bE$ at first order, so Theorem~\ref{G:thm:ridge} no longer applies. In simulation, with $\lambda$ fixed independently the correction below removed $87$--$98\%$ of the mechanism bias, whereas under the adaptive rule it removed essentially none: the residual after correction was $1.0$--$1.6$ times the uncorrected bias. The two-stage rule of Lemma~\ref{B:lem:S3} keeps the adaptivity and restores independence.
+
+\subsection{Optional zero-budget correction}
+\label{G:sec:bias:correction}
+
+Since $\sigma$, $d_{R}$, $d_{O}$ and $\PiO$ are public and $\hat\bG_2$ is already private, the bias is estimable by post-processing:
+\begin{equation}
+  \tilde{\btheta}_{\mathrm{bc}} = \tilde{\btheta} - \sigma^{2}M(\tilde{\bP})\,\tilde{\btheta}.
+  \label{G:eq:bc}
+\end{equation}
+Substituting $\hat\bG_2$ for $\bG$ inside a term already of order $\sigma^{2}$ injects only $O(\sigma^{3})$ fluctuation and $O(\sigma^{4})$ bias. One must not additionally invert the deterministic shrinkage, which would re-amplify precisely the directions the ridge protects. In practice the bias removed is small. The squared mechanism bias of one run is at most $0.05\%$ of the mean squared error around $\btheta_\lambda$ at the previous setting and $0.19\%$ under setting I (cell averages). The correction lowers that error by about $0.5\%$ at the previous setting and by $1.4$--$1.7\%$ under setting I while the ridge is on, mostly by reducing variance. The correction is therefore an option of the protocol, off in our evaluation.
+
+
+% ==============================================================
+\subsection{Proof of Theorem~\ref{G:thm:bias}}
+\label{G:app:proof}
+% ==============================================================
+
+Throughout, condition on the sample so that $\bG$, $\bc$ and $\hat{\bbeta} = \bG^{-1}\bc$ are fixed, and write $\bP = \bG^{-1}$ and $\bH = \bP\bE$.
+
+\paragraph{Step 1: Neumann expansion on $\mathcal{E}_{\eta}$.}
+On $\mathcal{E}_{\eta}$ the spectral radius of $\bH$ is at most $\eta < 1$ (Remark~\ref{G:rem:validity}), so
+\[
+  \tilde{\bbeta} = (\bG + \bE)^{-1}(\bc + \bff) = (\bI + \bH)^{-1}\bP(\bc + \bff)
+  = \bigl(\bI - \bH + \bH^{2} - \bH^{3} + \bH^{4}(\bI + \bH)^{-1}\bigr)\bigl(\hat{\bbeta} + \bP\bff\bigr),
+\]
+and $\|\bH^{4}(\bI + \bH)^{-1}\|$ is bounded by a constant times $\|\bE\|_{\mathrm{op}}^{4}/(1 - \eta)$ in the $\bG$-norm.
+
+\paragraph{Step 2: odd terms and the moment noise vanish.}
+$\mathcal{E}_{\eta}$ is invariant under $\bE \mapsto -\bE$, $\bE$ is symmetric about zero, and $\bff$ is independent of $\bE$ and symmetric about zero. Hence $\E[\bH^{m} \mid \mathcal{E}_{\eta}] = 0$ for odd $m$, and every term containing $\bP\bff$ has zero conditional expectation. Therefore
+\[
+  \E[\tilde{\bbeta} \mid \mathcal{E}_{\eta}] = \hat{\bbeta} + \E[\bH^{2} \mid \mathcal{E}_{\eta}]\,\hat{\bbeta} + O(\sigma^{4}).
+\]
+
+\paragraph{Step 3: removing the conditioning.}
+\[
+  \E[\bH^{2} \mid \mathcal{E}_{\eta}] - \E[\bH^{2}] = \bigl(\E[\bH^{2}\mathbf{1}_{\mathcal{E}_{\eta}}] - \E[\bH^{2}]\Pr(\mathcal{E}_{\eta})\bigr)/\Pr(\mathcal{E}_{\eta}),
+\]
+whose norm is at most $2\bigl(\E\|\bH\|^{4}\bigr)^{1/2}\Pr(\mathcal{E}_{\eta}^{c})^{1/2}/\Pr(\mathcal{E}_{\eta}) = O\bigl(\sigma^{2}e^{-p(\eta\vartheta_0 - 1)^{2}/2}\bigr)$ by Cauchy--Schwarz and Remark~\ref{G:rem:validity}.
+
+\paragraph{Step 4: the second-moment contraction.}
+Write $\mathbf{p} = (P_{11}, \dots, P_{pp})^{\top}$ for the diagonal of $\bP$ and $\mathbf{X} = (\chi_{ij})$.
+
+\begin{lemma}
+For any fixed symmetric $\bP$, with $\circ$ the Hadamard product,
+$\E[\bE\bP\bE] = \sigma^{2}\bigl(\mathbf{X} \circ \bP + \diag(\mathbf{X}\mathbf{p}) - \PiO\diag(\mathbf{p})\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Entrywise, $\E[(\bE\bP\bE)_{ab}] = \sum_{i,j} P_{ij}\E[E_{ai}E_{jb}]$, and~\eqref{G:eq:noise_cov} gives $\E[E_{ai}E_{jb}] = \sigma^{2}\chi_{ai}(\delta_{aj}\delta_{ib} + \delta_{ab}\delta_{ij} - \delta_{ai}\delta_{aj}\delta_{ab})$. Summing against the three terms gives $\sigma^{2}\chi_{ab}P_{ab}$, $\sigma^{2}\delta_{ab}\sum_{i}\chi_{ai}P_{ii}$, and $-\sigma^{2}\delta_{ab}\chi_{aa}P_{aa}$. With $\chi_{aa} = \mathbf{1}[a \in O]$ these are the $(a,b)$ entries of $\mathbf{X} \circ \bP$, $\diag(\mathbf{X}\mathbf{p})$ and $-\PiO\diag(\mathbf{p})$.
+\end{proof}
+
+Writing $\chi_{ij} = 1 - (\PiR)_{ii}(\PiR)_{jj}$ turns the first two terms into projector form: $\mathbf{X} \circ \bP = \bP - \PiR\bP\PiR$ and $\diag(\mathbf{X}\mathbf{p}) = \tr(\bP)\bI - \tr(\PiR\bP)\PiR$. Left-multiplying by $\bP$ and using $\PiO\diag(\mathbf{p}) = \diag(\bP)\PiO$,
+\[
+  \E[\bP\bE\bP\bE] = \sigma^{2}\bigl[\bP^{2} - \bP\PiR\bP\PiR + \tr(\bP)\bP - \tr(\PiR\bP)\bP\PiR - \bP\diag(\bP)\PiO\bigr].
+\]
+
+\paragraph{Step 5: regrouping.}
+Substituting $\PiO = \bI - \PiR$, the first four terms collapse to $(\bP^{2} + \tr(\bP)\bP)\PiO + (\bP\PiO\bP + \tr(\PiO\bP)\bP)\PiR$, which gives $\E[\bH^{2}] = \sigma^{2}M(\bP)$. Combining with Steps 2 and 3 proves the theorem. \qed
+
+\paragraph{Degenerate check.}
+With $\PiO = \bI$ and $\PiR = \mathbf{0}$ the formula gives $\sigma^{2}(\bP^{2} + \tr(\bP)\bP - \bP\diag(\bP))$; for $p = 1$ this is $\sigma^{2}a^{-2}\hat{\bbeta}$, matching a direct expansion of $c/(a + e)$ with $\mathrm{Var}(e) = \sigma^{2}$.
+
+\paragraph{Extension to ridge (Theorem~\ref{G:thm:ridge}).}
+Replacing $\bG$ by $\bG_{\lambda} = \bG + \lambda\Psi$ with $(\lambda, \Psi)$ independent of $(\bE, \bff)$ leaves $\bE$, its covariance and $\bff$ untouched, and Steps 1--5 hold verbatim with $\bP \mapsto \bP_{\lambda}$. If $\lambda$ depended on $\bE$, Step 2 would fail: $\bP_{\lambda}$ would no longer be fixed under the conditional expectation.
+

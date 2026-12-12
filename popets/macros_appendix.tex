@@ -1,0 +1,89 @@
+%% Macros of the proof appendices (C_sensitivity ... G_bias), collected from the macro sets
+%% of the proof documents (docs/proofs/crypto/00_preamble.tex, docs/proofs/stats_proofs.tex,
+%% docs/proofs/composition/composition_proof.tex). No name defined in macros.tex or
+%% macros_body.tex is redefined here; names whose meaning differs were renamed in the
+%% ported text (see appendix/PORTING.md).
+
+%% renamed (collision with macros.tex or between the proof documents)
+\newcommand{\RpM}{\mathsf{R}}          % proofs' \Rp
+\newcommand{\OpM}{\mathsf{O}}          % proofs' \Op
+\newcommand{\EncA}{\mathsf{Enc}}       % Part A's \Enc (no argument)
+\newcommand{\bDC}{\mathfrak D}         % Part C's \bD (base register)
+
+%% sets, rings, norms
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Rq}{\mathcal{R}_q}
+\newcommand{\Rr}{\mathcal{R}}
+\newcommand{\Hg}{\mathcal{H}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\cann}[1]{\lVert #1\rVert^{\mathrm{can}}_{\infty}}
+\newcommand{\SD}{\mathrm{SD}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\view}{\mathrm{view}}
+\newcommand{\Btot}{B_{\mathrm{tot}}}
+\newcommand{\etot}{e_{\mathrm{tot}}}
+\newcommand{\etots}{e_{\mathrm{tot},s}}
+\newcommand{\Omf}{\Omega_{\mathrm{fin}}}
+\newcommand{\Zh}{\widehat Z}
+\newcommand{\fs}{f}
+\newcommand{\chikey}{\chi_{\mathrm{key}}}
+\newcommand{\chierr}{\chi_{\mathrm{err}}}
+\newcommand{\Tr}{\mathrm{A}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+%% bold vectors and matrices not in macros.tex
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\bh}{\mathbf{h}}
+\newcommand{\ba}{\mathbf{a}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bxi}{\boldsymbol{\xi}}
+\newcommand{\bphi}{\boldsymbol{\phi}}
+\newcommand{\bzeta}{\boldsymbol{\zeta}}
+\newcommand{\bvarepsilon}{\boldsymbol{\varepsilon}}
+\newcommand{\bnu}{\boldsymbol{\nu}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+
+%% statistics
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\cv}{cv}
+\newcommand{\lmin}{\lambda_{\min}}
+\newcommand{\lmax}{\lambda_{\max}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\RSS}{\mathrm{RSS}}
+\newcommand{\Corr}{\mathrm{Corr}}
+
+%% composition
+\newcommand{\fix}{\mathrm{fix}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Hyb}{\mathsf{Hyb}}
+\newcommand{\Ideal}{\mathsf{Ideal}}
+\newcommand{\Adv}{\mathrm{Adv}}
+\newcommand{\HSd}{\mathsf{E}}
+\newcommand{\Ma}{\mathsf{M}}
+\newcommand{\Cal}{\textsc{Calibrate}}
+\newcommand{\adm}{\mathrm{adm}}
+\newcommand{\made}{\mathrm{made}}
+\newcommand{\nrel}{n_{\mathrm{rel}}}
+\newcommand{\simb}{\sim_{\mathrm b}}
+
+%% status markers of the proofs (kept as in the sources)
+\newcommand{\status}[1]{\textsf{\small[#1]}}
+\newcommand{\gap}[1]{\textcolor{red!65!black}{\textbf{[Not fully rigorous:} #1\textbf{]}}}
+\newcommand{\unsure}[1]{\textcolor{orange!75!black}{[\emph{citation detail unverified:} #1]}}

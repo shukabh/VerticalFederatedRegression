@@ -1,0 +1,291 @@
+%% Ported mechanically by appendix/port.py, then edited by hand.
+\section{Sensitivity}\label{app:sensitivity}
+
+This appendix proves the replace-one sensitivity of the released statistics (Proposition~S1, with the case $d_O=1$) and the full-record sensitivities (S10c--S10e). The labels S0--S10 are those of the statistical results; the others are in Appendix~\ref{app:statistics}, which uses the notation below.
+
+\paragraph{Notation.} $\RpM$'s block has $d_A:=d_R+1$ coordinates (intercept included) and $\OpM$'s block $d_O$, so $p=d_A+d_O$. For a matched record, $\ba:=\bxd\in\R^{d_A}$ is $\RpM$'s full row ($\|\ba\|\le B_R$, $a_1=1$), $\bx:=\bx_O\in\R^{d_O}$ ($\|\bx\|\le B_O$) and $y$ ($|y|\le B_y$). We write
+\[
+  r=B_R^2,\quad o=B_O^2,\quad w=B_y^2,\quad b=B_y .
+\]
+$\PiO$ is the coordinate projection on $\OpM$'s block. The mask $\chi\in\{0,1\}^{p\times p}$ has $\chi_{ij}=0$ iff $i,j\le d_A$. For the ridge chosen by Algorithm~6 we write
+\[
+  \bG_\lambda=\bG+\lambda\Psi,\qquad \bP_\lambda=\bG_\lambda^{-1},\qquad \btheta_\lambda=\bP_\lambda\bc,\qquad
+  \vartheta_0=\frac{\lmin(\bG_\lambda)}{2\sigma_2\sqrt p},\qquad
+  \hat\vartheta=\frac{\lmin(\hat\bG_2+\lambda\Psi)}{2\sigma_2\sqrt p}.
+\]
+$\vartheta_0$ is the (unobservable) validity ratio of the ridge at the true Gram matrix; $\hat\vartheta$ is the gate statistic of Algorithm~6, line~7. The guarantee of Lemma~\ref{B:lem:S3} is about $\vartheta_0$, not about $\hat\vartheta$. $\sigma_{yy}$ is the noise s.d.\ of $\widehat{yy}$ ($\sigma_2$ in joint mode, $\sigma_y$ in separate mode). $z_a=\Phi^{-1}(a)$, $\phi$ and $\Phi$ are the standard normal density and distribution function, and $Q=1-\Phi$.
+\subsection{Proposition S1: replace-one sensitivity}
+\label{B:sec:S1}
+
+\subsubsection{The change vector}
+Replacing $(\bx,y)$ by $(\bx',y')$ in a matched record with $\RpM$-row $\ba$ changes $(\triu\bB,\bC,\bc_R,\bc_O,\by^\top\by)$ by
+\[
+  \bigl(\triu\bD,\ \ba(\bx-\bx')^\top,\ \ba(y-y'),\ \bx y-\bx'y',\ y^2-y'^2\bigr),\qquad \bD:=\bx\bx^\top-\bx'\bx'^\top .
+\]
+A change in an unmatched (or dummy) row changes nothing, because its $\OpM$-side entries are multiplied by $b_t=0$ or by $\bxd_t=\mathbf0$ (Algorithm~4). Hence $\Delta^2=\max_{\mathcal D}\Phi_{\triu}$ with
+\begin{align*}
+  \Phi_{\triu}(\ba,\bx,\bx',y,y')&=\|\triu\bD\|^2+\|\ba\|^2\bigl(\|\bx-\bx'\|^2+(y-y')^2\bigr)+\|\bx y-\bx'y'\|^2+(y^2-y'^2)^2,\\
+  \mathcal D&=\{\|\ba\|\le B_R,\ \|\bx\|,\|\bx'\|\le B_O,\ |y|,|y'|\le B_y\}
+\end{align*}
+(compact, so the supremum is a maximum). $\Phi_F$ denotes the same expression with $\|\triu\bD\|^2$ replaced by $\|\bD\|_F^2$, and $\Phi_{\triu}^{\neg yy}$, $\Phi_F^{\neg yy}$ the expressions without the last term. The intercept constraint $a_1=1$ is irrelevant: the maximum has $\|\ba\|=B_R\ge1$, which is attained by $\ba=(1,\bz)$ with $\|\bz\|^2=r-1$ whenever $d_R\ge1$ (if $d_R=0$ then $B_R=1$). $\Delta$ is the supremum over all cohorts; for a given cohort the sensitivity can only be smaller.
+
+Define on $[-o,o]\times[-b,b]$
+\begin{align}
+  F(s,t)&=2o^2-2s^2+2r(o-s)+r(b-t)^2+o(w+t^2)-2bts+(w-t^2)^2, \label{B:eq:F}\\
+  F^{\neg yy}(s,t)&=F(s,t)-(w-t^2)^2,\qquad s^*(t)=\clip\bigl(-(r+bt)/2;\,-o,\,o\bigr),\qquad G(t)=F(s^*(t),t). \notag
+\end{align}
+$F$ is the function of the previous paper (with $s=oc$), so the reduction below is the missing justification of its use.
+
+\subsubsection{Statement}
+
+\begin{theorem}[S1]\label{B:thm:S1}
+Let $d_O\ge2$ and $b>0$ ($b=0$ is covered by setting $w=0$).
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \textbf{Reduction.} $\Delta^2=\max_{|s|\le o,|t|\le b}F(s,t)=\max_{|t|\le b}G(t)$.
+  \item \textbf{Regime 1}, $|r-w|\le2o$: $\Delta^2=\tfrac12(2o+r+w)^2+2rw$, attained exactly at $t=-b$, $s=(w-r)/2$.
+  \item \textbf{Regime 2}, $r-w\ge2o$: $\Delta^2=4r(o+w)$, attained exactly at $t=-b$, $s=-o$.
+  \item \textbf{Regime 3}, $w-r>2o$: with $t_1=-(r+2o)/b$ and $t_2=(2o-r)/b$ one has $-b<t_1<t_2<b$ and $G$ is $C^1$ and piecewise quartic:
+  \begin{align*}
+    G_A(t)&=t^4+(r+o-2w)t^2-2b(r+o)t+(r+o)w+w^2 && t\in[-b,t_1]\ (s^*=o),\\
+    G_B(t)&=t^4+(r+o-\tfrac32w)t^2-rbt+2o^2+2ro+(r+o)w+w^2+\tfrac12r^2 && t\in[t_1,t_2]\ (|s^*|<o),\\
+    G_C(t)&=t^4+(r+o-2w)t^2+2b(o-r)t+4ro+(r+o)w+w^2 && t\in[t_2,b]\ (s^*=-o).
+  \end{align*}
+  $\Delta^2=\max_{t\in\mathcal T}G(t)$ for the finite set $\mathcal T=\{-b,t_1,t_2,b\}\cup\{$real roots of $G_A',G_B',G_C'$ in their intervals$\}$; this is exact (three cubics). $t=-b$ is a strict local maximizer with $G(-b)=4w(r+o)$; if $\Delta^2>4w(r+o)$, every maximizer has $|t^*|<b$.
+  \item \textbf{Norms.} At every maximizer $\|\ba\|=B_R$, $\|\bx\|=\|\bx'\|=B_O$ and $\max(|y|,|y'|)=B_y$. Both $|y|=|y'|=B_y$ in regimes 1--2; in regime 3 this fails whenever $\by^\top\by$ is not free ($|y'|=|t^*|<B_y$).
+  \item \textbf{$\triu$ versus Frobenius.} $\max_{\mathcal D}\Phi_{\triu}=\max_{\mathcal D}\Phi_F$ (and the same without $\by^\top\by$); a configuration attains the $\triu$ maximum iff it attains the Frobenius maximum and $\bD$ is diagonal.
+  \item \textbf{Worst case.} Let $s^\dagger$, $t^\dagger$ be a maximizer of $F$ and $c=s^\dagger/o$, $\alpha_\pm=\tfrac12(\sqrt{1+c}\pm\sqrt{1-c})$. A worst-case pair is $\|\ba\|=B_R$, $y=B_y$, $y'=t^\dagger$,
+  \[
+     \bx=B_O(\alpha_+\be_1+\alpha_-\be_2),\qquad \bx'=B_O(\alpha_-\be_1+\alpha_+\be_2),
+  \]
+  for which $\bD=o\sqrt{1-c^2}\,(\be_1\be_1^\top-\be_2\be_2^\top)$. In regime 1: $y'=-y$, $\cos\angle(\bx,\bx')=-(r-w)/(2o)$; in regime 2: $y'=-y$, $\bx'=-\bx$ ($\bD=0$).
+  \item \textbf{Other sensitivities.} $\Delta_{\neg yy}^2=\tfrac12(2o+r+w)^2+2rw$ if $|r-w|\le2o$ and $\Delta_{\neg yy}^2=4M(o+m)$ otherwise, with $M=\max(r,w)$ and $m=\min(r,w)$. $\Delta_G=\Delta(B_R,B_O,0)$ equals $(2o+r)/\sqrt2$ if $r\le2o$ and $2\sqrt{ro}$ otherwise. $\Delta_y=w$.
+  \item \textbf{When $\by^\top\by$ is free.} $\Delta=\Delta_{\neg yy}$ iff $\max_{|t|\le b}G(t)\le4w(r+o)$ or $w\le r+2o$. In particular it is free whenever $w\le2(r+o)$ (this covers regimes 1, 2 and part of regime 3), and costly whenever $w>3(r+o)$. For $o=0$ the exact threshold is $w\le\frac{11+5\sqrt5}{8}\,r\approx2.7725\,r$.
+\end{enumerate}
+\end{theorem}
+
+The protocol's sensitivity routine \textsc{DeltaRep} (``exact for $d_O\ge2$'') is therefore correct in regimes 1--2 and, after the reduction~(i), in regime 3, where (iv) replaces the grid search by an exact finite computation. For $d_O=1$ see Proposition~\ref{B:prop:dO1}.
+
+\subsubsection{Two lemmas}
+
+\begin{lemma}[$\triu$ versus Frobenius]\label{B:lem:triu}
+For all $\bx,\bx'$: $\|\triu\bD\|^2=\tfrac12\bigl(\|\bD\|_F^2+\sum_jD_{jj}^2\bigr)\le\|\bD\|_F^2$, with equality iff $\bD$ is diagonal. If $d_O\ge2$, there is an orthogonal $\bQ$ such that $\bQ\bD\bQ^\top$ is diagonal; replacing $(\bx,\bx')$ by $(\bQ\bx,\bQ\bx')$ changes $\bD$ into $\bQ\bD\bQ^\top$ and leaves every other term of $\Phi$ and the constraints unchanged. Hence $\max\Phi_{\triu}=\max\Phi_F$. For $d_O=1$, $\triu\bD=\bD$.
+\end{lemma}
+\begin{proof}
+The identity holds because $\bD$ is symmetric. $\bD$ has rank $\le2$ and range in $\mathrm{span}\{\bx,\bx'\}$, so $\bD=\mu_1\mathbf q_1\mathbf q_1^\top+\mu_2\mathbf q_2\mathbf q_2^\top$ with orthonormal $\mathbf q_1,\mathbf q_2$; any orthogonal $\bQ$ with $\bQ\mathbf q_i=\be_i$ diagonalizes $\bD$ (this needs $d_O\ge2$). The other terms depend on $(\bx,\bx')$ only through $\|\bx\|,\|\bx'\|,\bx^\top\bx'$, which are invariant. Thus $\Phi_{\triu}(\cdot,\bQ\bx,\bQ\bx',\cdot)=\Phi_F(\cdot,\bx,\bx',\cdot)\ge\Phi_{\triu}(\cdot,\bx,\bx',\cdot)$.
+\end{proof}
+
+\begin{lemma}[Reduction]\label{B:lem:red}
+Let $d_O\ge2$. With $\rho=\|\ba\|^2$, $u=\|\bx\|^2$, $v=\|\bx'\|^2$, $s=\bx^\top\bx'$,
+\[
+  \Phi_F=\Upsilon:=u^2+v^2-2s^2+\rho\bigl(u+v-2s+(y-y')^2\bigr)+y^2u+y'^2v-2yy's+(y^2-y'^2)^2,
+\]
+and the image of $\mathcal D$ is $\{0\le\rho\le r,\ 0\le u,v\le o,\ s^2\le uv,\ |y|,|y'|\le b\}$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\Upsilon$ is non-decreasing in $\rho$, strictly unless $(\bx,y)=(\bx',y')$.
+  \item For fixed $(\rho,v,s,y,y')$, $\Upsilon$ is strictly increasing in $u$ on the feasible set $\{u\in[0,o]:s^2\le uv\}$, which is an interval with right end $o$. Hence every maximizer has $u=o$, and likewise $v=o$.
+  \item For fixed $(\rho,u,v,s)$, $\Upsilon=\mathcal Q(y,y')+(y^2-y'^2)^2+\mathrm{const}$ with $\mathcal Q$ positive semidefinite; hence $\Upsilon(\kappa y,\kappa y')\ge\Upsilon(y,y')$ for $\kappa\ge1$, and every maximizer has $\max(|y|,|y'|)=b$.
+  \item $\Upsilon$ is invariant under $(u,y)\leftrightarrow(v,y')$ and under $(y,y')\mapsto(-y,-y')$.
+\end{enumerate}
+Consequently $\Delta^2=\max F$ over $[-o,o]\times[-b,b]$: set $\rho=r$, $u=v=o$, $y=b$, $y'=t$.
+\end{lemma}
+\begin{proof}
+For $d_O\ge2$, every $(u,v,s)$ with $s^2\le uv$ is realized by some $(\bx,\bx')$. (a) The coefficient of $\rho$ is $\|\bx-\bx'\|^2+(y-y')^2$. (b) $\partial_u\Upsilon=2u+\rho+y^2>0$ (as $\rho\ge1$ on $\mathcal D$); the feasible set in $u$ is $[s^2/v,o]$ (or $[0,o]$ if $v=0$), which is upward closed. This is the step the earlier proof sketch asserted without proof: monotonicity holds at fixed inner product $s$, \emph{not} at fixed cosine (at fixed cosine $c$, $\partial_u(-2s^2)=-2vc^2$ can dominate). (c) $\mathcal Q(y,y')=\rho(y-y')^2+uy^2+vy'^2-2syy'$ has matrix $\begin{psmallmatrix}\rho+u&-(\rho+s)\\-(\rho+s)&\rho+v\end{psmallmatrix}$ with non-negative diagonal and determinant $\rho(u+v-2s)+uv-s^2\ge0$. So $\Upsilon(\kappa y,\kappa y')-\Upsilon(y,y')=(\kappa^2-1)\mathcal Q+(\kappa^4-1)(y^2-y'^2)^2\ge0$. If a maximizer had $\max(|y|,|y'|)<b$, scaling would not increase $\Upsilon$ only if $\mathcal Q(y,y')=0$ and $y^2=y'^2$. Either $y=y'=0$, and then moving to $(b,-b)$ increases $\Upsilon$ by $\mathcal Q(b,-b)=w(4\rho+u+v+2s)>0$; or $\det=0$, which with $\rho>0$ forces $u=v=s$, i.e.\ $\bx=\bx'$, and then $\mathcal Q=(\rho+u)(y-y')^2=0$ forces $y=y'$ and $\Upsilon=0$, not a maximum. (d) is immediate. By (d) we may take $|y|=b$ and then $y=b$.
+\end{proof}
+
+\subsubsection{Proof of Theorem~\ref{B:thm:S1}}
+
+\emph{(i)} Lemmas~\ref{B:lem:triu} and~\ref{B:lem:red}. For fixed $t$, $F$ is a strictly concave quadratic in $s$, $F(s,t)=-2s^2-2s(r+bt)+H(t)$ with $H(t)=2o^2+2ro+r(b-t)^2+o(w+t^2)+(w-t^2)^2$, maximized over $[-o,o]$ at $s^*(t)$.
+
+\emph{(ii)} Relax $s\in\R$: $G_u(t):=\max_{s\in\R}F=H(t)+\tfrac12(r+bt)^2=t^4+(r+o-\tfrac32w)t^2-rbt+K$, with $K$ the constant term of $G_B$. Using $w-t^2=(b-t)(b+t)$ and $w^2-t^4=(w-t^2)(w+t^2)$,
+\begin{equation}
+  G_u(-b)-G_u(t)=(b+t)\bigl[rb+(b-t)\bigl(r+o-\tfrac w2+t^2\bigr)\bigr].
+  \label{B:eq:Gu}
+\end{equation}
+If $w\le r+2o$ then $r+o-w/2\ge r/2>0$, so~\eqref{B:eq:Gu} is $>0$ for $t>-b$. If also $r-w\le2o$, the relaxed maximizer at $t=-b$, $s=-(r-w)/2$, is feasible. Hence $\Delta^2=G_u(-b)=2o^2+2o(r+w)+4rw+\tfrac12(r-w)^2=\tfrac12(2o+r+w)^2+2rw$, with a unique maximizer (strict concavity in $s$).
+
+\emph{(iii)} If $r-w\ge2o$ then $-(r+bt)/2\le-(r-w)/2\le-o$ for all $|t|\le b$, so $s^*\equiv-o$ and $G(t)=F(-o,t)=4ro+r(b-t)^2+o(b+t)^2+(w-t^2)^2$. Then
+\[
+  G(-b)-G(t)=(b+t)\bigl[r(3b-t)-o(b+t)-(b-t)^2(b+t)\bigr].
+\]
+With $r\ge2o+w$ and $t=b\tau$, the bracket is at least $o(5b-3t)+b^3\bigl[(3-\tau)-(1-\tau)^2(1+\tau)\bigr]=o(5b-3t)+b^3(2+\tau^2-\tau^3)\ge2ob+2b^3>0$. So the maximum is $G(-b)=4r(o+w)$, attained only at $t=-b$.
+
+\emph{(iv)} $s^*(t)=o$ iff $r+bt\le-2o$ iff $t\le t_1$, and $s^*(t)=-o$ iff $t\ge t_2$; in regime~3, $t_1>-b$ and $t_2<b$. Substituting $s=\pm o$ or $s=-(r+bt)/2$ in~\eqref{B:eq:F} gives $G_A,G_B,G_C$. By Danskin's theorem~\cite{danskin1966theory} (unique maximizer $s^*(t)$, continuous in $t$), $G'(t)=\partial_tF(s^*(t),t)$ is continuous, so a maximizer of $G$ on $[-b,b]$ is an endpoint or a zero of $G'$, i.e.\ a root of the cubic $G_k'$ of the piece that contains it. Further $G_A(-b)=4w(r+o)$, $G_A'(-b)=-4b(r+o)<0$, and $G(b)=G_C(b)=4o(r+w)<4w(r+o)$ because $w>r$ in regime 3. So if $\max G>4w(r+o)$ every maximizer lies in $(-b,b)$.
+
+\emph{(v)} From Lemma~\ref{B:lem:red} and the uniqueness statements in (ii)--(iv).
+
+\emph{(vi)} Lemma~\ref{B:lem:triu}. If $\bD$ is not diagonal at a Frobenius maximizer, the $\triu$ value is strictly smaller.
+
+\emph{(vii)} With $\|\bx\|=\|\bx'\|=B_O$ and $\bx^\top\bx'=oc$, $\bD$ has eigenvalues $\pm o\sqrt{1-c^2}$ and $\triu$ attains $\|\bD\|_F$ iff the eigenvectors are coordinate vectors; the stated pair has $\alpha_+^2+\alpha_-^2=1$, $2\alpha_+\alpha_-=c$ and $\alpha_+^2-\alpha_-^2=\sqrt{1-c^2}$, which gives the displayed diagonal $\bD$. A pair with the right norms and angle but non-diagonal $\bD$ is \emph{not} worst case: for $\bx=B_O\be_1$, $\bx'=B_O(c\be_1+\sqrt{1-c^2}\be_2)$ one loses $o^2c^2(1-c^2)$ in $\|\triu\bD\|^2$.
+
+\emph{(viii)} Lemma~\ref{B:lem:red}(a),(b) hold verbatim for $\Phi^{\neg yy}$. Without the quartic term, $\Upsilon^{\neg yy}$ is a positive semidefinite quadratic form in $(y,y')$ plus a constant, hence convex, and its maximum over the square is at a vertex; by (d), $y=b$, $t=y'\in\{b,-b\}$. Now $F^{\neg yy}(s,-b)=2o^2+2ro+2ow+4rw-2s^2-2(r-w)s$ and $F^{\neg yy}(s,b)=2o^2-2s^2+2(r+w)(o-s)$. Maximizing each over $|s|\le o$:
+\begin{itemize}[nosep]
+  \item $t=-b$: $\tfrac12(2o+r+w)^2+2rw$ if $|r-w|\le2o$; $4r(o+w)$ if $r-w>2o$; $4w(o+r)$ if $w-r>2o$.
+  \item $t=b$: $\tfrac12(2o+r+w)^2$ if $r+w\le2o$, otherwise $4o(r+w)$.
+\end{itemize}
+Since $\tfrac12(2o+r+w)^2\ge4o(r+w)$ (AM--GM), $4r(o+w)-4o(r+w)=4w(r-o)\ge0$ in regime 2, and $4w(o+r)-4o(r+w)=4r(w-o)>0$ in regime 3, the $t=-b$ values win, which gives the stated $\Delta_{\neg yy}$. $\Delta_G$ is the case $w=0$: regime 1 if $r\le2o$, regime 2 otherwise. $\Delta_y=\sup|y^2-y'^2|=w$, attained at $(y,y')=(b,0)$.
+
+\emph{(ix)} In regimes 1--2 the maximizer has $y'=-y$, so the $\by^\top\by$ term vanishes there and $\Delta=\Delta_{\neg yy}$ by the explicit formulas. In regime 3, $\Delta_{\neg yy}^2=4w(r+o)=G(-b)\le\Delta^2$, so freeness is equivalent to $\max G\le4w(r+o)$. By homogeneity, $F(s,t;r,o,w)=w^2F(s/w,t/b;r/w,o/w,1)$, so take $w=b=1$. Put $s=o-\varsigma$ with $\varsigma\in[0,2o]$, $t=u-1$ with $u\in[0,2]$, $S=r+o$ and $\delta=1-r-2o>0$ (regime 3). A direct expansion (verified exactly in rational arithmetic by \path{s1_symbolic.py}, as are the other polynomial identities of this proof) gives
+\begin{equation}
+  F(s,t)-4S=2\varsigma(u-\delta)-2\varsigma^2-S\,u(4-u)+u^2(2-u)^2 .
+  \label{B:eq:freeid}
+\end{equation}
+Maximizing over $\varsigma\ge0$ gives at most $\tfrac12(u-\delta)_+^2\le\tfrac12u^2$. If $w\le2(r+o)$, i.e.\ $S\ge\tfrac12$, then $-Su(4-u)\le-\tfrac12u(4-u)$, and
+\[
+  F(s,t)-4S\le\tfrac12u^2-\tfrac12u(4-u)+u^2(2-u)^2=u(u-2)(u-1)^2\le0 \qquad(0\le u\le2).
+\]
+Hence $\Delta^2\le4w(r+o)=\Delta^2_{\neg yy}$. If $w>3(r+o)$, then $G(0)\ge F(o,0)=w(r+o+w)>4w(r+o)$. For $o=0$, $G(t)=r(b-t)^2+(w-t^2)^2$, which is the function $h$ of Proposition~\ref{B:prop:dO1}(d) with $o$ replaced by $w$; the threshold follows from that computation. \qed
+
+\begin{remark}[The free set, numerically]\label{B:rem:freeset}
+For fixed $(r,o)$ the free set in regime 3 is an interval $r+2o<w\le w^*(r,o)$ \status{numerical: checked on a fine grid in $w$ for $o/r\in[0,100]$}; Theorem~\ref{B:thm:S1}(ix) proves $2(r+o)\le w^*\le3(r+o)$ and $w^*(r,0)=\frac{11+5\sqrt5}8r$. The ratio $w^*/(r+o)$ decreases from $2.7725$ at $o=0$ to $2$ as $o/r\to\infty$:
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$o/r$ & 0 & 0.01 & 0.1 & 0.25 & 0.5\\
+$w^*/(r+o)$ & 2.773 & 2.767 & 2.725 & 2.677 & 2.623\\
+\midrule
+$o/r$ & 1 & 2 & 5 & 10 & 100\\
+$w^*/(r+o)$ & 2.534 & 2.414 & 2.250 & 2.153 & 2.019\\
+\bottomrule
+\end{tabular}
+\end{center}
+Example: $(B_R,B_O,B_y)=(1,1,5)$ has $w=25>3(r+o)=6$, so $\by^\top\by$ costs: $\Delta=26.0706$ (maximizer $t^*=-0.0704$, $s^*=-0.324$), against $\Delta_{\neg yy}=\sqrt{200}=14.142$. For $(\sqrt5,\sqrt5,5)$, $w=25\le w^*=25.33$, so $\by^\top\by$ is free ($\Delta=\Delta_{\neg yy}=31.62$), which is why the earlier paper saw no difference there. The indicative bounds $(5.59,6.24,2.89)$ are in regime 1 (free), with $\Delta=86.15$ and $\Delta_G=77.16$.\footnote{The values $\Delta=86.18$ and $\Delta_G=77.20$ quoted with these bounds were presumably computed from unrounded bounds; with the bounds as printed the formulas give $86.152$ and $77.162$.}
+\end{remark}
+
+\subsubsection{The case \texorpdfstring{$d_O=1$}{dO=1}}
+
+\begin{proposition}[$d_O=1$]\label{B:prop:dO1}
+Let $d_O=1$ and $\Phi_1(x,x',y,y')=(x^2-x'^2)^2+r(x-x')^2+r(y-y')^2+(xy-x'y')^2+(y^2-y'^2)^2$ (here $\triu\bD=\bD$, so there is no $\triu$ issue).
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\Delta^{(1)}\le\Delta$, $\Delta^{(1)}_{\neg yy}\le\Delta_{\neg yy}$ and $\Delta^{(1)}_G\le\Delta_G$; so the $d_O\ge2$ formulas are valid (conservative) for $d_O=1$.
+  \item $\Delta^{(1)2}=\max\bigl\{\max_{x',t}\Phi_1(B_O,x',b,t),\ \max_{x',t}\Phi_1(B_O,x',t,b)\bigr\}$ over $(x',t)\in[-B_O,B_O]\times[-b,b]$.
+  \item $\Delta^{(1)}=\Delta$ in regime 2 and whenever some maximizer of Theorem~\ref{B:thm:S1} has $|s^\dagger|=o$ (for instance in the free part of regime 3, where the maximizer is $\bx'=\bx$, $y'=-y$). $\Delta^{(1)}<\Delta$ in the interior of regime 1.
+  \item $\Delta_G^{(1)2}=4ro$ if $o\le\frac{11+5\sqrt5}{8}r$; otherwise $\Delta_G^{(1)2}=\frac{o^2}{16}(3-q)^3(1+q)$ with $q=\sqrt{1-2r/o}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) A $d_O=1$ configuration embedded in $\R^2$ (second coordinates zero) has diagonal $\bD$ and the same value. (b) $\Phi_1$ is non-decreasing under $(x,x')\mapsto\kappa(x,x')$, $\kappa\ge1$ (each $x$-dependent term is a non-negative form of degree 4 or 2 in $(x,x')$), and under $(y,y')\mapsto\kappa(y,y')$ (as in Lemma~\ref{B:lem:red}(c), with $\mathcal Q=r(y-y')^2+(xy-x'y')^2$, a sum of squares). So $\max(|x|,|x'|)=B_O$ and $\max(|y|,|y'|)=b$. Using the symmetries $(x,y)\leftrightarrow(x',y')$, $(x,x')\mapsto-(x,x')$ and $(y,y')\mapsto-(y,y')$, take $x=B_O$; then either $y=b$ or $y'=b$. (c) In regime 2 the maximizer $\bx'=-\bx$ is collinear. In the interior of regime 1 every maximizer of the $d_O\ge2$ problem has $u=v=o$ and $s=(w-r)/2\in(-o,o)$, so it is not collinear. The $d_O=1$ feasible set is a compact subset of the $d_O=2$ set that contains no maximizer, so its maximum is strictly smaller. (d) With $w=0$, $x=B_O$, $x'=B_O\tau$: $\Phi_1=o\,h(\tau)$ with $h(\tau)=o(1-\tau^2)^2+r(1-\tau)^2$, and $h'(\tau)=-2(1-\tau)\bigl[2o\tau(1+\tau)+r\bigr]$. If $o\le2r$ the bracket is $\ge r-o/2\ge0$, so $h$ decreases and the maximum is $h(-1)=4r$. If $o>2r$, $h$ has a local maximum at $\tau_+=(q-1)/2$, where $h(\tau_+)=(1-\tau_+)^2[o(1+\tau_+)^2+r]=\frac o{16}(3-q)^3(1+q)$, while $h(-1)=4r=2o(1-q^2)$. The interior value wins iff $(3-q)^3>32(1-q)$, i.e.\ $q>q_0=5-2\sqrt5$, i.e.\ $o/r>2/(1-q_0^2)=\frac{11+5\sqrt5}{8}$ (and $o\le2r$ falls in the first case).
+\end{proof}
+
+For $d_O=1$ we give no closed form for $\Delta^{(1)}$ in regimes 1 and 3. (b) is an exact two-variable polynomial maximization over a rectangle, solvable to machine precision; for calibration the $d_O\ge2$ formula is a valid upper bound. The losses are substantial in regime 1: $\Delta^{(1)}/\Delta=0.894$ at $(1,1,1)$, $0.784$ at $(1,2,1)$ and $0.912$ at the indicative bounds (Table~\ref{B:tab:S1num}).
+
+\subsubsection{Numerical verification}
+
+Script \path{scratch_stats/s1_check.py} (output \path{s1_check.out}) compares, for 14 bound settings covering all regimes: the exact value of Theorem~\ref{B:thm:S1} (closed form, or candidate enumeration in regime 3); \texttt{sim\_core.delta\_rep} (read only); a brute-force multistart BFGS maximization of the \emph{$\triu$} objective $\Phi_{\triu}$ over raw configurations $(\bx,\bx',y,y')$ for $d_O=2$ and $d_O=3$; and the explicit worst-case configuration of (vii) evaluated with the $\triu$ norm. All agree to $10^{-6}$ (relative difference to \texttt{delta\_rep} is $\le10^{-9}$, which is its deliberate rounding up). $\Delta_{\neg yy}$ agrees with brute force, and the $d_O=1$ reduction (b) agrees with brute force over $d_O=1$ configurations. Script \path{s1_freeset.py} produced the table of Remark~\ref{B:rem:freeset}, and \path{s1_band.py} confirms $\max_tG-4(r+o)\le4.4\times10^{-16}$ over a $300\times120$ grid of the band $r+2o<w\le2(r+o)$.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}rrrcrrrrrr@{}}
+\toprule
+$B_R$ & $B_O$ & $B_y$ & reg. & $\Delta$ exact & brute $d_O{=}2$ & $\Delta_{\neg yy}$ & $\Delta^{(1)}$ ($d_O{=}1$) & $\Delta_G$ & $\Delta_G^{(1)}$\\
+\midrule
+1 & 1 & 1 & 1 & 3.162278 & 3.162278 & 3.16228 & 2.82843 & 2.12132 & 2.00000\\
+1 & 1 & 5 & 3 & 26.070598 & 26.070598 & 14.14214 & 26.05763 & 2.12132 & 2.00000\\
+3 & 1 & 1 & 2 & 8.485281 & 8.485281 & 8.48528 & 8.48528 & 6.00000 & 6.00000\\
+2.236 & 2.236 & 5 & 3 & 31.621815 & 31.621815 & 31.62182 & 31.62182 & 10.60596 & 9.99939\\
+5.59 & 6.24 & 2.89 & 1 & 86.152245 & 86.152245 & 86.15224 & 78.53500 & 77.16183 & 69.76320\\
+1 & 2 & 1 & 1 & 7.211103 & 7.211103 & 7.21110 & 5.65685 & 6.36396 & 4.53635\\
+4 & 1 & 0.5 & 2 & 8.944272 & 8.944272 & 8.94427 & 8.94427 & 8.00000 & 8.00000\\
+1 & 0.5 & 3 & 3 & 9.672258 & 9.672258 & 6.70820 & 9.67226 & 1.00000 & 1.00000\\
+1.5 & 0.7 & 2.2 & 3 & 7.283296 & 7.283296 & 7.28330 & 7.28330 & 2.10000 & 2.10000\\
+1 & 1 & 1.8 & 3 & 5.091169 & 5.091169 & 5.09117 & 5.09117 & 2.12132 & 2.00000\\
+1 & 0.2 & 2 & 3 & 4.566806 & 4.566806 & 4.07922 & 4.56681 & 0.40000 & 0.40000\\
+1 & 3 & 4 & 1 & 25.387005 & 25.387005 & 25.38700 & 25.29822 & 13.43503 & 9.51475\\
+\bottomrule
+\end{tabular}
+\caption{Proposition S1: the exact value equals \texttt{delta\_rep}, the brute-force $\triu$ maximum for $d_O=2$ and $d_O=3$ (the $d_O=3$ column is identical and omitted), and the explicit configuration of Theorem~\ref{B:thm:S1}(vii), in every case.}
+\label{B:tab:S1num}
+\end{table*}
+
+\subsection{Full-record sensitivity}\label{B:sec:fullrecord}
+
+\subsubsection{The full-record sensitivity in closed form}
+
+The paper's full-record baseline releases the upper triangle of $\sum_i\mathbf w_i\mathbf w_i^\top$, $\mathbf w=(\bxd,\bx_O,y)$, $\bxd=(1,\mathbf u)$ with an intercept ($\iota=1$; $\bxd=\mathbf u$ and $\iota=0$ without), every entry with the same noise. Let $R_u=B_R^2-\iota$, $o=B_O^2$, $w=B_y^2$, and $m_1=\min(R_u,o)$, $m_2=\max(R_u,o)$. Define
+\[
+  H(a)=\begin{cases}\tfrac23a^2,&|a|\le3m_1,\\ \tfrac12a^2+|a|m_1-\tfrac32m_1^2,&3m_1<|a|\le m_1+2m_2,\\ 2|a|(m_1+m_2)-2(m_1^2+m_2^2+m_1m_2),&|a|>m_1+2m_2,\end{cases}
+\]
+$K=\iota(2R_u+2o)+2R_u^2+2o^2+2R_uo$, and, for $t\in[-w,w]$,
+\[
+  \Psi_2(t)=K+(\iota+R_u+o)\Bigl(w+\frac{t^2}w\Bigr)-2\iota t+\Bigl(w-\frac{t^2}w\Bigr)^2+H(\iota+t),
+\]
+and $\Psi_2^{\neg yy}$ the same without the term $(w-t^2/w)^2$.
+
+\begin{theorem}[S10c: full-record sensitivity]\label{B:thm:S10c}
+If $\mathbf u$ and $\bx_O$ have dimension at least $2$, the replace-one $\ell_2$ sensitivities of the full-record release are $\Delta_{\mathrm{full}}^2=\max_{|t|\le w}\Psi_2(t)$ (joint mode), $\Delta^2_{\mathrm{full},\neg yy}=\max_{|t|\le w}\Psi_2^{\neg yy}(t)$ (separate mode) and $\Delta_{G,\mathrm{full}}^2=K+H(\iota)$ (stage~1). $\Psi_2$ is a piecewise quartic in $t$, so the maximum is attained at $t=\pm w$, at a point where $|\iota+t|\in\{3m_1,m_1+2m_2\}$, or at a real root of the cubic $\Psi_2'$ on a piece: a finite enumeration, as for Proposition~S1. If a block has dimension $1$, the same values are valid, conservative upper bounds.
+\end{theorem}
+\begin{proof}
+\emph{The bracket.} For a record $\mathbf w$ and its replacement $\mathbf w'$, write $n_k,n'_k$ for the squared norms of the blocks $k\in\{\mathbf u,\bx_O,y\}$ and $g_k$ for their inner products. The change of the first moments has squared norm $\iota\sum_k(n_k+n'_k-2g_k)$; that of the off-diagonal blocks of $\mathbf w\mathbf w^\top-\mathbf w'\mathbf w'^\top$ has squared Frobenius norm $\sum_{k<l}(n_kn_l+n'_kn'_l-2g_kg_l)$; and $\|\triu\mathbf S_k\|^2\le\|\mathbf S_k\|_F^2=n_k^2+n_k'^2-2g_k^2$ for each diagonal block. The supremum of the sum (the paper's expression for $\Delta^2_{\mathrm{full}}$) is attained: for a block of dimension at least $2$ the two vectors can be chosen with any norms and inner product so that $\mathbf S_k$ is diagonal, and for $y$ the bound is exact with $g_y=yy'$.
+
+\emph{Norms at the bounds.} For fixed $g$ and $(y,y')$ every coefficient of $n_k,n'_k$ ($k=\mathbf u,\bx_O$) is non-negative, and the admissible set $|g_k|\le\sqrt{n_kn'_k}$ grows with the norms; so the supremum has $n_{\mathbf u}=n'_{\mathbf u}=R_u$ and $n_O=n'_O=o$. Then, with $s=y^2+y'^2$ and $t=yy'$, the objective is
+\[
+  K+\iota(s-2t)+(R_u+o)s+(s^2-4t^2)+h(g_{\mathbf u},g_O),\qquad h=-2(\iota+t)(g_{\mathbf u}+g_O)-2(g_{\mathbf u}^2+g_O^2+g_{\mathbf u}g_O),
+\]
+over $|g_{\mathbf u}|\le R_u$, $|g_O|\le o$ (the term $s^2-4t^2=(y^2-y'^2)^2$ is absent in separate mode, and every term in $y$ at stage~1).
+
+\emph{The inner maximum.} $h$ is a concave quadratic; its unconstrained maximizer is $g_{\mathbf u}=g_O=-a/3$, $a=\iota+t$, with value $\tfrac23a^2$. If $|a|>3m_1$, the coordinate with the smaller box is clipped at $-\operatorname{sgn}(a)m_1$ and the other is $-\operatorname{sgn}(a)(|a|-m_1)/2$, feasible while $|a|\le m_1+2m_2$, with value $\tfrac12a^2+|a|m_1-\tfrac32m_1^2$; beyond, both are clipped, with value $2|a|(m_1+m_2)-2(m_1^2+m_2^2+m_1m_2)$. Each candidate satisfies the KKT conditions (for the clipped coordinate the partial derivative $-2a-4g_1-2g_2$ has the sign of $-a$ once $|a|>3m_1$), so it is the maximum of the concave problem; this is $H(a)$, continuous at the breakpoints.
+
+\emph{The outer maximum.} For fixed $t$ the objective is strictly increasing in $s$ (its derivative is $\iota+R_u+o+2s>0$). Given $t$, the pairs $(y,y')$ with $yy'=t$ and $y^2,y'^2\le w$ have $s\le w+t^2/w$, with equality iff one of $|y|,|y'|$ equals $B_y$; and $(w+t^2/w)^2-4t^2=(w-t^2/w)^2$. So the supremum is $\max_{|t|\le w}\Psi_2(t)$. A configuration with a block of dimension $1$ embeds in dimension $2$ (collinear vectors), so its supremum is at most the value for dimension $2$.
+\end{proof}
+At unit bounds without an intercept, $\Psi_2(t)=9+t^4+\tfrac23t^2$, so $\Delta^2_{\mathrm{full}}=32/3$ (at $t=\pm1$) and $\Delta^2_{G,\mathrm{full}}=6$, the paper's values. On the simulation population the enumeration gives $\Delta_{\mathrm{full}}=92.670$ and $\Delta_{G,\mathrm{full}}=85.816$ (the paper's $92.7$ and $85.8$). Over $19$ bound vectors, with and without an intercept, it agrees with the paper's grid-and-local-search computation (\path{experiments/baselines/sens_full.py}) to the relative $10^{-12}$ of that computation's safeguard, in all three modes; with a block of dimension $1$ it is above the grid value, as it must be (\path{experiments/proofs_check/sens_full_closed.py}). Of the 29 benchmark datasets two (3droad and tamielectric, both with $d=3$ and $d_R=1$, so $\mathbf u$ has dimension $1$) use the dimension-$1$ case, for which the theorem gives only a valid conservative bound. Lemma~S10d below gives the exact value there.
+
+\subsubsection{The full-record sensitivity for a block of dimension one}
+
+Let $\mathbf u$ have dimension $1$ and $\bx_O$ dimension at least $2$ (for the converse exchange $R_u$ and $o$ below: the bracket of Theorem~\ref{B:thm:S10c} is symmetric in the two blocks). Write $r=\sqrt{R_u}$, $B=B_y$, $p=u$ and $q=u'$ for the two values of $\RpM$'s scalar feature, and put
+\[
+  G(a)=\begin{cases}\tfrac12a^2,&|a|\le2o,\\ 2o|a|-2o^2,&|a|>2o,\end{cases}\qquad a=\iota+pq+yy',
+\]
+\begin{multline*}
+  U(p,q,y,y')=\iota\bigl[(p-q)^2+(y-y')^2\bigr]+2\iota o+2o^2+o\bigl(p^2+q^2+y^2+y'^2\bigr)+(p^2-q^2)^2+(py-qy')^2\\
+  +(y^2-y'^2)^2+G(a)
+\end{multline*}
+on the box $\mathcal B=[-r,r]^2\times[-B,B]^2$; in separate mode the term $(y^2-y'^2)^2$ is dropped, and at stage~1 every term in $y,y'$ (with $a=\iota+pq$).
+
+\begin{lemma}[S10d: exact full-record sensitivity, one block of dimension one]\label{B:lem:S10d}
+In each of the three modes $\Delta^2_{\mathrm{full}}=\max_{\mathcal B}U$, and the maximum is attained on one of the faces
+\begin{gather*}
+  F_1=\{p=r,\ y=B\},\qquad F_2=\{q=r,\ y=B\},\qquad F_3=\{p=q=0,\ y=B\},\\
+  F_4=\{p=r,\ y=y'=0\},\qquad F_5=\{0\}
+\end{gather*}
+($F_4$ and $F_5$ at stage~1). On each face $a$ is affine in the free coordinates (at most two), the lines $a=\pm2o$ cut the face into convex polygons on each of which $U$ is a polynomial, and $\max_{\mathcal B}U$ is the largest value of $U$ over the following finite set: the vertices of these polygons; the zeros of the derivative of $U$ along each of their edges in its relative interior (roots of a univariate polynomial); and the interior stationary points of each of the three polynomials, which are common zeros of two bivariate polynomials and are found from the real roots of their resultant. The set is finite whenever no resultant vanishes identically. The baseline code (\path{experiments/baselines/sens_full.py}, \texttt{sup2\_dim1}) enumerates it with exact rational coefficients and exact real-root isolation, and refuses if a resultant vanishes identically.
+\end{lemma}
+\begin{proof}
+\emph{Reduction to $U$.} For a block of dimension $1$, $g=\pm\sqrt{nn'}$ and $\|\triu\bS\|^2=(n-n')^2=n^2+n'^2-2g^2$, so the bracket of Theorem~\ref{B:thm:S10c} is exact for $\mathbf u$ and for $y$, with $g_{\mathbf u}=pq$, $g_y=yy'$, and the cross block of $\mathbf u$ and $y$ contributes $p^2y^2+q^2y'^2-2pqyy'=(py-qy')^2$. For $\bx_O$, of dimension at least $2$, the bracket is attained (proof of Theorem~\ref{B:thm:S10c}); every coefficient of $n_O,n'_O$ is non-negative and the admissible set $|g_O|\le\sqrt{n_On'_O}$ grows with them, so $n_O=n'_O=o$. The terms in $g_O$ are $-2g_O^2-2ag_O$, whose maximum over $|g_O|\le o$ is $G(a)$ (at $g_O=-a/2$ if $|a|\le2o$, else at $g_O=-o\operatorname{sgn}a$). Collecting the remaining terms gives $U$, so $\Delta^2_{\mathrm{full}}=\max_{\mathcal B}U$.
+
+\emph{Rays.} Fix $(y,y')$ and $(p_0,q_0)\ne0$, and put $\phi(\mu)=U(\sqrt\mu p_0,\sqrt\mu q_0,y,y')$. The terms $\iota(p-q)^2$, $o(p^2+q^2)$ and $(py-qy')^2$ are linear in $\mu$, $(p^2-q^2)^2$ is $\mu^2(p_0^2-q_0^2)^2$, and $G(\iota+\mu p_0q_0+yy')$ is convex in $\mu$ because $G$ is convex and its argument affine. So $\phi$ is convex, and its maximum over the admissible $\mu$ is at $\mu=0$ or where $\max(|p|,|q|)=r$. The same holds for $(y,y')$ with $(p,q)$ fixed: $(y^2-y'^2)^2$ is quadratic in $\mu$ with a non-negative leading coefficient and every other term is linear in $\mu$ or $G$ of an affine function. Applying the two arguments in turn to a maximizer gives a maximizer with [$(p,q)=0$ or $\max(|p|,|q|)=r$] and [$(y,y')=0$ or $\max(|y|,|y'|)=B$].
+
+\emph{Symmetries.} $U$ is invariant under exchanging the two records, $(p,q,y,y')\mapsto(q,p,y',y)$, and under $(p,q)\mapsto(-p,-q)$ and $(y,y')\mapsto(-y,-y')$: each term, and $a$, is. If $(y,y')\ne0$, exchange the records so that $|y|=B$ and flip $(y,y')$ so that $y=B$; then either $(p,q)=0$ (face $F_3$) or one of $|p|,|q|$ is $r$, and flipping $(p,q)$ gives $F_1$ or $F_2$. If $(y,y')=0$ and $(p,q)\ne0$, exchange and flip to $p=r$ ($F_4$). Otherwise the point is $F_5$.
+
+\emph{Enumeration.} On $F_1$ and $F_2$, $a=\iota+rx+Bv$ with $x$ the free one of $p,q$ and $v=y'$; on $F_3$ and $F_4$, $a=\iota+Bv$ and $a=\iota+rq$. So the lines $a=\pm2o$ cut each face into closed convex polygons $P$ on each of which $U=U_k$ for one $k\in\{\text{mid},\text{hi},\text{lo}\}$, a polynomial. A maximizer of $U$ over the face lies in some $P$ and maximizes the polynomial $U_k$ over $P$. Then it is a vertex of $P$, or lies in the relative interior of an edge of $P$, where the derivative of $U_k$ along the edge vanishes (a univariate polynomial on a parametrization of the edge: a side of the box, or a segment of a line $a=\pm2o$, along which $U_\text{mid}=U_\text{hi}$ or $U_\text{mid}=U_\text{lo}$ identically because $G$ is continuous), or lies in the interior of $P$, where $\partial_xU_k=\partial_vU_k=0$. The resultant $\operatorname{Res}_v(\partial_xU_k,\partial_vU_k)$ is a combination of the two partials with polynomial coefficients, so it vanishes at the $x$-coordinate of every common zero; if it is not identically zero, it has finitely many real roots $x^*$, and for each the common zeros are among the roots of $\partial_vU_k(x^*,\cdot)$ (or of $\partial_xU_k(x^*,\cdot)$ if the first vanishes identically; if both do, $U_k$ is constant on the segment $x=x^*$ and any one of its points represents it). So the candidate set is finite and contains a maximizer. Every candidate is a point of $\mathcal B$, and the code evaluates the true $U$ (with the true $G$) there, so spurious candidates cannot raise the value: the maximum over the candidates is $\max_{\mathcal B}U$.
+\end{proof}
+
+\emph{Arithmetic.} The code converts the bounds exactly to rationals ($R_u=B_R^2-\iota$, $o=B_O^2$, $B=B_y$ as given in double precision), replaces $r$ by the smallest double $\tilde r\ge\sqrt{R_u}$ (a box containing $\mathcal B$, so the result is an upper bound that exceeds $\max_{\mathcal B}U$ by a relative $O(2^{-52})$), isolates the real roots of the univariate polynomials exactly, refines them to $60$ digits, evaluates $U$ in $60$-digit arithmetic and rounds the result up; $\Delta$ is then rounded up by the relative $10^{-12}$ of Proposition~S1's code. \emph{Checks} (\path{python experiments/baselines/sens_full.py check}, \path{reports/baselines_v2/sens_full_check.json}): over $33$ bound vectors the value is never below a dense four-variable grid refined by local search, which does not use the reduction to faces, and never above the conservative value of Theorem~\ref{B:thm:S10c} (strictly below it for $32$ of the $33$); a direct maximization over actual vectors with $d_{\mathbf u}=1$ attains it. On the bounds of the benchmark (3droad and tamielectric, every fold, both preprocessings) it agrees with the earlier grid computation to a relative $9\cdot10^{-16}$, and on all 29 datasets, with Theorem~\ref{B:thm:S10c} for the other 27, to $1.6\cdot10^{-15}$ (\path{python experiments/baselines/real_full.py sens}, \path{reports/baselines_v2/sens_full_datasets.json}): the reported sensitivities, noise scales and results do not change. For example, under block normalization ($B_R^2=2$ with the intercept, $B_O=1$) the stage-1 value is $\Delta_{G,\mathrm{full}}=\sqrt{10}=3.1623$ (at $u=r$, $u'=-r$), against $3.2660$ from Theorem~\ref{B:thm:S10c}.
+
+\subsubsection{The full-record circuit: error bound and centre}
+
+The cost of full-record SSP was measured inside the encrypted architecture of v3.1 (Section~\ref{sec:evaluation}): its releases also contain the $n_A=d_R(d_R+3)/2$ entries of $\triu\bA$ without the constant $n$, namely the $d_R$ first moments $\sum_tb_tx_{j,t}$, aggregated from $\RpM$'s existing vectors $U=\bb\circ\bxd_j$, and the $d_R(d_R+1)/2$ products $\sum_tb_tx_{j,t}x_{k,t}$, from extra vectors $U=\bb\circ\bx_j\circ\bx_k$ that $\RpM$ uploads; for all of them $\OpM$'s vector is $V=\mathbf 1$ (every row). Here $\bb$ is $\RpM$'s match indicator in $\OpM$'s order. The results of Appendix~\ref{app:crypto} are stated for the v3.1 circuit; the following lemma re-derives the ones that depend on the circuit, in the notation of Appendix~\ref{app:crypto}.
+
+\begin{lemma}[S10e: the full-record circuit]\label{B:lem:S10e}
+Under the circuit model of Appendix~\ref{app:crypto} ((M1), (M2), (M3$'$), (M4), (M5)), for the full-record circuit:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item the error decomposition (Proposition~\ref{A:prop:decomp}), the term bounds (Proposition~\ref{A:prop:terms}, with Lemma~\ref{A:lem:gadget}) and Theorem~\ref{A:thm:O1} hold with $|\mathcal E|$ replaced by $|\mathcal E|+n_A$ and $\Gamma_{\mathcal E}$ by $\Gamma_{\mathcal E}+n_A$, for stages~1 and~2; no bound on $\RpM$'s vectors enters $B_{\mathrm{tot}}$;
+  \item for neighbours that replace a whole record (the full-record adjacency, $\RpM$'s row included), Lemma~\ref{A:lem:sensZdec} holds with $\Delta_s$ the full-record sensitivity, with $\nu_U^2$ increased by $d_RB_R^2+\tfrac12d_R(d_R+1)B_R^4$, with the bracket $\Omega_V\nu_V+\sqrt N\,\Omega_U\nu_U$ replaced by
+  \[
+    K_s=\Omega_V\nu_V+\sqrt N\,\Omega_U\nu_U+2\,\Omega_U\nu_U+\sqrt N\,\Omega_V\bar\nu_V,\qquad \bar\nu_V=\Bigl(\sum_{e}V_{\max,e}^2\Bigr)^{1/2},
+  \]
+  where $V_{\max,e}\ge\max_t|V_{e,t}|$ ($o$ for $\triu\bB$, $B_O$ for $\bC$, $B_y$ for $\bc_R$, $B_OB_y$ for $\bc_O$, $w$ for $\by^\top\by$, $1$ for the new entries), and with $\epsilon_x$ doubled ($\nu_V\le2\Gamma_{\mathcal E}^{1/2}$ with the v3.1 $\Gamma_{\mathcal E}$, since $V=\mathbf 1$ never changes);
+  \item the decoding offset (Proposition~\ref{A:prop:offset}) holds with $|\mathcal E|$, $\Gamma_{\mathcal E}$ and $\nu_U$ of the full-record circuit and $\zeta^2_{\mathcal E}$ increased by $r^2=B_R^4$; the bound $S_{\max}$ of Proposition~\ref{A:prop:wrap} is unchanged.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) In Proposition~\ref{A:prop:decomp} $\RpM$'s plaintexts $m_{U_e,h}$ enter only the centre $\widehat Z_s(D)$; the error terms involve $\RpM$'s encryption errors times $\OpM$'s plaintexts ($T_1$), roundings, key-switching errors and fresh randomness, and Lemma~\ref{A:lem:c1indep} is unchanged (the $c_1$-components depend on the data only through $\OpM$'s plaintexts). In Proposition~\ref{A:prop:terms} the circuit enters $B_1$ through $M_V$, that is through Lemma~\ref{A:lem:data}'s row bound $\sum_eV_{e,t}^2\le\Gamma_{\mathcal E}$, which gains $\sum_{e\in\mathcal E_A}1^2=n_A$, and $B_2,\dots,B_5,B_8$ only through $|\mathcal E|$. No step uses a bound on $U$.
+
+(b) Let the changed record sit in chunk $h^*$ and slot $l^*$. Now both $m_{U_e,h^*}$ and $m_{V_e,h^*}$ change, and $m_Um_V-m'_Um'_V=m_U\Delta m_V+\Delta m_U\,m'_V$, with $\Delta m_U=\Omega_U\tau^{-1}(\Delta U_e\mathbf u_{l^*})+\delta r^U_e$, $\lVert \delta r^U_e\rVert_\infty\le1$. The first product is the one of Lemma~\ref{A:lem:sensZdec}. The slot value of the second is
+\[
+  \Omega_U\Omega_V\,\Delta U_e\,V'_{e,l^*}+\Omega_U\,\Delta U_e\,\tau(r_{V'_e})_{l^*}+\sum_l\tau(\delta r^U_e)_l\,\tau(m'_{V_e,h^*})_l .
+\]
+The first terms of the two products add to $\Omega_U\Omega_V(U_{e,l^*}V_{e,l^*}-U'_{e,l^*}V'_{e,l^*})$, $\Omega_U\Omega_V$ times the change of entry $e$, of norm at most $\Omega_U\Omega_V\Delta_s$. $|\tau(r_{V'_e})_{l^*}|\le N/2$ and $\lVert (\Delta U_e)_e\rVert\le2\nu_U$, so the second terms have norm at most $\tfrac N2\,2\Omega_U\nu_U$. By Cauchy--Schwarz and Parseval the third is at most $\tfrac N2\sqrt N\lVert m'_{V_e,h^*}\rVert\le\tfrac N2\sqrt N(\Omega_VV_{\max,e}+\tfrac{\sqrt N}2)$, using $\lVert V_e[h^*]\rVert\le\sqrt{N/2}\,V_{\max,e}$. So $\lVert (c_e)_e\rVert\le\Omega_U\Omega_V\Delta_s+\tfrac N2K_s+\tfrac{N^2}2\sqrt{|\mathcal E|}$, and the masking and rounding steps of Lemma~\ref{A:lem:sensZdec} give the stated $\Delta_{x,s}$, with leftover $2\epsilon_x$. The $U_{\max,e}$ of the new entries are $B_R$ ($|x_j|\le\lVert \bxd\rVert$) and $B_R^2$ ($|x_jx_k|\le\lVert \bxd\rVert^2$).
+
+(c) The proof of Proposition~\ref{A:prop:offset} uses $\sum_e\lVert U_e\rVert^2\le n_{\max}\nu_U^2$ (the new vectors vanish off the matched rows), $\sum_e\lVert V_e\rVert^2\le\bar n_O\Gamma_{\mathcal E}$, and $\lVert \mathbf z\rVert\le n_{\max}\zeta_{\mathcal E}$, where a row adds $\sum_{(j,k)\ne(0,0),\,j\le k}(x_jx_k)^2\le\lVert \bxd\rVert^4-1<r^2$. The new entries satisfy $|z_e|\le\bar n_Or$, within $S_{\max}$.
+\end{proof}
+
+\emph{What changes.} Numbers from \nolinkurl{experiments/eng/fullrecord_btot.py} (in \nolinkurl{reports/eng/fullrecord_btot.json}), for the simulation population, $d_R=4$, $d_O=6$, $n_A=14$, $\bar n_O=65{,}536$, $\varepsilon=1$, $\delta=10^{-9}$ and setting~I. $B_{\mathrm{tot},2}$ rises from $2^{26.592}$ to $2^{26.745}$, essentially all from $|\mathcal E|$: the earlier re-evaluation with the entry counts increased only gives the same value to $0.001$ bits, because $\Gamma_{\mathcal E_2}$ rises only from $2{,}147$ to $2{,}161$. $\Delta_{x,2}$ rises from $2^{27.57}$ to $2^{29.24}$, still about $2^{-33}$ of $\sqrt{2/N}\,\Omega_{\mathrm{fin}}\Delta_2$, and $\epsilon_x$ stays below $2^{-35}$. The v3.1 stage-2 noise floods the old bound with a margin of only $0.03$ bits, so it does not flood the new one; \textsc{Calibrate} for the full-record circuit (with its own sensitivities) chooses $\log_2\Omega_{\mathrm{fin}}=62.656$ instead of $62.625$ (one grid step), keeps $\kappa=40$, the chain and $N$, and needs $q_0\ge2^{84.9}$ of $2^{119}$. The operations are those of the v3.1 circuit at different plaintext scales, so the cost is unchanged; it was re-measured with the full-record calibration (\path{experiments/eng/fullrecord_bench.py}).

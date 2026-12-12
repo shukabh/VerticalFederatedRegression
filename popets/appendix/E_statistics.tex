@@ -1,0 +1,536 @@
+%% Ported mechanically by appendix/port.py, then edited by hand.
+\section{Statistical proofs}\label{app:statistics}
+
+\subsection{The noise model}\label{B:sec:setting}
+
+\paragraph{The masked noise model.} A \emph{masked symmetric noise matrix} with scale $\sigma$ is $\bE=\bE^\top\in\R^{p\times p}$ with $E_{ij}=0$ when $\chi_{ij}=0$ and $\{E_{ij}:i\le j,\ \chi_{ij}=1\}$ independent, each $\mathcal N(0,\sigma^2)$ (the diagonal of the $\OpM$ block included, since $\triu\bB$ is released entry by entry). Its covariance is
+\begin{equation}
+  \Cov(E_{ij},E_{kl})=\sigma^2\chi_{ij}\bigl(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}-\delta_{ij}\delta_{ik}\delta_{il}\bigr).
+  \label{B:eq:noisecov}
+\end{equation}
+Stage~$s$ releases $\hat\bG_s=\bG+\bE_s$ and (stage~2) $\hat\bc_2=\bc+\bff_2$ with $\bff_2\sim\mathcal N(0,\sigma_2^2\bI_p)$ (every entry of $\bc_R$ and $\bc_O$ depends on $\by$), and $\widehat{yy}=\by^\top\by+g$ with $g\sim\mathcal N(0,\sigma_{yy}^2)$; the noises of different releases are independent and independent of the data. For $\btheta\in\R^p$ we use
+\begin{equation}
+  \bK(\btheta):=\sigma^{-2}\Cov(\bE\btheta),\qquad
+  K(\btheta)_{ik}=\delta_{ik}\Bigl(\sum_j\chi_{ij}\theta_j^2-\chi_{ii}\theta_i^2\Bigr)+\chi_{ik}\theta_i\theta_k,
+  \label{B:eq:K}
+\end{equation}
+and $\bM_\chi(\bP):=\sigma^{-2}\Ex[\bE\bP\bE]=\chi\circ\bP+\diag_i\bigl(\sum_j\chi_{ij}P_{jj}-\chi_{ii}P_{ii}\bigr)$, both direct consequences of~\eqref{B:eq:noisecov}. $0\preceq\bK(\btheta)$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$.
+
+\begin{assumption}[Gaussian slot model, N]\label{B:ass:N}
+Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma_s^2)$ variable, independently across releases and of the data.
+\end{assumption}
+
+All statistical statements below are proved under Assumption~\ref{B:ass:N}. Lemma~S0 shows how they transfer to the actual mechanism, whose noise is the linear image of a lattice discrete Gaussian.
+
+\begin{lemma}[S0: the slot noise]\label{B:lem:S0}
+Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma_s=\sigma_c\sqrt{N/2}/\Omega$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\bxi^{\mathrm{raw}}=(\sigma_s/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma_s^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2\bigl(1-O(\sigma^2e^{-2\pi^2\sigma^2})\bigr)\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma_s^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma_s^2\|\bu\|^2/2}$ for all $\bu$.
+  \item There is a coupling of $\eta$ with $\bZ\sim\mathcal N(0,\sigma_c^2\bI_N)$ such that $\Pr[\eta\ne\lfloor\bZ\rceil]\le N\,\mathrm{TV}_1(\sigma_c)$, where $\mathrm{TV}_1(\sigma)=d_{\mathrm{TV}}\bigl(\DG(0,\sigma^2),\lfloor\mathcal N(0,\sigma^2)\rceil\bigr)$ satisfies, for every $\sigma>0$,
+  \[
+    \mathrm{TV}_1(\sigma)\le\frac{\phi(1)}{12\,\sigma^2}+\frac{V}{48\,\sigma^3}+\sum_{j\ge1}e^{-2\pi^2\sigma^2j^2},\qquad V=2\phi(0)+8\phi(\sqrt3)=1.5100,
+  \]
+  that is, $\mathrm{TV}_1(\sigma)\le0.020165\,\sigma^{-2}+0.031459\,\sigma^{-3}+1.0001\,e^{-2\pi^2\sigma^2}$ for $\sigma\ge1$. On that event $\bxi^{\mathrm{raw}}=\bxi^G+\bnu$ with $\bxi^G=(\sigma_s/\sigma_c)\bU\bZ\sim\mathcal N(0,\sigma_s^2\bI_m)$ exactly and $\|\bnu\|\le N/(2\sqrt2\,\Omega)$.
+  \item The decrypted value also carries the flooded error $e_{\mathrm{tot},s}$ and the encoding rounding. On $\{\|e_{\mathrm{tot},s}\|\le B_{\mathrm{tot},s}\}$ (probability $\ge1-\delta_B$) their slot-domain contribution has $\ell_2$ norm at most $N/(2\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_s$, using $\sigma_c\ge2^\kappa B_{\mathrm{tot}}/\sqrt{2\pi}$.
+\end{enumerate}
+Consequently every statement proved under Assumption~\ref{B:ass:N} holds for Protocol v3.1 after adding $\delta_B+N\,\mathrm{TV}_1(\sigma_{c,s})$ (and the wraparound probability excluded by \textup{\textsc{Calibrate}}) per release to the failure probabilities, and enlarging every radius, in operator or Frobenius norm, by $\sqrt2\,\bar\nu$ with $\bar\nu:=N/(\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_s$ (the factor $\sqrt2$ accounts for the mirrored off-diagonal entries of $\hat\bB$). With the indicative parameters ($N=2^{14}$, $\log_2\Omega\approx52.5$, $\kappa=40$, $\sigma_c\approx2^{50}$) both additions are below $10^{-11}$ in relative terms.
+\end{lemma}
+
+\begin{proof}
+(a) For $m(X)=\sum_k\eta_kX^k$, slot $j$ is $\tau(m)_j=\sum_k\eta_k\zeta^{e_jk}$ with $\zeta=e^{i\pi/N}$ and $e_j=5^j\bmod 2N$ odd. For $j\ne l$, $\sum_{k=0}^{N-1}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=\tfrac12\sum_k[\cos(\pi k(e_j-e_l)/N)+\cos(\pi k(e_j+e_l)/N)]=0$, because $e_j\pm e_l$ is even and non-zero modulo $2N$ (the subgroup generated by $5$ does not contain $-1$), and $\sum_{k<N}e^{i\pi km/N}=(1-e^{i\pi m})/(1-e^{i\pi m/N})=0$ for even $m\not\equiv0$. The same computation gives $\sum_k\cos^2=\sum_k\sin^2=N/2$ and $\sum_k\cos\cdot\sin=0$. Hence the $N$ real numbers $(\mathrm{Re}\,\tau(m),\mathrm{Im}\,\tau(m))$ equal $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$ (this is the identity $\|\tau^{-1}(\mathbf z)\|=\sqrt{2/N}\|\mathbf z\|$ of Lemma~1 of the specification), and $\bU$ is a set of $m$ rows of $\bU_0$. The variance and subgaussian bounds for $\DG(0,\sigma^2)$ are in Canonne, Kamath and Steinke~\cite{canonne2020discrete} (Section~2); the lower bound on $v$ follows from Poisson summation, $v(\sigma)=\sigma^2\frac{1+\sum_{m\ne0}(1-4\pi^2\sigma^2m^2)e^{-2\pi^2\sigma^2m^2}}{1+\sum_{m\ne0}e^{-2\pi^2\sigma^2m^2}}$. Subgaussianity of $\bxi^{\mathrm{raw}}$ follows because $\langle\bu,\bxi^{\mathrm{raw}}\rangle=(\sigma_s/\sigma_c)\langle\bU^\top\bu,\eta\rangle$ with $\|\bU^\top\bu\|=\|\bu\|$ and independent coordinates.
+
+(b) Couple coordinatewise with a maximal coupling; a union bound gives $N\,\mathrm{TV}_1$. Write $p_k\propto e^{-k^2/2\sigma^2}$ and $q_k=\int_{k-1/2}^{k+1/2}\phi_\sigma$, so $\mathrm{TV}_1=\tfrac12\sum_k|p_k-q_k|$. First, $p_k=\phi_\sigma(k)/\sum_l\phi_\sigma(l)$ and, by Poisson summation, $\sum_l\phi_\sigma(l)=1+2\epsilon$ with $\epsilon=\sum_{j\ge1}e^{-2\pi^2\sigma^2j^2}$; so $\sum_k|p_k-\phi_\sigma(k)|=|1-\sum_l\phi_\sigma(l)|=2\epsilon$. Second, $q_k-\phi_\sigma(k)=\int_{-1/2}^{1/2}(\phi_\sigma(k+u)-\phi_\sigma(k)-u\phi_\sigma'(k))\,du$ (the linear term integrates to zero), so $|q_k-\phi_\sigma(k)|\le\tfrac1{24}\sup_{I_k}|\phi_\sigma''|$ with $I_k=[k-\tfrac12,k+\tfrac12]$. For any function $f$ of bounded variation, $\sup_{I_k}|f|\le\int_{I_k}|f|+\mathrm{TV}_{I_k}(|f|)$, so $\sum_k\sup_{I_k}|\phi_\sigma''|\le\int|\phi_\sigma''|+\mathrm{TV}(|\phi_\sigma''|)=4\phi(1)\sigma^{-2}+V\sigma^{-3}$: $|\phi''(x)|=\phi(x)|x^2-1|$ for the standard density has zeros at $\pm1$ and local maxima $\phi(0)$ at $0$ and $2\phi(\sqrt3)$ at $\pm\sqrt3$, so its total variation is $2\phi(0)+8\phi(\sqrt3)$, and $\int|\phi''|=4\phi(1)$. Halving the sum of the two parts gives the bound. It is within a factor $1.02$ of the exact value at $\sigma=100$ and within a factor $3.2$ at $\sigma=1$ (exact high-precision evaluation, \path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting ($N=2^{14}$, $\sigma_c\approx2^{65.3}$) $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (An earlier version gave only the leading constant, with the $O(\sigma^{-3})$ term checked numerically; so does the companion book's Lemma \texttt{rel.slot}.) Finally $\|\lfloor\bZ\rceil-\bZ\|\le\sqrt N/2$ and $\|(\sigma_s/\sigma_c)\bU\|_\op=\sqrt{N/2}/\Omega$.
+
+(c) The rounding of $\Ecd$ has sup-norm $\le1/2$; the slot image of a ring element $e$ has norm $\sqrt{N/2}\|e\|/\Omega$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{N/2}\sqrt{2\pi}\sigma_c2^{-\kappa}/\Omega=\sqrt{2\pi}2^{-\kappa}\sigma_s$.
+\end{proof}
+
+\subsection{Lemma S2: operator norm of the masked noise}
+\label{B:sec:S2}
+
+\begin{lemma}[S2]\label{B:lem:S2}
+Let $\bE$ be a masked symmetric noise matrix with scale $\sigma$ (Section~\ref{B:sec:setting}); the proof allows any mask and any variances $\le\sigma^2$ off the diagonal and $\le2\sigma^2$ on it, so it covers the full GOE-type matrix too. Let $\bg\sim\mathcal N(0,\bI_p)$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\Ex\lmax(\bE)\le2\sigma\,\Ex\|\bg\|<2\sigma\sqrt p$, and $\lmax(-\bE)$ has the same law as $\lmax(\bE)$.
+  \item $\bE\mapsto\lmax(\bE)$ and $\bE\mapsto\|\bE\|_\op$ are $\sqrt2\sigma$-Lipschitz functions of the standard Gaussian vector of independent entries. Hence, for $t\ge0$,
+  \[
+    \Pr[\lmax(\bE)\ge\Ex\lmax(\bE)+t]\le e^{-t^2/(4\sigma^2)},\qquad
+    \Pr[\|\bE\|_\op\ge\Ex\|\bE\|_\op+t]\le e^{-t^2/(4\sigma^2)} .
+  \]
+  \item $\Pr\bigl[\lmax(\bE)\ge\sigma\bigl(2\sqrt p+2\sqrt{\ln(1/\alpha)}\bigr)\bigr]\le\alpha$ and $\Pr\bigl[\|\bE\|_\op\ge\sigma\bigl(2\sqrt p+2\sqrt{\ln(2/\alpha)}\bigr)\bigr]\le\alpha$.
+  \item $\Ex\|\bE\|_\op\le2\sigma\sqrt p+c_0\sigma$, with $c_0=2\sqrt{\ln2}+4\sqrt\pi\,Q(\sqrt{2\ln2})\approx2.512$, and $(\Ex\|\bE\|_\op^4)^{1/4}\le\sigma(2\sqrt p+c_0+2\sqrt2)$.
+\end{enumerate}
+In Algorithm~6, $r_1=\sigma_1(2\sqrt p+2\sqrt{\ln(1/\alpha_L)})$ therefore satisfies $\Pr[\lmax(\hat\bG_1-\bG)>r_1]\le\alpha_L$, and this one-sided event is all the algorithm uses (Lemma~S3).
+\end{lemma}
+
+\begin{proof}
+(a) For a unit vector $\bu$ let $X_\bu=\bu^\top\bE\bu=\sum_{i\le j,\chi_{ij}=1}E_{ij}\,w_{ij}(\bu)$, with $w_{ii}=u_i^2$ and $w_{ij}=2u_iu_j$. Then
+\begin{align*}
+  \Ex(X_\bu-X_\bv)^2&\le\sigma^2\Bigl[2\sum_i(u_i^2-v_i^2)^2+4\sum_{i<j}(u_iu_j-v_iv_j)^2\Bigr]=2\sigma^2\|\bu\bu^\top-\bv\bv^\top\|_F^2\\
+  &=4\sigma^2\bigl(1-(\bu^\top\bv)^2\bigr)\le4\sigma^2\|\bu-\bv\|^2,
+\end{align*}
+using $1-(\bu^\top\bv)^2=(1-\bu^\top\bv)(1+\bu^\top\bv)\le2(1-\bu^\top\bv)=\|\bu-\bv\|^2$. The process $Y_\bu=2\sigma\,\bg^\top\bu$ has $\Ex(Y_\bu-Y_\bv)^2=4\sigma^2\|\bu-\bv\|^2$. By the Sudakov--Fernique inequality~\cite{sudakov1971gaussian,fernique1975regularite} (see~\cite[Thm.~7.2.11]{vershynin2018high}; both processes are centred, Gaussian and continuous on the sphere), $\Ex\lmax(\bE)=\Ex\sup_\bu X_\bu\le\Ex\sup_\bu Y_\bu=2\sigma\Ex\|\bg\|\le2\sigma\sqrt p$. $\bE$ and $-\bE$ have the same law.
+
+(b) Write $E_{ij}=\sigma_{ij}\zeta_{ij}$ with independent standard $\zeta_{ij}$. For a unit $\bu$, $|\bu^\top(\bE(\zeta)-\bE(\zeta'))\bu|\le\|\zeta-\zeta'\|\bigl(\sum\sigma_{ij}^2w_{ij}(\bu)^2\bigr)^{1/2}\le\sqrt2\sigma\|\zeta-\zeta'\|$, since $\sum_iu_i^4\cdot2+\sum_{i<j}4u_i^2u_j^2=2$ (and with diagonal variance $\sigma^2$ the bound is $\sigma^2(2-\sum_iu_i^4)$). Both $\lmax$ and $\|\cdot\|_\op=\sup_\bu|\bu^\top\cdot\bu|$ are therefore $\sqrt2\sigma$-Lipschitz, and Gaussian concentration~\cite{tsirelson1976norms} (see~\cite[Thm.~5.6]{boucheron2013concentration}) gives $\Pr[f-\Ex f\ge t]\le e^{-t^2/(2L^2)}$ with $L=\sqrt2\sigma$.
+
+(c) Combine (a) and (b) with $t=2\sigma\sqrt{\ln(1/\alpha)}$. For the norm, $\|\bE\|_\op=\max(\lmax(\bE),\lmax(-\bE))$ and a union bound gives the factor 2.
+
+(d) With $m=2\sigma\sqrt p\ge\Ex\lmax(\pm\bE)$, $\|\bE\|_\op\le m+\max\bigl((\lmax(\bE)-m)_+,(\lmax(-\bE)-m)_+\bigr)$, and the last maximum exceeds $t$ with probability at most $\min(1,2e^{-t^2/4\sigma^2})$; integrating gives $c_0$. For the fourth moment, $\|\bE\|_\op=\Ex\|\bE\|_\op+X$ with $\Pr[|X|\ge t]\le2e^{-t^2/(4\sigma^2)}$ by (b), so $\Ex X^4\le8\int_0^\infty t^3e^{-t^2/(4\sigma^2)}dt=64\sigma^4$, and Minkowski's inequality gives the claim.
+\end{proof}
+
+\begin{remark}[What is not proved]\label{B:rem:S2open}
+The claim $\Ex\|\bE\|_\op\le2\sigma\sqrt p$, which would give the two-sided bound with $\ln(1/\alpha)$, is \status{open} here. Sudakov--Fernique applied to $\sup_{\bu,\pm}\pm\bu^\top\bE\bu$ fails, because the cross-sign increments $\Ex(\bu^\top\bE\bu+\bv^\top\bE\bv)^2$ reach $8\sigma^2$ at $\bu=\bv$. The suggested Gaussian comparison does reduce the masked case to the full one: if $\mathbf W=\bE+\bE'$ with $\bE'$ an independent centred Gaussian symmetric matrix supported on the masked entries (and, if desired, extra diagonal variance up to $2\sigma^2$), then $\Ex\|\mathbf W\|_\op=\Ex_{\bE}\Ex_{\bE'}\|\bE+\bE'\|_\op\ge\Ex\|\bE\|_\op$ by Jensen's inequality, since $\|\cdot\|_\op$ is convex and $\Ex\bE'=0$. So the mask can only help, and it would suffice to prove $\Ex\|\mathbf W\|_\op\le2\sigma\sqrt p$ for the full GOE-type matrix. For the GOE this holds asymptotically (the largest eigenvalue has mean $2\sigma\sqrt p-O(\sigma p^{-1/6})$ by Tracy--Widom asymptotics), but I know of no non-asymptotic proof with the constant exactly $2$. Known sharp non-asymptotic bounds, such as that of Bandeira and van Handel~\cite{bandeira2016sharp}, carry an additional $O(\sigma\sqrt{\log p})$ term. Monte Carlo (\path{s2_goe_ratio.py}) gives $\Ex\|\mathbf W\|_\op/(2\sigma\sqrt p)=0.567,0.724,0.799,0.864,0.926,0.954,0.966$ for $p=1,2,3,5,11,20,30$ (GOE normalization), increasing towards~1 from below, and $0.81$ for the protocol's masked $p=11$ (Table~\ref{B:tab:S2num}). Algorithm~6 does not need the claim.
+\end{remark}
+
+\paragraph{Subgaussian (discrete-Gaussian) noise.} By Lemma~\ref{B:lem:S0}(b),(c), (c) holds for the protocol's noise with $\alpha$ replaced by $\alpha+N\,\mathrm{TV}_1(\sigma_{c,1})+\delta_B$ and $r_1$ by $r_1+\sqrt2\,\bar\nu$. Without the coupling, using only that the noise vector is $\sigma^2$-subgaussian (Lemma~\ref{B:lem:S0}(a)), a $\tfrac14$-net $\mathcal N$ of the sphere ($|\mathcal N|\le9^p$) and $\|\bE\|_\op\le2\max_{\bv\in\mathcal N}|\bv^\top\bE\bv|$ (see~\cite[Cor.~4.2.13, Ex.~4.4.3]{vershynin2018high}), together with the fact that $\bv^\top\bE\bv=\langle\bw(\bv),\bxi\rangle$ with $\|\bw(\bv)\|^2\le2$ is $2\sigma^2$-subgaussian, give
+\[
+  \Pr\Bigl[\|\bE\|_\op\ge4\sigma\sqrt{p\ln9+\ln(2/\alpha)}\Bigr]\le\alpha .
+\]
+For $p=11$ and $\alpha=0.0025$ this is $22.2\sigma$, against $11.5\sigma$ for the Gaussian $r_1$. The coupling route is therefore the one to use.
+
+\paragraph{Monte Carlo} (\path{s2_check.py}, $2\times10^5$ draws). For the protocol shape ($p=11$, $5\times5$ exact block): $\Ex\lmax=4.98\sigma$, $\Ex\|\bE\|_\op=5.38\sigma$, against $2\sigma\sqrt p=6.63\sigma$, a ratio of $0.81$. The $0.9975$-quantile of $\lmax$ is $7.43\sigma$ (of $\|\bE\|_\op$, $7.62\sigma$), while $r_1/\sigma_1=11.53$ at $\alpha_L=0.0025$, so $r_1$ is conservative by a factor of about $1.55$. Table~\ref{B:tab:S2num} gives other shapes. The discrete-Gaussian version (ring $N=128$, canonical embedding, $\sigma_c\in\{0.8,3\}$) has exactly uncorrelated slots and the same $\lmax$ distribution to Monte Carlo accuracy (mean $4.97$, $0.9975$-quantile $7.38$).
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+shape & $2\sqrt p$ & $\Ex\lmax$ & $\Ex\|\bE\|_\op$ & $q_{.9975}(\lmax)$ & $r_1/\sigma_1$ & $\Pr[\lmax\ge2\sqrt p+2]$ \\
+\midrule
+$p=11$, $d_A=5$ (protocol) & 6.633 & 4.976 & 5.383 & 7.43 & 11.53 & $2.5\times10^{-5}$ \\
+$p=11$, no mask, diag var 1 & 6.633 & 5.431 & 5.858 & 7.89 & 11.53 & $1.8\times10^{-4}$ \\
+$p=11$, GOE (diag var 2) & 6.633 & 5.645 & 6.148 & 8.29 & 11.53 & $9.0\times10^{-4}$ \\
+$p=2$, $d_A=1$ & 2.828 & 0.965 & 1.368 & 3.60 & 7.72 & $9\times10^{-5}$ \\
+$p=20$, $d_A=5$ & 8.944 & 7.702 & 8.096 & 10.00 & 13.84 & $4\times10^{-5}$ \\
+$p=50$, $d_A=10$ & 14.142 & 13.095 & 13.446 & 15.09 & 19.04 & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Lemma S2, Monte Carlo in units of $\sigma$; $r_1/\sigma_1$ at $\alpha_L=0.0025$. The bound $e^{-t^2/4}$ at $t=2$ is $0.37$; the observed tails are far lighter, because the Lipschitz constant $\sqrt2\sigma$ is attained only by spread-out eigenvectors (empirical s.d.\ of $\lmax$: $0.77\sigma$).}
+\label{B:tab:S2num}
+\end{table}
+
+% ======================================================================
+\subsection{Lemma S3: the two-stage choice of the ridge}
+\label{B:sec:S3}
+
+Let $\bE_1=\hat\bG_1-\bG$ (scale $\sigma_1$), $\gamma:=g^\star+r_1$ with $g^\star=2\vartheta^\star\sigma_2\sqrt p$, and
+\[
+  \Omega_L:=\{\lmax(\bE_1)\le r_1\}.
+\]
+
+\begin{lemma}[S3]\label{B:lem:S3}
+Under Assumption~\ref{B:ass:N}:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textbf{Measurability and independence.} $(\lambda,\Psi)=\Lambda(\bA,\hat\bB_1,\hat\bC_1)$ for a Borel map $\Lambda$ that depends otherwise only on public constants $(\sigma_1,\sigma_2,p,\vartheta^\star,\alpha_L,\kappa_\Psi)$. Hence, conditionally on the data $(\bX,\by)$, $(\lambda,\Psi,\hat L)$ is independent of the stage-2 noise $(\bE_2,\bff_2,g)$ and of the separate $\by^\top\by$ noise.
+  \item \textbf{Radius event.} $\Pr[\Omega_L\mid\bX,\by]\ge1-\alpha_L$. On $\Omega_L$: $\lmin(\bG+\lambda\Psi)\ge g^\star$, i.e.\ $\vartheta_0\ge\vartheta^\star$; and $\hat L\le\lmin(\bG)$.
+  \item \textbf{The $\PiO$ ridge.} $\lmin(\hat\bG_1+\lambda\PiO)\le\lmin(\bA)$ for every $\lambda\ge0$ (Cauchy interlacing), and $\lmin(\hat\bG_1+\lambda\PiO)\uparrow\lmin(\bA)$ as $\lambda\to\infty$. If $\lmin(\bA)>\gamma$,
+  \[
+    \lambda_O=\max\bigl\{0,\ \gamma-\lmin\bigl(\hat\bB_1-\hat\bC_1^\top(\bA-\gamma\bI)^{-1}\hat\bC_1\bigr)\bigr\}<\infty ;
+  \]
+  if $\lmin(\bA)<\gamma$, $\lambda_O=\infty$; the case $\lmin(\bA)=\gamma$ has probability zero (set $\lambda_O=\infty$). No bisection is needed.
+  \item \textbf{Gate.} Conditionally on the data and stage 1, $\Pr[\hat\vartheta<1]\le\Pr\bigl[\lmax(\bE_2)>2(\vartheta_0-1)\sigma_2\sqrt p\bigr]\le\exp\bigl(-p(\vartheta_0-2)^2\bigr)$ for $\vartheta_0>2$. Hence $\Pr[\textsf{refused}\mid\bX,\by]\le\alpha_L+\exp(-p(\vartheta^\star-2)^2)$ when $\vartheta^\star>2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\lmin$ is continuous; $\hat L$, $\lambda_I$ and the closed form in (c) are continuous on their domains, and the comparison $\lambda_O\le\kappa_\Psi\lambda_I$ is a Borel event. Equivalently, $\{\lambda_O\le a\}=\{\lmin(\hat\bG_1+a\PiO)\ge\gamma\}$ is closed, because $\lambda\mapsto\lmin(\hat\bG_1+\lambda\PiO)$ is continuous and non-decreasing; so $\lambda_O$ is lower semicontinuous. A bisection with a fixed number of steps is also Borel. The stage-2 noise is fresh: $\eta$ and $(u,e_0,e_1)$ are drawn anew in Algorithm~5, and $(\lambda,\Psi)$ is a function of the data and $\bE_1$ only. For the real protocol this independence holds exactly for the ideal mechanism $\mathcal M$ and up to the perturbation of norm $\le\sqrt2\,\bar\nu$ of Lemma~\ref{B:lem:S0}.
+
+(b) $\Pr[\Omega_L]\ge1-\alpha_L$ is Lemma~\ref{B:lem:S2}(c). For any symmetric $\bM$, $\lmin(\bG+\bM)=\lmin(\hat\bG_1+\bM-\bE_1)\ge\lmin(\hat\bG_1+\bM)-\lmax(\bE_1)$ (Weyl). With $\bM=\lambda\Psi$: if $\Psi=\bI$, $\lmin(\hat\bG_1+\lambda_I\bI)=\lmin(\hat\bG_1)+\lambda_I\ge\gamma$; if $\Psi=\PiO$ (then $\lambda_O<\infty$), $\lmin(\hat\bG_1+\lambda_O\PiO)\ge\gamma$ by definition. So on $\Omega_L$, $\lmin(\bG_\lambda)\ge\gamma-r_1=g^\star$. With $\bM=0$: $\lmin(\bG)\ge\lmin(\hat\bG_1)-r_1$, and $\lmin(\bG)\ge0$, so $\lmin(\bG)\ge\hat L$.
+
+(c) Interlacing: $\bA$ is a principal submatrix of $\hat\bG_1+\lambda\PiO$ (the $\bA$ block is exact and unaffected by $\lambda\PiO$). For $\gamma<\lmin(\bA)$, $\lmin(\hat\bG_1+\lambda\PiO)\ge\gamma$ iff $\begin{psmallmatrix}\bA-\gamma\bI&\hat\bC_1\\\hat\bC_1^\top&\hat\bB_1+(\lambda-\gamma)\bI\end{psmallmatrix}\succeq0$ iff (Schur complement, $\bA-\gamma\bI\succ0$) $\hat\bB_1-\hat\bC_1^\top(\bA-\gamma\bI)^{-1}\hat\bC_1+(\lambda-\gamma)\bI\succeq0$. The limit follows from the Schur complement as $\lambda\to\infty$. If $\gamma=\lmin(\bA)$, feasibility requires $\hat\bC_1^\top\mathbf v=0$ for an eigenvector $\mathbf v$ of $\bA$, a null event under continuous noise.
+
+(d) $\lmin(\hat\bG_2+\lambda\Psi)\ge\lmin(\bG_\lambda)-\lmax(-\bE_2)$, so $\hat\vartheta<1$ implies $\lmax(-\bE_2)>2(\vartheta_0-1)\sigma_2\sqrt p=2\sigma_2\sqrt p+2(\vartheta_0-2)\sigma_2\sqrt p$. Apply Lemma~\ref{B:lem:S2}(a),(b) with $t=2(\vartheta_0-2)\sigma_2\sqrt p$ and (b) of this lemma.
+\end{proof}
+
+\begin{remark}[Size of the guarantees]
+With $\vartheta^\star=2.5$ and $p=11$ the rigorous refusal bound is $\alpha_L+e^{-2.75}=\alpha_L+0.064$. Monte Carlo at the worst case $\vartheta_0=\vartheta^\star$ found no exceedance of $\lmax(\bE)>9.95\sigma$ in $2\times10^5$ draws, and Algorithm~6 never refused in our simulations (Table~\ref{B:tab:sim}). Because $r_1$ is conservative (Lemma~S2), the realized $\vartheta_0$ is typically far above $\vartheta^\star$: it was $7.1$--$8.2$ in the ridge scenarios of Table~\ref{B:tab:fixed}. The private bound $\sqrt{U_{yy}/\hat L}$ is finite only if $\lmin(\hat\bG_1)>r_1$; when the ridge is active this often fails, and the $\beta$ interval then rests on $B_\beta^{\mathrm{pub}}$ (Correction~\ref{B:corr:privbound}).
+\end{remark}
+
+% ======================================================================
+\subsection{Lemma S4: the bound on \texorpdfstring{$\|\bbeta\|$}{the norm of beta}}
+\label{B:sec:S4}
+
+\begin{lemma}[S4]\label{B:lem:S4}
+Let $\bX$ be the matched (clipped) design, $\bG=\bX^\top\bX$ with $\lmin(\bG)>0$, and $\by$ the clipped response, $|y_i|\le B_y$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item If $\Ex[\by\mid\bX]=\bX\bbeta$, then $\|\bbeta\|^2\le\bbeta^\top\bG\bbeta/\lmin(\bG)\le\Ex[\by^\top\by\mid\bX]/\lmin(\bG)$. Without any model, the projection coefficient $\bbeta^*:=\bG^{-1}\bX^\top\Ex[\by\mid\bX]$ satisfies the same bound.
+  \item If the $y_i$, $i\in I$, are conditionally independent given $\bX$, then for $s\ge0$
+  \[
+     \Pr\bigl[\widehat{yy}\le\Ex[\by^\top\by\mid\bX]-s\ \big|\ \bX\bigr]\le\exp\Bigl(-\frac{s^2}{2(nB_y^4/4+\sigma_{yy}^2)}\Bigr).
+  \]
+  Hence $U_{yy}^{\mathrm{c}}:=\widehat{yy}+\sqrt{2\ln(1/\alpha_U)\,(nB_y^4/4+\sigma_{yy}^2)}$ satisfies $\Pr[U^{\mathrm c}_{yy}\ge\Ex[\by^\top\by\mid\bX]\mid\bX]\ge1-\alpha_U$. The specification's $U_{yy}=\widehat{yy}+z_{1-\alpha_U}\sigma_{yy}+B_y^2\sqrt{n\ln(1/\alpha_U)/2}$ satisfies this with probability $\ge1-2\alpha_U$ only; with $\alpha_U/2$ in both terms it satisfies it with probability $\ge1-\alpha_U$. In all cases one may replace $U$ by $\min\{U,nB_y^2\}$, since $\Ex[\by^\top\by\mid\bX]\le nB_y^2$ deterministically.
+  \item Let $\Omega_U=\{U\ge\Ex[\by^\top\by\mid\bX]\}$. On $\Omega_L\cap\Omega_U$, and if $\|\bbeta\|\le B_\beta^{\mathrm{pub}}$, we have $\|\bbeta\|\le\hat B_\beta=\min\{B_\beta^{\mathrm{pub}},\sqrt{U/\hat L}\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\Ex[\by^\top\by\mid\bX]=\|\Ex[\by\mid\bX]\|^2+\sum_i\Var(y_i\mid\bX)\ge\|\Ex[\by\mid\bX]\|^2$. Under the model, $\|\Ex[\by\mid\bX]\|^2=\bbeta^\top\bG\bbeta\ge\lmin(\bG)\|\bbeta\|^2$. In general, $\bbeta^{*\top}\bG\bbeta^*=\|\mathbf H\Ex[\by\mid\bX]\|^2\le\|\Ex[\by\mid\bX]\|^2$ with $\mathbf H$ the hat matrix.
+
+(b) $y_i^2\in[0,w]=[0,B_y^2]$, so by Hoeffding's lemma~\cite{hoeffding1963probability} each centred $y_i^2$ is $(w^2/4)=(B_y^4/4)$-subgaussian given $\bX$; independence gives $nw^2/4$ for the sum, and adding the independent $\mathcal N(0,\sigma_{yy}^2)$ release noise gives $nw^2/4+\sigma_{yy}^2$. The Chernoff bound gives the display. For the specification's form, Hoeffding gives $\Pr[\by^\top\by\le\Ex[\by^\top\by\mid\bX]-w\sqrt{n\ln(1/\alpha)/2}]\le\alpha$ (this term is correct as stated) and $\Pr[\widehat{yy}\le\by^\top\by-z_{1-\alpha}\sigma_{yy}]=\alpha$; the union bound gives $2\alpha$, and $\alpha/2$ in each restores $\alpha$. Without conditional independence, Hoeffding does not apply; a martingale version controls $\sum_i(y_i^2-\Ex[y_i^2\mid\mathcal F_{i-1}])$, which is not the target, so only the deterministic bound $nB_y^2$ remains.
+
+(c) On $\Omega_L$, $\hat L\le\lmin(\bG)$ (Lemma~\ref{B:lem:S3}(b)); on $\Omega_U$, $U\ge\Ex[\by^\top\by\mid\bX]$; combine with (a). If $\hat L=0$ the private bound is $+\infty$ and the claim reduces to the public one.
+\end{proof}
+
+\paragraph{Clipping and the estimand.} $\RpM$ clips $\bx_R$, $\OpM$ clips $\bx_O$ and $y$. The clipped data need not follow a linear model even if the raw data do. Clipping $y$ is a non-linear map of $\bx^\top\bbeta+\varepsilon$, and clipping $\bx$ breaks linearity in the original features. Clipping also makes the errors heteroskedastic: $\Var(\clip(y)\mid\bx)$ depends on $\bx$ through the probability of clipping. Precisely:
+\begin{itemize}[nosep]
+  \item The Wald interval targets $\btheta_\lambda=(\bG+\lambda\Psi)^{-1}\bc$ computed on the clipped matched data. It is well defined without any model; its randomness is the mechanism only, given the data and stage 1.
+  \item The bias-aware interval targets $\bbeta$ in the \emph{working model on the clipped scale}: $\Ex[\tilde y_i\mid\tilde\bX]=\tilde\bx_i^\top\bbeta$ with conditionally independent, homoskedastic errors, where tildes denote clipped values. Without that model the natural target is the conditional projection $\bbeta^*=\bG^{-1}\tilde\bX^\top\Ex[\tilde\by\mid\tilde\bX]$. For $\bbeta^*$ the bias identity $\Ex[\btheta_\lambda\mid\bX]-\bbeta^*=-\lambda\bP_\lambda\Psi\bbeta^*$ (because $\tilde\bX^\top\Ex[\tilde\by\mid\tilde\bX]=\bG\bbeta^*$) and Lemma~\ref{B:lem:S4}(a) still hold, but the homoskedastic variance formula does not. The interval is then approximate, and a sandwich variance (a further release) would be needed for validity.
+  \item The raw-scale coefficient equals the clipped-scale one only if clipping never binds on the support, i.e.\ if the bounds are true bounds. Exactly Gaussian errors are incompatible with $|y|\le B_y$, so normality of the sampling term can only be asymptotic (Section~\ref{B:sec:S5}).
+\end{itemize}
+
+% ======================================================================
+\subsection{Proposition S5: coverage}
+\label{B:sec:S5}
+
+Condition on the data and stage 1, $\mathcal F_1=\sigma(\bX,\by,\bE_1)$, so $\lambda,\Psi,\bG_\lambda,\bP_\lambda,\btheta_\lambda,\vartheta_0$ are fixed. Let
+\[
+  \bxi:=\bP_\lambda(\bff_2-\bE_2\btheta_\lambda),\qquad
+  \bV_0:=\Var(\bxi\mid\mathcal F_1)=\sigma_2^2\,\bP_\lambda\bigl(\bI+\bK(\btheta_\lambda)\bigr)\bP_\lambda,\qquad
+  q:=\|\bG_\lambda^{-1/2}\bE_2\bG_\lambda^{-1/2}\|_\op .
+\]
+
+\begin{theorem}[S5(a): Wald interval for $\btheta_\lambda$]\label{B:thm:S5a}
+Under Assumption~\ref{B:ass:N}:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \status{exact} $\bxi\mid\mathcal F_1\sim\mathcal N(0,\bV_0)$; and on $\{\bG_\lambda+\bE_2$ invertible$\}$, $\tilde\btheta-\btheta_\lambda=(\bI+\bP_\lambda\bE_2)^{-1}\bxi$.
+  \item \status{exact} If $q<1$, then $|\tilde\theta_j-\theta_{\lambda,j}-\xi_j|\le\frac q{1-q}\sqrt{(\bP_\lambda)_{jj}}\,\|\bG_\lambda^{1/2}\bxi\|$.
+  \item \status{exact, finite sample} Let $s_j^2=(\bV_0)_{jj}$, $z=z_{1-\alpha/2}$, $\varpi\in(0,z)$ and $\eta\in(0,1)$ with $\eta\vartheta_0\ge1$. The oracle interval $\tilde\theta_j\pm z\,s_j$ satisfies
+  \[
+    \Pr\bigl[|\tilde\theta_j-\theta_{\lambda,j}|>z s_j\ \big|\ \mathcal F_1\bigr]\le\alpha+2\varpi\,\phi(z-\varpi)+2e^{-p(\eta\vartheta_0-1)^2}+\Bigl(\frac{\eta}{1-\eta}\Bigr)^2\frac{\omega_j}{\varpi^2},
+  \]
+  with $\omega_j:=(\bP_\lambda)_{jj}\,\sigma_2^2\tr\bigl((\bI+\bK(\btheta_\lambda))\bP_\lambda\bigr)/s_j^2\le(1+2\|\btheta_\lambda\|^2)\,\tr(\bP_\lambda)/(\bP_\lambda)_{jj}$.
+  \item \status{first order} The reported interval uses $\bV_{\mathrm{mech}}$ in place of $\bV_0$. By Lemma~S6, $(\bV_{\mathrm{mech}})_{jj}=s_j^2(1+O_p(\vartheta_0^{-1})+O(\vartheta_0^{-2})+O_p(B^{-1/2}))$.
+  \item \status{asymptotic} Unconditionally, $\Pr[\theta_{\lambda,j}\notin\mathrm{CI}_j,\ \text{not refused}]\le\alpha_{\mathrm{CI}}+\alpha_L+\epsilon_j$, where $\epsilon_j\to0$ as $\vartheta^\star\to\infty$ and $B\to\infty$ with $p$, $\|\btheta_\lambda\|$ and $\tr(\bP_\lambda)/(\bP_\lambda)_{jj}$ bounded (choose $\eta=c/\vartheta_0$ and $\varpi\to0$ slowly in (iii)).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Given $\mathcal F_1$, $(\bE_2,\bff_2)$ is Gaussian, centred and independent of $(\lambda,\Psi)$ (Lemma~\ref{B:lem:S3}(a)), and $\bE_2\perp\bff_2$; so $\bxi$ is a centred Gaussian linear image with covariance $\bP_\lambda(\sigma_2^2\bI+\sigma_2^2\bK)\bP_\lambda$. From $(\bG_\lambda+\bE_2)\tilde\btheta=\bc+\bff_2$ and $\bG_\lambda\btheta_\lambda=\bc$ we get $(\bG_\lambda+\bE_2)(\tilde\btheta-\btheta_\lambda)=\bff_2-\bE_2\btheta_\lambda$.
+(ii) Let $\bM=\bG_\lambda^{-1/2}\bE_2\bG_\lambda^{-1/2}$. Then $\bI+\bP_\lambda\bE_2=\bG_\lambda^{-1/2}(\bI+\bM)\bG_\lambda^{1/2}$, so $\bG_\lambda^{1/2}(\tilde\btheta-\btheta_\lambda-\bxi)=-(\bI+\bM)^{-1}\bM\bG_\lambda^{1/2}\bxi$, whose norm is at most $\frac q{1-q}\|\bG_\lambda^{1/2}\bxi\|$. Finally $|\be_j^\top\mathbf v|\le\|\bG_\lambda^{-1/2}\be_j\|\|\bG_\lambda^{1/2}\mathbf v\|$.
+(iii) $\Pr[|\xi_j+R_j|>zs_j]\le\Pr[|\xi_j|>(z-\varpi)s_j]+\Pr[|R_j|>\varpi s_j]$. The first term is $2Q(z-\varpi)\le\alpha+2\varpi\phi(z-\varpi)$. For the second, $q\le\|\bE_2\|_\op/\lmin(\bG_\lambda)$ and Lemma~\ref{B:lem:S2}(c) give $\Pr[q>\eta]\le2e^{-p(\eta\vartheta_0-1)^2}$. On $\{q\le\eta\}$, (ii) and Markov's inequality with $\Ex\|\bG_\lambda^{1/2}\bxi\|^2=\tr(\bG_\lambda\bV_0)=\sigma_2^2\tr((\bI+\bK)\bP_\lambda)$ give the last term. The bound on $\omega_j$ uses $s_j^2\ge\sigma_2^2\|\bP_\lambda\be_j\|^2\ge\sigma_2^2(\bP_\lambda)_{jj}^2$ (as $\bK\succeq0$) and $\|\bK\|\le2\|\btheta\|^2$.
+(v) On $\Omega_L$, $\vartheta_0\ge\vartheta^\star$ (Lemma~\ref{B:lem:S3}(b)); integrate (iii)--(iv) over $\mathcal F_1$ and add $\Pr[\Omega_L^c]\le\alpha_L$.
+\end{proof}
+
+The bound in (iii) is a certificate that the error vanishes as $\vartheta_0\to\infty$, but it is loose (it uses the worst direction of $\bM$ and Markov's inequality). The \emph{typical} size of the remainder relative to $s_j$ is governed by
+\[
+  \sigma_2\tr(\bP_\lambda)\ \le\ \frac{p\,\sigma_2}{\lmin(\bG_\lambda)}=\frac{\sqrt p}{2\vartheta_0},
+\]
+the ratio of the $O(\sigma_2^2)$ mechanism bias $\sigma_2^2\bP_\lambda\bM_\chi(\bP_\lambda)\btheta_\lambda$ to the $O(\sigma_2)$ standard deviation. At $\vartheta_0=\vartheta^\star=2.5$ and $p=11$ this can reach $0.66$ when all eigenvalues of $\bG_\lambda$ sit at the floor. ``First order in $1/\vartheta$'' therefore hides a factor $\sqrt p$ (Correction~\ref{B:corr:firstorder}). In the simulations (Table~\ref{B:tab:fixed}) $\sigma_2\tr(\bP_\lambda)\le0.18$ in the realistic scenarios and $0.59$ in the stress scenario.
+
+\begin{theorem}[S5(b): bias-aware interval for $\beta_j$]\label{B:thm:S5b}
+Assume (M1) the working model on the clipped scale: $\by=\bX\bbeta+\bvarepsilon$ with $(\varepsilon_i)$ conditionally independent given $\bX$, $\Ex[\varepsilon_i\mid\bX]=0$ and $\Var(\varepsilon_i\mid\bX)=s^2$; (M2) $\|\bbeta\|\le B_\beta^{\mathrm{pub}}$ (possibly $+\infty$); (M3) $n>p$. Decompose
+\[
+  \tilde\theta_j-\beta_j=b_j+S_j+\xi_j+R_j,\qquad
+  b_j=-\lambda\,\be_j^\top\bP_\lambda\Psi\bbeta,\quad S_j=\be_j^\top\bP_\lambda\bX^\top\bvarepsilon,\quad R_j=\tilde\theta_j-\theta_{\lambda,j}-\xi_j .
+\]
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \status{exact} $\Ex[\btheta_\lambda\mid\bX,\bE_1]=\bbeta-\lambda\bP_\lambda\Psi\bbeta$; $|b_j|\le\lambda\|\Psi\bP_\lambda\be_j\|\,\|\bbeta\|$, with equality for $\bbeta\parallel\Psi\bP_\lambda\be_j$. $\Var(S_j\mid\bX,\bE_1)=s^2(\bP_\lambda\bG\bP_\lambda)_{jj}$, and $\Cov(S_j,\xi_j)=0$.
+  \item \status{exact} If $T\sim\mathcal N(b,v^2)$ and $\bar B$ is a random variable with $|b|\le\bar B$ on an event $\Omega$, then $\Pr[|T|>v\cv_\alpha(\bar B/v)]\le\alpha+\Pr[\Omega^c]$, where $\cv_\alpha(t)$ is the $(1-\alpha)$-quantile of $|Z+t|$.
+  \item \status{exact on events} On $\Omega_L\cap\Omega_U$, $|b_j|\le\bar b_j^0:=\lambda\|\Psi\bP_\lambda\be_j\|\hat B_\beta$.
+  \item \status{exact for the oracle interval} Let $v_j^2=s^2(\bP_\lambda\bG\bP_\lambda)_{jj}+(\bV_0)_{jj}$. If $S_j+\xi_j\mid(\bX,\bE_1)\sim\mathcal N(0,v_j^2)$ and $R_j=0$, then $\tilde\theta_j\pm v_j\cv_{\alpha_{\mathrm{CI}}}(\bar b_j^0/v_j)$ misses $\beta_j$ with probability at most $\alpha_{\mathrm{CI}}+\alpha_L+\alpha_U'$, where $\alpha_U'=\alpha_U$ for the corrected $U^{\mathrm c}_{yy}$ and $2\alpha_U$ for the specification's $U_{yy}$.
+  \item \status{first order} The reported interval replaces $\bP_\lambda$ by $\tilde\bP$ in $\bar b_j$ (relative error $\le\|\tilde\bP\|\|\bE_2\|=O_p(\vartheta_0^{-1})$, since $\bP_\lambda-\tilde\bP=\tilde\bP\bE_2\bP_\lambda$), and $v_j^2$ by $V_{jj}=(\bV_{\mathrm{mech}})_{jj}+\tilde s^2(\tilde\bP\hat\bG_2\tilde\bP)_{jj}$. It also drops $R_j$ (Theorem~\ref{B:thm:S5a}(ii)) and ignores the dependence of $\bV_0$ on $\btheta_\lambda$, hence on $\bvarepsilon$, which is a relative $O(\|\btheta_\lambda-\Ex\btheta_\lambda\|/\|\btheta_\lambda\|)$ effect.
+  \item \status{asymptotic} Under (M1) the errors are bounded (clipping), so $S_j$ is normal only asymptotically: by the Berry--Esseen bound for independent summands~\cite{petrov1975sums}, $\sup_x|\Pr[S_j\le x\,\mathrm{sd}(S_j)\mid\bX]-\Phi(x)|\le C_{\mathrm{BE}}\sum_i|a_{ij}|^3\Ex|\varepsilon_i|^3/(s^3\|\mathbf a_j\|^3)$ with $\mathbf a_j=\bX\bP_\lambda\be_j$. Together with (v): $\Pr[\beta_j\notin\mathrm{CI}_j,\ \text{not refused}]\le\alpha_{\mathrm{CI}}+\alpha_L+\alpha_U'+\epsilon_j'$, with $\epsilon_j'\to0$ when the Lyapunov ratio $\to0$, $\vartheta^\star\to\infty$ and $B\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) $\Ex[\bc\mid\bX]=\bG\bbeta$ and $\bP_\lambda\bG=\bI-\lambda\bP_\lambda\Psi$; $(\lambda,\Psi)$ is independent of $\bvarepsilon$ given $\bX$, because it depends on $\bG$ and $\bE_1$ only. Cauchy--Schwarz with $\Psi,\bP_\lambda$ symmetric. $\Ex[\bxi\mid\bX,\bvarepsilon,\bE_1]=0$ gives the zero covariance. (ii) $t\mapsto\Pr[|Z+t|\le c]$ is even and non-increasing in $|t|$ (Anderson's lemma~\cite{anderson1955integral}), so $\cv_\alpha$ is non-decreasing in $|t|$. On $\Omega$, $\cv_\alpha(\bar B/v)\ge\cv_\alpha(|b|/v)$, and $\Pr[|T|>v\cv_\alpha(|b|/v)]=\Pr[|Z+b/v|>\cv_\alpha(|b|/v)]=\alpha$. This is the construction of Armstrong and Kolesár~\cite{armstrong2020simple}, as used for regularized regression by Armstrong, Kolesár and Kwon~\cite{armstrong2020bias}. (iii) Lemma~\ref{B:lem:S4}(c) and (i). (iv) Apply (ii) with $\Omega=\Omega_L\cap\Omega_U$ and $\bar B=\bar b_j^0$. The dependence between $\bar b_j^0$ and $T$ (through $\bvarepsilon$ in $U$, and through $\bE_1$) is harmless, because (ii) does not need $\bar B$ independent of $T$. (v), (vi) are as stated.
+\end{proof}
+
+\paragraph{Variance estimate.} $\tilde s^2$ targets $\RSS_\lambda/(n-p)$, and $\Ex[\RSS_\lambda\mid\bX]=s^2\sum_i(1-h_i)^2+\|\lambda\bX\bP_\lambda\Psi\bbeta\|^2\ge(n-p)s^2$, where $h_i\in[0,1)$ are the eigenvalues of $\bX\bP_\lambda\bX^\top$ (at most $p$ of them non-zero). So $\tilde s^2$ is conservative under the ridge (Table~\ref{B:tab:sim}: $1.05$, $1.48$ and $1.79$ against $s^2=1$ in three ridge scenarios). This conservativeness, and the worst-case nature of $\bar b_j$, explain the over-coverage of the $\beta$ intervals.
+
+\paragraph{Refusals and conditioning on the gate.} All statements are unconditional, with a refusal producing no interval (equivalently, the trivial interval $\R$). Conditionally on passing, $\Pr[\text{miss}\mid\text{pass}]\le\Pr[\text{miss},\text{pass}]/(1-\Pr[\textsf{refused}])$, with $\Pr[\textsf{refused}]$ bounded in Lemma~\ref{B:lem:S3}(d). The gate does not make the bootstrap moments finite (Lemma~S6).
+
+% ======================================================================
+\subsection{Lemma S6: the bootstrap RSS correction and covariance}
+\label{B:sec:S6}
+
+Fix $\mathcal F_1$. Write $\RSS(\bG',\bc',yy')=yy'-\bc'^\top\btheta'-\lambda\btheta'^\top\Psi\btheta'$ with $\btheta'=(\bG'+\lambda\Psi)^{-1}\bc'$; this equals $yy'-2\bc'^\top\btheta'+\btheta'^\top\bG'\btheta'$, so $\RSS_\lambda:=\RSS(\bG,\bc,\by^\top\by)=\|\by-\bX\btheta_\lambda\|^2$ and $\widetilde\RSS=\RSS(\hat\bG_2,\hat\bc_2,\widehat{yy})$. Define the normalized quantities
+\[
+  \bM=\bG_\lambda^{-1/2}\bE_2\bG_\lambda^{-1/2},\quad \bh=\bG_\lambda^{-1/2}\bff_2,\quad \bphi=\bG_\lambda^{1/2}\btheta_\lambda,\quad \bN=\lambda\bG_\lambda^{-1/2}\Psi\bG_\lambda^{-1/2}\ (0\preceq\bN\preceq\bI),
+\]
+so that, exactly, $\widetilde\RSS=\by^\top\by+g-(\bphi+\bh)^\top(\bI+\bM)^{-1}\bigl[\bI+\bN(\bI+\bM)^{-1}\bigr](\bphi+\bh)$. For a symmetric truncation level $\eta\in(0,1)$ let $T_\eta=\{\|\bM\|_\op\le\eta\}$. In the \emph{truncated bootstrap} a draw is kept iff $\|(\hat\bG_2+\lambda\Psi)^{-1/2}\bE^*(\hat\bG_2+\lambda\Psi)^{-1/2}\|_\op\le\eta$; this event is invariant under $\bE^*\mapsto-\bE^*$.
+
+\begin{lemma}[S6]\label{B:lem:S6}
+Under Assumption~\ref{B:ass:N}, conditionally on $\mathcal F_1$:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textbf{Expansion.} $\widetilde\RSS=\RSS_\lambda+R_1+R_2+R_3+\dots$, converging on $T_\eta$, where $R_k$ is homogeneous of degree $k$ in $(\bM,\bh,g)$:
+  \[
+    R_1=g-2\btheta_\lambda^\top\bff_2+\btheta_\lambda^\top\bE_2\btheta_\lambda-2\lambda\btheta_\lambda^\top\Psi\bxi,\qquad
+    R_2=-\bxi^\top(\bG+2\lambda\Psi)\bxi+2\lambda\btheta_\lambda^\top\Psi\bP_\lambda\bE_2\bxi ,
+  \]
+  with $\bxi=\bP_\lambda(\bff_2-\bE_2\btheta_\lambda)$, and $|R_k|\le c_k\|\bM\|^{k-2}\bigl(\|\bM\bphi\|+\|\bh\|+\|\bN\bphi\|\bigr)\bigl(\|\bM\bphi\|+\|\bh\|\bigr)$ for $k\ge2$, with combinatorial constants $c_k\le4(k+1)$.
+  \item \textbf{Second-order bias.} $\Ex[R_1]=\Ex[R_3\mid T_\eta]=0$ (odd degree, symmetric event), and
+  \[
+    \Ex[R_2]=b_{\RSS}(\bG,\btheta_\lambda):=-\sigma_2^2\Bigl[\tr\bigl((\bG+2\lambda\Psi)\bP_\lambda(\bI+\bK(\btheta_\lambda))\bP_\lambda\bigr)+2\lambda\,\btheta_\lambda^\top\Psi\bP_\lambda\bM_\chi(\bP_\lambda)\btheta_\lambda\Bigr].
+  \]
+  Hence $\Ex[\widetilde\RSS\mid T_\eta]-\RSS_\lambda=b_{\RSS}(\bG,\btheta_\lambda)+\rho_1$, with $|\rho_1|\le C_\eta\,\vartheta_0^{-2}\,\mathcal S_2+O(e^{-p(\eta\vartheta_0-1)^2})$, where $\mathcal S_2$ is the scale of the second-order terms, $\mathcal S_2\asymp\sigma_2^2(1+\|\btheta_\lambda\|^2)\tr(\bP_\lambda)+\|\bN\bphi\|\,\sigma_2(1+\|\btheta_\lambda\|)\sqrt{\tr\bP_\lambda}/\vartheta_0$.
+  \item \textbf{RSS correction.} Let $\Corr_\infty=\Ex^*[\RSS^*\mid T^*_\eta]-\widetilde\RSS$ be the $B\to\infty$ limit of $\Corr$ for the truncated bootstrap. Then $\Corr_\infty=b_{\RSS}(\hat\bG_2,\tilde\btheta)+\hat\rho_1$, and
+  \[
+    \Ex\bigl[\widetilde\RSS-\Corr_\infty\ \big|\ T_\eta\bigr]-\RSS_\lambda=O\bigl(\vartheta_0^{-2}\mathcal S_2\bigr).
+  \]
+  The uncorrected bias $b_{\RSS}=O(\mathcal S_2)$ is removed up to a remainder smaller by a factor $\vartheta_0^{-2}$: $O(\sigma_2^2)$ becomes $O(\sigma_2^4)$. The Monte Carlo error of $\Corr$ with $B$ draws is $O_p(\mathcal S_1/\sqrt B)$ with $\mathcal S_1^2=\Var(R_1)=\sigma_{yy}^2+\sigma_2^2\,O\bigl((1+\|\btheta_\lambda\|^2)^2\bigr)$. Antithetic pairs $(\bE^*,\bff^*,g^*),(-\bE^*,-\bff^*,-g^*)$ cancel $R_1$ and $R_3$ exactly and reduce it to $O_p(\mathcal S_2/\sqrt B)$.
+  \item \textbf{Covariance.} $\Var(\tilde\btheta\mid T_\eta)=\bV_0\,(1+O(\vartheta_0^{-2}))$ and $\Cov^*(\btheta^*\mid T^*_\eta)=\bV_0(\hat\bG_2,\tilde\btheta)(1+O(\hat\vartheta^{-2}))$, with $\bV_0(\bG',\btheta')=\sigma_2^2(\bG'+\lambda\Psi)^{-1}(\bI+\bK(\btheta'))(\bG'+\lambda\Psi)^{-1}$; and $\bV_0(\hat\bG_2,\tilde\btheta)=\bV_0(\bG,\btheta_\lambda)(1+O_p(\vartheta_0^{-1}))$, in the sense of the diagonal entries relative to themselves. So $\bV_{\mathrm{mech}}$ estimates the mechanism covariance to first order, with relative error $O_p(\vartheta_0^{-1})+O(\vartheta_0^{-2})+O_p(B^{-1/2})$.
+  \item \textbf{Untruncated bootstrap.} Without truncation, $\Ex^*\|\btheta^*\|=\infty$ (already for $p=1$, $\Ex|1/(a+e)|=\infty$ for Gaussian $e$), so $\Cov_b(\btheta^*_b)$ and $\overline{\RSS^*}$ do not converge as $B\to\infty$. For fixed $B$ they coincide with the truncated versions except on an event of probability $\le B\cdot2e^{-p(\eta\hat\vartheta-1)^2}$; the gate $\hat\vartheta\ge1$ alone does not make this small.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof \status{first order: constants $c_k$, $C_\eta$ and the scale $\mathcal S_2$ are not made fully explicit}]
+(a) Expand $(\bI+\bM)^{-1}=\sum_k(-\bM)^k$, which converges on $T_\eta$. Every term of degree $k\ge2$ in $(\bM,\bh)$ is a bilinear form whose two outer vectors are $\bh$, $\bM\bphi$ or $\bN\bphi$, with at most one of them $\bN\bphi$ and at most $k-2$ further factors $\bM$ or $\bN$ between them ($\|\bN\|\le1$); the number of such terms is at most $4(k+1)$ (outer pairs $(\bphi,\bphi)$: $k+2$ terms; $(\bh,\bphi)$ and $(\bphi,\bh)$: $k+1$ each; $(\bh,\bh)$: $k$), each with coefficient $\pm1$. The explicit $R_1,R_2$ follow by differentiation: with $\btheta'=\btheta_\lambda+\bxi+\bzeta+\dots$, $\bzeta=-\bP_\lambda\bE_2\bxi$, use $\bc-\bG\btheta_\lambda=\lambda\Psi\btheta_\lambda$ and $\bff_2-\bE_2\btheta_\lambda=\bG_\lambda\bxi$.
+
+(b) Odd-degree terms have zero mean under the symmetric Gaussian law and on the symmetric event $T_\eta$. $\Ex[\bxi^\top\mathbf A\bxi]=\tr(\mathbf A\bV_0)$ and $\Ex[\bE_2\bP_\lambda\bE_2]=\sigma_2^2\bM_\chi(\bP_\lambda)$ give $b_{\RSS}$; $\Ex[\bE_2\bP_\lambda\bff_2]=0$. The degree-4 terms are bounded via (a) by $c_4\Ex[\|\bM\|^2(\cdot)(\cdot)]$, and $\Ex\|\bM\|^2\le(\Ex\|\bE_2\|^2)/\lmin(\bG_\lambda)^2=\vartheta_0^{-2}(1+O(p^{-1/2}))$ by Lemma~\ref{B:lem:S2}(d) and (b); also $\Ex\|\bh\|^2=\sigma_2^2\tr\bP_\lambda$ and $\Ex\|\bM\bphi\|^2=\sigma_2^2\tr(\bP_\lambda\bK(\btheta_\lambda))\le2\sigma_2^2\|\btheta_\lambda\|^2\tr\bP_\lambda$. Degrees $\ge5$ are summed geometrically on $T_\eta$. Removing the conditioning costs $\Pr[T_\eta^c]\le2e^{-p(\eta\vartheta_0-1)^2}$ (Lemma~\ref{B:lem:S2}(c)) times bounded conditional moments.
+
+(c) Apply (b) in the bootstrap world centred at $(\hat\bG_2,\hat\bc_2,\widehat{yy})$, where the bootstrap law is exactly the mechanism law. Then $b_{\RSS}(\hat\bG_2,\tilde\btheta)-b_{\RSS}(\bG,\btheta_\lambda)$ is a smooth function of $(\bE_2,\bff_2)$ whose linear part has zero mean; its quadratic part is $O(\vartheta_0^{-2}\mathcal S_2)$ in mean, since $b_{\RSS}$ is homogeneous of degree 2 in the noise scale and every derivative brings a factor of order $\vartheta_0^{-1}$. The Monte Carlo statements follow from $\Var(\RSS^*)=\Var(R_1^*)+O(\mathcal S_2^2)$, and the antithetic average is even in the noise.
+
+(d) $\Var(\tilde\btheta)=\Var(\bxi)+2\Cov(\bxi,\bzeta)+\dots$; $\Cov(\bxi,\bzeta)$ is an odd (third) moment and vanishes, and the remaining terms are $O(\vartheta_0^{-2})$ relative by (a). The plug-in error comes from $\tilde\bP-\bP_\lambda=-\tilde\bP\bE_2\bP_\lambda$ ($\|\cdot\|\le\|\tilde\bP\|\|\bE_2\|\|\bP_\lambda\|$, relative $O_p(\vartheta_0^{-1})$) and $\tilde\btheta-\btheta_\lambda=O_p(\|\bxi\|)$.
+
+(e) For $p=1$, $\int|a+e|^{-1}\phi_\sigma(e)\,de=\infty$ because the density is positive at $e=-a$. For general $p$, $\|(\hat\bG_2+\bE^*+\lambda\Psi)^{-1}\|\ge1/|\lmin(\cdot)|$, and the law of $\lmin$ has a positive density at $0$. Moreover $\hat\vartheta\ge1$ only gives $\lmin(\hat\bG_2+\lambda\Psi)\ge2\sigma_2\sqrt p$, which for $p=11$ is only $1.33\,\Ex\lmax(\bE^*)$, so near-singular draws are not rare when $\hat\vartheta$ is close to~1.
+\end{proof}
+
+\paragraph{Closed-form alternative.} Because $b_{\RSS}$ and $\bV_0$ are explicit, $\RpM$ may replace the Monte Carlo by $\Corr^{\mathrm{cf}}=b_{\RSS}(\hat\bG_2,\tilde\btheta)$ and $\bV^{\mathrm{cf}}_{\mathrm{mech}}=\bV_0(\hat\bG_2,\tilde\btheta)$. These have the same first-order guarantees as the truncated bootstrap, no Monte Carlo error, and no moment problem. They are post-processing, so they cost no privacy.
+
+\paragraph{Numerical checks} (\path{s3_s6_sim.py}, fixed design and data, $2\times10^4$ stage-2 releases for the ``truth'', 200 independent stage-2 releases each with $B=400$ bootstrap draws). Table~\ref{B:tab:fixed} shows that $b_{\RSS}$ matches the Monte Carlo bias within 2\% when $\sigma_2\tr\bP_\lambda\le0.18$ and within 5\% at $0.59$. $\bV_0$ and $\bV_{\mathrm{mech}}$ match the true mechanism standard deviations within 2\% in the realistic scenarios. The spread of the bootstrap standard errors across releases (3.5--4\%) is essentially the Monte Carlo error $1/\sqrt{2B}=3.5\%$. Antithetic pairs reduce the Monte Carlo s.d.\ of $\Corr$ by a factor of 5--100 at the same cost. In the stress scenario ($\vartheta_0=2.52$, outside the default design) $\bV_0$ is 2--6\% too small, the bootstrap is 3--10\% too large, and $\Corr$ overshoots the bias by 12\%. The corrected RSS still removes 87\% of the bias.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+scenario & $\vartheta_0$ & $\sigma_2\tr\bP_\lambda$ & $\Ex[\widetilde\RSS]-\RSS_\lambda$ (MC) & $b_{\RSS}$ & $\Corr$ mean (sd) & antithetic (sd) & $\max_j|\mathrm{sd}_{\bV_{\mathrm{mech}}}/\mathrm{sd}-1|$\\
+\midrule
+off ($\lambda=0$) & 48.7 & 0.017 & $-0.106\pm0.062$ & $-0.107$ & $-0.08$ (0.44) & $-0.107$ (0.004) & 0.009\\
+ridge $\bI$ & 7.07 & 0.145 & $-5.19\pm0.27$ & $-5.29$ & $-5.42$ (1.90) & $-5.33$ (0.21) & 0.017\\
+ridge $\PiO$ & 8.05 & 0.111 & $-2.92\pm0.13$ & $-2.90$ & $-3.03$ (0.99) & $-2.94$ (0.12) & 0.015\\
+small $n$ & 8.17 & 0.183 & $-6.97\pm0.16$ & $-6.96$ & $-6.98$ (1.14) & $-7.04$ (0.23) & 0.018\\
+stress & 2.52 & 0.588 & $-23.61\pm0.17$ & $-22.49$ & $-26.48$ (1.98) & $-26.71$ (1.58) & 0.097\\
+\bottomrule
+\end{tabular}}
+\caption{Lemma S6 at fixed data and fixed $(\lambda,\Psi)$. ``$\pm$'' is the Monte Carlo standard error; ``sd'' is the s.d.\ across 200 independent releases.}
+\label{B:tab:fixed}
+\end{table}
+
+\subsection{S7: the exact stage-1 radius and the transfer to the protocol}
+\label{B:sec:S7}
+
+The exact radius of settings I and P replaces the union bound of Lemma~S2(c) by a Monte Carlo quantile of $\lmax$ of the unit stage-1 noise matrix. Let $F_{d_A,d_O}$ be the distribution function of $\lmax(\bE)$ for a masked symmetric noise matrix of unit scale with blocks $(d_A,d_O)$, and $q_{1-\alpha}=F^{-1}_{d_A,d_O}(1-\alpha)$. Draw $M$ independent copies, sort their largest eigenvalues $L_{(1)}\le\dots\le L_{(M)}$, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(M,1-\alpha)\le j]\ge c$, and set $\hat q=L_{(j+1)}$, $r_1^{\mathrm{ex}}=\sigma_1\hat q$ (the implementation's rule, with $c=0.99$ and $M=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). For release $s$ let
+\[
+  \bar w_s=\frac{N}{2\sqrt2\,\Omega_f}+\sqrt{2\pi}\,2^{-\kappa}\sigma_s+\bar d_s,\qquad
+  \pi_s=\delta_B+N\,\mathrm{TV}_1(\sigma_{c,s})+2Ne^{-t_\eta^2/2},
+\]
+with $\bar d_s$ the proved bound on the decoding offset (crypto proofs, Part~A, Proposition on the decoding offset; it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~S0(b).
+
+\begin{proposition}[S7: exact stage-1 radius]\label{B:prop:S7}
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item The law of $\lmax(\bE_1)/\sigma_1$ is $F_{d_A,d_O}$, which depends only on $(d_A,d_O)$ and is continuous.
+  \item Over the Monte Carlo draws, $\Pr[\hat q\ge q_{1-\alpha}]\ge c$.
+  \item If the draws are independent of the release, $\Pr[\lmax(\bE_1)>r_1^{\mathrm{ex}}]=(M-j)/(M+1)$, at most $\alpha$ whenever $j+1\ge(1-\alpha)(M+1)$.
+  \item Under the protocol, (c) holds with $r_1^{\mathrm{ex}}$ enlarged by $\sqrt2\,\bar w_1$ and the probability enlarged by $\pi_1$; so do Lemma~S2(c) and the radius event of Lemma~S3.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $\bE_1=\sigma_1\bE$ with $\bE$ of unit scale, whose law is fixed by the mask. $\lmax(\bE)\ge0$ by interlacing (the $\RpM$ block is zero). If $\bC\ne0$, pick $\ba,\bv$ with $\ba^\top\bC\bv>0$; the vector $(\ba,t\bv)$ gives $2t\ba^\top\bC\bv+t^2\bv^\top\bB\bv>0$ for small $t>0$; so $\Pr[\lmax(\bE)=0]\le\Pr[\bC=0]=0$. For $t>0$, $\{\lmax\le t\}$ is a convex set of the Gaussian coordinates with non-empty interior (it contains a neighbourhood of $\bC=0$, $\bB=-\bI$), and $\{\lmax=t\}$ lies in its boundary, which has Lebesgue measure zero. (b) $F(q_{1-\alpha})=1-\alpha$ by continuity, the number $K$ of draws below $q_{1-\alpha}$ is $\mathrm{Bin}(M,1-\alpha)$, and $\hat q<q_{1-\alpha}$ iff $K\ge j+1$, of probability $1-\Pr[K\le j]\le1-c$. (c) $F(L_i)$ are independent uniforms, so $F(\hat q)$ is $\mathrm{Beta}(j+1,M-j)$ with mean $(j+1)/(M+1)$; conditionally on the draws the exceedance probability is $1-F(\hat q)$. (d) Lemma~S0(b),(c) couple each release with Gaussian slot noise; on the coupling event (probability $\ge1-\pi_s$: coupling, certificate, no wraparound) the decoded entries differ from $\mathbf z_s+\bxi^G_s$ by a vector of norm at most $\bar w_s$ (the rounding of $\bZ$, the flooded error, and the decoding offset), and the symmetric matrix assembled from it has operator norm at most $\sqrt2\,\bar w_s$; Weyl's inequality gives the enlargement.
+\end{proof}
+At $p=11$, $d_A=5$, $\alpha=0.0025$: $M=10^6$, $j=997{,}615$, $\hat q=7.415$ against $11.529$ for the union bound, and the exact level is $(M-j)/(M+1)=0.002385$. At the evaluation setting $N\,\mathrm{TV}_1(\sigma_{c,s})\le2^{-122.2}$ ($\approx10^{-37}$) and $\bar w_s$ is between $2\cdot10^{-8}$ ($\bar n_O=4{,}096$) and $5\cdot10^{-6}$ ($\bar n_O=10^6$, every row matchable), against $\sigma_1\ge128$. With the fixed public seed used in practice $\hat q$ is one number; (b) says that the procedure producing it errs with probability at most $1-c$, and (c) is a statement about the procedure with fresh draws. Parts (a)--(c) and the structure of (d) follow the companion book (Chapter~13, Proposition \texttt{inf.r1exact}); the book's caveat on (d), a numerically checked total-variation constant, is removed by Lemma~S0(b) below, and its offset bound is proved in Part~A.
+
+% ======================================================================
+\subsection{S8: where the ridge switches off}
+\label{B:sec:S8}
+
+Write $g_1^\star=g^\star+r_1$. The stage-1 rule returns $\lambda=0$ iff $\lmin(\hat\bG_1)\ge g^\star_1$: then $\lambda_I=\lambda_O=0$; conversely $\lambda_I>0$ forces $\lambda_O>0$, since $\lambda_O=0$ means $\lmin(\hat\bG_1)\ge g^\star_1$.
+
+\begin{proposition}[S8: a bracket for the switch-off]\label{B:prop:S8}
+Condition on the data, let $\alpha'\in(0,1)$, and let $q'_{1-\alpha'}$ be the $(1-\alpha')$ quantile of $\lmax$ of the unit stage-1 noise matrix (or its union bound $2\sqrt p+2\sqrt{\ln(1/\alpha')}$). Under Assumption~\ref{B:ass:N}:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item if $\lmin(\bG)\ge g^\star_1+\sigma_1q'_{1-\alpha'}$, the rule returns $\lambda=0$ with probability at least $1-\alpha'$;
+  \item if $\lmin(\bG)\le g^\star_1-\sqrt2\,\sigma_1z_{1-\alpha'}$, it returns $\lambda>0$ with probability at least $1-\alpha'$;
+  \item the threshold in (a) cannot be lowered in terms of $\lmin(\bG)$ alone: for $\bG=\lmin(\bG)\bI$ the rule returns $\lambda=0$ with probability exactly $F_{d_A,d_O}((\lmin(\bG)-g^\star_1)/\sigma_1)$.
+\end{enumerate}
+Under the protocol the thresholds move by $\sqrt2\,\bar w_1$ and the probabilities by $\pi_1$ (Proposition~\ref{B:prop:S7}(d)).
+\end{proposition}
+\begin{proof}
+(a) Weyl: $\lmin(\hat\bG_1)\ge\lmin(\bG)-\lmax(-\bE_1)$, and $\lmax(-\bE_1)$ has the law of $\sigma_1\lmax(\bE)$. (b) For a unit bottom eigenvector $\bu$ of $\bG$, $\lmin(\hat\bG_1)\le\lmin(\bG)+\bu^\top\bE_1\bu$, a centred Gaussian with variance $\sigma_1^2(\sum_{i\in O}u_i^4+4\sum_{i<j,\chi_{ij}=1}u_i^2u_j^2)\le2\sigma_1^2$. (c) $\lmin(c\bI+\bE_1)=c-\lmax(-\bE_1)$.
+\end{proof}
+With $\lmin(\bG)\approx n\ell$ the switch-off lies between $(1-\sqrt2\sigma_1z_{1-\alpha'}/g^\star_1)n_{\mathrm{off}}$ and $(1+\sigma_1q'_{1-\alpha'}/g^\star_1)n_{\mathrm{off}}$; on the simulation population at $\alpha'=0.05$ ($q'_{0.95}=6.303$, $\sigma_2/\sigma_1=0.645$) this is $[0.87,1.35]\,n_{\mathrm{off}}$ under setting I and $[0.79,1.58]\,n_{\mathrm{off}}$ under setting P, at every $\varepsilon$.
+
+\begin{lemma}[S8$'$: the size of the downward bias of $\lmin$]\label{B:lem:S8bias}
+For fixed symmetric $\bG$ and a masked symmetric noise matrix $\bE$ of scale $\sigma$ (any variances $\le\sigma^2$ off the diagonal and $\le2\sigma^2$ on it), with $\bg\sim\mathcal N(0,\bI_p)$:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item $\Ex\lmin(\bG+\bE)\le\lmin(\bG)$;
+  \item $\Ex\lmin(\bG+\bE)\ge m(\bG,\sigma):=\Ex\min_{\|\bu\|=1}\bigl(\bu^\top\bG\bu-2\sigma\bg^\top\bu\bigr)\ge\lmin(\bG)-2\sigma\Ex\|\bg\|$; $m(\bG,\sigma)$ depends only on the eigenvalues $\mu_1\le\dots\le\mu_p$ of $\bG$ and equals $\Ex[\theta-\sum_k\sigma^2g_k^2/(\mu_k-\theta)]$, with $\theta<\mu_1$ the root of $\sum_k\sigma^2g_k^2/(\mu_k-\theta)^2=1$;
+  \item $\Pr[\lmin(\bG+\bE)\le\Ex\lmin(\bG+\bE)-t]\le e^{-t^2/(4\sigma^2)}$ for $t\ge0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $\lmin(\bG+\bE)\le\bu^\top\bG\bu+\bu^\top\bE\bu$ for a bottom eigenvector $\bu$ of $\bG$, and $\Ex\bu^\top\bE\bu=0$. (b) $-\lmin(\bG+\bE)=\sup_{\bu}(-\bu^\top\bG\bu-X_\bu)$ with $X_\bu=\bu^\top\bE\bu$. The processes $(-\bu^\top\bG\bu-X_\bu)$ and $(-\bu^\top\bG\bu+Y_\bu)$, $Y_\bu=2\sigma\bg^\top\bu$, are Gaussian with equal means, and by the proof of Lemma~S2(a) $\Ex(X_\bu-X_\bv)^2\le\Ex(Y_\bu-Y_\bv)^2$. The Sudakov--Fernique inequality holds for Gaussian vectors with equal means (its interpolation proof uses only the covariances; Chatterjee~\cite{chatterjee2005error}), and it extends to the sphere by continuity; so $\Ex[-\lmin(\bG+\bE)]\le\Ex\sup_\bu(-\bu^\top\bG\bu+2\sigma\bg^\top\bu)$, which is (b). The minimum over the sphere of $\bu^\top\bG\bu-2\mathbf h^\top\bu$ is a trust-region problem whose value is $\theta-\mathbf h^\top(\bG-\theta\bI)^{-1}\mathbf h$ at the root $\theta<\mu_1$ of $\|(\bG-\theta\bI)^{-1}\mathbf h\|=1$ (the hard case has probability zero), and $\bg$ is rotation invariant. The last inequality takes $\bu^\top\bG\bu\ge\lmin(\bG)$. (c) $\lmin(\bG+\bE)$ is an infimum of affine functions of the Gaussian coordinates with Lipschitz constants at most $\sqrt2\sigma$ (proof of Lemma~S2(b)); Gaussian concentration.
+\end{proof}
+
+\begin{remark}[What the lemma gives, and what remains open]\label{B:rem:S8open}
+On the simulation population ($\Sigma$ of the clipped, standardized design, eigenvalues $0.599,0.621,0.680,0.754,\dots$, $p=11$), at $n=n_{\mathrm{off}}$ under setting I and $\varepsilon=1$, (b) bounds the downward bias by $3.19\,\sigma_1$, against $1.70\,\sigma_1$ in simulation, and $2\sigma_1\Ex\|\bg\|\approx6.5\,\sigma_1$ for $\bG\propto\bI$ (script \path{experiments/proofs_check/lmin_bias_bound.py}). Combined with (c), it guarantees the switch-off with probability $0.95$ from $1.4\,n_{\mathrm{off}}$ under setting I (above $1.5\,n_{\mathrm{off}}$ under P), which is weaker than the bracket's $1.35$ (and $1.58$). By Proposition~\ref{B:prop:S8}(c) no bound in terms of $\lmin(\bG)$ alone can do better than the bracket; the empirical factors $1.2$ (I) and $1.4$ (P) reflect the spread of the population's spectrum. Turning them into bounds needs a tail bound for $\lmin(\bG+\bE)$ that uses the spectrum and is sharp to within much less than the factor $1.9$ that the comparison of (b) loses: second-order perturbation, $\lmin(\bG+\bE)\approx\mu_1+\bu_1^\top\bE\bu_1-\sum_{k\ge2}(\bu_k^\top\bE\bu_1)^2/(\mu_k-\mu_1)$, needs gaps $\mu_k-\mu_1$ above about $2\|\bE\|$, and at $n_{\mathrm{off}}$ the three smallest eigenvalues of $n\Sigma$ lie within $0.1\,n\ell\approx2.4\,\sigma_1$ of each other. Theorem~\ref{B:thm:S8b} below avoids perturbation theory altogether: it compares the masked noise with a rotation-invariant one, whose law depends on the spectrum only, and replaces the empirical factors by proved ones ($1.23$ and $1.41$; Remark~\ref{B:rem:S8bnum}).
+\end{remark}
+
+
+\subsubsection*{S8b: a spectral bound on the switch-off}
+
+The bracket of Proposition~\ref{B:prop:S8}(a) uses only $\lmin(\bG)$, and by (c) it cannot do better. The following bound uses the whole spectrum of $\bG$, but not its eigenvectors, and so does not depend on how the weak directions sit relative to the two parties' blocks. It compares the masked noise with a rotation-invariant one, at the cost of a factor $2$ in probability. Let $\bW$ be a GOE matrix: symmetric, with independent entries $W_{ij}\sim\mathcal N(0,1)$ for $i<j$ and $W_{ii}\sim\mathcal N(0,2)$. For $\bmu=(\mu_1\le\dots\le\mu_p)$ and $\sigma>0$ let
+\[
+  X_{\bmu,\sigma}=\lmin\bigl(\operatorname{diag}(\bmu)+\sigma\bW\bigr),\qquad F_{\bmu,\sigma}(x)=\Pr[X_{\bmu,\sigma}\le x].
+\]
+
+\begin{theorem}[S8b: spectral bound on the switch-off]\label{B:thm:S8b}
+Let $\bG$ be a fixed symmetric matrix with eigenvalues $\bmu$, and $\bE$ a masked symmetric noise matrix of scale $\sigma$: zero on the $d_A\times d_A$ block, independent $\mathcal N(0,\sigma^2)$ on the released entries (the upper triangle of the $\OpM$ block with its diagonal, and the cross block), mirrored. Then:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item for every $x\in\R$ and $s\ge0$,
+  \[
+    \Pr[\lmin(\bG+\bE)\le x]\le\frac{F_{\bmu,\sigma}(x+s)}{\Phi\bigl(s/(\sqrt2\,\sigma)\bigr)},\qquad\text{in particular}\qquad\Pr[\lmin(\bG+\bE)\le x]\le2F_{\bmu,\sigma}(x);
+  \]
+  \item $F_{\bmu,\sigma}$ depends on $\bG$ only through $\bmu$, and is non-increasing in each $\mu_k$: if $\mu_k\le\mu'_k$ for all $k$ then $F_{\bmu',\sigma}\le F_{\bmu,\sigma}$;
+  \item under Assumption~\ref{B:ass:N}, conditionally on the data, the stage-1 rule returns $\lambda>0$ with probability at most $2F_{\bmu,\sigma_1}(g^\star_1)$, where $\bmu$ is the spectrum of $\bG$; under the protocol, $g^\star_1$ moves by $\sqrt2\,\bar w_1$ and the probability by $\pi_1$ (Proposition~\ref{B:prop:S7}(d)).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Let $\bE'$ be independent of $\bE$, symmetric and centred Gaussian, with independent entries $E'_{ij}\sim\mathcal N(0,\sigma^2)$ for $i<j$ both in the $\RpM$ block, $E'_{ii}\sim\mathcal N(0,2\sigma^2)$ for $i$ in the $\RpM$ block, $E'_{ii}\sim\mathcal N(0,\sigma^2)$ for $i$ in the $\OpM$ block, and zero elsewhere. The entries of $\bE+\bE'$ on and above the diagonal are independent with variance $\sigma^2$ off the diagonal and $2\sigma^2$ on it, so $\bE+\bE'$ has the law of $\sigma\bW$. With $\bG=\bQ\operatorname{diag}(\bmu)\bQ^\top$ and $\bQ^\top\bW\bQ\overset d=\bW$, $X:=\lmin(\bG+\bE+\bE')$ has the law $F_{\bmu,\sigma}$. Let $Y=\lmin(\bG+\bE)$ and let $\bv$ be a unit eigenvector of $\bG+\bE$ for $Y$, chosen as a Borel function of $\bE$. Then
+\[
+  X\le\bv^\top(\bG+\bE+\bE')\bv=Y+\zeta,\qquad\zeta:=\bv^\top\bE'\bv .
+\]
+Conditionally on $\bE$, $\zeta$ is centred Gaussian with variance $\tau^2=\sigma^2\bigl(2(\sum_{i\in A}v_i^2)^2+\sum_{i\in O}v_i^4\bigr)\le2\sigma^2$, so $\Pr[\zeta\le s\mid\bE]=\Phi(s/\tau)\ge\Phi(s/(\sqrt2\sigma))$ for $s\ge0$ (with $\Phi(s/0)=1$). Hence
+\[
+  F_{\bmu,\sigma}(x+s)=\Pr[X\le x+s]\ge\Pr[Y\le x,\ \zeta\le s]=\Ex\bigl[\mathbf 1\{Y\le x\}\Pr[\zeta\le s\mid\bE]\bigr]\ge\Phi\bigl(s/(\sqrt2\sigma)\bigr)\Pr[Y\le x].
+\]
+(b) The first claim was shown in (a). If $\bmu\le\bmu'$ coordinatewise, $\operatorname{diag}(\bmu)+\sigma\bW\preceq\operatorname{diag}(\bmu')+\sigma\bW$ for every $\bW$, so $X_{\bmu,\sigma}\le X_{\bmu',\sigma}$ pointwise. (c) The rule returns $\lambda>0$ iff $\lmin(\hat\bG_1)<g^\star_1$ (Section~\ref{B:sec:S8}), and $\hat\bG_1=\bG+\bE_1$ with $\bE_1$ masked of scale $\sigma_1$; apply (a) with $s=0$. The transfer is that of Proposition~\ref{B:prop:S8}.
+\end{proof}
+
+The factor $2$ cannot be removed for a bound in terms of $\bmu$ alone: if the bottom eigenvector of $\bG$ lies in the $\RpM$ block and $\mu_1$ is well separated, $\lmin(\bG+\bE)=\mu_1+O(\sigma^2/(\mu_2-\mu_1))$, while $X_{\bmu,\sigma}\approx\mu_1+\sqrt2\sigma g$, so $F_{\bmu,\sigma}(\mu_1)\to1/2$. The optimization over $s$ in (a) did not improve on $s=0$ at the evaluation settings.
+
+\paragraph{The switch-off size.} With $\bG=n\Sigma$, $\ell=\lmin(\Sigma)$, $n_{\mathrm{off}}=g^\star_1/\ell$ and $t=g^\star_1/\sigma_1$, write $n=m\,n_{\mathrm{off}}$ and $\bD=\operatorname{diag}(\bmu(\Sigma))/\ell$. Then $\operatorname{diag}(n\bmu(\Sigma))/\sigma_1=mt\bD$, and the function $m\mapsto\lmin(mt\bD+\bW)$ is continuous, concave and strictly increasing ($\bD\succeq\bI$). Let
+\[
+  m^*=\inf\{m\ge0:\lmin(mt\bD+\bW)\ge t\},
+\]
+the switch-off multiple of the GOE comparison, a random variable whose law depends only on $t$ and on the spectrum of $\Sigma/\ell$. Then $\{X_{n\bmu(\Sigma),\sigma_1}<g^\star_1\}=\{m^*>m\}$, and by Theorem~\ref{B:thm:S8b}(c)
+\[
+  \Pr[\lambda>0\text{ at }\bG=m\,n_{\mathrm{off}}\Sigma]\le2\Pr[m^*>m].
+\]
+So the ridge is off with probability at least $1-\alpha$ from $m_\alpha\,n_{\mathrm{off}}$ on, where $m_\alpha$ is the $(1-\alpha/2)$ quantile of $m^*$, and, by (b), at every larger $n$. Since $\sigma_2/\sigma_1=(\Delta/\Delta_G)\sqrt{f_1/(1-f_1)}$ by the calibration (both s.d.\ scale as $1/\sqrt{\rho_{\mathrm{run}}}$), $t=2\vartheta^\star\sqrt p\,\sigma_2/\sigma_1+r_1/\sigma_1$ does not depend on $\varepsilon$, and neither does $m_\alpha$.
+
+\begin{corollary}[S8c: Monte Carlo switch-off size with exact level]\label{B:cor:S8c}
+Draw $M$ independent copies of $m^*$ (each the root of a concave increasing function, found by Newton's method from $m=0$, which increases monotonically to it), sort them, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(M,1-\alpha/2)\le j]\ge c$, and set $\hat m_\alpha=m^*_{(j+1)}$. Then $\Pr[\hat m_\alpha\ge m_\alpha]\ge c$ over the draws, and with draws independent of the release the ridge is on at $\bG=\hat m_\alpha n_{\mathrm{off}}\Sigma$ with probability at most $2(M-j)/(M+1)$.
+\end{corollary}
+\begin{proof}
+As Proposition~\ref{B:prop:S7}(b),(c), with $m^*$ in place of $\lmax(\bE)$. For (b) no continuity is needed: with $q=m_\alpha=\inf\{x:\Pr[m^*\le x]\ge1-\alpha/2\}$ the number of draws below $q$ is binomial with success probability $\Pr[m^*<q]\le1-\alpha/2$, and $\hat m_\alpha<q$ requires at least $j+1$ of them. For the exact level, $m^*$ has a continuous law because $\lmin(mt\bD+\bW)$ does for each $m$, so $\Pr[m^*_{\mathrm{new}}>\hat m_\alpha]=(M-j)/(M+1)$, and Theorem~\ref{B:thm:S8b}(c) at $m=\hat m_\alpha$ doubles it.
+\end{proof}
+
+\paragraph{From $n\Sigma$ to the sample Gram.} Theorem~\ref{B:thm:S8b} is conditional on $\bG$. Write $\bG=n\Sigma^{1/2}\bK\Sigma^{1/2}$. By Ostrowski's theorem $\mu_k(\bG)\ge\lmin(\bK)\,n\mu_k(\Sigma)$ for every $k$, so by (b) the bound at $n$ holds whenever $\lmin(\bK)\,n\ge m_\alpha n_{\mathrm{off}}$: the sampling fluctuation enters only through the one scalar $\lmin(\bK)$, which is $1-O(n^{-1/2})$. In the evaluation's cohorts $\lmin(\bG)/(n\ell)$ lies within $5\%$ of $1$ at $n_{\mathrm{off}}$ and within $4\%$ at $1.2$ and $1.4\,n_{\mathrm{off}}$ (all three populations and settings checked). A rigorous finite-$n$ statement needs a lower tail bound for $\lmin(\bK)$, for example the matrix Chernoff bound, which for bounded designs is loose at these $n$; it is not pursued here.
+
+\begin{remark}[Numbers]\label{B:rem:S8bnum}
+Script \path{experiments/proofs_check/switchoff_bound.py}, $M=10^6$, $c=0.99$; output \path{out/switchoff_bound.{json,txt}}. On the simulation population ($\bmu(\Sigma)/\ell=1,1.042,1.134,1.260,\dots$) the ridge is off with probability at least $0.95$ from
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+setting & $t=g^\star_1/\sigma_1$ & $\hat m_{0.05}$ & $\hat m_{0.01}$ & bracket, $\alpha'=0.05$ & simulated share off at $1.2$ / $1.4$ \\
+\midrule
+I & $18.10$ & $1.225$ & $1.266$ & $1.348$ & $0.95$--$0.995$ / $1$ \\
+previous & $17.70$ & $1.231$ & $1.273$ & $1.356$ & $0.945$--$0.99$ / $1$ \\
+P & $10.85$ & $1.407$ & $1.473$ & $1.581$ & $0.455$--$0.625$ / $0.98$--$0.99$ \\
+P$_0$ & $6.79$ & $1.692$ & $1.793$ & $1.928$ & $0.04$--$0.105$ /$0.555$--$0.70$ \\
+P, block-normalized & $26.27$ & $1.138$ & $1.168$ & $1.240$ & $0.985$--$1$ / $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+times $n_{\mathrm{off}}$, at every $\varepsilon$ (exact level of each order statistic: $2(M-j)/(M+1)=0.049$ at $\alpha=0.05$ and 0.0097 at $\alpha=0.01$). The checks agree with the bound in every cell: with $\bG=m\,n_{\mathrm{off}}\Sigma$ and the population's own eigenvectors the masked-noise probability that the ridge is on is 0.022 (I), 0.027 (previous) and 0.009 (P) at $m=1.2$, $1.2$, $1.4$, against the bounds 0.112, 0.133 and 0.057; averaged over the evaluation's own cohorts at $\varepsilon=1$ the bound is 0.128, 0.142 and 0.061 against simulated shares on of $0.03$, $0.03$ and $0.01$ (the stage-1 rule on those cohorts reproduces the evaluation's shares exactly). The bound is conservative by a factor of about $5$ to $7$ in probability at these points, of which $2$ is the factor of Theorem~\ref{B:thm:S8b}(a) and the rest the extra noise that the GOE puts on the $\RpM$ block; in $n$ it is conservative by about $0.05\,n_{\mathrm{off}}$ (I) and $0.08\,n_{\mathrm{off}}$ (P) against the masked-noise $95\%$ point with $\bG=m\,n_{\mathrm{off}}\Sigma$ (about $1.18$ and $1.33$), and the bracket by about $0.18$ and $0.25\,n_{\mathrm{off}}$.
+\end{remark}
+
+% ======================================================================
+\subsection{S9: mechanism bias with explicit constants}
+\label{B:sec:S9}
+
+Fix $(\lambda,\Psi)$ independently of the stage-2 noise, write $\bG$ for $\bG_\lambda$, $\bP=\bG^{-1}$, $\sigma=\sigma_2$, $\vartheta=\lmin(\bG)/(2\sigma\sqrt p)$, $\bH=\bP\bE$, $\bM=\bG^{-1/2}\bE\bG^{-1/2}$, $q=\|\bM\|_\op$, and for $\bar\eta\in(0,1)$ let $T=\{q\le\bar\eta\}$; $T$ is invariant under $\bE\mapsto-\bE$. Let $\kappa_p=(2\sqrt p+c_0+2\sqrt2)/(2\sqrt p)$ ($\kappa_p=1.81$ at $p=11$), so that $(\Ex\|\bE\|_\op^4)^{1/4}\le2\sigma\sqrt p\,\kappa_p$ (Lemma~S2(d)) and $\Ex q^4\le\kappa_p^4\vartheta^{-4}$. The bias matrix of the paper is $\bP\bM_\chi(\bP)$, with $\bM_\chi$ the contraction of Section~\ref{B:sec:setting}.
+
+\begin{theorem}[S9: leading-order conditional bias, explicit remainder]\label{B:thm:S9}
+If $\bar\eta\vartheta>1$, then $\Ex[\tilde\btheta\mid T]$ exists and $\Ex[\tilde\btheta\mid T]-\btheta_\lambda=\sigma^2\bP\bM_\chi(\bP)\btheta_\lambda+\boldsymbol\rho$ with
+\[
+  \|\boldsymbol\rho\|_{\bG}\le\frac1{\Pr(T)}\Bigl[\frac{\kappa_p^4}{(1-\bar\eta)\vartheta^4}\bigl(\|\btheta_\lambda\|_{\bG}+\sigma\sqrt{\tr\bP}\bigr)+\frac{2\sqrt2\,\kappa_p^2}{\vartheta^2}e^{-p(\bar\eta\vartheta-1)^2/2}\|\btheta_\lambda\|_{\bG}\Bigr],
+\]
+where $\Pr(T^c)\le2e^{-p(\bar\eta\vartheta-1)^2}$,
+and $\|\sigma^2\bP\bM_\chi(\bP)\btheta_\lambda\|_{\bG}\le\kappa_p^2\vartheta^{-2}\|\btheta_\lambda\|_{\bG}$. The moment noise $\bff$ contributes nothing at order $\sigma^2$. For $\Psi=\bI$, $\|\sigma^2\bP\bM_\chi(\bP)\btheta_\lambda\|\le(3+p+d_O)\sigma^2\|\bc\|/(\lmin(\bG)+\lambda)^3$ with $\bG$ the unpenalized Gram; for $\Psi=\PiO$ and $\bA$ invertible it is $O(\sigma^2/\lambda)$.
+\end{theorem}
+\begin{proof}
+\emph{Expansion.} On $T$, $(\bI+\bH)^{-1}=\bI-\bH+\bH^2-\bH^3+\bH^4(\bI+\bH)^{-1}$, so $\tilde\btheta=(\bI-\bH+\bH^2-\bH^3)(\btheta_\lambda+\bP\bff)+\mathbf R_4$ with $\|\mathbf R_4\|_{\bG}\le\tfrac{q^4}{1-q}(\|\btheta_\lambda\|_{\bG}+\|\bG^{-1/2}\bff\|)$, because $\bG^{1/2}\bH^k\bG^{-1/2}=\bM^k$; and $\|\tilde\btheta\|_{\bG}\le(1-\bar\eta)^{-1}\|\bG^{-1/2}(\bc+\bff)\|$ on $T$, which is integrable. \emph{Odd terms.} $\Ex[\bH^m\mid T]=0$ for odd $m$ by symmetry, and every term containing $\bP\bff$ has zero conditional mean ($\bff$ is centred and independent of $\bE$). \emph{Remainder.} $\Ex[q^4\mathbf 1_T]\le\kappa_p^4\vartheta^{-4}$, and $\Ex\|\bG^{-1/2}\bff\|\le\sigma\sqrt{\tr\bP}$, independently of $q$. \emph{Conditioning.} $\Ex[\bH^2\mid T]-\Ex\bH^2=(\Ex[\bH^2]\Pr(T^c)-\Ex[\bH^2\mathbf 1_{T^c}])/\Pr(T)$, of $\bG$-operator norm at most $2(\Ex q^4)^{1/2}\Pr(T^c)^{1/2}/\Pr(T)$ by Cauchy--Schwarz; $\Pr(T^c)\le\Pr[\|\bE\|_\op>2\bar\eta\vartheta\sigma\sqrt p]\le2e^{-p(\bar\eta\vartheta-1)^2}$ by Lemma~S2(c). \emph{Contraction.} $\Ex\bH^2=\bP\Ex[\bE\bP\bE]=\sigma^2\bP\bM_\chi(\bP)$, of $\bG$-norm at most $\Ex q^2\le(\Ex q^4)^{1/2}$. \emph{Decay.} $\bM_\chi(\bP)=\PiO\bP+\PiR\bP\PiO+\tr(\bP)\PiO+\tr(\PiO\bP)\PiR-\PiO\diag(\bP)$, with term norms at most $\|\bP\|$, $\|\bP\|$, $p\|\bP\|$, $d_O\|\bP\|$, $\|\bP\|$; with $\|\bP_\lambda\|=1/(\lmin(\bG)+\lambda)$ and $\|\btheta_\lambda\|\le\|\bP_\lambda\|\|\bc\|$ for $\Psi=\bI$. For $\Psi=\PiO$ the $\OpM$ rows of $\bP_\lambda$ are $(\bS+\lambda\bI)^{-1}[-\bC^\top\bA^{-1},\ \bI]$, of norm at most $(1+\|\bA^{-1}\bC\|)/(\lmin(\bS)+\lambda)$, and every term of $\bM_\chi(\bP_\lambda)\btheta_\lambda$ contains a factor $\PiO\bP_\lambda$ or $\bP_\lambda\PiO$.
+\end{proof}
+This is the paper's Theorem on the leading-order bias and its ridge version, with the constants made explicit; it follows the companion book (Chapter~14, Theorems \texttt{bias.main} and \texttt{bias.ridge}, Proposition \texttt{bias.shrink}), whose proofs were checked step by step, including $c_0=2.512$ and the fourth moment $64\sigma^4$ of the centred norm. At $p=11$, $\vartheta=5$ and $\bar\eta=\tfrac12$ the leading term is at most $0.13\|\btheta_\lambda\|_{\bG}$ and the remainder at most $0.034(\|\btheta_\lambda\|_{\bG}+\sigma\sqrt{\tr\bP})$ (worst direction); in simulation the leading term matches the bias to within $2\%$. The correction $\tilde\btheta-\sigma^2\tilde\bP\bM_\chi(\tilde\bP)\tilde\btheta$ leaves a bias $O(\vartheta^{-4})$ and a fluctuation $O_p(\vartheta^{-3})$ relative to $\|\btheta_\lambda\|_{\bG}$ (book, Proposition \texttt{bias.corr}; checked, with its constant not explicit).
+
+% ======================================================================
+\subsection{S10: the FWS residual variance, binding clipping, and the full-record sensitivity}
+\label{B:sec:S10}
+
+\subsubsection{The plug-in residual variance of the FWS comparison}
+
+The paper's FWS comparison uses $\hat s^2=\widehat\RSS/(n-p)$ with $\widehat\RSS=\widehat{yy}-\hat\bc_2^\top\hat\bG_2^{-1}\hat\bc_2$, the case $\lambda=0$ of Lemma~S6. Let $\vartheta,T,\kappa_p$ be as in Section~\ref{B:sec:S9} with $\lambda=0$, and $\hat\bbeta=\bP\bc$.
+
+\begin{proposition}[S10a: bias of the plug-in RSS]\label{B:prop:S10a}
+If $\bar\eta\vartheta>1$, then $\Ex[\widehat\RSS\mid T]-\RSS=-\sigma^2\bigl(\tr\bP+\hat\bbeta^\top\bM_\chi(\bP)\hat\bbeta\bigr)+\rho$ with
+\[
+  |\rho|\le\frac1{\Pr(T)}\Bigl[\frac{\kappa_p^4}{(1-\bar\eta)\vartheta^4}\bigl(\|\hat\bbeta\|_{\bG}^2+\sigma^2\tr\bP\bigr)+\frac{\kappa_p^2}{\vartheta^2}\sigma^2\tr\bP+\frac{2\sqrt2\,\kappa_p^2}{\vartheta^2}e^{-p(\bar\eta\vartheta-1)^2/2}\|\hat\bbeta\|_{\bG}^2\Bigr].
+\]
+The leading term is negative: $\hat s^2$ underestimates the residual variance at order $\sigma_2^2$.
+\end{proposition}
+\begin{proof}
+With $\bphi=\bG^{1/2}\hat\bbeta$ and $\bh=\bG^{-1/2}\bff$, $\widehat\RSS-\RSS=g-[(\bphi+\bh)^\top(\bI+\bM)^{-1}(\bphi+\bh)-\|\bphi\|^2]$. Expand $(\bI+\bM)^{-1}$ to $\bM^4(\bI+\bM)^{-1}$; on the symmetric event $T$ the terms odd in $\bM$ vanish, and so do the terms linear in $\bh$; $\Ex\|\bphi+\bh\|^2=\|\bphi\|^2+\sigma^2\tr\bP$; $\bphi^\top\Ex[\bM^2]\bphi=\sigma^2\hat\bbeta^\top\bM_\chi(\bP)\hat\bbeta$. The remainder collects $\bphi^\top(\Ex[\bM^2\mid T]-\Ex\bM^2)\bphi$ (bounded as in Theorem~\ref{B:thm:S9}), $\Ex[\bh^\top\bM^2\bh\mid T]\le\Ex[q^2]\sigma^2\tr\bP/\Pr(T)$, and the quartic term, at most $\Ex[q^4\mathbf 1_T](\|\bphi\|^2+\sigma^2\tr\bP)/((1-\bar\eta)\Pr(T))$. $\bM_\chi(\bP)\succeq0$ because it is $\sigma^{-2}\Ex[\bE\bP\bE]$ with $\bP\succ0$.
+\end{proof}
+A Monte Carlo check with antithetic pairs ($p=11$, $\vartheta=7.0$, $3.5$, $1.8$) matches the leading term to $0.05$--$0.65\%$ (\path{experiments/proofs_check/fws_s2_bias.py}). Rerunning the paper's FWS comparison on the synthetic population (setting I, the same cohorts, releases and FWS random numbers, $200$ cohorts per cell) with $\widehat\RSS$ corrected by the leading term changes the coverage of the ten slopes by at most $0.0005$ in each of the $41$ ridge-on cells, and the median half-width by at most $3\%$: where the ridge is on, the mechanism noise dominates FWS's width, and $\hat s^2$ is floored at $0.1$ in up to $49\%$ of releases (\path{experiments/proofs_check/fws_s2_corrected.py}).
+
+\subsubsection{Binding clipping and the bias-aware interval}
+
+When clipping binds, the clipped response is heteroskedastic and $\Ex[\tilde\by\mid\bX]$ need not be linear. Take as estimand the projection coefficient $\bbeta^\ast=\bG^{-1}\bX^\top\Ex[\tilde\by\mid\bX]$ of the clipped data (fixed design), with the $\tilde y_i$ conditionally independent given $\bX$, and let $\bar\sigma^2\ge\max_i\Var(\tilde y_i\mid\bX)$.
+
+\begin{proposition}[S10b: a valid interval under binding clipping]\label{B:prop:S10b}
+$\Ex[\btheta_\lambda\mid\bX]-\bbeta^\ast=-\lambda\bP_\lambda\Psi\bbeta^\ast$, $\Cov(\btheta_\lambda\mid\bX)\preceq\bar\sigma^2\bP_\lambda\bG\bP_\lambda$, and the norm bound of Lemma~S4 holds for $\bbeta^\ast$. Consequently Theorem~S5(b) holds for $\bbeta^\ast$, with the same exact and first-order parts, when $\tilde s^2$ is replaced by $\bar\sigma^2$ in $\bV=\bV_{\mathrm{mech}}+\tilde s^2\tilde\bP\hat\bG_2\tilde\bP$. Admissible public choices are: $\bar\sigma^2=B_y^2$, with no model; and, when only the response is clipped and $y_i=\bx_i^\top\bbeta+\varepsilon_i$ before clipping with $\Var(\varepsilon_i\mid\bX)\le\sigma_0^2$, any public $\bar\sigma^2\ge\sigma_0^2$.
+\end{proposition}
+\begin{proof}
+$\Ex[\bc\mid\bX]=\bX^\top\Ex[\tilde\by\mid\bX]=\bG\bbeta^\ast$, so $\Ex[\btheta_\lambda\mid\bX]=\bP_\lambda\bG\bbeta^\ast=\bbeta^\ast-\lambda\bP_\lambda\Psi\bbeta^\ast$; $\Cov(\btheta_\lambda\mid\bX)=\bP_\lambda\bX^\top\boldsymbol\Omega\bX\bP_\lambda$ with $\boldsymbol\Omega=\diag(\Var(\tilde y_i\mid\bX))\preceq\bar\sigma^2\bI$. Lemma~S4 uses no model. The interval is $\tilde\theta_j\pm\cv_\alpha(\bar b_j/\sqrt{V_{jj}})\sqrt{V_{jj}}$; if the true standard deviation is $s\le s'=\sqrt{V_{jj}}$ and $|b|\le\bar b_j$, then $c=\cv_\alpha(\bar b_j/s')s'>\bar b_j\ge|b|$ (since $\cv_\alpha(t)>t$ for $\alpha<\tfrac12$), and $s\mapsto\Pr[|sZ+b|\le c]=\Phi((c-b)/s)-\Phi((-c-b)/s)$ has derivative $-[(c-b)\phi((c-b)/s)+(c+b)\phi((c+b)/s)]/s^2<0$; so coverage at $s$ is at least coverage at $s'$, which is the guarantee of Theorem~S5(b). $|\tilde y_i|\le B_y$ gives $\Var(\tilde y_i\mid\bX)\le B_y^2$. Clipping is $1$-Lipschitz, and $\Var f(Y)=\tfrac12\Ex(f(Y)-f(Y'))^2\le\tfrac12\Ex(Y-Y')^2=\Var Y$ for $1$-Lipschitz $f$ and an independent copy $Y'$, so $\Var(\clip(y_i)\mid\bX)\le\sigma_0^2$.
+\end{proof}
+What remains \status{open} is a guarantee with the data-driven $\tilde s^2$: it estimates an average of the $\Var(\tilde y_i\mid\bX)$ plus a misspecification term, not their maximum, and a sandwich variance would need per-record residuals of $\OpM$'s data, that is, a further release. The public bound $B_y^2$ is conservative (on the synthetic population $B_y^2=8.35$ against a clipped residual variance of about $0.5$, which widens the sampling part by about $4.1$).
+
+\subsection{Simulation of Algorithm~6 end to end}
+\label{B:sec:sim}
+
+\path{alg6.py} implements Algorithm~6 line by line (stage~1, $r_1$, $\hat L$, $\lambda_I$, closed-form $\lambda_O$ checked against bisection, the $\kappa_\Psi$ rule, stage~2, gate, ridge solve, bootstrap with $B=300$, $\Corr$, $\tilde s^2$, both intervals, $U_{yy}$ as specified and corrected). \path{s3_s6_sim.py} runs 2000 replications per scenario: fixed clipped design ($d_R=4$, $d_O=6$, $p=11$, correlated features clipped at the 99\% norm quantile), bounded uniform errors ($s=1$), $B_y$ a true bound so that the working model holds exactly, $\alpha=0.05$, $\alpha_L=\alpha_U=0.0025$, $\vartheta^\star=2.5$, $\kappa_\Psi=2$, $\sigma_1=2.5\sigma_2$, joint mode.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrlcccc@{}}
+\toprule
+scenario & $n$ & $\sigma_2$ & med.\ $\lambda$ & $\Psi$ & refused & Wald cov.\ (range over $j$) & $\beta$ cov.\ & $\overline{\widetilde\RSS-\RSS_\lambda}$ / after $\Corr$\\
+\midrule
+off & 4000 & 4 & 0 & -- & 0 & 0.946--0.958 & 0.945--0.968 & $-0.14$ / $-0.05$ ($\pm0.20$)\\
+ridge $\bI$ & 1500 & 20 & 477 & $\bI$ & 0 & 0.948--0.960 & $\infty$ ($\hat L=0$) & $-6.83$ / $-1.68$ ($\pm0.86$)\\
+ridge $\bI$, $B^{\mathrm{pub}}=1.5\|\bbeta\|$ & 1500 & 20 & 477 & $\bI$ & 0 & 0.948--0.960 & 1.000 & as above\\
+ridge $\bI$, private $\hat B_\beta$ & 1500 & 14 & 167 & $\bI$ & 0 & 0.950--0.960 & 1.000$^\dagger$ & $-4.49$ / $-1.31$ ($\pm0.66$)\\
+ridge $\PiO$ & 3000 & 10 & 439 & $\PiO$ & 0 & 0.944--0.962 & $\infty$ ($\hat L=0$) & $-3.03$ / $-0.07$ ($\pm0.42$)\\
+small $n$, $B^{\mathrm{pub}}$ & 200 & 20 & 1021 & $\bI$ & 0 & 0.946--0.962 & 1.000 & $-7.43$ / $-0.41$ ($\pm0.50$)\\
+stress, $B^{\mathrm{pub}}$ & 60 & 20 & 319 & $\bI$ & 0 & 0.960--0.974 & 1.000 & $-23.35$ / $+3.05$ ($\pm0.57$)\\
+\bottomrule
+\end{tabular}}
+\caption{Algorithm 6, 2000 replications each; Wald target $1-\alpha_{\mathrm{CI}}=0.955$, $\beta$ target $\ge0.95$. In every scenario $\Pr[\Omega_L]$, $\Pr[\vartheta_0\ge\vartheta^\star]$, $\Pr[\hat L\le\lmin(\bG)]$, $\Pr[U_{yy}\ge\Ex\by^\top\by]$ (both versions) and the agreement of closed-form $\lambda_O$ with bisection were all $1.000$. ``Stress'' uses $\sigma_1=0.01\sigma_2$, so that $\vartheta_0\approx\vartheta^\star$; it is outside the default design. $^\dagger$The private bound was finite in 96.1\% of replications.}
+\label{B:tab:sim}
+\end{table}
+
+The Wald interval for $\btheta_\lambda$ attains its nominal level in every realistic scenario and over-covers slightly in the stress scenario, because the bootstrap variance there is too large. The $\beta$ interval over-covers whenever the ridge is active: $\bar b_j$ is a worst-case bound and $\tilde s^2$ is conservative. It is uninformative ($\hat L=0$) without a public bound in two of the three ridge scenarios.
+
+\subsection{Steps not made fully rigorous}
+\label{B:sec:open}
+
+\begin{enumerate}[nosep,label=(\arabic*)]
+  \item $\Ex\|\bE\|_\op\le2\sigma\sqrt p$ (two-sided) is not proved (Remark~\ref{B:rem:S2open}); it is not needed by the algorithm.
+  \item (Resolved.) The constant of $\mathrm{TV}_1$ is now proved, with an explicit $\sigma^{-3}$ term (Lemma~\ref{B:lem:S0}(b)).
+  \item The boundary $w^*(r,o)$ of the free set in regime 3 is characterized exactly as $\max_tG=4w(r+o)$, but its interval structure and the table of Remark~\ref{B:rem:freeset} are numerical. Only $2(r+o)\le w^*\le3(r+o)$ and $w^*(r,0)=\frac{11+5\sqrt5}8r$ are proved.
+  \item For $d_O=1$, $\Delta^{(1)}$ (with $\by$) has no closed form; it is an exact two-variable maximization.
+  \item Lemma~S6: the constants $c_k$, $C_\eta$ and the scale $\mathcal S_2$ are given in order of magnitude only; the remainder orders are rigorous in form but not in constants.
+  \item Proposition~S5: replacing the oracle quantities ($\bV_0$, $\bP_\lambda$ in $\bar b_j$, $v_j$) by plug-ins is first order. Normality of the sampling term is asymptotic. The variation of $\bV_0$ with $\btheta_\lambda$ is neglected.
+  \item The homoskedastic variance is not valid under binding clipping (Correction~\ref{B:corr:estimand}). A public variance bound gives a valid interval (Proposition~\ref{B:prop:S10b}); a guarantee with the data-driven $\tilde s^2$ is open.
+  \item The switch-off factors are now bounds conditional on the Gram matrix (Theorem~\ref{B:thm:S8b}, Corollary~\ref{B:cor:S8c}: $1.23\,n_{\mathrm{off}}$ under I, $1.41\,n_{\mathrm{off}}$ under P at $\alpha=0.05$ for $\bG=n\Sigma$). Open: a finite-$n$ lower tail bound for $\lmin(\Sigma^{-1/2}\bG\Sigma^{-1/2}/n)$ sharp enough to make the step from $n\Sigma$ to the sample Gram rigorous at these $n$; a bound that removes the factor $2$ when the eigenvectors of $\bG$ are known.
+\end{enumerate}
+
+% ======================================================================
+\subsection*{Scripts}
+All in \path{v31/proofs/scratch_stats/} (Python 3, NumPy, SciPy; \path{sim_core.py} imported read-only):
+\path{s1_common.py} (exact $\Delta$, pieces, worst-case configuration), \path{s1_symbolic.py} (exact verification of the polynomial identities of the S1 proof), \path{s1_check.py} (Table~\ref{B:tab:S1num}), \path{s1_freeset.py} and \path{s1_band.py} (free set), \path{s2_check.py} (Table~\ref{B:tab:S2num}, discrete-Gaussian and TV checks), \path{s2_goe_ratio.py} (Remark~\ref{B:rem:S2open}), \path{alg6.py} (Algorithm~6), \path{s3_s6_sim.py} (Tables~\ref{B:tab:fixed}--\ref{B:tab:sim}); outputs in \path{*.out}.
+

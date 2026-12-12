@@ -1,0 +1,48 @@
+% ==============================================================
+\section{Setting, threat model and goals}
+\label{sec:setting}
+% ==============================================================
+
+\paragraph{Parties and data.} $\Op$ restricts its register to a study scope $D_\Phi = \{j : \Phi(j)\}$, where the predicate $\Phi$ uses public attributes only (say, province and birth-year band), and pads $D_\Phi$ with dummy rows---fresh random identifiers that never match, with $\bx_O = \mathbf 0$ and $y = 0$---to a public size $\bar n_O$. $\Rp$ holds $n_R \le n_R^{\max}$ cohort records, with $n_R^{\max}$ public. Let $I$ be the cohort members that appear in $D_\Phi$ and $n = |I|$. $\Rp$'s row with an intercept is $\bxd = (1, \bx_R) \in \R^{d_R+1}$ and $\Op$'s row is $(\bx_O, y) \in \R^{d_O} \times \R$, so the model has $p = d_R + 1 + d_O$ coefficients. Each party preprocesses its own columns with public constants (Section~\ref{sec:protocol:preproc}), and the data are clipped to public bounds $\|\bxd\| \le B_R$, $\|\bx_O\| \le B_O$, $|y| \le B_y$; we write $r = B_R^2$, $o = B_O^2$, $w = B_y^2$. On the matched, column-joined data $\bX = [\dXR \mid \bXO]$,
+\begin{equation}
+  \bG = \bX^{\top}\bX = \begin{bmatrix} \bA & \bC \\ \bC^{\top} & \bB \end{bmatrix}, \qquad
+  \bc = \bX^{\top}\by = \begin{bmatrix} \bcR \\ \bcO \end{bmatrix},
+  \label{eq:gram}
+\end{equation}
+where $\bA$ is $\Rp$'s own block and $\bB$, $\bC$, $\bcR$, $\bcO$ and $\by^\top\by$ depend on $\Op$'s data. $\PiR$ and $\PiO$ denote the coordinate projectors onto the two blocks. Appendix~\ref{app:notation} collects the notation.
+
+\paragraph{Threat model.} Both parties are \emph{honest-but-curious}: they follow the protocol, including key generation and $\Rp$'s preparation of its inputs (clipping, the selection vector), and they try to learn what they can from their views. Following the protocol includes drawing every secret, error and coin from its specified distribution with fresh randomness; in particular, $\Rp$'s encryption and key-share errors must be sampled honestly, because they enter an error term that the noise must flood (Section~\ref{sec:privacy:mech}). $\Op$ keeps an honest ledger per register and admits runs one at a time. Channels are private and authenticated. $\Rp$ is the analyst and receives the output; $\Op$ receives no output.
+
+\begin{definition}[Adjacency]
+\label{def:adj}
+A dataset is $\Op$'s padded scope register $D = \{(\mathrm{id}_j, \bx_{O,j}, y_j)\}_{j \le \bar n_O}$, with the cohort $(\mathrm{id}, \bXR)$, the identifiers and $\Phi$ held fixed. $D \sim D'$ if they differ in $(\bx_O, y)$ of exactly one row, matched or not (\emph{replace-one} adjacency).
+\end{definition}
+
+The guarantee protects the values of $\Op$'s records. It does not protect membership: $\Rp$'s identifiers are fixed under $\sim$. For several runs on one register we use the analogous adjacency on the \emph{base} register, which holds all of $\Op$'s columns: two base registers are adjacent if they differ in the features and response of one row. Because scopes use public attributes only and preprocessing acts row by row, every run's padded scope registers are then equal or adjacent, whatever the scope, model and cohort (Lemma~\ref{C:lem:scopeadj} in Appendix~\ref{app:composition}).
+
+\begin{definition}[SIM-CDP and IND-CDP, after~\cite{mironov2009computational}]
+\label{def:simcdp}
+A protocol is \emph{$(\varepsilon, \delta)$-SIM-CDP for $\Rp$ with statistical slack $\gamma$} if there are a mechanism $\mathcal M$ that is $(\varepsilon, \delta)$-DP for $\sim$ and a PPT simulator $\mathcal S$ such that $|\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]| \le \gamma + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for every $D$ and PPT $\mathcal A$. It is \emph{$(\varepsilon, \delta)$-IND-CDP} if $\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}_{\Rp}(D')) = 1] + \delta + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for all $D \sim D'$ and PPT $\mathcal A$.
+\end{definition}
+
+The slack $\gamma$ makes explicit the statistical terms that are not negligible in $\lambda_{\mathrm{sec}}$ at a concrete flooding parameter. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Lemma~\ref{A:lem:sim2ind}, Appendix~\ref{app:crypto}).
+
+\paragraph{Goals.} Table~\ref{tab:guarantees} states the four guarantees.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Guarantees against honest-but-curious parties.}
+\label{tab:guarantees}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+G1 & \textbf{$\Rp$-input privacy.} $\Op$'s view of the protocol can be simulated from $(n_R^{\max}, \bar n_O)$ and the public parameters (Section~\ref{sec:privacy:input}). \\
+G2 & \textbf{Cohort privacy.} From its view, $\Op$ learns nothing about $\Rp$'s cohort beyond $n_R^{\max}$. \\
+G3 & \textbf{Output privacy.} $\Rp$'s view of a run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP; the joint view of all researchers over all runs on a register is $(\varepsilon_L, \delta_L)$-IND-CDP for base-register adjacency (Theorem~\ref{thm:output}, Proposition~\ref{prop:compose}). \\
+G4 & \textbf{Disclosure.} $\Rp$ learns $I$ and uniformly random positions of its matches in $\Op$'s register, and nothing else about the register (Section~\ref{sec:privacy:input}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Estimands.} Let $\tilde\bX$, $\tilde\by$ be the clipped design and response. The protocol targets two quantities. The \emph{ridge target} $\btheta_\lambda = (\bG + \lambda\Psi)^{-1}\bc$ is a fixed function of the matched data once the penalty $(\lambda, \Psi)$ is chosen; only the mechanism noise enters its uncertainty. The \emph{regression coefficient} $\bbeta$ is the coefficient of the working linear model for the clipped data, $\E[\tilde\by \mid \tilde\bX] = \tilde\bX\bbeta$, with conditionally independent errors; without the model, the natural target is the projection coefficient $\bbeta^\ast = \bG^{-1}\tilde\bX^\top\E[\tilde\by \mid \tilde\bX]$. Its uncertainty includes sampling variance, and $\btheta_\lambda$ is biased for it when $\lambda > 0$. Because clipping can make the errors heteroskedastic, the sampling variance in the interval for $\bbeta$ comes from a public bound $\bar\sigma^2 \ge \max_i \operatorname{Var}(\tilde y_i \mid \bX)$ fixed before the data are used; the default $\bar\sigma^2 = B_y^2$ holds with no model.
+
+\paragraph{What is not protected.} (i)~$\Rp$ learns $I$ and $n$; when membership is itself sensitive (a benefits register, where membership \emph{is} the outcome), this must be disclosed to data stewards. (ii)~DP protects $\Op$'s records from $\Rp$ and from third parties, never $\Rp$'s data from $\Op$: $\Op$ knows the noise, so a statistic or model that $\Rp$ publishes is noiseless to $\Op$; in a published model $\bA$ is exact, and $\bC$ and $\bcR$ become exact to $\Op$. G1 and G2 concern $\Op$'s view of the protocol only. (iii)~Linkage is exact on identifiers; linkage error is outside the model. (iv)~A malicious party is outside the model (Section~\ref{sec:discussion}).
