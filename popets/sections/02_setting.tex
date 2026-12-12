@@ -18,14 +18,14 @@ where $\bA$ is $\Rp$'s own block and $\bB$, $\bC$, $\bcR$, $\bcO$ and $\by^\top\
 A dataset is $\Op$'s padded scope register $D = \{(\mathrm{id}_j, \bx_{O,j}, y_j)\}_{j \le \bar n_O}$, with the cohort $(\mathrm{id}, \bXR)$, the identifiers and $\Phi$ held fixed. $D \sim D'$ if they differ in $(\bx_O, y)$ of exactly one row, matched or not (\emph{replace-one} adjacency).
 \end{definition}
 
-The guarantee protects the values of $\Op$'s records. It does not protect membership: $\Rp$'s identifiers are fixed under $\sim$. For several runs on one register we use the analogous adjacency on the \emph{base} register, which holds all of $\Op$'s columns: two base registers are adjacent if they differ in the features and response of one row. Because scopes use public attributes only and preprocessing acts row by row, every run's padded scope registers are then equal or adjacent, whatever the scope, model and cohort (Lemma~\ref{C:lem:scopeadj} in Appendix~\ref{app:composition}).
+The guarantee protects the values of $\Op$'s records. It does not protect membership: $\Rp$'s identifiers are fixed under $\sim$. For several runs on one register we use the analogous adjacency on the \emph{base} register, which holds all of $\Op$'s columns: two base registers are adjacent if they differ in the features and response of one row. Because scopes use public attributes only and preprocessing acts row by row, every run's padded scope registers are then equal or adjacent, whatever the scope, model and cohort (Appendix~\ref{app:composition}).
 
 \begin{definition}[SIM-CDP and IND-CDP, after~\cite{mironov2009computational}]
 \label{def:simcdp}
 A protocol is \emph{$(\varepsilon, \delta)$-SIM-CDP for $\Rp$ with statistical slack $\gamma$} if there are a mechanism $\mathcal M$ that is $(\varepsilon, \delta)$-DP for $\sim$ and a PPT simulator $\mathcal S$ such that $|\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]| \le \gamma + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for every $D$ and PPT $\mathcal A$. It is \emph{$(\varepsilon, \delta)$-IND-CDP} if $\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}_{\Rp}(D')) = 1] + \delta + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for all $D \sim D'$ and PPT $\mathcal A$.
 \end{definition}
 
-The slack $\gamma$ makes explicit the statistical terms that are not negligible in $\lambda_{\mathrm{sec}}$ at a concrete flooding parameter. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Lemma~\ref{A:lem:sim2ind}, Appendix~\ref{app:crypto}).
+The slack $\gamma$ makes explicit the statistical terms that are not negligible in $\lambda_{\mathrm{sec}}$ at a concrete flooding parameter. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}).
 
 \paragraph{Goals.} Table~\ref{tab:guarantees} states the four guarantees.
 

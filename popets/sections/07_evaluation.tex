@@ -1,0 +1,114 @@
+% ==============================================================
+\section{Evaluation}
+\label{sec:evaluation}
+% ==============================================================
+
+\subsection{Setup}
+\label{sec:eval:setup}
+
+\paragraph{Implementation.} The repository implements every phase on OpenFHE~1.5.1, with $\Rp$ and $\Op$ as separate processes and a transcript of every message: the RFC~9497 OPRF (ristretto255), labeled PSI under $\Rp$'s BFV key with sanitized replies, threshold key generation, the seeded upload and key conversion, the aggregation circuit, and the release with exact discrete-Gaussian noise inside $\Op$'s share, computed directly on the polynomials through a small C++ layer. Neither party uses OpenFHE's noise estimation, its noise-flooding modes or its multiparty decryption. The chain has $N = 2^{14}$, $q_0 \approx 2^{119}$ and $\log_2(QP) = 357$. Larger studies simulate the release and solve steps in plaintext with the implementation's own calibration and solver; Section~\ref{sec:eval:exact} shows that the encrypted runs match these simulations.
+
+\paragraph{Data.} The synthetic population has $d_R = 4$ and $d_O = 6$ features on realistic raw scales (a score, a binary indicator, lognormal income and assets, a count, an age), Toeplitz-correlated, standardized with public constants and clipped to $99.5\%$ bounds ($B_R = 5.59$, $B_O = 6.24$, $B_y = 2.89$), with $R^2 \in \{0.3, 0.5, 0.9\}$; $\Delta = 86.2$, $\Delta_G = 77.2$ and $\ell = 0.599$. For real data we use the 29 UCI datasets~\cite{dua2019uci} of Wang's AdaSSP evaluation~\cite{wang2018revisiting} with 10-fold cross-validation: in each fold, $10\%$ of the rows form a public reference set used only for preprocessing constants and bounds, $\Rp$ holds the first $\lfloor d/2 \rfloor$ features and $\Op$ the rest and $y$. Unless stated otherwise $\delta = 10^{-9}$ and the bias correction is off; the benchmarks use $\delta = 10^{-6}$, as Wang does. The studies fixed $\kappa$ in advance ($40$ for $\varepsilon \le 2$, $44$ and $48$ at $\varepsilon = 4$ and $8$), which changes $\sigma_1$ and $\sigma_2$ by less than $0.2\%$ against the rule of Section~\ref{sec:privacy:calib}.
+
+\subsection{The encrypted mechanism is the specified one}
+\label{sec:eval:exact}
+
+With the noise switched off by a test-only flag, the decrypted statistics match their plaintext values to $10^{-11}$ (relative), and linkage recovers exactly the true match set and alignment. We then ran the implementation $450$ times on one synthetic dataset ($n = 10{,}000$ matched records, register padded to $16{,}384$) in three configurations: setting I at $\varepsilon = 2$ and setting P at $\varepsilon = 1$, where the ridge is on, and setting I at $\varepsilon = 8$, where it is off. No release was refused. Rebuilding each run's decrypted releases from its recorded noise and feeding them to the plaintext solver reproduces the run's ridge, estimate and half-widths to $10^{-11}$, so an encrypted run differs from a plaintext one only through its noise. That noise has its calibrated law: pooled over the released entries, mean $+0.006$ (standard error $0.007$) and s.d.\ $0.995$ in stage~1 (Kolmogorov--Smirnov $p = 0.13$), and $+0.004$ ($0.006$) and $1.006$ ($p = 0.48$) in stage~2; over all $14.7$ million slot values the mean is $-0.0004$ (standard error $0.0003$). In $78$ further runs at $10^5$ to $10^6$ register rows (Section~\ref{sec:eval:cost}), linkage was exact in every run, the ridge always lay inside its simulated range, and the $3.04$ million decrypted slot values outside the packed entries have mean $-0.0007$ (standard error $0.0006$) and s.d.\ $0.9997$.
+
+\subsection{Interval coverage}
+\label{sec:eval:coverage}
+
+Table~\ref{tab:coverage} collects the coverage results for setting I; the gate refused no release in any of these studies, so unconditional and conditional coverage coincide. The Wald interval covers $\btheta_\lambda$ at its nominal level with the ridge on or off, on synthetic data, on fixed real cohorts with the noise of a real budget, and in the encrypted runs. On real data, block normalization keeps the ridge on in every release on protein, bike, elevators and pol, so 3droad ($p = 4$) was added to check the ridge-off regime too. Read as an interval for $\bbeta$, the Wald interval is wrong while the ridge is on. The bias-aware interval with the public bound $\bar\sigma^2 = B_y^2$ covers every slope in every cell, including populations where $20\%$ of responses are clipped or the errors are heteroskedastic, at the price of width where sampling dominates (median half-width $2.3$--$3.7$ times that of the working-model interval on the base population at $\varepsilon = 8$). The working-model interval under-covers the slope of the feature that drives heteroskedasticity, as its assumptions predict. (The first $100$ encrypted runs at $\varepsilon = 2$ covered $0.943$, a low draw; $150$ more gave $0.961$.)
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Coverage under setting I ($\delta = 10^{-9}$, target $0.955$ per coefficient). Ranges are over cells; ``slopes'': per slope.}
+\label{tab:coverage}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X r@{}}
+\toprule
+Interval, target, study & coverage \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Wald for $\btheta_\lambda$}} \\
+\quad synthetic, 70 cells $(n, \varepsilon)$, 200 cohorts each & $0.945$--$0.966$ \\
+\quad real, fixed cohorts, 5 datasets, 48 cells, $10^3$ releases & $0.945$--$0.964$ \\
+\quad encrypted, I at $\varepsilon = 2$ ($250$ runs) / $\varepsilon = 8$ ($100$) & $0.954$ / $0.958$ \\
+\quad read as an interval for $\bbeta$, ridge on (41 cells) & $0.09$--$0.85$ \\
+\multicolumn{2}{@{}l}{\emph{Bias-aware for $\bbeta$, ridge off}} \\
+\quad working model, synthetic, true slopes (27 cells) & $0.930$--$0.964$ \\
+\quad guaranteed ($\bar\sigma^2 = B_y^2$), 3 populations incl.\ binding clipping, slopes & $0.956$--$1.000$ \\
+\quad working model, heteroskedastic, $\varepsilon = 8$, driving slope, $n = 10$k--$100$k & $0.829$--$0.923$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Accuracy against the intersection size}
+\label{sec:eval:accuracy}
+
+Figure~\ref{fig:rmse} shows the slope RMSE against $n$ on the synthetic population. While the stage-1 ridge is on, the estimate is shrunk and its error stays close to that of the all-zero estimate. Once the ridge switches off, the DP error falls like $1/n$, faster than the sampling error, and merges into the non-private floor: the error reaches twice the floor at $n \approx 8.0$k, $27$k and $88$k for $\varepsilon = 8$, $4$ and $2$. The ridge switches off where~\eqref{eq:noff} predicts, at $53$k, $27$k, $14$k, $7.3$k and $3.9$k for $\varepsilon = 0.5$ to $8$; this is $35\%$ below a reference setting with $f_1 = 0.1$ and the comparison-bound radius, at the cost of $9.5\%$ more stage-2 noise once the ridge is off. Prediction recovers first. Setting I brings the population test MSE within $10\%$ of non-private least squares at $38$k, $20$k, $10$k, $5.3$k and $2.9$k matched records for $\varepsilon = 0.5$ to $8$ (about $0.73\,n_{\mathrm{off}}$, with the ridge still on), and setting P at $26$k, $14$k, $7.1$k, $4.0$k and $2.1$k. With block-normalized features P needs $9.4$k to $729$, $1.4$--$1.6$ times fewer than I, and its gate refused at most $1\%$ of releases in any cell; P$_0$'s gate refused $98$--$100\%$ wherever its ridge was on. Beyond the switch-off the large runs confirm the trend: from $10^5$ matched records prediction is within $0.5\%$ of least squares at every $\varepsilon \ge 0.5$, and at $10^6$ the coefficient RMSE under I is $1.45$ ($\varepsilon = 0.5$) and $1.15$ ($\varepsilon = 1$) times that of least squares. Appendix~\ref{app:experiments} gives the corresponding tables and the prediction curves.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/sim_rmse_vs_n_v31s.png}
+\caption{Setting I, synthetic population, $\delta = 10^{-9}$, $R^2 = 0.5$. Bottom: RMSE of the standardized slopes against $n$ (median of 200 runs, each with a new cohort and pair of releases; bands 2.5--97.5\%; hollow: ridge on in most releases; grey: non-private least squares). Top: share of releases with $\lambda > 0$; dashed verticals at $n_{\mathrm{off}}$ of~\eqref{eq:noff}.}
+\label{fig:rmse}
+\end{figure}
+
+\subsection{Comparison with AdaSSP and other baselines}
+\label{sec:eval:baselines}
+
+AdaSSP~\cite{wang2018revisiting} perturbs the same sufficient statistics and adds a ridge chosen from a private estimate of $\lambda_{\min}(\bX^\top\bX)$, but needs one curator with the joined table; the comparison measures the cost of never pooling the data. We run AdaSSP as published (with Wang's joint row normalization) and \emph{matched} to our adjacency and accountant (with $\bA$ exact), both idealized for our setting. The v3.1 arms are block normalization (d), which a vertical deployment can use, and Wang's joint normalization (c), which isolates the mechanism. Table~\ref{tab:baselines} gives paired verdicts over folds. Two further baselines run on the same folds: \emph{full-record SSP}, which keeps the protocol but also noises $\Rp$'s block, under whole-record adjacency (its exact sensitivity is derived in Appendix~\ref{app:sensitivity}); and TukeyEM~\cite{amin2023easy}, which needs no bounds but the joined table.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Paired comparisons on 29 datasets, $\delta = 10^{-6}$: datasets on which the first arm has significantly lower\,/\,higher absolute test MSE ($95\%$ CI over 10 folds), and the median gap in test MSE. (a) AdaSSP published; (b) AdaSSP matched; (c), (d) v3.1 with joint or block normalization.}
+\label{tab:baselines}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Comparison & $\varepsilon = 1$ & $\varepsilon = 8$ \\
+\midrule
+(d) block, P vs (a) & 5\,/\,20, $+14\%$ & 3\,/\,15, $+4.3\%$ \\
+(d) block, I vs (a) & 5\,/\,20, $+25\%$ & 1\,/\,21, $+10.7\%$ \\
+(d) block, P vs (b) & 5\,/\,19, $+6.3\%$ & 9\,/\,15, $+1.4\%$ \\
+(c) joint, P vs (b) & 6\,/\,18, $+4.9\%$ & 1\,/\,18, $+2.6\%$ \\
+(c) joint, I vs (a) & 5\,/\,23, $+19\%$ & 0\,/\,22, $+11\%$ \\
+\midrule
+full-record SSP vs (d) block, I & 1\,/\,23, $+0.7\%$ & 0\,/\,24, $+0.6\%$ \\
+TukeyEM vs (d) block, P & 2\,/\,25, $+26\%$ & 3\,/\,24, $+31\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gap is the ridge.} At the same $(\varepsilon, \delta)$ and unit bounds, the stage-2 noise of v3.1 is \emph{lower} than AdaSSP's under our guarantee ($\sigma_2 = 16.5$ against $17.6$ at $\varepsilon = 1$). The difference lies in the ridge, which the stage-1 rule sizes to certify $\vartheta^\star$ at confidence $1 - \alpha_L$ from a fraction of the budget: under joint normalization, setting I's median ridge is $2.8$ times that of AdaSSP (matched), and setting P's $1.6$--$1.9$ times. Setting P beats setting I on 18--24 datasets at every $\varepsilon$; its gate refused $0.2\%$ of block-normalized releases on average, and at most $7.2\%$ (solar, where $\sigma_1 = 0.25\,\sigma_2$, below the $0.46$ covered by its selection). P$_0$, which came within about $1\%$ of AdaSSP (matched) under joint normalization, had $65\%$ of its block-normalized releases refused by the gate, because block normalization makes $\Delta_G$ small against $\Delta$ (Section~\ref{sec:stats:stage2}). AdaSSP's published constants are calibrated for add/remove adjacency; recalibrated to replace-one adjacency, its test MSE rises by a median of $2$--$3\%$.
+
+\paragraph{The other baselines.} Keeping $\bA$ exact is a consistent but modest gain: full-record SSP has higher test MSE on 19--24 datasets at every $\varepsilon$, setting and preprocessing, by a median of $0.4$--$1.7\%$, and needs $7$--$18\%$ more records on the standardized synthetic population; it also adds $14$ released entries and about $8$--$9\%$ to the run time. TukeyEM fails its stability test, and releases nothing, on $25$ of $29$ datasets at $\varepsilon \le 2$; where it passes, it shows that clipping costs little (protein, kin40k) and that block normalization can cost more than the privacy noise (elevators). For $\bbeta$, the parametric-bootstrap interval of Ferrando et al.~\cite{ferrando2022parametric} computed on our stage-2 release equals our bias-aware interval once the ridge is off (median half-widths within $1\%$), and while the ridge is on it stays finite and covers from about $\vartheta_0 = 1$, roughly a quarter of $n_{\mathrm{off}}$, where ours is unbounded. Its validity for our noise structure is not proved, and it is not part of the protocol.
+
+\subsection{Real data}
+\label{sec:eval:real}
+
+On protein ($45{,}730$ rows), five end-to-end encrypted runs per configuration, with a register of $32{,}768$ padded rows and $19{,}206$ matched records, reproduce the plaintext simulation in every configuration (every median inside the simulated $95\%$ range). They also show the value of per-party preprocessing: at the reference setting, block normalization brings test MSE within $2$--$6\%$ of the best non-private model at $\varepsilon \in \{1, 4\}$, against $12$--$21\%$ with standardization alone. Varying the number of matched records under setting P, protein comes within $10\%$ of non-private test MSE at $5.0$k and $2.5$k records for $\varepsilon = 1$ and $2$ ($8.2$k and $4.1$k under I), and P's gate refused at most $1\%$ of releases on bike, elevators, pol and protein; AdaSSP needs $2.2$--$3.6$ times fewer records than P on protein. Coefficients are another matter. Protein's design has a near-collinearity across the two parties ($\Rp$'s first feature and one of $\Op$'s have correlation $0.997$ after standardization), invisible to each party in its own data, which keeps the ridge on until $555$k matched records with block normalization at $\varepsilon = 1$ under setting I. Removing that feature, a decision that public reference data carrying both schemas can inform at no budget, lowers the threshold about sevenfold.
+
+\subsection{Cost}
+\label{sec:eval:cost}
+
+Table~\ref{tab:cost} gives the measured cost of one run on a 4-core $2.8$\,GHz Xeon with $15$\,GB of memory, four threads per party, $p = 11$ and $n_R^{\max} = 20{,}000$ padded queries. With $\Op$'s OPRF evaluation of its register parallelized, a run at $10^6$ rows takes $120$\,s end to end, of which $91$\,s at $\Op$; the OPRF ($18.6$\,s), the PSI preprocessing ($18.5$\,s) and the aggregation ($16.8$\,s) then cost about the same. $\Rp$'s upload is $369$ of the $475$\,MB of traffic, and the communication equals the cost model's exact count. With $100{,}000$ queries the PSI evaluation and sanitization grow with the ten cuckoo tables, and the traffic to $756$\,MB. $\Op$'s work is linear in the scope, which is inherent (Section~\ref{sec:privacy:input}). The cost model, built from microbenchmarks and exact operation counts, overestimated $\Op$'s total by $25$--$52\%$ with the inputs published before the runs, failing the agreement we had required; with re-measured inputs and two corrected terms it predicts $\Op$'s total to within a factor $0.95$--$1.12$ in every run.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Measured cost of one run (setting I, $\varepsilon = 1$, wall time in seconds; mean of 3 runs with a single-threaded OPRF at $\Op$, and one run with the parallel OPRF).}
+\label{tab:cost}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+register rows $\bar n_O$ & $106{,}496$ & $303{,}104$ & $1{,}007{,}616$ \\
+\midrule
+$\Op$, single-threaded OPRF & $34.5$ & $56.6$ & $151.9$ \\
+run end to end, same & $42$ & $67$ & $179$ \\
+$\Op$, parallel OPRF & $28.6$ & -- & $91.1$ \\
+run end to end, parallel OPRF & $36$ & -- & $120$ \\
+peak memory $\Op$\,/\,$\Rp$ (GB) & $0.76$\,/\,$0.36$ & $0.99$\,/\,$0.66$ & $2.33$\,/\,$1.73$ \\
+traffic (MB) & $133$ & $205$ & $475$ \\
+\bottomrule
+\end{tabular}
+\end{table}

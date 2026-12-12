@@ -3,19 +3,19 @@
 \label{sec:protocol}
 % ==============================================================
 
-Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} gives the pseudocode (Algorithms~\ref{alg:setup}--\ref{alg:sub}).
+Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} gives the pseudocode (Algorithms~\ref{alg:setup}--\ref{alg:solve}).
 
 \begin{figure*}[t]
 \centering
 \footnotesize
 \begin{tikzpicture}[x=1cm,y=1cm,
   rbox/.style={draw=blue!60!black,fill=blue!4,rounded corners=1.5pt,align=left,inner sep=2.5pt,text width=5.0cm,anchor=north},
-  obox/.style={draw=orange!70!black,fill=orange!5,rounded corners=1.5pt,align=left,inner sep=2.5pt,text width=5.6cm,anchor=north},
+  obox/.style={draw=orange!70!black,fill=orange!5,rounded corners=1.5pt,align=left,inner sep=2.5pt,text width=5.8cm,anchor=north},
   ph/.style={align=left,text width=1.5cm,anchor=north west,font=\footnotesize\bfseries},
   r2o/.style={-{Latex[length=1.8mm]},blue!60!black,semithick},
   o2r/.style={-{Latex[length=1.8mm]},orange!70!black,semithick},
   lab/.style={font=\scriptsize,inner sep=1pt,above}]
-\def\xr{4.25}\def\xo{14.3}\def\ax{6.85}\def\bx{11.4}
+\def\xr{4.2}\def\xo{14.1}\def\ax{6.85}\def\bx{11.5}
 \node[ph] at (0,0.55) {Phase};
 \node[font=\footnotesize\bfseries] at (\xr,0.45) {Researcher $\Rp$ (cohort, $\bXR$; key share $s_R$)};
 \node[font=\footnotesize\bfseries] at (\xo,0.45) {Organization $\Op$ (register, $\bXO$, $\by$; share $s_O$; ledger)};
@@ -26,28 +26,28 @@ Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} 
 \draw[r2o] (\ax,-0.35) -- node[lab]{$p_{0,R}$, rotation-key shares} (\bx,-0.35);
 \draw[o2r] (\bx,-0.75) -- node[lab]{$p_{0,O}$; public parameters} (\ax,-0.75);
 % Link
-\node[ph] at (0,-1.2) {1 Link};
-\node[rbox] (r1) at (\xr,-1.2) {pad identifiers to $n_R^{\max}$; OPRF; cuckoo-hash; encrypt powers under own BFV key. Learn $I$ and $\pi(i) = \tau(j)$; $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$, exact and local};
-\node[obox] (o1) at (\xo,-1.2) {evaluate exactly $n_R^{\max}$ OPRF calls; membership and label polynomials on OPRF-keyed items, labels $\tau(j)$; mask; \textsc{SanitizeBFV}};
-\draw[r2o] (\ax,-1.45) -- node[lab]{blinded identifiers; BFV powers} (\bx,-1.45);
-\draw[o2r] (\bx,-1.95) -- node[lab]{OPRF outputs; sanitized replies} (\ax,-1.95);
+\node[ph] at (0,-1.3) {1 Link};
+\node[rbox] (r1) at (\xr,-1.3) {pad identifiers to $n_R^{\max}$; OPRF; cuckoo-hash; encrypt powers under own BFV key. Learn $I$ and $\pi(i) = \tau(j)$; $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$, exact and local};
+\node[obox] (o1) at (\xo,-1.3) {evaluate exactly $n_R^{\max}$ OPRF calls; membership and label polynomials on OPRF-keyed items, labels $\tau(j)$; mask; \textsc{SanitizeBFV}};
+\draw[r2o] (\ax,-1.55) -- node[lab]{blinded identifiers; BFV powers} (\bx,-1.55);
+\draw[o2r] (\bx,-2.1) -- node[lab]{OPRF outputs; sanitized replies} (\ax,-2.1);
 % Upload
-\node[ph] at (0,-2.45) {2 Upload};
-\node[rbox] (r2) at (\xr,-2.45) {$\bb$ and $\dXR$ over all $\bar n_O$ positions in $\tau$-order, zero off the match; $c_0 = -a s_R + e + \Ecd(\mathbf v)$, $a = \mathrm{PRG}(\varsigma)$};
-\node[obox] (o2) at (\xo,-2.45) {$c_0 \gets c_0 - a s_O$: ciphertext under $s = s_R + s_O$};
-\draw[r2o] (\ax,-2.8) -- node[lab]{$(c_0, \varsigma)$ per vector and chunk} (\bx,-2.8);
+\node[ph] at (0,-2.65) {2 Upload};
+\node[rbox] (r2) at (\xr,-2.65) {$\bb$ and $\dXR$ over all $\bar n_O$ positions in $\tau$-order, zero off the match; $c_0 = -a s_R + e + \Ecd(\mathbf v)$, $a = \mathrm{PRG}(\varsigma)$};
+\node[obox] (o2) at (\xo,-2.65) {$c_0 \gets c_0 - a s_O$: ciphertext under $s = s_R + s_O$};
+\draw[r2o] (\ax,-3.0) -- node[lab]{$(c_0, \varsigma)$ per vector and chunk} (\bx,-3.0);
 % Aggregate
-\node[ph] at (0,-3.35) {3 Aggregate};
-\node[obox] (o3) at (\xo,-3.35) {$\Enc{B_{jk}}$, $\Enc{C_{jk}}$, $\Enc{c_{R,j}}$, $\Enc{c_{O,k}}$, $\Enc{\by^\top\by}$ by ciphertext--plaintext products and slot sums; pack $M_1 = (\triu\bB, \bC)$ and $M_2$ (all entries)};
+\node[ph] at (0,-3.7) {3 Aggregate};
+\node[obox] (o3) at (\xo,-3.7) {$\Enc{B_{jk}}$, $\Enc{C_{jk}}$, $\Enc{c_{R,j}}$, $\Enc{c_{O,k}}$, $\Enc{\by^\top\by}$ by ciphertext--plaintext products and slot sums; pack $M_1 = (\triu\bB, \bC)$ and $M_2$ (all entries)};
 % Release
-\node[ph] at (0,-4.3) {4 Release\\ $s = 1, 2$};
-\node[rbox] (r4) at (\xr,-4.3) {$v_s = h_O + c_1' s_R = f_s(D) + e_{\mathrm{tot},s} + \eta$; decode; $v_s$ never leaves $\Rp$};
-\node[obox] (o4) at (\xo,-4.3) {re-randomize $M_s$ to $(c_0', c_1')$; $\eta \sim \DG(0, \sigma_{c,s}^2)^N$ by the budgeted sampler; $h_O = c_0' + c_1' s_O + \eta$; hold until the deadline};
-\draw[o2r] (\bx,-4.85) -- node[lab]{$(c_1', h_O)$, never $c_0'$} (\ax,-4.85);
+\node[ph] at (0,-4.85) {4 Release\\ $s = 1, 2$};
+\node[rbox] (r4) at (\xr,-4.85) {$v_s = h_O + c_1' s_R = f_s(D) + e_{\mathrm{tot},s} + \eta$; decode; $v_s$ never leaves $\Rp$};
+\node[obox] (o4) at (\xo,-4.85) {re-randomize $M_s$ to $(c_0', c_1')$; $\eta \sim \DG(0, \sigma_{c,s}^2)^N$ by the budgeted sampler; $h_O = c_0' + c_1' s_O + \eta$; hold until the deadline};
+\draw[o2r] (\bx,-5.45) -- node[lab]{$(c_1', h_O)$, never $c_0'$} (\ax,-5.45);
 % Solve
-\node[ph] at (0,-5.3) {5 Solve};
-\node[rbox] (r5) at (\xr,-5.3) {stage 1 and $\bA$ $\to$ ridge $(\lambda, \Psi)$; stage 2 $\to$ gate $\hat\vartheta \ge 1$, estimate $\tilde\btheta$, Wald and bias-aware intervals};
-\node[obox] (o5) at (\xo,-5.3) {nothing: $\Op$ receives no output and never decrypts};
+\node[ph] at (0,-6.05) {5 Solve};
+\node[rbox] (r5) at (\xr,-6.05) {stage 1 and $\bA$ $\to$ ridge $(\lambda, \Psi)$; stage 2 $\to$ gate $\hat\vartheta \ge 1$, estimate $\tilde\btheta$, Wald and bias-aware intervals};
+\node[obox] (o5) at (\xo,-6.05) {nothing: $\Op$ receives no output and never decrypts};
 \end{tikzpicture}
 \caption{Message flow of one run. Blue arrows go from $\Rp$ to $\Op$, orange arrows from $\Op$ to $\Rp$. $\Op$ never receives a decryption share of $\Rp$ and $\Rp$ never receives $c_0'$. Stage~1 ($s = 1$) releases $(\triu\bB, \bC)$; stage~2 ($s = 2$) releases every $\Op$-dependent entry, with independent noise.}
 \label{fig:protocol}
@@ -59,9 +59,9 @@ Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} 
 
 \paragraph{Phase 2: upload.} $\Rp$ writes the selection vector $\bb \in \{0,1\}^{\bar n_O}$ ($b_t = 1$ iff $t \in \pi(I)$) and the columns of $\dXR$ over all $\bar n_O$ positions, in $\tau$-order and zero off the match, encrypts them with seeded randomness under $s_R$ at scale $\Omega_U$, and sends them in chunks of $N/2$ slots. $\Op$ converts each ciphertext to the joint key.
 
-\paragraph{Phase 3: aggregate.} For each released entry, $\Op$ multiplies one of $\Rp$'s encrypted vectors by one of its own plaintext columns (encoded at scale $\Omega_V$) and sums the slots, for example $\Enc{C_{jk}} = \sum_t \Enc{\dot X_{R,tj}}\,X_{O,tk}$, $\Enc{B_{jk}} = \sum_t \Enc{b_t}\,X_{O,tj}X_{O,tk}$ and $\Enc{c_{O,k}} = \sum_t \Enc{b_t}\,X_{O,tk}y_t$. Unmatched positions contribute zero, because $\bb$ and $\dXR$ vanish there. $\Op$ then multiplies by one-hot masks so that each entry sits alone in its slot, and packs them: $M_1$ holds only $\triu\bB$ and $\bC$, and $M_2$ every $\Op$-dependent entry. The circuit has depth two and no ciphertext--ciphertext products. The final scale $\Omega_f = \Omega_U\Omega_V\Omega_u/(q_1q_2)$ is tracked exactly from the primes and the scales, and $\Rp$ decodes with it.
+\paragraph{Phase 3: aggregate.} For each released entry, $\Op$ multiplies one of $\Rp$'s encrypted vectors by one of its own plaintext columns (encoded at scale $\Omega_V$) and sums the slots, e.g.\ $\Enc{B_{jk}} = \sum_t \Enc{b_t}X_{O,tj}X_{O,tk}$. Unmatched positions contribute zero, because $\bb$ and $\dXR$ vanish there. $\Op$ then multiplies by one-hot masks so that each entry sits alone in its slot, and packs them: $M_1$ holds only $\triu\bB$ and $\bC$, and $M_2$ every $\Op$-dependent entry. The circuit has depth two and no ciphertext--ciphertext products. The final scale $\Omega_f = \Omega_U\Omega_V\Omega_u/(q_1q_2)$ is tracked exactly from the primes and the scales, and $\Rp$ decodes with it.
 
-\paragraph{Phase 4: release.} For each packed ciphertext $M = (c_0, c_1)$, $\Op$ re-randomizes under the joint public key with fresh $(u, e_0, e_1)$, computes its noisy decryption share
+\paragraph{Phase 4: release.} For each packed ciphertext $M = (c_0, c_1)$, $\Op$ re-randomizes it under the joint public key with fresh randomness, computes its noisy decryption share
 \begin{equation}
   h_O = c_0' + c_1' s_O + \eta \bmod q_0, \qquad \eta \sim \DG(0, \sigma_{c,s}^2)^N \text{ fresh},
   \label{eq:share}

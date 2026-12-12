@@ -1,0 +1,30 @@
+% ==============================================================
+\section{Additional experimental results}
+\label{app:experiments}
+% ==============================================================
+
+Table~\ref{tab:sim_rmse} gives the slope error behind Figure~\ref{fig:rmse}, and Figure~\ref{fig:pred} the prediction curves of Section~\ref{sec:eval:accuracy} for settings I, P and P$_0$, on the standardized and the block-normalized synthetic population.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Synthetic population, setting I, $\delta = 10^{-9}$, $R^{2} = 0.5$: median RMSE of the standardized slopes against the true coefficients, and in brackets its ratio to non-private least squares (OLS). $^\ast$: the stage-1 ridge is on in most releases.}
+\label{tab:sim_rmse}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$n$ & $\varepsilon = 0.5$ & $\varepsilon = 1$ & $\varepsilon = 2$ & $\varepsilon = 4$ & $\varepsilon = 8$ & OLS \\
+\midrule
+$10^{3}$ & $0.241^\ast$ (10.7) & $0.237^\ast$ (10.5) & $0.226^\ast$ (10.1) & $0.211^\ast$ (9.4) & $0.182^\ast$ (8.1) & 0.0224 \\
+$10^{4}$ & $0.197^\ast$ (27.5) & $0.154^\ast$ (21.5) & $0.079^\ast$ (11.0) & $0.023$ (3.2) & $0.013$ (1.8) & 0.0072 \\
+$10^{5}$ & $0.015$ (5.8) & $0.0083$ (3.2) & $0.0048$ (1.9) & $0.0034$ (1.3) & $0.0028$ (1.1) & 0.0026 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/sim_pred_vs_n_v31p2.png}
+\caption{Test MSE on the synthetic population divided by that of non-private least squares on the same cohort, against $n$ ($\delta = 10^{-9}$, $R^2 = 0.5$; mean over 200 cohorts, a refused release counted as $\btheta = 0$). Top: standardized features; bottom: block-normalized. Blue: setting I; orange: setting P; grey dashed: P$_0$. Hollow: ridge on in most releases. Dotted: within $10\%$.}
+\label{fig:pred}
+\end{figure}
+\clearpage

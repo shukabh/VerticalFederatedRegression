@@ -1,0 +1,37 @@
+% ==============================================================
+\section{Notation}
+\label{app:notation}
+% ==============================================================
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Notation. $\rho$ always denotes a zCDP budget, $\Delta$ a sensitivity, $\Omega$ a CKKS scale.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\Phi$, $\bar n_O$, $n_R^{\max}$ & study scope (public attributes); padded register size; cohort cap \\
+$n$, $I$, $\tau$, $\pi$ & matched records; matched cohort members; $\Op$'s secret shuffle; alignment $\pi(i) = \tau(j)$ \\
+$d_R$, $d_O$, $p$ & features of $\Rp$ and $\Op$; $p = d_R + 1 + d_O$ (with $\Rp$'s intercept) \\
+$\bxd$, $\dXR$, $\bb$ & $\Rp$'s row $(1, \bx_R)$; its rows in $\tau$-order, zero off the match; selection vector \\
+$\bA$, $\bB$, $\bC$, $\bc$ & Gram blocks and moment vector, \eqref{eq:gram}; $\bA$ exact at $\Rp$ \\
+$B_R$, $B_O$, $B_y$; $r, o, w$ & clipping bounds on $\|\bxd\|$, $\|\bx_O\|$, $|y|$; their squares \\
+$\Delta$, $\Delta_{\neg yy}$, $\Delta_G$ & replace-one sensitivity of stage~2 with and without $\by^\top\by$; of stage~1 \\
+$\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$, $\rho_s$ & budget of a run; its zCDP cost and that of release $s$ \\
+$f_1$, $\zeta$ & stage-1 share of $\rho_{\mathrm{run}}$; largest share of $\delta_{\mathrm{run}}$ for the slack \\
+$\gamma$, $\delta_{\mathrm{DP}}$ & statistical slack of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
+$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\xi_L$, $\delta'$ & ledger cap; its shares for slack and smudging; per-release hockey-stick slack \\
+$N$, $q_0$, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\Omega_f$ & ring dimension; last modulus; scales of $\Rp$'s vectors, $\Op$'s data, masks; exact final scale \\
+$\sigma_{c,s}$, $\sigma_s$ & lattice noise parameter; slot-domain s.d.\ $\sigma_s = \sigma_{c,s}\sqrt{N/2}/\Omega_f$ \\
+$f_s(D)$, $e_{\mathrm{tot},s}$, $B_{\mathrm{tot},s}$ & centre of release $s$; its error; worst-case bound on $\|e_{\mathrm{tot},s}\|_2$ w.p.\ $\ge 1 - \delta_B$ \\
+$\kappa$, $\xi_T$ & flooding parameter; failure bound of the budgeted sampler \\
+$\lambda$, $\Psi$, $r_1$, $\hat L$ & ridge and its penalty matrix ($\bI$ or $\PiO$); stage-1 radius; private bound on $\lambda_{\min}(\bG)$ \\
+$\vartheta^\star$, $g^\star$, $\hat\vartheta$ & validity target; $g^\star = 2\vartheta^\star\sigma_2\sqrt p$; validity ratio of the gate \\
+$\btheta_\lambda$, $\bbeta$, $\tilde\btheta$ & ridge target; regression coefficient; estimate \\
+$\bar\sigma^2$, $B_\beta^{\mathrm{pub}}$ & public bound on $\operatorname{Var}(\tilde y_i \mid \bX)$; public bound on $\|\bbeta\|$ \\
+$\ell$, $n_{\mathrm{off}}$ & $\lambda_{\min}$ of the per-record second moment; ridge threshold~\eqref{eq:noff} \\
+\bottomrule
+\end{tabularx}
+\end{table}
