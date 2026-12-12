@@ -1,0 +1,62 @@
+%% Privacy-Preserving Vertical Federated Regression -- PoPETs-style preprint for arXiv.
+%% Two-column acmart (sigconf), the base of the PoPETs template. For a PoPETs submission,
+%% move the content into the official PoPETs template of the target year.
+\documentclass[sigconf,nonacm,screen]{acmart}
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{balance}
+
+\input{macros}
+
+\begin{document}
+
+\title{Privacy-Preserving Vertical Federated Regression with Threshold Decryption and Differentially Private Releases}
+
+\author{Abhishek Shukla}
+\affiliation{%
+  \institution{Statistics Canada}
+  \city{Ottawa}
+  \country{Canada}}
+
+\InputIfFileExists{sections/00_abstract}{}{}
+
+\maketitle
+
+\InputIfFileExists{sections/01_introduction}{}{}
+\InputIfFileExists{sections/02_setting}{}{}
+\InputIfFileExists{sections/03_background}{}{}
+\InputIfFileExists{sections/04_protocol}{}{}
+\InputIfFileExists{sections/05_privacy}{}{}
+\InputIfFileExists{sections/06_statistics}{}{}
+\InputIfFileExists{sections/07_evaluation}{}{}
+\InputIfFileExists{sections/08_related}{}{}
+\InputIfFileExists{sections/09_discussion}{}{}
+\InputIfFileExists{sections/10_conclusion}{}{}
+\InputIfFileExists{sections/11_mandatory}{}{}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs,appendix/refs_appendix}
+
+\appendix
+\InputIfFileExists{appendix/A_notation}{}{}
+\InputIfFileExists{appendix/B_algorithms}{}{}
+\InputIfFileExists{appendix/C_sensitivity}{}{}
+\InputIfFileExists{appendix/D_crypto}{}{}
+\InputIfFileExists{appendix/E_statistics}{}{}
+\InputIfFileExists{appendix/F_composition}{}{}
+\InputIfFileExists{appendix/G_bias}{}{}
+\InputIfFileExists{appendix/H_experiments}{}{}
+
+\end{document}
