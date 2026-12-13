@@ -57,7 +57,7 @@ Two implementation requirements follow:
 \paragraph{What ``constant-time'' must mean.}
 The model of the specification abstracts side channels away. Its remaining obligation O2 nevertheless asks for a constant-time sampler, and $\Rp$ can at least observe $\Op$'s response time. The requirement is therefore:
 \begin{quote}
-(CT) The joint distribution of everything $\Rp$ can observe about the execution of the release, in particular its duration, is independent of $(\eta,s_O,u,e_0,e_1)$ given the public parameters.
+(CT) The joint distribution of everything $\Rp$ can observe about the execution of the release, in particular its duration, is independent of $(\eta,u,e_0,e_1)$ given the public parameters. ($\Op$ holds no key; with the threshold key of earlier drafts $s_O$ was in this list.)
 \end{quote}
 
 The rejection structure helps only in part:

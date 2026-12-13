@@ -10,7 +10,7 @@ A real random variable $X$ is \emph{$v$-subgaussian} if $\Ex e^{\lambda X}\le e^
 
 \begin{lemma}[Variance proxies]\label{lem:proxy}
 \begin{enumerate}[nosep,label=(\alph*)]
-  \item The uniform distribution on $\{-1,0,1\}$ is $\frac23$-subgaussian. Sums of independent variables add proxies, so each coefficient of $s=s_R+s_O$ is $\frac43$-subgaussian.
+  \item The uniform distribution on $\{-1,0,1\}$ is $\frac23$-subgaussian, so each coefficient of $\Rp$'s secret $s$ is $\frac23$-subgaussian. Sums of independent variables add proxies (a sum $s_R+s_O$ of two ternary secrets, as in the threshold design of earlier drafts, would be $\frac43$-subgaussian).
   \item $\DG(0,\sigma^2)$ is $\sigma^2$-subgaussian.
   \item A mean-zero variable supported on an interval of length $1$ is $\frac14$-subgaussian.
 \end{enumerate}
@@ -74,11 +74,11 @@ The specification fixes the circuit only up to standard choices for CKKS~\cite{C
   \begin{itemize}[nosep]
     \item \emph{Gadget.} The primes of $Q_1=q_0q_1$ are partitioned into $d_{\mathrm{num}}$ digits with products $\tilde Q_j$. Let $\mathsf g_j$ be the CRT idempotent of digit $j$: it is $\equiv1$ modulo the primes of digit $j$ and $\equiv0$ modulo the others.
     \item \emph{Decomposition.} $\tilde D_j(c)\in\Rr$ satisfies $\tilde D_j(c)\equiv c\pmod{\tilde Q_j}$ and $\nrm{\tilde D_j(c)}_\infty\le\varsigma_{\uparrow}\tilde Q_j/2$. Here $\varsigma_\uparrow=1$ for exact ModUp, and $\varsigma_\uparrow\le k_j$, the number of primes in digit $j$, for fast base extension.
-    \item \emph{Joint rotation keys.} The key for $\psi_g$ is $\mathrm{rk}_j=(b_j,a_j)$, with $b_j=-a_js+P\mathsf g_j\psi_g(s)+e^{\mathrm{rk}}_j\bmod PQ_2$. Here $a_j$ is a common random string and $e^{\mathrm{rk}}_j=e^{\mathrm{rk}}_{R,j}+e^{\mathrm{rk}}_{O,j}$. This is the sum of the two parties' shares $-a_js_P+P\mathsf g_j\psi_g(s_P)+e^{\mathrm{rk}}_{P,j}$ in the protocol of Mouchet et al.~\cite{MTBH21}. It is used at level~1 after reduction modulo $PQ_1$.
+    \item \emph{Rotation keys.} $\Rp$ generates them. The key for $\psi_g$ is $\mathrm{rk}_j=(b_j,a_j)$, with $b_j=-a_js+P\mathsf g_j\psi_g(s)+e^{\mathrm{rk}}_j\bmod PQ_2$. Here $a_j$ is a common random string and $e^{\mathrm{rk}}_j\gets\chierr$ is drawn by $\Rp$. (In the threshold design of earlier drafts, $e^{\mathrm{rk}}_j$ was the sum of two parties' errors, as in the protocol of Mouchet et al.~\cite{MTBH21}.) It is used at level~1 after reduction modulo $PQ_1$.
     \item \emph{The switch.} $\mathrm{KS}(c_0,c_1)=\bigl(c_0+\lfloor P^{-1}\sum_j\tilde D_j(c_1)b_j\rceil,\ \lfloor P^{-1}\sum_j\tilde D_j(c_1)a_j\rceil\bigr)$. The ModDown rounding errors $\mathrm{rd}_0,\mathrm{rd}_1$ lie in $[-\frac12,\frac12]^N$.
   \end{itemize}
-  \item \emph{Release} is Algorithm~5 at level~0, with $p_0=-as+e^{\mathrm{pk}}\bmod q_0$ and $e^{\mathrm{pk}}=e^{\mathrm{pk}}_R+e^{\mathrm{pk}}_O$. After two rescales the ciphertext is at $q_0$. The ``modulus switch to $q_0$'' of Algorithm~4 is therefore a no-op, or an exact limb drop.
-  \item \emph{Distributions.} $s_R,s_O,u\gets\chikey$, uniform ternary. Every error polynomial is drawn from $\chierr=\mathcal D_e^N$, independently of all other secrets, errors and coins: its $N$ coefficients are independent with a common law $\mathcal D_e$ on $\Z$ whose mean $\mu_e$ satisfies $|\mu_e|\le\bar\mu_e$ and whose centred version $X-\mu_e$ is $\sigma_e^2$-subgaussian, with $\sigma_e=3.2$. For $\mathcal D_e=\DG(0,\sigma_e^2)$ this holds with $\bar\mu_e=0$ (Lemma~\ref{lem:proxy}(b); the law is symmetric). The implementation draws its errors with OpenFHE~1.5.1's inversion-table sampler at $\sigma=3.19$, for which it holds with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}, computer-assisted). Earlier versions of (M5) required $\mu_e=0$, which that sampler meets only to about $2^{-52}$; the bounds of Section~\ref{sec:bounds} now carry the mean terms, which vanish when $\bar\mu_e=0$. A sum of two parties' errors ($e^{\mathrm{pk}}$, $e^{\mathrm{rk}}$) has coefficients with mean at most $2\bar\mu_e$ and centred proxy $2\sigma_e^2$.
+  \item \emph{Release} is Algorithm~5 at level~0, with $\Rp$'s public key $p_0=-as+e^{\mathrm{pk}}\bmod q_0$, $a$ a common random string and $e^{\mathrm{pk}}\gets\chierr$ drawn by $\Rp$; $\Op$ sends $(c_1',h_O)$ with $h_O=c_0'+\eta$. After two rescales the ciphertext is at $q_0$. The ``modulus switch to $q_0$'' of Algorithm~4 is therefore a no-op, or an exact limb drop.
+  \item \emph{Distributions.} $s,u\gets\chikey$, uniform ternary ($s$ drawn by $\Rp$, fresh per run; $u$ drawn by $\Op$, fresh per release). Every error polynomial is drawn from $\chierr=\mathcal D_e^N$, independently of all other secrets, errors and coins: its $N$ coefficients are independent with a common law $\mathcal D_e$ on $\Z$ whose mean $\mu_e$ satisfies $|\mu_e|\le\bar\mu_e$ and whose centred version $X-\mu_e$ is $\sigma_e^2$-subgaussian, with $\sigma_e=3.2$. For $\mathcal D_e=\DG(0,\sigma_e^2)$ this holds with $\bar\mu_e=0$ (Lemma~\ref{lem:proxy}(b); the law is symmetric). The implementation draws its errors with OpenFHE~1.5.1's inversion-table sampler at $\sigma=3.19$, for which it holds with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}, computer-assisted). Earlier versions of (M5) required $\mu_e=0$, which that sampler meets only to about $2^{-52}$; the bounds of Section~\ref{sec:bounds} now carry the mean terms, which vanish when $\bar\mu_e=0$. Every error, $e^{\mathrm{pk}}$ and $e^{\mathrm{rk}}$ included, is a single draw from $\chierr$, with mean at most $\bar\mu_e$ and centred proxy $\sigma_e^2$ per coefficient. (With the threshold key of earlier drafts, $e^{\mathrm{pk}}$ and $e^{\mathrm{rk}}$ were sums of two parties' errors, with mean at most $2\bar\mu_e$ and proxy $2\sigma_e^2$.)
 \end{enumerate}
 
 \begin{lemma}[Key switching]\label{lem:ks}
@@ -92,12 +92,12 @@ Modulo $PQ_1$, $\sum_j\tilde D_j(b_j+a_js)=P\sum_j\tilde D_j\mathsf g_j\psi_g(s)
 \end{proof}
 
 \begin{lemma}[The $c_1$-components are independent of all secrets and errors]\label{lem:c1indep}
-At every step of Algorithm~4, the $c_1$-component of every ciphertext is a deterministic function of three things: the seeds' expansions $a_h$, the common random strings $a_j$ of the rotation keys, and the data. Consequently $\tilde D_j(\cdot)$, $\mathrm{rd}_1$ and the $c_1$-rounding errors of every rescale are independent of $(s_R,s_O,u,\text{all errors})$.
+At every step of Algorithm~4, the $c_1$-component of every ciphertext is a deterministic function of three things: the seeds' expansions $a_h$, the common random strings $a_j$ of the rotation keys, and the data. Consequently $\tilde D_j(\cdot)$, $\mathrm{rd}_1$ and the $c_1$-rounding errors of every rescale are independent of $(s,u,\text{all errors})$.
 \end{lemma}
 \begin{proof}
 By induction over the operations:
 \begin{itemize}[nosep]
-  \item the conversion leaves $c_1=a_h$;
+  \item an upload has $c_1=a_h$ (no conversion is applied);
   \item a ct--pt product maps $c_1\mapsto m_Vc_1$, and additions add $c_1$-components;
   \item a rescale maps $c_1\mapsto\lfloor c_1/q\rceil$;
   \item an automorphism maps $c_1\mapsto\psi_g(c_1)$;
@@ -120,7 +120,7 @@ This is a deterministic function of $\Op$'s data, $\Rp$'s data and the public pa
 \end{definition}
 
 \begin{proposition}[Error decomposition]\label{prop:decomp}
-Let $v_s=h_{O,s}+c'_{1,s}s_R\bmod q_0$. Under (M1)--(M5),
+Let $v_s=h_{O,s}+c'_{1,s}s\bmod q_0$. Under (M1)--(M5),
 \[
   v_s\equiv\fs_s(D)+\etots+\eta_s\pmod{q_0},\qquad \etots=\sum_{i=1}^8T_i\in\Z^N,
 \]
@@ -140,7 +140,7 @@ Here $Y_e=\Tr(x^R_e+\varepsilon_{0,e}+\varepsilon_{1,e}s)+\sum_iT_{i+1}(e_{\math
 \begin{proof}
 Track the decryption invariant $c_0+c_1s$, as integer polynomials, through Algorithm~4.
 
-\emph{Conversion and products.} The conversion gives $c_0+a_hs=m_{U,h}+e_{R,h}$ exactly. After the products and the chunk sum, the value is $\mu_{\Z}+KQ_2$ for some $K\in\Rr$, with $\mu_\Z=\sum_hm_{U,h}m_{V,h}+\sum_he_{R,h}m_{V,h}$.
+\emph{Upload and products.} An upload satisfies $c_0+a_hs=m_{U,h}+e_{R,h}$ exactly. After the products and the chunk sum, the value is $\mu_{\Z}+KQ_2$ for some $K\in\Rr$, with $\mu_\Z=\sum_hm_{U,h}m_{V,h}+\sum_he_{R,h}m_{V,h}$.
 
 \emph{First rescale.} Write the rounding of $c_j/q_2$ as $c_j/q_2+\varepsilon_j$. Then $c_0'+c_1's=\mu_\Z/q_2+\varepsilon_0+\varepsilon_1s+KQ_1$.
 
@@ -148,7 +148,7 @@ Track the decryption invariant $c_0+c_1s$, as integer polynomials, through Algor
 
 \emph{Masking and second rescale.} Multiplying by $m_{u_e}$ and rescaling by $q_1$ adds $\varepsilon'_0+\varepsilon'_1s$ modulo $q_0$.
 
-\emph{Release.} Summing over $e$, the release adds $(-as+e^{\mathrm{pk}})u+e_0+(au+e_1)s+\eta=e^{\mathrm{pk}}u+e_0+e_1s+\eta$.
+\emph{Release.} Summing over $e$, the re-randomization and the noise on $c_0'$ add $(-as+e^{\mathrm{pk}})u+e_0+(au+e_1)s+\eta=e^{\mathrm{pk}}u+e_0+e_1s+\eta$ to $c_0'+c_1's$, and $v_s=h_O+c_1's=c_0'+c_1's+\eta$.
 
 \emph{Collecting terms.} Split $m_{u_e}=\Omega_u\tau^{-1}(\mathbf u_{k_e})+r_{u_e}$. The terms not involving any key, error or rounding make up exactly $\Zh_s(D)$; the rest are $T_1,\dots,T_6$ and $T_8$. Since $v_s$, $\fs_s$ and $\eta_s$ are integral, so is $\etots$.
 \end{proof}

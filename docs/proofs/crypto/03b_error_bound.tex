@@ -3,7 +3,7 @@
 
 Let $|\mathcal E|$ be the number of entries in the release and $m=\lceil\bar n_O/N_s\rceil$. Fix $\delta_B$ and split it into $n_{\mathrm{ev}}=12$ equal parts. Put
 \[
-  t=\ln(n_{\mathrm{ev}}/\delta_B),\qquad \tau_t=1+\sqrt{2t},\qquad \ell_N=\ln(2Nn_{\mathrm{ev}}/\delta_B),\qquad v_s=\tfrac43,\quad v_u=\tfrac23 .
+  t=\ln(n_{\mathrm{ev}}/\delta_B),\qquad \tau_t=1+\sqrt{2t},\qquad \ell_N=\ln(2Nn_{\mathrm{ev}}/\delta_B),\qquad v_s=\tfrac23,\quad v_u=\tfrac23 .
 \]
 
 \begin{lemma}[Data bounds]\label{lem:data}
@@ -27,17 +27,17 @@ Dummy and unmatched rows have $V=0$, or are bounded in the same way. For the sec
 \end{proof}
 
 \begin{proposition}[Bounds on the terms]\label{prop:terms}
-Assume (M1)--(M5), and let $\tilde Q_{\max}=\max_j\tilde Q_j$. Fix all public randomness: the expansions $a_h$, the common random strings $a,a_j$, and the dataset $D$ in the clipped domain. Then each of the following bounds fails with probability at most $\delta_B/n_{\mathrm{ev}}$ over $(s_R,s_O,u,\text{all errors})$; the bound on $T_6$ uses five of these events.
+Assume (M1)--(M5), and let $\tilde Q_{\max}=\max_j\tilde Q_j$. Fix all public randomness: the expansions $a_h$, the common random strings $a,a_j$, and the dataset $D$ in the clipped domain. Then each of the following bounds fails with probability at most $\delta_B/n_{\mathrm{ev}}$ over $(s,u,\text{all errors})$; the bound on $T_6$ uses five of these events.
 \begin{align*}
   \nrm{T_1}&\le B_1=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\tfrac{N}{2q_2}\,\sqrt2\,M_V\,\bigl(\sigma_e\tau_t+\bar\mu_e\sqrt{mN}\bigr) ,\\
   \nrm{T_2}&\le B_2=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\tfrac N2\Bigl(\sqrt{|\mathcal E|/2}+\sqrt{v_s}\sqrt{2|\mathcal E|}\,\tfrac{\sqrt N}{2}\,\tau_t\Bigr),\\
-  \nrm{T_3}&\le B_3=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\bigl(|\mathcal E|\,L\,d_{\mathrm{num}}\bigr)^{1/2}\,\frac{\varsigma_\uparrow N^{3/2}\tilde Q_{\max}}{2P}\,\bigl(\sqrt2\,\sigma_e\tau_t+2\bar\mu_e\sqrt{L\,d_{\mathrm{num}}N}\bigr) ,\\
+  \nrm{T_3}&\le B_3=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\bigl(|\mathcal E|\,L\,d_{\mathrm{num}}\bigr)^{1/2}\,\frac{\varsigma_\uparrow N^{3/2}\tilde Q_{\max}}{2P}\,\bigl(\sigma_e\tau_t+\bar\mu_e\sqrt{L\,d_{\mathrm{num}}N}\bigr) ,\\
   \nrm{T_4}&\le B_4=\sqrt{\tfrac2N}\,\tfrac{\Omega_u}{q_1}\,\sqrt{|\mathcal E|}\Bigl(\tfrac N2\sum_{i<L}2^{(L-1-i)/2}+\sqrt{v_s}\,L\,\tfrac{N^{3/2}}{2}\,\tau_t\Bigr),\\
   \nrm{T_5}&\le B_5=|\mathcal E|\tfrac{\sqrt N}{2}+\sqrt{v_s}\,|\mathcal E|\,\tfrac N2\,\tau_t ,\\
   \nrm{T_6}&\le B_6=\bigl(N(v_u\beta_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\beta_s^2)\bigr)^{1/2}+\bigl(2t(v_u\gamma_{\mathrm{pk}}^2+\sigma_e^2+\sigma_e^2\gamma_s^2)\bigr)^{1/2}+\bar\mu_e\sqrt N(1+\gamma_s),\\
   \nrm{T_7}&\le B_7=\sqrt N/2,\qquad \nrm{T_8}\le B_8\ \ (\text{defined in the proof}).
 \end{align*}
-Here $\beta_{\mathrm{pk}}=\sqrt2\sigma_e(\sqrt N+\sqrt{2t})+2\bar\mu_e\sqrt N$, $\gamma_{\mathrm{pk}}=(4\sigma_e^2N\ell_N)^{1/2}+2\bar\mu_eN$, $\beta_s=\sqrt{v_s}(\sqrt N+\sqrt{2t})$ and $\gamma_s=(2v_sN\ell_N)^{1/2}$.
+Here $\beta_{\mathrm{pk}}=\sigma_e(\sqrt N+\sqrt{2t})+\bar\mu_e\sqrt N$, $\gamma_{\mathrm{pk}}=(2\sigma_e^2N\ell_N)^{1/2}+\bar\mu_eN$, $\beta_s=\sqrt{v_s}(\sqrt N+\sqrt{2t})$ and $\gamma_s=(2v_sN\ell_N)^{1/2}$.
 \end{proposition}
 \begin{proof}
 Three facts are used throughout.
@@ -51,15 +51,15 @@ Three facts are used throughout.
 
 \emph{$T_2$.} The deterministic part satisfies $\tfrac N2|\varepsilon_{0,0}+i\varepsilon_{0,N/2}|\le\tfrac N2\cdot\tfrac1{\sqrt2}$ per entry. The random part is linear in $s$. Its $2|\mathcal E|$ rows have norm at most $\tfrac N2\nrm{\varepsilon_{1,e}}\le\tfrac N2\cdot\tfrac{\sqrt N}2$.
 
-\emph{$T_3$.} Apply Lemma~\ref{lem:slotfun} with $f=P^{-1}\tilde D_{e,i,j}$ and $\Hg'=\Hg_{i+1}$. This gives coefficient vectors with $\nrm\beta\le N\nrm f_2\le N\cdot\sqrt N\varsigma_\uparrow\tilde Q_j/(2P)$. The centred coordinates of $e^{\mathrm{rk}}=e^{\mathrm{rk}}_R+e^{\mathrm{rk}}_O$ are $2\sigma_e^2$-subgaussian, and different $(i,j)$ have independent errors. Sum the squared norms over $(e,i,j)$. The means are at most $2\bar\mu_e$, and the slot of one entry depends on the $L\,d_{\mathrm{num}}N$ coefficients of the key errors, so the mean part adds $2\bar\mu_e\sqrt{Ld_{\mathrm{num}}N}$ times the Frobenius norm (Corollary~\ref{cor:polyhkz}, with a mean).
+\emph{$T_3$.} Apply Lemma~\ref{lem:slotfun} with $f=P^{-1}\tilde D_{e,i,j}$ and $\Hg'=\Hg_{i+1}$. This gives coefficient vectors with $\nrm\beta\le N\nrm f_2\le N\cdot\sqrt N\varsigma_\uparrow\tilde Q_j/(2P)$. The centred coordinates of $e^{\mathrm{rk}}$, drawn by $\Rp$ from $\chierr$, are $\sigma_e^2$-subgaussian, and different $(i,j)$ have independent errors. Sum the squared norms over $(e,i,j)$. The means are at most $\bar\mu_e$, and the slot of one entry depends on the $L\,d_{\mathrm{num}}N$ coefficients of the key errors, so the mean part adds $\bar\mu_e\sqrt{Ld_{\mathrm{num}}N}$ times the Frobenius norm (Corollary~\ref{cor:polyhkz}, with a mean).
 
 \emph{$T_4$.} For $\mathrm{rd}_0$, Lemma~\ref{lem:slotfun} with $f=1$ gives $|\sum_{g\in\Hg'}\sigma(\mathrm{rd}_0)_{hg}|\le\nrm{\mathrm{rd}_0}_2\sqrt{N|\Hg'|}\le\tfrac N2\sqrt{|\Hg_{i+1}|}$. For $\mathrm{rd}_1s$, take $f=\mathrm{rd}_1$: then $\nrm\beta\le N\nrm{\mathrm{rd}_1}\le N^{3/2}/2$ for each $i$, and at most $LN^{3/2}/2$ after summing over $i$ for a fixed entry.
 
 \emph{$T_5$.} The deterministic part has $\nrm{\sum_e\varepsilon'_{0,e}}\le|\mathcal E|\sqrt N/2$. For the random part, $F=\sum_e\varepsilon'_{1,e}$ is independent of $s$, with $\nrm F_2\le|\mathcal E|\sqrt N/2$ and $\cann F\le\nrm F_1\le|\mathcal E|N/2$. Apply Corollary~\ref{cor:polyhkz}.
 
-\emph{$T_6$.} Condition on $(e^{\mathrm{pk}},s)$, which is independent of the fresh $(u,e_0,e_1)$. Apply Corollary~\ref{cor:polyhkz} with $(f_j)=(e^{\mathrm{pk}},1,s)$ to $(u,e_0-\mu_e\mathbf 1,e_1-\mu_e\mathbf 1)$. The mean part $\mu_e(\mathbf 1+\mathbf 1s)$ has norm at most $\bar\mu_e\sqrt N(1+\cann s)$. Then bound $\nrm{e^{\mathrm{pk}}},\cann{e^{\mathrm{pk}}},\nrm s,\cann s$ by Lemma~\ref{lem:randnorm} ($e^{\mathrm{pk}}$ with its mean, at most $2\bar\mu_e$ per coefficient), which costs four further events.
+\emph{$T_6$.} Condition on $(e^{\mathrm{pk}},s)$, which is independent of the fresh $(u,e_0,e_1)$. Apply Corollary~\ref{cor:polyhkz} with $(f_j)=(e^{\mathrm{pk}},1,s)$ to $(u,e_0-\mu_e\mathbf 1,e_1-\mu_e\mathbf 1)$. The mean part $\mu_e(\mathbf 1+\mathbf 1s)$ has norm at most $\bar\mu_e\sqrt N(1+\cann s)$. Then bound $\nrm{e^{\mathrm{pk}}},\cann{e^{\mathrm{pk}}},\nrm s,\cann s$ by Lemma~\ref{lem:randnorm} ($e^{\mathrm{pk}}$ with its mean, at most $\bar\mu_e$ per coefficient), which costs four further events.
 
-\emph{$T_8$.} By Lemma~\ref{lem:mask}, $\nrm{T_8}\le\frac N{2q_1}\sum_e\nrm{Y_e}$. We have $\nrm{\Tr y}_2=\tfrac N2(y_0^2+y_{N/2}^2)^{1/2}$, which is at most $\sqrt{N/2}(q_1/\Omega_u)(B_1+B_2)$ for each entry, and $\nrm{T_{i+1}w}\le|\Hg_{i+1}|\nrm w$. A union bound over the $|\mathcal E|L$ key switchings with $t'=t+\ln(|\mathcal E|L)$ bounds each $\nrm{e_{\mathrm{ks}}}$ by $\epsilon_{\mathrm{ks}}=\sqrt2\sigma_ed_{\mathrm{num}}\tfrac{N\tilde Q_{\max}}{2P}\tau_{t'}+2\bar\mu_ed_{\mathrm{num}}\tfrac{N^{3/2}\tilde Q_{\max}}{2P}+\tfrac{\sqrt N}2+\sqrt{v_s}\tfrac N2\tau_{t'}$; the second term is the mean part of the key-error term, $2\bar\mu_e\sqrt N\sum_j\cann{P^{-1}\tilde D_j}$ with $\cann{P^{-1}\tilde D_j}\le\nrm{P^{-1}\tilde D_j}_1\le N\tilde Q_{\max}/(2P)$ (Corollary~\ref{cor:polyhkz}, with a mean). This gives
+\emph{$T_8$.} By Lemma~\ref{lem:mask}, $\nrm{T_8}\le\frac N{2q_1}\sum_e\nrm{Y_e}$. We have $\nrm{\Tr y}_2=\tfrac N2(y_0^2+y_{N/2}^2)^{1/2}$, which is at most $\sqrt{N/2}(q_1/\Omega_u)(B_1+B_2)$ for each entry, and $\nrm{T_{i+1}w}\le|\Hg_{i+1}|\nrm w$. A union bound over the $|\mathcal E|L$ key switchings with $t'=t+\ln(|\mathcal E|L)$ bounds each $\nrm{e_{\mathrm{ks}}}$ by $\epsilon_{\mathrm{ks}}=\sigma_ed_{\mathrm{num}}\tfrac{N\tilde Q_{\max}}{2P}\tau_{t'}+\bar\mu_ed_{\mathrm{num}}\tfrac{N^{3/2}\tilde Q_{\max}}{2P}+\tfrac{\sqrt N}2+\sqrt{v_s}\tfrac N2\tau_{t'}$; the second term is the mean part of the key-error term, $\bar\mu_e\sqrt N\sum_j\cann{P^{-1}\tilde D_j}$ with $\cann{P^{-1}\tilde D_j}\le\nrm{P^{-1}\tilde D_j}_1\le N\tilde Q_{\max}/(2P)$ (Corollary~\ref{cor:polyhkz}, with a mean). This gives
 \[
   B_8=\tfrac N{2q_1}\bigl(|\mathcal E|\sqrt{N/2}\,(q_1/\Omega_u)(B_1+B_2)+|\mathcal E|\tfrac N2\epsilon_{\mathrm{ks}}\bigr).
 \]
@@ -70,7 +70,7 @@ Under (M1)--(M5), for every dataset $D$ in the clipped domain and every value of
 \[
   \Pr\bigl[\nrm{e_{\mathrm{tot},s}}_2\le B_{\mathrm{tot},s}:=B_1+\dots+B_8\bigr]\ge1-\delta_B ,
 \]
-with the probability taken over the key shares, all errors and the fresh randomness only. The centre is $\fs_s(D)$ of Definition~\ref{def:centre}. The bound covers the whole ring element, in the coefficient $\ell_2$ norm.
+with the probability taken over $\Rp$'s key $s$, all errors and the fresh randomness only. The centre is $\fs_s(D)$ of Definition~\ref{def:centre}. The bound covers the whole ring element, in the coefficient $\ell_2$ norm.
 \end{theorem}
 \begin{proof}
 Combine Proposition~\ref{prop:decomp}, Proposition~\ref{prop:terms}, the triangle inequality and a union bound over the $n_{\mathrm{ev}}$ events.
@@ -103,11 +103,11 @@ The first term is $\Omega_U\Omega_V$ times the change of entry $e$, and these ch
 \subsection{Numerical evaluation}
 \label{sec:numeric}
 
-Take the example parameters: $N=2^{14}$, $L=13$, $d_R=4$, $d_O=6$, $\bar n_O=10^6$ (so $m=123$), $B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\sigma_e=3.2$, $\bar\mu_e=2^{-43}$, ternary $s_R,s_O,u$, $\delta_B=2^{-50}$ (so $t=37.1$ and $\tau_t=9.62$), $d_{\mathrm{num}}=2$ and $\varsigma_\uparrow=1$. Then $|\mathcal E_G|=51$, $|\mathcal E_2|=63$ (joint mode), $\Gamma_{\mathcal E_G}=1711$ and $\Gamma_{\mathcal E_2}=2147$.
+Take the example parameters: $N=2^{14}$, $L=13$, $d_R=4$, $d_O=6$, $\bar n_O=10^6$ (so $m=123$), $B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\sigma_e=3.2$, $\bar\mu_e=2^{-43}$, ternary $s,u$ (single key), $\delta_B=2^{-50}$ (so $t=37.1$ and $\tau_t=9.62$), $d_{\mathrm{num}}=2$ and $\varsigma_\uparrow=1$. Then $|\mathcal E_G|=51$, $|\mathcal E_2|=63$ (joint mode), $\Gamma_{\mathcal E_G}=1711$ and $\Gamma_{\mathcal E_2}=2147$.
 
 The budget is $\varepsilon=1$ and $\delta_{\mathrm{run}}=10^{-9}$, with three releases, $\kappa=40$ and $f_1=0.1$. The conversion of Proposition~\ref{prop:conv} gives $\rho_{\mathrm{run}}=0.01496$ and a stage-2 slot s.d.\ of $525$.
 
-The column $\log_2\Omega$ is the least scale meeting \textsc{Calibrate}'s condition $\sigma_{c,s}\ge2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi}$, with $\sigma_{c,s}=\Delta_{\mathrm{enc},s}/\sqrt{2\rho_s}$. The condition is binding for stage~2. Script: \texttt{scratch/btot.py}. The mean terms of (M5), with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}), change every $B_i$ of every row by a relative amount below $2^{-37.4}$, so the table is unchanged; at the evaluation setting of Lemma~\ref{lem:gadget} they change $B_{\mathrm{tot},s}$ by a relative $2^{-39.4}$ (\texttt{implementation/vfr/btot.py}, field \texttt{mu\_e}).
+The column $\log_2\Omega$ is the least scale meeting \textsc{Calibrate}'s condition $\sigma_{c,s}\ge2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi}$, with $\sigma_{c,s}=\Delta_{\mathrm{enc},s}/\sqrt{2\rho_s}$. The condition is binding for stage~2. Script: \texttt{scratch/btot.py}. The mean terms of (M5), with $\bar\mu_e=2^{-43}$ (Lemma~\ref{lem:ofhedgg}), change every $B_i$ of every row by a relative amount below $2^{-37.4}$, so the table is unchanged; at the evaluation setting of Lemma~\ref{lem:gadget} they change $B_{\mathrm{tot},s}$ by a relative $2^{-39.9}$ (\texttt{implementation/vfr/btot.py}, field \texttt{mu\_e}).
 
 \begin{table}[h]
 \centering\small
@@ -115,20 +115,20 @@ The column $\log_2\Omega$ is the least scale meeting \textsc{Calibrate}'s condit
 \toprule
 Configuration (stage~2) & $B_1$ & $B_2$ & $B_3$ & $B_4$ & $B_5$ & $B_6$ & $\log_2\Btot$ & $\log_2\Omega$ \\
 \midrule
-(A) Algorithm~4 as specified, $\tilde Q_{\max}/P=1$ & 20.9 & 19.5 & 24.3 & 23.7 & 22.5 & 17.2 & 25.34 & 61.5 \\
-(A$'$) as (A), $P\ge2^{20}\tilde Q_{\max}$ & 20.9 & 19.5 & 4.3 & 23.7 & 22.5 & 17.2 & 24.39 & 60.5 \\
-(C) \textsc{EvalSum} before the first rescale; stochastic rounding; one final rescale; $P\ge2^{10}\tilde Q_{\max}$ & 20.9 & 14.1 & $<0$ & $<0$ & 14.0 & 17.2 & 21.07 & 57.2 \\
-(C$'$) as (C), with $\Omega_U=q_2=2^{60}$ & 13.4 & 14.1 & $<0$ & $<0$ & 14.0 & 17.2 & 17.56 & 53.7 \\
-Fresh-encryption error only (what v3.1 assumed) & -- & -- & -- & -- & -- & 17.2 & 17.17 & 53.3 \\
+(A) Algorithm~4 as specified, $\tilde Q_{\max}/P=1$ & 20.9 & 19.0 & 23.8 & 23.2 & 22.0 & 16.7 & 24.87 & 61.0 \\
+(A$'$) as (A), $P\ge2^{20}\tilde Q_{\max}$ & 20.9 & 19.0 & 3.8 & 23.2 & 22.0 & 16.7 & 23.95 & 60.1 \\
+(C) \textsc{EvalSum} before the first rescale; stochastic rounding; one final rescale; $P\ge2^{10}\tilde Q_{\max}$ & 20.9 & 13.6 & $<0$ & $<0$ & 13.5 & 16.7 & 21.03 & 57.2 \\
+(C$'$) as (C), with $\Omega_U=q_2=2^{60}$ & 12.9 & 13.6 & $<0$ & $<0$ & 13.5 & 16.7 & 17.05 & 53.2 \\
+Fresh-encryption error only (what v3.1 assumed) & -- & -- & -- & -- & -- & 16.7 & 16.67 & 52.8 \\
 \bottomrule
 \end{tabularx}
-\caption{$\log_2$ of the bounds of Proposition~\ref{prop:terms} for stage~2 of the example. In all rows $B_7=2^{6}$ and $B_8<1$. For stage~1 the required scale is $1.4$ to $1.6$ bits lower; for (A) it is $59.9$. Using Lemma~\ref{lem:smudge}(a) instead of (b) adds $0.33$ bits.}
+\caption{$\log_2$ of the bounds of Proposition~\ref{prop:terms} for stage~2 of the example, single key ($v_s=\frac23$; one party's key errors). With the threshold key of earlier drafts ($v_s=\frac43$, key errors of proxy $2\sigma_e^2$) the rows were higher by $0.04$ to $0.5$ bits: $\log_2\Btot=25.34$, $24.39$, $21.07$, $17.56$, $17.17$ and $\log_2\Omega=61.5$, $60.5$, $57.2$, $53.7$, $53.3$. $B_1$ does not involve the key; in (C$'$) it moves with $\Omega_V$. In all rows $B_7=2^{6}$ and $B_8<1$. For stage~1 the required scale is $1.4$ to $1.6$ bits lower; for (A) it is $59.4$. Using Lemma~\ref{lem:smudge}(a) instead of (b) adds $0.33$ bits.}
 \label{tab:btot}
 \end{table}
 
 \paragraph{Reading the table.}
 \begin{itemize}[nosep]
-  \item The specification's $\log_2\Omega\approx52.5$ floods only the fresh-encryption error, measured by its \emph{mean} $\ell_2$ norm of about $2^{16.4}$. A high-probability bound on that term alone already needs $53.3$.
+  \item The specification's $\log_2\Omega\approx52.5$ floods only the fresh-encryption error, measured by its \emph{mean} $\ell_2$ norm of about $2^{15.9}$ ($2^{16.4}$ with a threshold key). A high-probability bound on that term alone already needs $52.8$.
   \item For the circuit exactly as specified, the worst-case analysis is dominated by three terms:
     \begin{itemize}[nosep]
       \item the gadget term $B_3$, unless $P\gg\tilde Q_{\max}$;
@@ -159,6 +159,6 @@ Two runs on the same data with independent keys and randomness isolate the rando
 
 \paragraph{Results.}
 \begin{itemize}[nosep]
-  \item The measured coefficient $\ell_2$ norm of the random error was $2^{14.0}$ for $m=4$ and $2^{15.7}$ for $m=16$. Theorem~\ref{thm:O1} at the same setting gives $2^{21.8}$ and $2^{21.9}$. The bound holds, with a margin of 6 to 8 bits, as expected for a worst-case, high-probability bound.
+  \item The measured coefficient $\ell_2$ norm of the random error was $2^{14.0}$ for $m=4$ and $2^{15.7}$ for $m=16$. Theorem~\ref{thm:O1} at the same setting gave $2^{21.8}$ and $2^{21.9}$ with the threshold key of earlier drafts; the single-key bound is lower by at most half a bit, since every key-dependent term shrinks by a factor between $1$ and $1/\sqrt2$ (the script is not in the repository, so the exact single-key values were not recomputed). The bound holds, with a margin of about 5.5 to 8 bits, as expected for a worst-case, high-probability bound.
   \item The deviation of the decryption from $\Ecd(\mathbf z)$ was $2^{23.0}$. It is dominated by a deterministic relative error of $8.7\cdot10^{-10}\approx2^{-30}$ at the target slot, from decoding with the nominal scale $2^{50}$ rather than the exact $\Omf$. This confirms Remark~\ref{rem:centre} and Correction~\ref{cor:scale}.
 \end{itemize}

@@ -55,7 +55,7 @@
 \newcommand{\Bdo}{\textbf{Both:}\ }
 
 \title{\textbf{Protocol v3.1}\\[4pt]
-\large Two-party vertical federated regression with threshold decryption\\ and lattice DP releases, under the honest-but-curious model}
+\large Two-party vertical federated regression with single-key CKKS\\ and lattice DP releases, under the honest-but-curious model}
 \date{Draft for review}
 
 \begin{document}
@@ -67,7 +67,7 @@ A researcher $\Rp$ holds a cohort with features $\bX_R$. An organization $\Op$ h
 
 v3.1 revises v3 to fix the four critical issues raised by the independent review of v3, under the honest-but-curious model. It also includes the review's other fixes that apply under this model. The key changes are four:
 \begin{itemize}[nosep]
-  \item $\Op$'s decryption share carries the DP noise, and the ciphertext component $c_0'$ is never transmitted. This closes a key-share leak.
+  \item $\Rp$ holds the only CKKS key, and $\Op$ holds no key material. $\Op$ re-randomizes each result under $\Rp$'s public key and adds the DP noise to its component $c_0'$ before sending it, so $\Rp$ never sees an unnoised decryption. With no key share on $\Op$'s side, v3's key-share leak cannot arise.
   \item The homomorphic input checks are removed. They addressed only a malicious researcher, and one of them could be bypassed.
   \item Every error term that depends on $\Op$'s data or secrets is flooded statistically, in $\ell_2$, by the DP noise itself.
   \item The ridge is chosen from a separate first release, so it is independent of the noise in the release used for estimation.
@@ -104,7 +104,7 @@ A protocol is $(\varepsilon,\delta)$-SIM-CDP for $\Rp$ with statistical slack $\
 \toprule
  & Guarantee & Basis \\
 \midrule
-G1 & \textbf{$\Rp$-input privacy}: $\Op$'s view can be simulated from $(n_R^{\max},\bar n_O)$ and the public parameters. & RLWE in $s_R$; security of the PSI. $\Op$ never receives a decryption share from $\Rp$. \\
+G1 & \textbf{$\Rp$-input privacy}: $\Op$'s view can be simulated from $(n_R^{\max},\bar n_O)$ and the public parameters. & RLWE in $\Rp$'s key $s$, with circular security for its rotation keys; security of the PSI. $\Op$ holds no CKKS key and receives no decryption. \\
 G2 & \textbf{Cohort privacy}: $\Op$ learns nothing about $\Rp$'s cohort beyond $n_R^{\max}$. & Padded OPRF queries; labeled PSI (Chen et al., 2018). \\
 G3 & \textbf{Output privacy}: per run, $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$-IND-CDP; over all runs on a base register, $(\varepsilon_L,\delta_L)$-IND-CDP. & Theorem~\ref{thm:output}; Proposition~\ref{prop:compose}. \\
 G4 & \textbf{Disclosed}: $\Rp$ learns $I$ (which cohort members are in $D_\Phi$) and uniformly random positions $\tau(j)$, and nothing else about $\Op$'s register. & By design (Mode L; Remark~\ref{rem:modeM}); OPRF-keyed items and labels; \textsc{SanitizeBFV}. \\
@@ -126,7 +126,7 @@ Critical issue in v3 & Exploitable by & Fix in v3.1 \\
 \midrule
 C1: $\Rp$ shifts its decryption share to pass the input check & malicious $\Rp$ & No homomorphic input check. Under the honest-but-curious model $\Rp$ prepares $\bb$ and $\dot\bX_R$ as specified (Algorithm~\ref{alg:upload}). The check, the slack vector and the relinearization and conjugation keys are all removed. Robustness to a deviating $\Rp$ is the extension in Section~\ref{sec:ext}. \\
 C2: inputs that wrap around modulo $q$ pass the check & malicious $\Rp$ & As for C1. In addition, $q_0$ is sized so that honest inputs never wrap (Algorithm~\ref{alg:sub}, \textsc{Calibrate}). \\
-C3: the release step leaks $\Op$'s key share & honest-but-curious $\Rp$ & $\Op$ sends $(c_1',h_O)$ with $h_O=c_0'+c_1's_O+\eta$; $c_0'$ is never transmitted. Fresh $(u,e_0,e_1,\eta)$ for every release. The stages use separate packed ciphertexts, with no masking of a larger one (Algorithms~\ref{alg:aggregate}--\ref{alg:release}). \\
+C3: the release step leaks $\Op$'s key share & honest-but-curious $\Rp$ & Single-key design: $\Rp$ holds the only CKKS key and $\Op$ has no key share to leak. $\Op$ sends $(c_1',h_O)$ with $h_O=c_0'+\eta$; $c_0'$ is never transmitted without $\eta$. Fresh $(u,e_0,e_1,\eta)$ for every release. The stages use separate packed ciphertexts, with no masking of a larger one (Algorithms~\ref{alg:aggregate}--\ref{alg:release}). \\
 C4: the check tolerance is not carried into the sensitivity & malicious $\Rp$ & With no approximate check there is no tolerance. $B_R$ is defined to include the intercept, so honest rows satisfy the bound exactly. \\
 \bottomrule
 \end{tabularx}
@@ -136,7 +136,7 @@ C4: the check tolerance is not carried into the sensitivity & malicious $\Rp$ & 
 
 \paragraph{Other review items that apply under the honest-but-curious model.}
 \begin{itemize}[nosep]
-  \item \textbf{Flooding.} The DP noise statistically floods every error term in the decrypted value that depends on $\Op$'s data or secrets. These are: the error of the evaluated circuit, including key-switching error with $\Op$'s key-share errors; the encoding and rescaling roundings; and the fresh-encryption error. The bound is in $\ell_2$ over the whole ring element, worst case over $\Op$'s data (Section~\ref{sec:privacy}).
+  \item \textbf{Flooding.} The DP noise statistically floods every error term in the decrypted value that depends on $\Op$'s data or secrets. These are: the error of the evaluated circuit, including the key-switching error; the encoding and rescaling roundings; and the fresh-encryption error of $\Op$'s re-randomization. Flooding them is what makes the release circuit-private: without it, these terms would carry information about $\Op$'s data to the key holder $\Rp$. The bound is in $\ell_2$ over the whole ring element, worst case over $\Op$'s data (Section~\ref{sec:privacy}).
   \item \textbf{Exact noise.} An exact big-integer discrete Gaussian sampler. Floating point is forbidden, because at $\sigma_c\approx2^{52}$ it leaves the low bits un-noised.
   \item \textbf{Scope.} $\Phi$ uses public attributes only, and $D_\Phi$ is padded to a public $\bar n_O$.
   \item \textbf{Linkage.} A fresh OPRF key and permutation for every run; OPRF queries padded to $n_R^{\max}$; a cross-session OPRF quota per researcher and project.
@@ -150,7 +150,7 @@ C4: the check tolerance is not carried into the sensitivity & malicious $\Rp$ & 
       \item A public a-priori bound on $\|\bbeta\|$ when the private bound is infinite.
       \item An explicit split of $\alpha$.
     \end{itemize}
-  \item \textbf{Upload.} Seeded symmetric encryption under $s_R$, converted by $\Op$, halves the upload.
+  \item \textbf{Upload.} Seeded symmetric encryption under $\Rp$'s key $s$ halves the upload; $\Op$ only expands the seed (no key conversion is needed).
 \end{itemize}
 Major issues 1 (malicious key generation), 6 (enforcing the study scope) and 7 (resolution of the input check) apply only to a deviating party. They are covered in Section~\ref{sec:ext}.
 
@@ -193,7 +193,7 @@ $\mathcal E$, $\mathcal E_G$, $\mathcal E_2$ & released entries: all; $(\triu\bB
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{protocol_v31_fig.pdf}
-  \caption{Message flow of protocol v3.1. Blue arrows go from $\Rp$ to $\Op$ and orange arrows from $\Op$ to $\Rp$. $\Op$ never receives a decryption share, and $\Rp$ never receives $c_0'$.}
+  \caption{Message flow of protocol v3.1. Blue arrows go from $\Rp$ to $\Op$ and orange arrows from $\Op$ to $\Rp$. $\Rp$ holds the only CKKS key; $\Op$ holds none and never sees a decryption. $\Rp$ never receives $c_0'$ without the noise $\eta$, and never receives an aggregated ciphertext.}
   \label{fig:flow}
 \end{figure}
 
@@ -210,8 +210,8 @@ Figure~\ref{fig:flow} shows the message flow. Algorithms~\ref{alg:setup}--\ref{a
 \State $\textit{mode}\gets\textsf{joint}$ if $\Delta-\Delta_{\neg yy}\le10^{-9}\Delta$, otherwise $\textsf{separate}$ \Comment{release $\by^\top\by$ jointly only when it is free}
 \State \Odo $(\kappa,\Omega_V,\Omega_f,\{\sigma_{c,s},\rho_s\}_s,\mathit{cost})\gets\textsc{Calibrate}(\mathcal P)$; refuse if it refuses \Comment{Algorithm~\ref{alg:sub}; $\Rp$ repeats it}
 \State \Odo atomically: \textbf{if} the ledger of the base register admits the run's cost $(\rho_{\mathrm{run}},\varepsilon'_{\mathrm{run}},\gamma_L)$ (Section~\ref{sec:ledger}) \textbf{then} charge it in full \textbf{else} refuse \Comment{no refund}
-\State \Bdo threshold key generation (Mouchet et al., 2021) with a common random $a$: $s=s_R+s_O$, $pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$
-\Statex \hspace{\algorithmicindent}(no relinearization or conjugation key)
+\State \Rdo fresh key generation for this run, with a common random $a$: secret $s$ (uniform ternary), $pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$
+\Statex \hspace{\algorithmicindent}(common random $a_{g,j}$; no relinearization or conjugation key); send $p_0$ and the rotation keys to $\Op$. $\Op$ holds no CKKS key
 \State \Odo fresh OPRF key $k$; per-run PSI preprocessing on $\{F_k(\mathrm{id}_j)\}$ with labels $\tau(j)$ encrypted under $H(F'_k(\mathrm{id}_j))$
 \Statex \hspace{\algorithmicindent} padding (bin degree, number of partitions) public; log the run against the quota for (researcher, project)
 \end{algorithmic}
@@ -237,8 +237,8 @@ Figure~\ref{fig:flow} shows the message flow. Algorithms~\ref{alg:setup}--\ref{a
 \EndFor
 \State $m\gets\lceil\bar n_O/N_s\rceil$
 \For{each vector $\mathbf v\in\{\bb,\bxd_{\cdot0},\dots,\bxd_{\cdot d_R}\}$ and each chunk $h\le m$}
-  \State \Rdo draw a seed $\varsigma$; $a\gets\mathrm{PRG}(\varsigma)$; $c_0\gets-a\,s_R+e+\Ecd_{\Omega_U}(\mathbf v[h])$, with $e$ from the RLWE error distribution; send $(c_0,\varsigma)$
-  \State \Odo $a\gets\mathrm{PRG}(\varsigma)$;\ $c_0\gets c_0-a\,s_O$ \Comment{$(c_0,a)$ now encrypts $\mathbf v[h]$ under $s=s_R+s_O$}
+  \State \Rdo draw a seed $\varsigma$; $a\gets\mathrm{PRG}(\varsigma)$; $c_0\gets-a\,s+e+\Ecd_{\Omega_U}(\mathbf v[h])$, with $e$ from the RLWE error distribution; send $(c_0,\varsigma)$
+  \State \Odo $a\gets\mathrm{PRG}(\varsigma)$ \Comment{$(c_0,a)$ encrypts $\mathbf v[h]$ under $s$; no key conversion}
 \EndFor
 \end{algorithmic}
 \end{algorithm}
@@ -262,12 +262,12 @@ Figure~\ref{fig:flow} shows the message flow. Algorithms~\ref{alg:setup}--\ref{a
 \caption{Release$(M,\sigma_c)$: one DP release}\label{alg:release}
 \begin{algorithmic}[1]
 \State \Odo sample fresh $u$ from the key distribution and $e_0,e_1$ from the error distribution
-\State \Odo $c_0'\gets c_0+p_0u+e_0$;\quad $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$ under the joint $pk$}
+\State \Odo $c_0'\gets c_0+p_0u+e_0$;\quad $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$ under $\Rp$'s $pk$}
 \State \Odo $\eta\gets\textsc{SampleDGBudget}(\sigma_c^2,N)$, fresh; \textbf{refuse} the release if it fails \Comment{exact on $\Z^N$; fixed work; fails w.p.\ $\le\xi_T$}
-\State \Odo $h_O\gets c_0'+c_1's_O+\eta\bmod q_0$
-\State \Odo send $(c_1',h_O)$; erase $c_0',u,e_0,e_1,\eta$ \Comment{$c_0'$ is never sent; the ledger was charged at admission}
+\State \Odo $h_O\gets c_0'+\eta\bmod q_0$ \Comment{$\Op$ holds no key: the noise goes on $c_0'$}
+\State \Odo send $(c_1',h_O)$; erase $c_0',u,e_0,e_1,\eta$ \Comment{$c_0'$ is never sent without $\eta$; the ledger was charged at admission}
 \Statex \hspace{\algorithmicindent}(implementation, defence in depth: $\Op$ holds the reply until a public deadline after the request and refuses an overrun)
-\State \Rdo $v\gets h_O+c_1's_R\bmod q_0$;\quad \Return $\Dcd(v)$ restricted to the slots of this release \Comment{exact final scale $\Omega_f$}
+\State \Rdo $v\gets h_O+c_1's\bmod q_0$;\quad \Return $\Dcd(v)$ restricted to the slots of this release \Comment{exact final scale $\Omega_f$}
 \end{algorithmic}
 \end{algorithm}
 
@@ -368,9 +368,9 @@ with $\Delta_{x,s}$ an explicit function of $N$, the scales, $q_1,q_2$, $|\mathc
 
 \paragraph{Error decomposition.} Write the value $\Rp$ reconstructs in Algorithm~\ref{alg:release} as
 \[
-  v_s=h_O+c_1's_R=c_0'+c_1's+\eta=f_s(D)+e_{\mathrm{tot},s}+\eta_s\pmod{q_0}.
+  v_s=h_O+c_1's=c_0'+c_1's+\eta=f_s(D)+e_{\mathrm{tot},s}+\eta_s\pmod{q_0}.
 \]
-$e_{\mathrm{tot},s}\in\Z^N$ collects every term that depends on a key, an error or a coin: $\Rp$'s encryption errors times $\Op$'s data, the rescaling and ModDown roundings, the key-switching error (which involves $\Op$'s key-share errors), the mask spill of these errors, the rounding of the centre, and the fresh-encryption error $e\,u+e_0+e_1s$.
+$e_{\mathrm{tot},s}\in\Z^N$ collects every term that depends on a key, an error or a coin: $\Rp$'s encryption errors times $\Op$'s data, the rescaling and ModDown roundings, the key-switching error (which involves the errors of $\Rp$'s rotation keys), the mask spill of these errors, the rounding of the centre, and the fresh-encryption error $e\,u+e_0+e_1s$.
 
 \begin{obligation}[Worst-case error bound; discharged in the proofs, Part~A, Theorem~O1]\label{obl:err}
 For the circuit of Algorithm~\ref{alg:aggregate}, $B_{\mathrm{tot},s}$ is an explicit function of public parameters only ($N$, $\bar n_O$, $d_R$, $d_O$, the bounds, the primes and the key-switching gadget, $\Omega_U,\Omega_V,\Omega_u$, $\delta_B$, the error distribution) with $\Pr[\|e_{\mathrm{tot},s}\|_2\le B_{\mathrm{tot},s}]\ge1-\delta_B$ for every dataset $D$ in the clipped domain, the probability being over the keys and fresh randomness only. \textsc{Calibrate} must use this worst-case bound, never a value estimated from the ciphertexts.
@@ -385,15 +385,15 @@ Let $\mathcal P$ be admissible (Section~\ref{sec:params}), let every release dra
 \[
   \gamma=n_{\mathrm{rel}}\bigl(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}+\xi_T\bigr),\qquad \delta_{\mathrm{DP}}=\delta_{\mathrm{run}}-(1+e^{\varepsilon_{\mathrm{run}}})\gamma>0 .
 \]
-Assume RLWE for the re-randomizer (one sample per release, modulus $q_0$) and for $\Op$'s key shares (multi-sample, with circular security for the rotation-key shares; Mouchet et al., 2021), with $\log_2(QP)\le L_{\max}(N,\lambda_{\mathrm{sec}})$. Assume (W): the duration of a fixed sequence of operations of $\Op$ on fixed-shape operands does not depend on the operand values (machine noise aside). Then $\Rp$'s view of one run, including the time at which each release (or refusal) arrives, is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP for $\sim$ with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$-IND-CDP. The ideal mechanism $\mathcal M(D)=(f_s(D)+\eta_s)_s$ is $\rho_{\mathrm{run}}$-zCDP. PSI security is not needed: the identifiers are fixed under $\sim$, so the PSI transcript does not depend on $(\bx_O,y)$.
+Assume RLWE for the re-randomizer (one sample per release, modulus $q_0$, with the common random $a$ of $\Rp$'s public key), with $\log_2(QP)\le L_{\max}(N,\lambda_{\mathrm{sec}})$, and that $\Rp$ generates its keys and samples its errors honestly. No assumption on key material of $\Op$ is needed: it has none. Assume (W): the duration of a fixed sequence of operations of $\Op$ on fixed-shape operands does not depend on the operand values (machine noise aside). Then $\Rp$'s view of one run, including the time at which each release (or refusal) arrives, is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP for $\sim$ with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$-IND-CDP. The ideal mechanism $\mathcal M(D)=(f_s(D)+\eta_s)_s$ is $\rho_{\mathrm{run}}$-zCDP. PSI security is not needed: the identifiers are fixed under $\sim$, so the PSI transcript does not depend on $(\bx_O,y)$.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-\textbf{H0} is the real view. \textbf{H0}$'$ replaces each release's noise by the unbudgeted exact sampler's output on the same coins and its timing by that of the sampler's fixed operation sequence: they differ only when the call fails, so this costs $\xi_T$ per release; under (W) the timing is then independent of $\eta_s$ and of the data. \textbf{H1} rewrites $h_{O,s}=v_s-c'_{1,s}s_R$ (identical). \textbf{H2} replaces $v_s$ by $f_s(D)+\eta_s$; by Lemma~\ref{lem:smudge} and Obligation~\ref{obl:err} this costs at most $\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}$ per release; with H0$'$, $\gamma$ in total. After H2, $(u_s,e_{1,s})$ appear only through $c'_{1,s}=c_{1,s}+au_s+e_{1,s}$, because $c'_{0,s}$ is never sent. \textbf{H3} replaces $c'_{1,s}$ by a uniform element (RLWE with secret $u_s$, fresh per release). \textbf{H4} simulates the setup messages from RLWE on $\Op$'s key shares. The multivariate discrete Gaussian with sensitivity $\widehat\Delta_{\mathrm{enc},s}$ is exactly $\rho_s$-zCDP (Canonne et al., 2020); costs add; the tight conversion gives $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-DP, and SIM-to-IND adds $(1+e^{\varepsilon_{\mathrm{run}}})\gamma$.
+\textbf{H0} is the real view. \textbf{H0}$'$ replaces each release's noise by the unbudgeted exact sampler's output on the same coins and its timing by that of the sampler's fixed operation sequence: they differ only when the call fails, so this costs $\xi_T$ per release; under (W) the timing is then independent of $\eta_s$ and of the data. \textbf{H1} rewrites $h_{O,s}=v_s-c'_{1,s}s$ (identical). \textbf{H2} replaces $v_s$ by $f_s(D)+\eta_s$; by Lemma~\ref{lem:smudge} and Obligation~\ref{obl:err} this costs at most $\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}$ per release; with H0$'$, $\gamma$ in total. After H2, $(u_s,e_{1,s})$ appear only through $c'_{1,s}=c_{1,s}+au_s+e_{1,s}$, because $c'_{0,s}$ enters the view only through $h_{O,s}=v_s-c'_{1,s}s$. \textbf{H3} replaces $c'_{1,s}$ by a uniform element (RLWE with secret $u_s$, fresh per release). $\Op$ sends no setup message that depends on a secret, so H3 is already the simulated view. The multivariate discrete Gaussian with sensitivity $\widehat\Delta_{\mathrm{enc},s}$ is exactly $\rho_s$-zCDP (Canonne et al., 2020); costs add; the tight conversion gives $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-DP, and SIM-to-IND adds $(1+e^{\varepsilon_{\mathrm{run}}})\gamma$.
 \end{proof}
 
 \begin{remark}[Why the release format matters]
-If $\Op$ sent $c_0'$, or a share $c_1's_O$ without $\eta$, then $\Rp$ would learn $c_1's_O$ exactly and could recover $s_O$, since $c_1'$ is invertible with overwhelming probability. That was critical issue C3. Sending $h_O=c_0'+c_1's_O+\eta$ and $c_1'$ only means that everything $\Rp$ learns is a function of the noisy value $v_s$ and of $c_1'$, which is pseudorandom. Reusing $\eta$ or $u$ across releases would reveal $v_2-v_1$ exactly, so both are fresh every time. Stage~1 uses its own packed ciphertext $M_1$, which depends only on $\triu\bB$ and $\bC$.
+$\Rp$ holds the secret key, so any ciphertext under $s$ that it receives is decryptable. If $\Op$ sent $c_0'$ without $\eta$, or any aggregated ciphertext $M_s$, $\Rp$ would decrypt $f_s(D)+e_{\mathrm{tot},s}$ with no DP noise. Without the re-randomization, $c_1$ itself, a deterministic function of $\Op$'s data and the public randomness (Proofs, Part~A, Lemma~3.6), would reach $\Rp$, and the error terms of the decryption would depend on $\Op$'s data. Sending $h_O=c_0'+\eta$ and $c_1'$ only means that everything $\Rp$ learns is a function of the noisy value $v_s$ and of $c_1'$, which is pseudorandom. Reusing $\eta$ or $u$ across releases would reveal $v_2-v_1$ exactly, so both are fresh every time. Stage~1 uses its own packed ciphertext $M_1$, which depends only on $\triu\bB$ and $\bC$. (In v3, with a shared key, sending $c_0'$ or an unnoised share $c_1's_O$ would also have revealed $\Op$'s key share; that was critical issue C3. In the single-key design there is no such share.)
 \end{remark}
 
 \paragraph{Calibrate.} \textsc{Calibrate} (Algorithm~\ref{alg:sub}) derives, from public values only: the mode and $n_{\mathrm{rel}}$; the flooding parameter and the slack; $\rho_{\mathrm{run}}$ and its split; the smallest admissible $\Omega_f$ (that is, $\Omega_V$) at which every $\sigma_{c,s}^2=\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$ floods; and it checks $q_0>2(\Omega_fS_{\max}+2^{\kappa}B_{\mathrm{tot},\max}+t_\eta\sigma_{c,\max})$ and $\log_2(QP)\le L_{\max}(N,\lambda_{\mathrm{sec}})$ (Homomorphic Encryption Security Standard, 2018). It refuses the run when a step has no solution.
@@ -402,30 +402,30 @@ If $\Op$ sent $c_0'$, or a share $c_1's_O$ without $\eta$, then $\Rp$ would lear
 \[
   \kappa=\max\{\kappa_{\min},\kappa_{\mathrm{run}},\kappa_L\},
 \]
-where $\kappa_{\mathrm{run}}$ is the smallest integer with $(1+e^{\varepsilon_{\mathrm{run}}})\gamma\le\zeta\delta_{\mathrm{run}}$; $\kappa_L$ is the smallest with $n_{\mathrm{rel}}\varepsilon'(\kappa)\le(\tilde\rho_{\mathrm{run}}/\rho_L)E'_L$, the run's share of the ledger's smudging budget, with $\tilde\rho_{\mathrm{run}}$ the budget at $\delta_{\mathrm{DP}}=(1-\zeta)\delta_{\mathrm{run}}$ (it holds whenever the zCDP condition does, provided every run uses $\kappa\ge\kappa_L$); and $\kappa_{\min}$ is a statistical security floor. $\kappa_{\mathrm{run}}$ exists iff $n_{\mathrm{rel}}(1+e^{\varepsilon_{\mathrm{run}}})(\delta_B+2^{-97}+\xi_T)<\zeta\delta_{\mathrm{run}}$. $\zeta$ trades budget for bits: it lowers $\rho_{\mathrm{run}}$ by a relative $\zeta/\sqrt{L(L+\varepsilon_{\mathrm{run}})}$ to first order, $L=\ln(1/\delta_{\mathrm{run}})$, while each unit of $\kappa$ costs one bit of $\Omega_f$ and of $q_0$.
+where $\kappa_{\mathrm{run}}$ is the smallest integer with $(1+e^{\varepsilon_{\mathrm{run}}})\gamma\le\zeta\delta_{\mathrm{run}}$; $\kappa_L$ is the smallest with $n_{\mathrm{rel}}\varepsilon'(\kappa)\le(\tilde\rho_{\mathrm{run}}/\rho_L)E'_L$, the run's share of the ledger's smudging budget, with $\tilde\rho_{\mathrm{run}}$ the budget at $\delta_{\mathrm{DP}}=(1-\zeta)\delta_{\mathrm{run}}$ (it holds whenever the zCDP condition does, provided every run uses $\kappa\ge\kappa_L$); and $\kappa_{\min}$ is a statistical floor for circuit privacy: $\gamma$ bounds what $\Rp$, the key holder, can learn from a release beyond $\mathcal M(D)$, through the error terms that depend on $\Op$'s data, so it should not grow with a generous $\delta_{\mathrm{run}}$. $\kappa_{\mathrm{run}}$ exists iff $n_{\mathrm{rel}}(1+e^{\varepsilon_{\mathrm{run}}})(\delta_B+2^{-97}+\xi_T)<\zeta\delta_{\mathrm{run}}$. $\zeta$ trades budget for bits: it lowers $\rho_{\mathrm{run}}$ by a relative $\zeta/\sqrt{L(L+\varepsilon_{\mathrm{run}})}$ to first order, $L=\ln(1/\delta_{\mathrm{run}})$, while each unit of $\kappa$ costs one bit of $\Omega_f$ and of $q_0$.
 
 \paragraph{Encoding scales.} $\Omega_U$ and $\Omega_u$ are parameters, $\Omega_V$ is chosen by \textsc{Calibrate}, and $\Omega_f$ follows. The term of $B_{\mathrm{tot}}$ from $\Rp$'s encryption errors grows like $(\Omega_f/\Omega_U)\sqrt{\bar n_O}$; with $\Omega_U\ge\Omega_f$ it does not grow with the register, otherwise the required scale grows with $\bar n_O$ and, for large $\kappa$, no scale floods.
 
 \subsection*{Ledger and composition across runs}
 \label{sec:ledger}
-$\Op$ keeps one ledger per base register, shared across all researchers and scopes; it admits a run only if the run's full cost fits under the cap and produces decryption shares only within admitted runs, so the cap is enforced technically. Its parameters are a cap $(\varepsilon_L,\delta_L)$, a slack share $\zeta_L$, a share $\xi_L$ of $\varepsilon_L$ reserved for smudging, and a per-release constant $\delta'$ (evaluation: $\xi_L=10^{-3}$, $\delta'=2^{-100}$). With $\delta(\rho,\varepsilon)$ the tight conversion, $E'_L=\xi_L\varepsilon_L/2$, $\rho_L=\max\{\rho:\delta(\rho,(1-\xi_L)\varepsilon_L)\le e^{-E'_L}(1-\zeta_L)\delta_L\}$ and $\Gamma_L=\zeta_L\delta_L/(1+e^{\varepsilon_L-E'_L})$, each rounded down. A run costs $\rho_{\mathrm{run}}$, a smudging cost $\varepsilon'_{\mathrm{run}}=n_{\mathrm{rel}}\varepsilon'(\kappa)$ with $\varepsilon'(\kappa)=\min\{\varepsilon:\delta(\pi4^{-\kappa},\varepsilon)\le\delta'\}\le2\sqrt{\pi\ln(1/\delta')}\,2^{-\kappa}+\pi4^{-\kappa}$, and a slack $\gamma_L=n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$; the state is the three sums $(\rho_\Sigma,E_\Sigma,\Gamma_\Sigma)$ over admitted runs. The full cost of a run, for all its planned releases, is charged atomically at admission and never refunded (refunding the $\delta_B$ part of an aborted run would not be sound); requests are processed one at a time. With $x^+$ the sum after adding the run, there are two admission rules, and both test the sums against constants fixed when the ledger is created. \emph{Runs planned in advance}: at creation $\Op$ commits to a plan, a list of run costs whose totals $(\rho^*,E^*,\Gamma^*)$, each rounded up, satisfy $e^{E^*}\delta(\rho^*,\varepsilon_L-2E^*)+(1+e^{\varepsilon_L-E^*})\Gamma^*\le\delta_L$; a plan that does not satisfy it is refused, and a run is admitted iff $\rho^+\le\rho^*$, $E^+\le E^*$ and $\Gamma^+\le\Gamma^*$. Every planned run is admitted, in any order, and the scopes, models and cohorts of the runs may be chosen after seeing earlier results. \emph{Filter}: with no plan, a run is admitted iff $\rho^+\le\rho_L$, $E^+\le E'_L$ and $\Gamma^+\le\Gamma_L$ (a privacy filter, Rogers, Roth, Ullman and Vadhan, 2016); it is the first rule with the split fixed by $\zeta_L$ and $\xi_L$. The inequality is never tested on the running sums $(\rho^+,E^+,\Gamma^+)$: that rule is valid only when every request is fixed before the first run, and its shape is not a filter (proofs, Part~C, Proposition~5.11). A single-run register is covered by Theorem~\ref{thm:output} alone, with cap $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$. The OPRF quota limits membership look-ups across sessions as a matter of policy.
+$\Op$ keeps one ledger per base register, shared across all researchers and scopes; it admits a run only if the run's full cost fits under the cap and releases sanitized ciphertexts only within admitted runs. $\Rp$ receives nothing decryptable except what $\Op$ releases (the aggregated ciphertexts $M_s$ are never sent), so the cap is enforced technically (see also Remark~\ref{rem:singlekey}). Its parameters are a cap $(\varepsilon_L,\delta_L)$, a slack share $\zeta_L$, a share $\xi_L$ of $\varepsilon_L$ reserved for smudging, and a per-release constant $\delta'$ (evaluation: $\xi_L=10^{-3}$, $\delta'=2^{-100}$). With $\delta(\rho,\varepsilon)$ the tight conversion, $E'_L=\xi_L\varepsilon_L/2$, $\rho_L=\max\{\rho:\delta(\rho,(1-\xi_L)\varepsilon_L)\le e^{-E'_L}(1-\zeta_L)\delta_L\}$ and $\Gamma_L=\zeta_L\delta_L/(1+e^{\varepsilon_L-E'_L})$, each rounded down. A run costs $\rho_{\mathrm{run}}$, a smudging cost $\varepsilon'_{\mathrm{run}}=n_{\mathrm{rel}}\varepsilon'(\kappa)$ with $\varepsilon'(\kappa)=\min\{\varepsilon:\delta(\pi4^{-\kappa},\varepsilon)\le\delta'\}\le2\sqrt{\pi\ln(1/\delta')}\,2^{-\kappa}+\pi4^{-\kappa}$, and a slack $\gamma_L=n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$; the state is the three sums $(\rho_\Sigma,E_\Sigma,\Gamma_\Sigma)$ over admitted runs. The full cost of a run, for all its planned releases, is charged atomically at admission and never refunded (refunding the $\delta_B$ part of an aborted run would not be sound); requests are processed one at a time. With $x^+$ the sum after adding the run, there are two admission rules, and both test the sums against constants fixed when the ledger is created. \emph{Runs planned in advance}: at creation $\Op$ commits to a plan, a list of run costs whose totals $(\rho^*,E^*,\Gamma^*)$, each rounded up, satisfy $e^{E^*}\delta(\rho^*,\varepsilon_L-2E^*)+(1+e^{\varepsilon_L-E^*})\Gamma^*\le\delta_L$; a plan that does not satisfy it is refused, and a run is admitted iff $\rho^+\le\rho^*$, $E^+\le E^*$ and $\Gamma^+\le\Gamma^*$. Every planned run is admitted, in any order, and the scopes, models and cohorts of the runs may be chosen after seeing earlier results. \emph{Filter}: with no plan, a run is admitted iff $\rho^+\le\rho_L$, $E^+\le E'_L$ and $\Gamma^+\le\Gamma_L$ (a privacy filter, Rogers, Roth, Ullman and Vadhan, 2016); it is the first rule with the split fixed by $\zeta_L$ and $\xi_L$. The inequality is never tested on the running sums $(\rho^+,E^+,\Gamma^+)$: that rule is valid only when every request is fixed before the first run, and its shape is not a filter (proofs, Part~C, Proposition~5.11). A single-run register is covered by Theorem~\ref{thm:output} alone, with cap $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$. The OPRF quota limits membership look-ups across sessions as a matter of policy.
 
 \begin{proposition}[Composition across runs]\label{prop:compose}
-Let all researchers on a base register act as one PPT coalition, possibly colluding, that chooses each run's parameters and cohort from the joint view of earlier runs, follows the protocol within each run, and may interleave and abort runs. If every admitted run draws fresh key material and release coins and satisfies Theorem~\ref{thm:output}, the register is static, RLWE holds for every ring parameter set of a finite menu against non-uniform adversaries, and $\Op$'s ledger is honest, admits runs one at a time and charges a run's full cost at admission, then the joint view of all researchers is $(\varepsilon_L,\delta_L)$-IND-CDP for base-register adjacency (same identifiers and public attributes, one row's $(\bx,y)$ changed): under either admission rule, for every such coalition.
+Let all researchers on a base register act as one PPT coalition, possibly colluding, that chooses each run's parameters and cohort from the joint view of earlier runs, follows the protocol within each run, and may interleave and abort runs. If every admitted run draws fresh key material (of $\Rp$) and release coins (of $\Op$) and satisfies Theorem~\ref{thm:output}, the register is static, RLWE holds for every ring parameter set of a finite menu against non-uniform adversaries, and $\Op$'s ledger is honest, admits runs one at a time and charges a run's full cost at admission, then the joint view of all researchers is $(\varepsilon_L,\delta_L)$-IND-CDP for base-register adjacency (same identifiers and public attributes, one row's $(\bx,y)$ changed): under either admission rule, for every such coalition.
 \end{proposition}
 \begin{proof}[Proof sketch]
-Proofs, Part~C (Theorems~4.2 and~5.2, Corollary~5.4, Proposition~5.10). One statistical hybrid removes the encryption error from every release of every run, before any computational step; measured in hockey-stick divergence, each release costs $(\varepsilon'(\kappa),\delta')$, and $\delta_B$ is charged for every planned release of every admitted run. Computational hybrids then replace each run's $c_1'$ and key shares run by run. The ideal experiment is $\rho_L$-zCDP by a R\'enyi filter proved there. The conversion at $\varepsilon=(1-\xi_L)\varepsilon_L$ gives $(\varepsilon_L,\delta_L)$. Both rules are the same test against committed constants, so one proof covers them (Proposition~5.10). The reductions draw their noise with the budgeted sampler, in strict polynomial time (Lemma~4.6).
+Proofs, Part~C (Theorems~4.2 and~5.2, Corollary~5.4, Proposition~5.10). One statistical hybrid removes the encryption error from every release of every run, before any computational step; measured in hockey-stick divergence, each release costs $(\varepsilon'(\kappa),\delta')$, and $\delta_B$ is charged for every planned release of every admitted run. Computational hybrids then replace each run's $c_1'$, run by run. The ideal experiment is $\rho_L$-zCDP by a R\'enyi filter proved there. The conversion at $\varepsilon=(1-\xi_L)\varepsilon_L$ gives $(\varepsilon_L,\delta_L)$. Both rules are the same test against committed constants, so one proof covers them (Proposition~5.10). The reductions draw their noise with the budgeted sampler, in strict polynomial time (Lemma~4.6).
 \end{proof}
 
 \section{Input privacy and cohort privacy}
 
 \paragraph{G1.} $\Op$ sees:
 \begin{itemize}[nosep]
-  \item $\Rp$'s uploads $c_0=-as_R+e+\Ecd(\mathbf v)$ with $a$ derived from a seed. These are pseudorandom under RLWE in $s_R$, modelling the PRG as a random oracle.
+  \item $\Rp$'s uploads $c_0=-as+e+\Ecd(\mathbf v)$ with $a$ derived from a seed. These are pseudorandom under RLWE in $s$, modelling the PRG as a random oracle.
   \item The PSI messages, which are BFV ciphertexts under $\Rp$'s own key, and blinded OPRF queries.
-  \item $\Rp$'s key-generation shares, which are RLWE samples.
+  \item $\Rp$'s public key and rotation keys, which are RLWE samples in $s$ (with circular security for the rotation keys).
 \end{itemize}
-$\Op$ never receives a decryption share from $\Rp$, so its view is simulable from $(n_R^{\max},\bar n_O)$.
+$\Op$ holds no CKKS key and never receives a decryption, so its view is simulable from $(n_R^{\max},\bar n_O)$.
 
 \paragraph{G2.} $\Op$ evaluates exactly $n_R^{\max}$ OPRF calls on blinded inputs and answers padded PSI queries, so it learns nothing about the cohort or $n_R$.
 
@@ -473,7 +473,7 @@ $\kappa_\psi$, $B_\psi$, $\delta_{B,\psi}$, $q'$ & flooding and exact-decryption
 $\Omega_U$; $\Omega_u$; $\Omega_V$, $\Omega_f$ & exactly representable; $\Omega_U\ge\Omega_f$ keeps $B_{\mathrm{tot}}$ independent of $\bar n_O$; $\Omega_V$, $\Omega_f$ derived & $2^{68}$; $q_1$; derived \\
 \end{longtable}}
 
-\paragraph{Evaluation settings, derived values.} For the simulation population ($B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\Delta=86.15$, $\Delta_G=77.16$, joint mode) at $\delta=10^{-9}$ and a single-run ledger, \textsc{Calibrate} gives $\kappa=40,40,40,41,46$ for $\varepsilon=0.5,1,2,4,8$, with $\Omega_f=2^{61.78}$, $2^{62.75}$, $2^{63.69}$, $2^{65.62}$--$2^{65.66}$ and $2^{71.56}$--$2^{71.94}$ for $\bar n_O$ from $4{,}096$ to $10^6$; $q_0$ needs at most $98.2$ of its $119$ bits. At $\varepsilon=1$: $\sigma_2\approx525$, $\sigma_1\approx1410$, $B_{\mathrm{tot},2}\approx2^{26.6}$ with OpenFHE's key switching. Under a ledger cap $(10,10^{-6})$ with $\zeta_L=0.1$ and $\xi_L=10^{-3}$, $\kappa_L=22,21,19,17,15$, so $\kappa=40,40,40,41,46$ as for a single run (the statistical-distance accounting gave $\kappa_L=48,46,44,42,40$ and $\kappa=48,46,44,42,46$).
+\paragraph{Evaluation settings, derived values.} For the simulation population ($B_R=5.59$, $B_O=6.24$, $B_y=2.89$, $\Delta=86.15$, $\Delta_G=77.16$, joint mode) at $\delta=10^{-9}$ and a single-run ledger, \textsc{Calibrate} gives $\kappa=40,40,40,41,46$ for $\varepsilon=0.5,1,2,4,8$, with $\Omega_f=2^{61.28}$, $2^{62.25}$, $2^{63.19}$--$2^{63.22}$, $2^{65.12}$--$2^{65.16}$ and $2^{71.06}$--$2^{71.44}$ for $\bar n_O$ from $4{,}096$ to $10^6$; $q_0$ needs at most $97.7$ of its $119$ bits. At $\varepsilon=1$: $\sigma_2\approx525$, $\sigma_1\approx1410$, $B_{\mathrm{tot},2}\approx2^{26.1}$ with OpenFHE's key switching (single key: $\Rp$'s ternary secret, one party's key errors; the threshold key of earlier drafts gave $2^{26.6}$ and $\Omega_f$ half a bit larger). Under a ledger cap $(10,10^{-6})$ with $\zeta_L=0.1$ and $\xi_L=10^{-3}$, $\kappa_L=22,21,19,17,15$, so $\kappa=40,40,40,41,46$ as for a single run (the statistical-distance accounting gave $\kappa_L=48,46,44,42,40$ and $\kappa=48,46,44,42,46$).
 
 \paragraph{Cost.} Table~\ref{tab:cost} gives the cost per run.
 \begin{table}[h]
@@ -483,9 +483,9 @@ $\Omega_U$; $\Omega_u$; $\Omega_V$, $\Omega_f$ & exactly representable; $\Omega_
 Step & Communication & $\Op$'s computation & Rounds \\
 \midrule
 Link & $n_R^{\max}$ OPRF calls; PSI query and response (sublinear in $\bar n_O$) & per-run preprocessing $O(\bar n_O)$; per-query evaluation & 2--3 \\
-Upload & $(d_R+2)\,m$ seeded ciphertexts (half size) & $(d_R+2)\,m$ conversions & 1 \\
+Upload & $(d_R+2)\,m$ seeded ciphertexts (half size) & $(d_R+2)\,m$ seed expansions & 1 \\
 Aggregate & -- & $|\mathcal E|\,m$ ct--pt products; $|\mathcal E|\log_2N_s$ rotations; $|\mathcal E|$ mask products & -- \\
-Release ($\times2$ or $3$) & 2 ring elements each & 1 re-randomization, 1 partial decryption, $N$ exact samples & 2--3 \\
+Release ($\times2$ or $3$) & 2 ring elements each & 1 re-randomization, $N$ exact samples & 2--3 \\
 \bottomrule
 \end{tabularx}
 \caption{Cost per run, with $m=\lceil\bar n_O/N_s\rceil$. $\Op$'s computation is $\Omega(\bar n_O)$, which is inherent for oblivious selection; the public scope $\Phi$ is the main lever on it.}\label{tab:cost}
@@ -498,13 +498,19 @@ Release ($\times2$ or $3$) & 2 ring elements each & 1 re-randomization, 1 partia
 \paragraph{A deviating researcher.} v3.1 makes no claim against a malicious $\Rp$. Making G3 hold against one requires:
 \begin{enumerate}[nosep,label=(\roman*)]
   \item zero-knowledge proofs at upload that the ciphertexts are well formed with short errors, and that $b_t\in\{0,1\}$, $\|\bxd_t\|\le B_R$, $(1-b_t)\bxd_t=\mathbf0$, $\sum_tb_t\le n_R^{\max}$, together with a coarse norm bound that rules out wraparound. Candidates include lattice proofs (LNP22, LaBRADOR) and VOLE-based proofs;
-  \item key generation with $\Rp$ committing first, plus proofs that its shares are short;
+  \item proofs that $\Rp$'s public key and rotation keys are well formed (short secret and errors, on the common random strings);
   \item OPRF inputs bound to a certified cohort.
 \end{enumerate}
-A homomorphic check that relies on $\Rp$'s own decryption share cannot do this job; that was critical issue C1.
+A homomorphic check whose outcome $\Rp$ decrypts cannot do this job; that was critical issue C1.
 
 \begin{remark}[Mode M: hiding membership]\label{rem:modeM}
 Replacing labeled PSI with circuit-PSI (e.g.\ VOLE-PSI with payloads) gives both parties shares of $\bb$ and $\dot\bX_R$ in $\tau$-order, so $\Rp$ no longer learns $I$. The aggregation would move to BFV or use wide statistical masking, because shares modulo $2^\ell$ do not reduce inside CKKS. $\bA$ must then be computed under encryption and noised, and the adjacency extends to changing a record's match status, which raises the sensitivity.
+\end{remark}
+
+\begin{remark}[Why the CKKS key is not shared]\label{rem:singlekey}
+v3.1 uses a single CKKS key held by $\Rp$, not a threshold key $s=s_R+s_O$. Against honest-but-curious parties a threshold key buys nothing for G1--G4: G1 and G2 rest on RLWE in $\Rp$'s key either way, since $\Op$ sees only $\Rp$'s public key, rotation keys and uploads; G3 rests on the re-randomization and the flooding of $v_s$, and $\Rp$'s view of a release, $(c_1',\,v_s-c_1's)$ with $v_s=f_s(D)+e_{\mathrm{tot},s}+\eta_s$, is the same in both designs; G4 does not involve CKKS. The ledger is enforced the same way in both: $\Rp$ receives nothing decryptable except what $\Op$ releases.
+
+What a threshold key would add lies outside the model. $\Op$'s intermediate ciphertexts (the uploads after aggregation, $T_e$, $P_e$ and $M_s$) are encryptions of $\Op$'s statistics under $\Rp$'s key, without flooding. Within the model they leak nothing: they are part of $\Op$'s view, $\Op$ cannot decrypt them (RLWE), and they are never sent to $\Rp$. They would matter only if they reached $\Rp$ through a channel outside the protocol, such as a breach of $\Op$'s storage or logs, an insider, outsourced computation, or collusion with someone who holds $\Op$'s state; the model excludes these. Under a threshold design the same event would also need $\Op$'s key share, so its leak-resilience comes from separating key custody from storage and computation, not from erasure. Keeping $\Op$'s working state from $\Rp$ is therefore an operational matter for $\Op$, not an assumption of the guarantees. Neither design protects against a deviating $\Rp$: malformed keys (for example a non-uniform $a$ or long errors) or uploads outside the clipped domain defeat both, which is why the extension of Section~\ref{sec:ext} needs zero-knowledge proofs in either case.
 \end{remark}
 
 \paragraph{Further limitations.}
@@ -520,7 +526,7 @@ Replacing labeled PSI with circuit-PSI (e.g.\ VOLE-PSI with payloads) gives both
 \begin{enumerate}[nosep,label=O\arabic*.]
   \item The worst-case bound $B_{\mathrm{tot}}$ (Obligation~\ref{obl:err}; discharged for the circuit as written).
   \item Smudging for the discrete Gaussian, for every $\sigma_c\ge2^{42}$ (Lemma~\ref{lem:smudge}; proven; the floor $2^{20}$ stated earlier is too small for the factor $1+2^{-80}$), and an exact sampler whose timing does not depend on its output: the fixed-work \textsc{SampleDGBudget}, proved up to its failure bound $\xi_T$ (charged) under the cost assumption (W), which is not verified for the implementation's CPython and numpy operations or for OpenFHE's error sampler.
-  \item The simulation-based security of threshold key generation and rotation keys against a semi-honest $\Rp$, as used in H4.
+  \item (Closed by the single-key design.) The simulation-based security of threshold key generation against a semi-honest $\Rp$ was used in a hybrid H4 that no longer exists: $\Op$ holds no key material. The circular-security assumption for $\Rp$'s rotation keys is used only for G1.
   \item The validity of the two-stage $(\lambda,\Psi)$ rule, the RSS correction and the coverage of both intervals, checked by simulation and on real data.
   \item PSI parameters with explicit failure probabilities (correctness only, not charged to $\delta$), and a worst-case bound $B_\psi$ on the evaluation noise of the PSI replies.
   \item Proposition~\ref{prop:compose}: proven, including the adaptive hybrid (proofs, Part~C); open only for the first rule with adaptively chosen requests.
