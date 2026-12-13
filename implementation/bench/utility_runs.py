@@ -226,7 +226,7 @@ def cmd_real(a):
         print(f"eps={eps}: {a.reps} runs in {time.time() - t0:.0f}s; lam={[round(r['lam']) for r in runs]}; "
               f"refused={[r['refused'] for r in runs]}", flush=True)
     suffix = '' if a.preproc == 'zscore' else f'_{a.preproc}'
-    path = os.path.join(RES, f'utility_real_{a.dataset}{suffix}.json')
+    path = os.path.join(a.outdir or RES, f'utility_real_{a.dataset}{suffix}.json')
     json.dump(out, open(path, 'w'), indent=1)
     print('wrote', path)
 
@@ -345,6 +345,7 @@ def main():
     r.add_argument('--workers', type=int, default=2)
     r.add_argument('--seed', type=int, default=0)
     r.add_argument('--preproc', default='zscore', choices=PREPROC)
+    r.add_argument('--outdir', default=None, help='directory for the JSON result (default bench/results)')
     s = sub.add_parser('synthetic')
     s.add_argument('--eps', type=float, nargs='+', default=[4.0, 8.0])
     s.add_argument('--reps', type=int, default=20)

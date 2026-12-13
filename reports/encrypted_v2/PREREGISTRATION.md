@@ -136,3 +136,19 @@ coverage among runs with finite intervals, the fraction of finite intervals, wal
    the clipping bounds} x 3, both releases: ||v - f_s(D)||_2 with the centre f_s(D) of Definition def:centre
    computed exactly in integer arithmetic, against B_tot; also before re-randomization, and the deterministic part
    ||f_s(D) - Ecd_{Omega_f}(z_s(D))||_2.
+
+## Amendment 1 (2026-12-13, before any result was seen)
+
+At the coordinator's request (the user asked that every experiment script be checked for correctness before the
+experiments run), the counted chain was **stopped for a pre-launch code review** after 54 completed I2 runs
+(about 16:45 UTC). Those 54 runs were never summarised or inspected: only the progress lines (run index and wall
+time) were seen. Their raw file and the plaintext comparator files made alongside (whose only output looked at was
+the run time) were moved unread out of the report to `experiments/_work/encrypted_v2/stopped_20261213/` (not
+committed) and are excluded from every analysis. The descriptive whole-error measurement was stopped as well; its
+partial output was moved the same way. (One code check of that measurement script, a single uncounted run at
+n_bar_O = 4096 with seed 9900, printed its own two release errors; it is not part of the planned 12 runs.)
+
+After the review the replication will be **restarted from scratch with the same plan, counts, order, seeds and
+acceptance rules** (outcome and solve seeds are deterministic, so the restarted runs reuse exactly the seeds above;
+the protocol's CSPRNG randomness is fresh). Any change the review requires to the scripts will be listed here, dated,
+before the restart.
