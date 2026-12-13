@@ -264,7 +264,8 @@ class Agreement:
     key_proof: bool = False
     # researcher-side publication (vfr/publish.py, implementation/PUBLICATION.md): before publishing anything, R adds
     # its own Gaussian noise E_R, calibrated to a replace-one change of one cohort member's FULL record, so that the
-    # publication is (eps_pub, delta_pub)-DP against O (who knows eta) and third parties.  R's own budget: it is not
+    # publication is (eps_pub, delta_pub + n_rel delta_B)-DP against O (who knows eta) and third parties (n_rel delta_B:
+    # the decoding-error bound fails outside the event G; publish.calibrate_pub reports delta_pub_eff).  R's own budget: it is not
     # charged to O's ledger and plays no part in Calibrate.  f1_pub: share of rho_pub spent on the published stage-1
     # release (None: f1).  publish=False (the default) leaves every output of the protocol unchanged.
     publish: bool = False
