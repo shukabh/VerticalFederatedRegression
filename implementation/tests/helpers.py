@@ -1,7 +1,8 @@
 """In-process harness for statistical tests of the release mechanism.
 
-Runs the same native/aggregate code as the parties, with both key shares in one process (test only), so that
-many releases of one packed ciphertext can be drawn quickly.  Each release uses fresh (u, e0, e1, eta).
+Runs the same native/aggregate code as the parties in one process (test only): R's key generation and upload, O's
+loading of R's keys and upload, aggregation and release, R's decryption, so that many releases of one packed
+ciphertext can be drawn quickly.  Each release uses fresh (u, e0, e1, eta).
 """
 from __future__ import annotations
 
@@ -24,10 +25,10 @@ class Pipeline:
         qs = list(ck.qs)
         self.q0t = [qs[0], qs[1]]
         self.cal = dp.calibrate(ag, ck.N, qs[2], qs[3], qs[0] * qs[1], C.gadget_constants(ck))
-        crs = os.urandom(32)
-        self.sR, self.sO = ck.sample_secret(), ck.sample_secret()
-        self.pk = ck.make_pk([ck.pk_share(self.sR, crs), ck.pk_share(self.sO, crs)], crs)
-        self.km = ck.make_rotkeys([ck.rotkey_share(self.sR, crs), ck.rotkey_share(self.sO, crs)], crs)
+        key_seed = os.urandom(32)
+        self.sk = ck.sample_secret()                    # R's key (single-key CKKS); O gets only pk and rotation keys
+        self.pk = ck.load_pk(ck.pk_gen(self.sk, key_seed), key_seed)
+        self.km = ck.load_rotkeys(ck.rotkey_gen(self.sk, key_seed), key_seed)
         Ns = ck.N // 2
         m = -(-ag.n_bar_O // Ns)
         OmU = C.dd(self.cal['Omega_U'])
@@ -39,8 +40,8 @@ class Pipeline:
                 ch = vecs[v, h * Ns:(h + 1) * Ns]
                 seg[:len(ch)] = ch
                 seed = os.urandom(32)
-                c0 = ck.encrypt_seeded(self.sR, seg, OmU, seed)
-                row.append(ck.convert(c0, seed, self.sO, OmU))
+                c0 = ck.encrypt_seeded(self.sk, seg, OmU, seed)
+                row.append(ck.load_upload(c0, seed, OmU))
             U.append(row)
         self.joint = self.cal['joint']
         self.ents = C.entries(ag.d_R, ag.d_O, self.joint)
@@ -54,9 +55,9 @@ class Pipeline:
 
     def release(self, stage, debug_no_dp=False):
         rel = self.cal['releases'][str(stage)]
-        c1p, h = AG.release_share(self.ck, self.Ms[stage], self.pk, self.sO, rel['sigma_c2'], self.q0t, self.rng,
-                                  debug_no_dp=debug_no_dp)
-        hi, lo = self.ck.combine(c1p, h, self.sR)
+        c0, c1 = AG.release_ciphertext(self.ck, self.Ms[stage], self.pk, rel['sigma_c2'], self.q0t, self.rng,
+                                       debug_no_dp=debug_no_dp)
+        hi, lo = self.ck.decrypt(c0, c1, self.sk)
         z = self.ck.decode_i128(hi, lo, self.Omf_dd)
         coeffs = [(int(a) << 64) + int(b) for a, b in zip(hi, lo)]
         return {e['name']: float(z[e['slot']].real) for e in C.release_entries(self.ents, stage)}, z, coeffs

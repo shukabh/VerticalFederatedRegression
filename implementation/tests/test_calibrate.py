@@ -55,7 +55,7 @@ def test_explicit_kappa(ctx):
         _cal(ctx, eps_run=8.0, kappa=40)                   # slack exceeds delta_run
     c = _cal(ctx, eps_run=8.0, kappa=48)
     assert c['kappa'] == 48 and c['kappa_info']['rule'] == 'fixed'
-    assert abs(c['log2_Omega_f'] - 73.62) < 0.1            # DEVIATIONS B10 data point
+    assert abs(c['log2_Omega_f'] - 73.16) < 0.1            # DEVIATIONS B10 data point (73.62 with the two-party key; A27)
 
 
 def test_refusals_security_bound_and_q0(ctx):
@@ -185,16 +185,18 @@ def test_calibrate_floods_in_exact_arithmetic(ctx):
             assert Fraction(r['sigma_c2']) >= Fraction(dp.SIGMA_C_FLOOR) ** 2
 
 
-@pytest.mark.parametrize('n_bar,n_R_max,log2_dmax', [(10 ** 6, 2000, 30.3), (10 ** 6, 10 ** 6, 38.6),
-                                                     (4096, 2000, 29.7)])
+@pytest.mark.parametrize('n_bar,n_R_max,log2_dmax', [(10 ** 6, 2000, 30.04), (10 ** 6, 10 ** 6, 38.09),
+                                                     (4096, 2000, 29.19)])
 def test_q0_diagnostic_uses_proved_offset(ctx, n_bar, n_R_max, log2_dmax):
-    # crypto proofs, Proposition 4.5: d_max = 2^30.3 at n_bar_O = 10^6 with n_R^max = 2,000 and 2^38.6 if every
-    # row may match (previous setting, eps = 1); it does not change the q0 decision: q0 = 2^119 against a need of
-    # 2^81.0 (4k) and 2^89.0 (1M), and the sharper condition (Q) 2^74.1 and 2^81.9
+    # crypto proofs, Proposition 4.5: d_max = 2^30.0 at n_bar_O = 10^6 with n_R^max = 2,000 and 2^38.1 if every
+    # row may match (previous setting, eps = 1; 2^30.3 and 2^38.6 with the two-party key, whose Omega_f was 0.5 bit
+    # larger, DEVIATIONS A27); it does not change the q0 decision: q0 = 2^119 against a need of
+    # 2^80.5 (4k) and 2^88.5 (1M), and the sharper condition (Q) 2^73.6 and 2^81.4 (each 0.5 bit less than with the
+    # two-party key)
     c = _cal(ctx, n_bar_O=n_bar, n_R_max=n_R_max, eps_run=1)
     assert c['n_max_offset'] == min(n_bar, n_R_max)
     assert abs(c['log2_d_max'] - log2_dmax) < 0.05
-    assert abs(c['q0_need_Q_bits'] - (81.94 if n_bar == 10 ** 6 else 74.08)) < 0.01
+    assert abs(c['q0_need_Q_bits'] - (81.44 if n_bar == 10 ** 6 else 73.58)) < 0.01
     assert c['q0_need_Q_bits'] < c['q0_need_bits'] < c['q0_bits']
     for r in c['releases'].values():                       # d_max is far below the dominant term of (Q)
         assert math.log2(r['d_max']) < c['q0_need_Q_bits'] - 40

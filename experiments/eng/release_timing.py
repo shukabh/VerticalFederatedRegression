@@ -34,23 +34,23 @@ def hog(stop_at):
 
 
 def q0_ciphertext(ck, cal):
-    sR, sO = ck.sample_secret(), ck.sample_secret()
-    crs = os.urandom(32)
-    pk = ck.make_pk([ck.pk_share(sR, crs), ck.pk_share(sO, crs)], crs)
+    sk = ck.sample_secret()                             # R's key (single-key CKKS)
+    kseed = os.urandom(32)
+    pk = ck.load_pk(ck.pk_gen(sk, kseed), kseed)
     seed = os.urandom(32)
     OmU = C.dd(cal['Omega_U'])
-    ct = ck.convert(ck.encrypt_seeded(sR, np.zeros(ck.N // 2), OmU, seed), seed, sO, OmU)
+    ct = ck.load_upload(ck.encrypt_seeded(sk, np.zeros(ck.N // 2), OmU, seed), seed, OmU)
     ct = ck.rescale(ck.rescale(ct, False), False)
     assert ck.ctxt_towers(ct) == 2
-    return ct, pk, sO
+    return ct, pk
 
 
-def time_releases(ck, s2, ct, pk, sO, q0t, K, rng):
+def time_releases(ck, s2, ct, pk, q0t, K, rng):
     ts = []
     for _ in range(K):
         t0 = time.perf_counter()
         eta = S.residues(S.sample_vector(s2, ck.N, rng), q0t)
-        ck.rerand_partial_decrypt(ct, pk, sO, eta)
+        ck.rerandomize(ct, pk, eta)
         ts.append(time.perf_counter() - t0)
     return ts
 
@@ -86,23 +86,23 @@ if __name__ == '__main__':
                 s2s[f'{st}{kind}_e{eps:g}_s{s}'] = int(r['sigma_c2'])
     key = max(s2s, key=s2s.get)
     s2 = s2s[key]
-    ct, pk, sO = q0_ciphertext(ck, cal)
+    ct, pk = q0_ciphertext(ck, cal)
     res = dict(stamp=time.strftime('%Y-%m-%d %H:%M'), load_before=os.getloadavg(), margin=a.margin,
                sigma_c2_log2={k: v.bit_length() for k, v in s2s.items()}, sigma_c2_used=key,
                log2_sigma_c=s2.bit_length() / 2)
-    c = calibrate_release_time(ck, s2, ct, pk, sO, q0t)
-    deadline = a.margin * (c['sample_max'] + c['rerand_pdec'])
+    c = calibrate_release_time(ck, s2, ct, pk, q0t)
+    deadline = a.margin * (c['sample_max'] + c['rerandomize'])
     res['calibration'] = c
     res['deadline_s'] = deadline
     rng = S.CSPRNG()
-    res['idle'] = summary(time_releases(ck, s2, ct, pk, sO, q0t, a.K, rng), deadline)
+    res['idle'] = summary(time_releases(ck, s2, ct, pk, q0t, a.K, rng), deadline)
     print('idle', res['idle'], flush=True)
     stop = time.time() + 3600
     hogs = [mp.Process(target=hog, args=(stop,)) for _ in range(4)]
     for h in hogs:
         h.start()
     try:
-        res['loaded_4_hogs'] = summary(time_releases(ck, s2, ct, pk, sO, q0t, a.K_loaded, rng), deadline)
+        res['loaded_4_hogs'] = summary(time_releases(ck, s2, ct, pk, q0t, a.K_loaded, rng), deadline)
     finally:
         for h in hogs:
             h.terminate()

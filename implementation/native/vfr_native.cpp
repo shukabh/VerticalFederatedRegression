@@ -2,16 +2,17 @@
 //
 // Built on OpenFHE 1.5.1 (DCRTPoly arithmetic, NTTs, hybrid key switching, BFV evaluation).
 // Everything that the specification fixes at the polynomial level is implemented here by hand:
-//   * threshold key shares with a common random string (CRS) expanded by SHAKE-256,
-//     joint rotation keys sum of two shares (Mouchet et al.), no relinearization key for CKKS;
-//   * R's seeded symmetric upload c0 = -a s_R + e + Ecd(v), a = PRG(seed); O's conversion c0 -= a s_O;
+//   * single-key CKKS (honest-but-curious; DEVIATIONS A27): R alone samples the ternary secret s and generates the
+//     public key (p0, a) = (-a s + e, a) and the rotation keys, with every uniform `a` expanded from a seed R chooses
+//     (SHAKE-256), so that only (seed, p0, b) cross; no relinearization key;
+//   * R's seeded symmetric upload c0 = -a s + e + Ecd(v), a = PRG(seed); O rebuilds (c0, a) from the seed;
 //   * a CKKS encoder/decoder in double-double precision with an exact, explicitly chosen scale
 //     (scales may exceed 2^60; they are tracked exactly, never as nominal powers of two);
 //   * ct-pt products, additions, deterministic or stochastic rescaling (c - r)/q;
-//   * EvalSum with explicit joint keys (OpenFHE's hybrid key switch);
-//   * the release: re-randomization under the joint pk with fresh (u, e0, e1) and the noisy partial
-//     decryption h_O = c0' + c1' s_O + eta with eta supplied by the caller (exact sampler in Python);
-//   * R's combination v = h_O + c1' s_R, CRT to int128 and decoding with the exact final scale;
+//   * EvalSum with R's rotation keys (OpenFHE's hybrid key switch);
+//   * the release: re-randomization under R's pk with fresh (u, e0, e1) and the exact noise eta added to c0'
+//     (eta supplied by the caller, exact sampler in Python); O sends (c0' + eta, c1');
+//   * R's decryption v = c0 + c1 s, CRT to int128 and decoding with the exact final scale;
 //   * BFV labeled-PSI evaluation (windowed powers, membership/label polynomials, masks) and
 //     SanitizeBFV (modulus switch, + Enc_pk(0), + flooding noise supplied by the caller);
 //   * O's OPRF evaluation of a whole register, F_k(x) = SHA512(len|x|len|k H1(x)|"Finalize") of RFC 9497
@@ -255,8 +256,8 @@ static uint64_t invmod(uint64_t a, uint64_t q) { return powmod(a, q - 2, q); }  
 // =====================================================================================
 // CKKS core
 // =====================================================================================
-struct SecretShare {
-    DCRTPoly s;  // over Q, EVALUATION
+struct SecretKey {
+    DCRTPoly s;  // over Q, EVALUATION; held by R only
 };
 struct PubKey {
     DCRTPoly p0, a;  // over Q, EVALUATION
@@ -283,7 +284,7 @@ public:
     std::vector<uint64_t> qs, ps;
     std::vector<uint32_t> sum_idx;
     std::unique_ptr<Encoder> enc;
-    std::string tag = "vfr-joint";
+    std::string tag = "vfr-R";
 
     CKKSCore(uint32_t logN, uint32_t depth, uint32_t sms, uint32_t fms, uint32_t dnum_, bool sec128) {
         CCParams<CryptoContextCKKSRNS> p;
@@ -301,7 +302,6 @@ public:
         cc->Enable(PKE);
         cc->Enable(KEYSWITCH);
         cc->Enable(LEVELEDSHE);
-        cc->Enable(MULTIPARTY);
         cp  = std::dynamic_pointer_cast<CryptoParametersCKKSRNS>(cc->GetCryptoParameters());
         pQ  = cp->GetElementParams();
         pQP = cp->GetParamsQP();
@@ -406,25 +406,24 @@ public:
     }
 
     // ------------------------------------------------------------------ keys
-    SecretShare sample_secret() const {
+    SecretKey sample_secret() const {
         DCRTPoly::TugType tug;
-        return SecretShare{DCRTPoly(tug, pQ, Format::EVALUATION)};
+        return SecretKey{DCRTPoly(tug, pQ, Format::EVALUATION)};
     }
     DCRTPoly error_poly(std::shared_ptr<ParamsT> params) const {
         const auto& dgg = cp->GetDiscreteGaussianGenerator();
         return DCRTPoly(dgg, params, Format::EVALUATION);
     }
-    py::array_t<uint64_t> pk_share(const SecretShare& s, const std::string& crs) const {
-        DCRTPoly a = prg_poly(crs, "pk-a", pQ);
+    // R's public key: p0 = e_pk - a s with a = PRG(seed, "pk-a"); R sends (seed, p0)
+    py::array_t<uint64_t> pk_gen(const SecretKey& s, const std::string& seed) const {
+        DCRTPoly a = prg_poly(seed, "pk-a", pQ);
         DCRTPoly e = error_poly(pQ);
         DCRTPoly p0 = e - a * s.s;
         return to_np(p0);
     }
-    PubKey make_pk(std::vector<py::array_t<uint64_t, py::array::c_style | py::array::forcecast>> shares,
-                   const std::string& crs) const {
-        DCRTPoly p0(pQ, Format::EVALUATION, true);
-        for (auto& sh : shares) p0 += from_np(sh, pQ, Format::EVALUATION);
-        return PubKey{p0, prg_poly(crs, "pk-a", pQ)};
+    // O rebuilds R's public key from (seed, p0)
+    PubKey load_pk(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> p0, const std::string& seed) const {
+        return PubKey{from_np(p0, pQ, Format::EVALUATION), prg_poly(seed, "pk-a", pQ)};
     }
     // s extended from Q to QP (small coefficients)
     DCRTPoly extend_QP(const DCRTPoly& sQ) const {
@@ -445,8 +444,9 @@ public:
         }
         return ext;
     }
-    // rotation-key share for every EvalSum index: b_j = -a_j psi^{-1}(s) + e + P g_j s (OpenFHE hybrid layout)
-    py::array_t<uint64_t> rotkey_share(const SecretShare& s, const std::string& crs) const {
+    // R's rotation keys for every EvalSum index: b_j = -a_j psi^{-1}(s) + e + P g_j s (OpenFHE hybrid layout),
+    // a_j = PRG(seed, "rk-a|idx|j"); R sends (seed, b)
+    py::array_t<uint64_t> rotkey_gen(const SecretKey& s, const std::string& seed) const {
         uint32_t nidx = sum_idx.size(), kQP = nQ + nP;
         py::array_t<uint64_t> out({(size_t)nidx, (size_t)dnum, (size_t)kQP, (size_t)N});
         auto r = out.mutable_unchecked<4>();
@@ -459,7 +459,7 @@ public:
             DCRTPoly sPerm = s.s.AutomorphismTransform(inv, vec);
             DCRTPoly sNew  = extend_QP(sPerm);
             for (uint32_t j = 0; j < dnum; ++j) {
-                DCRTPoly a = prg_poly(crs, "rk-a|" + std::to_string(idx) + "|" + std::to_string(j), pQP);
+                DCRTPoly a = prg_poly(seed, "rk-a|" + std::to_string(idx) + "|" + std::to_string(j), pQP);
                 DCRTPoly e = error_poly(pQP);
                 uint32_t start = alpha * j, end = std::min(nQ, alpha * (j + 1));
                 for (uint32_t i = 0; i < kQP; ++i) {
@@ -471,30 +471,28 @@ public:
         }
         return out;
     }
-    KeyMap make_rotkeys(std::vector<py::array_t<uint64_t, py::array::c_style | py::array::forcecast>> shares,
-                        const std::string& crs) const {
+    // O rebuilds R's rotation keys from (seed, b)
+    KeyMap load_rotkeys(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> bk, const std::string& seed) const {
         uint32_t nidx = sum_idx.size(), kQP = nQ + nP;
         auto keys = std::make_shared<std::map<uint32_t, EvalKey<DCRTPoly>>>();
-        std::vector<uint64_t> mods;
-        for (auto& t : pQP->GetParams()) mods.push_back(t->GetModulus().ConvertToInt<uint64_t>());
-        for (auto& sh : shares) {
-            auto r = sh.unchecked<4>();
-            if ((uint32_t)r.shape(0) != nidx || (uint32_t)r.shape(1) != dnum || (uint32_t)r.shape(2) != kQP ||
-                (uint32_t)r.shape(3) != N)
-                throw std::runtime_error("rotation-key share has the wrong shape");
-        }
+        auto r = bk.unchecked<4>();
+        if ((uint32_t)r.shape(0) != nidx || (uint32_t)r.shape(1) != dnum || (uint32_t)r.shape(2) != kQP ||
+            (uint32_t)r.shape(3) != N)
+            throw std::runtime_error("rotation keys have the wrong shape");
+        const auto& pp = pQP->GetParams();
         for (uint32_t ii = 0; ii < nidx; ++ii) {
             uint32_t idx = sum_idx[ii];
             std::vector<DCRTPoly> av(dnum), bv(dnum);
             for (uint32_t j = 0; j < dnum; ++j) {
-                av[j] = prg_poly(crs, "rk-a|" + std::to_string(idx) + "|" + std::to_string(j), pQP);
+                av[j] = prg_poly(seed, "rk-a|" + std::to_string(idx) + "|" + std::to_string(j), pQP);
                 DCRTPoly b(pQP, Format::EVALUATION, true);
                 for (uint32_t i = 0; i < kQP; ++i) {
-                    auto t = b.GetElementAtIndex(i);
+                    auto t     = b.GetElementAtIndex(i);
+                    uint64_t q = pp[i]->GetModulus().ConvertToInt<uint64_t>();
                     for (uint32_t n = 0; n < N; ++n) {
-                        u128 acc = 0;
-                        for (auto& sh : shares) acc += sh.unchecked<4>()(ii, j, i, n);
-                        t[n] = NativeInteger((uint64_t)(acc % mods[i]));
+                        uint64_t v = r(ii, j, i, n);
+                        if (v >= q) throw std::runtime_error("rotation key: residue out of range");
+                        t[n] = NativeInteger(v);
                     }
                     b.SetElementAtIndex(i, std::move(t));
                 }
@@ -562,8 +560,8 @@ public:
         return neg ? -v : v;
     }
 
-    // ------------------------------------------------------------------ upload and conversion
-    py::array_t<uint64_t> encrypt_seeded(const SecretShare& s, py::array_t<double, py::array::c_style | py::array::forcecast> v,
+    // ------------------------------------------------------------------ upload
+    py::array_t<uint64_t> encrypt_seeded(const SecretKey& s, py::array_t<double, py::array::c_style | py::array::forcecast> v,
                                          py::tuple scale, const std::string& seed) const {
         dd sc{scale[0].cast<double>(), scale[1].cast<double>()};
         DCRTPoly a  = prg_poly(seed, "upload-a", pQ);
@@ -584,12 +582,12 @@ public:
         ct->SetKeyTag(tag);
         return Ctxt{ct, scale};
     }
-    Ctxt convert(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c0np, const std::string& seed,
-                 const SecretShare& sO, py::tuple scale) const {
+    // O rebuilds R's uploaded ciphertext (c0, a) from (c0, seed); it is already under s (no conversion)
+    Ctxt load_upload(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c0np, const std::string& seed,
+                     py::tuple scale) const {
         dd sc{scale[0].cast<double>(), scale[1].cast<double>()};
         DCRTPoly a  = prg_poly(seed, "upload-a", pQ);
         DCRTPoly c0 = from_np(c0np, pQ, Format::EVALUATION);
-        c0 -= a * sO.s;
         return make_ctxt(std::move(c0), std::move(a), sc);
     }
 
@@ -686,13 +684,14 @@ public:
         if (have > k) out.DropLastElements(have - k);
         return out;
     }
-    // eta given as residues modulo the towers of the ciphertext (COEFFICIENT form)
-    py::tuple rerand_partial_decrypt(const Ctxt& x, const PubKey& pk, const SecretShare& sO,
-                                     py::array_t<uint64_t, py::array::c_style | py::array::forcecast> eta_res) const {
+    // O's release: fresh (u, e0, e1) under R's pk, eta (residues modulo the ciphertext's towers, COEFFICIENT form)
+    // added to c0'; returns (c0' + eta, c1').  u, e0, e1, eta and c0' alone go out of scope and are never returned.
+    py::tuple rerandomize(const Ctxt& x, const PubKey& pk,
+                          py::array_t<uint64_t, py::array::c_style | py::array::forcecast> eta_res) const {
         const auto& cv = x.ct->GetElements();
         uint32_t k     = cv[0].GetNumOfElements();
         auto params    = params_k(k);
-        DCRTPoly p0 = restrict_to(pk.p0, k), a = restrict_to(pk.a, k), s = restrict_to(sO.s, k);
+        DCRTPoly p0 = restrict_to(pk.p0, k), a = restrict_to(pk.a, k);
         DCRTPoly::TugType tug;
         DCRTPoly u(tug, params, Format::EVALUATION);
         DCRTPoly e0 = error_poly(params), e1 = error_poly(params);
@@ -700,11 +699,10 @@ public:
         DCRTPoly c1p = cv[1] + a * u + e1;
         DCRTPoly eta = from_np(eta_res, params, Format::COEFFICIENT);
         eta.SetFormat(Format::EVALUATION);
-        DCRTPoly h = c0p + c1p * s + eta;
-        // c0p, u, e0, e1, eta go out of scope here and are never returned
-        return py::make_tuple(to_np(c1p), to_np(h));
+        c0p += eta;
+        return py::make_tuple(to_np(c0p), to_np(c1p));
     }
-    // v = h + c1' s_R (mod q0), CRT to centred int128; returned as (hi:int64, lo:uint64) arrays
+    // CRT of v (mod q0) to centred int128
     std::vector<i128> crt_centered(const DCRTPoly& vEval) const {
         DCRTPoly v = vEval;
         v.SetFormat(Format::COEFFICIENT);
@@ -752,13 +750,15 @@ public:
         for (ssize_t i = 0; i < h.shape(0); ++i) v[i] = (i128)(((u128)(uint64_t)h(i) << 64) | (u128)l(i));
         return v;
     }
-    py::tuple combine(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c1p,
-                      py::array_t<uint64_t, py::array::c_style | py::array::forcecast> h, const SecretShare& sR) const {
-        uint32_t k  = (uint32_t)c1p.shape(0);
+    // R's decryption v = c0 + c1 s (mod the ciphertext's towers), centred int128 as (hi:int64, lo:uint64) arrays
+    py::tuple decrypt(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c0,
+                      py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c1, const SecretKey& s) const {
+        uint32_t k  = (uint32_t)c1.shape(0);
+        if ((uint32_t)c0.shape(0) != k) throw std::runtime_error("decrypt: c0 and c1 differ in towers");
         auto params = params_k(k);
-        DCRTPoly C1 = from_np(c1p, params, Format::EVALUATION);
-        DCRTPoly H  = from_np(h, params, Format::EVALUATION);
-        DCRTPoly v  = H + C1 * restrict_to(sR.s, k);
+        DCRTPoly C0 = from_np(c0, params, Format::EVALUATION);
+        DCRTPoly C1 = from_np(c1, params, Format::EVALUATION);
+        DCRTPoly v  = C0 + C1 * restrict_to(s.s, k);
         return pack_i128(crt_centered(v));
     }
     py::array_t<std::complex<double>> decode_i128(py::array_t<int64_t> hi, py::array_t<uint64_t> lo, py::tuple scale) const {
@@ -773,13 +773,13 @@ public:
     }
 
     // ------------------------------------------------------------------ test-only helpers (never used by the parties)
-    // same as rerand_partial_decrypt but also returns c0' so that a test can check it never reaches R
-    py::tuple _test_rerand_partial_decrypt_c0p(const Ctxt& x, const PubKey& pk, const SecretShare& sO,
-                                               py::array_t<uint64_t, py::array::c_style | py::array::forcecast> eta_res) const {
+    // same as rerandomize but also returns c0' before eta, so that a test can check it never reaches R
+    py::tuple _test_rerandomize_c0p(const Ctxt& x, const PubKey& pk,
+                                    py::array_t<uint64_t, py::array::c_style | py::array::forcecast> eta_res) const {
         const auto& cv = x.ct->GetElements();
         uint32_t k     = cv[0].GetNumOfElements();
         auto params    = params_k(k);
-        DCRTPoly p0 = restrict_to(pk.p0, k), a = restrict_to(pk.a, k), s = restrict_to(sO.s, k);
+        DCRTPoly p0 = restrict_to(pk.p0, k), a = restrict_to(pk.a, k);
         DCRTPoly::TugType tug;
         DCRTPoly u(tug, params, Format::EVALUATION);
         DCRTPoly e0 = error_poly(params), e1 = error_poly(params);
@@ -787,29 +787,24 @@ public:
         DCRTPoly c1p = cv[1] + a * u + e1;
         DCRTPoly eta = from_np(eta_res, params, Format::COEFFICIENT);
         eta.SetFormat(Format::EVALUATION);
-        DCRTPoly h = c0p + c1p * s + eta;
-        return py::make_tuple(to_np(c1p), to_np(h), to_np(c0p));
+        return py::make_tuple(to_np(c0p + eta), to_np(c1p), to_np(c0p));
     }
-    // R's would-be decryption share c1' s_R (never sent); for the transcript test only
-    py::array_t<uint64_t> _test_partial_share(py::array_t<uint64_t, py::array::c_style | py::array::forcecast> c1p,
-                                              const SecretShare& sR) const {
-        uint32_t k  = (uint32_t)c1p.shape(0);
-        DCRTPoly C1 = from_np(c1p, params_k(k), Format::EVALUATION);
-        return to_np(C1 * restrict_to(sR.s, k));
-    }
-    // decrypts with s = s_R + s_O modulo the first `keep` towers only (valid while |value| < q_0 q_1 / 2)
-    py::tuple _test_decrypt_both(const Ctxt& x, const SecretShare& sR, const SecretShare& sO, uint32_t keep) const {
+    // decrypts a ciphertext with s modulo the first `keep` towers only (valid while |value| < q_0 q_1 / 2)
+    py::tuple _test_decrypt(const Ctxt& x, const SecretKey& s, uint32_t keep) const {
         const auto& cv = x.ct->GetElements();
         uint32_t k     = std::min<uint32_t>(keep, cv[0].GetNumOfElements());
-        DCRTPoly s     = restrict_to(sR.s, k) + restrict_to(sO.s, k);
-        DCRTPoly v     = restrict_to(cv[0], k) + restrict_to(cv[1], k) * s;
+        DCRTPoly v     = restrict_to(cv[0], k) + restrict_to(cv[1], k) * restrict_to(s.s, k);
         return pack_i128(crt_centered(v));
+    }
+    // e_pk = p0 + a s (centred coefficients of tower 0), for the test that pk is an RLWE sample under s
+    py::array_t<int64_t> _test_pk_error(const PubKey& pk, const SecretKey& s) const {
+        return _test_secret_coeffs(SecretKey{pk.p0 + pk.a * s.s});
     }
     py::tuple ctxt_np(const Ctxt& x) const {
         const auto& cv = x.ct->GetElements();
         return py::make_tuple(to_np(cv[0]), to_np(cv[1]));
     }
-    py::array_t<int64_t> _test_secret_coeffs(const SecretShare& s) const {
+    py::array_t<int64_t> _test_secret_coeffs(const SecretKey& s) const {
         auto t = s.s.GetElementAtIndex(0);
         t.SetFormat(Format::COEFFICIENT);
         uint64_t q = t.GetModulus().ConvertToInt<uint64_t>();
@@ -1225,7 +1220,7 @@ PYBIND11_MODULE(vfr_native, m) {
     m.doc() = "Polynomial-level CKKS/BFV operations for protocol v3.1 (OpenFHE 1.5.1 backend)";
     m.def("set_threads", &set_threads);
     m.def("openfhe_version", []() { return GetOPENFHEVersion(); });
-    py::class_<SecretShare, std::shared_ptr<SecretShare>>(m, "SecretShare");
+    py::class_<SecretKey, std::shared_ptr<SecretKey>>(m, "SecretKey");
     py::class_<PubKey, std::shared_ptr<PubKey>>(m, "PubKey");
     py::class_<KeyMap, std::shared_ptr<KeyMap>>(m, "KeyMap");
     py::class_<Ctxt, std::shared_ptr<Ctxt>>(m, "Ctxt");
@@ -1242,33 +1237,33 @@ PYBIND11_MODULE(vfr_native, m) {
         .def_readonly("ps", &CKKSCore::ps)
         .def("automorphism_indices", &CKKSCore::automorphism_indices)
         .def("sample_secret", &CKKSCore::sample_secret)
-        .def("pk_share", &CKKSCore::pk_share)
-        .def("make_pk", &CKKSCore::make_pk)
-        .def("rotkey_share", &CKKSCore::rotkey_share)
-        .def("make_rotkeys", &CKKSCore::make_rotkeys)
+        .def("pk_gen", &CKKSCore::pk_gen)
+        .def("load_pk", &CKKSCore::load_pk)
+        .def("rotkey_gen", &CKKSCore::rotkey_gen)
+        .def("load_rotkeys", &CKKSCore::load_rotkeys)
         .def("encode_plain", &CKKSCore::encode_plain)
         .def("encode_plain_v", &CKKSCore::encode_plain_v, py::call_guard<py::gil_scoped_release>())
         .def("encode_coeffs", &CKKSCore::encode_coeffs)
         .def("decode_coeffs", &CKKSCore::decode_coeffs)
         .def("encrypt_seeded", &CKKSCore::encrypt_seeded)
-        .def("convert", &CKKSCore::convert)
+        .def("load_upload", &CKKSCore::load_upload)
         .def("mul_plain", &CKKSCore::mul_plain, py::call_guard<py::gil_scoped_release>())
         .def("add", &CKKSCore::add, py::call_guard<py::gil_scoped_release>())
         .def("add_inplace", &CKKSCore::add_inplace, py::call_guard<py::gil_scoped_release>())
         .def("rescale", &CKKSCore::rescale, py::call_guard<py::gil_scoped_release>())
         .def("eval_sum", &CKKSCore::eval_sum, py::call_guard<py::gil_scoped_release>())
         .def("rotate_once", &CKKSCore::rotate_once, py::call_guard<py::gil_scoped_release>())
-        .def("rerand_partial_decrypt", &CKKSCore::rerand_partial_decrypt)
-        .def("combine", &CKKSCore::combine)
+        .def("rerandomize", &CKKSCore::rerandomize)
+        .def("decrypt", &CKKSCore::decrypt)
         .def("decode_i128", &CKKSCore::decode_i128)
         .def("ctxt_towers", &CKKSCore::ctxt_towers)
         .def("ctxt_scale", &CKKSCore::ctxt_scale)
         .def("ptxt_scale", &CKKSCore::ptxt_scale)
         .def("ctxt_np", &CKKSCore::ctxt_np)
-        .def("_test_decrypt_both", &CKKSCore::_test_decrypt_both)
+        .def("_test_decrypt", &CKKSCore::_test_decrypt)
         .def("_test_secret_coeffs", &CKKSCore::_test_secret_coeffs)
-        .def("_test_rerand_partial_decrypt_c0p", &CKKSCore::_test_rerand_partial_decrypt_c0p)
-        .def("_test_partial_share", &CKKSCore::_test_partial_share);
+        .def("_test_pk_error", &CKKSCore::_test_pk_error)
+        .def("_test_rerandomize_c0p", &CKKSCore::_test_rerandomize_c0p);
     py::class_<BFVKeys, std::shared_ptr<BFVKeys>>(m, "BFVKeys");
     py::class_<BFVCt, std::shared_ptr<BFVCt>>(m, "BFVCt");
     py::class_<BFVPowers, std::shared_ptr<BFVPowers>>(m, "BFVPowers");

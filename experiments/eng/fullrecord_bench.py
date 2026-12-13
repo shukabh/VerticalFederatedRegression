@@ -111,10 +111,10 @@ def bench_path(nbar, dR_, dO_, b, ag, calib='fullrecord'):
     else:
         cal_f = cal
     assert cal_f['Omega_U'] == cal['Omega_U'] and cal_f['Omega_u'] == cal['Omega_u']
-    crs = os.urandom(32)
-    sR, sO = ck.sample_secret(), ck.sample_secret()
-    pk = ck.make_pk([ck.pk_share(sR, crs), ck.pk_share(sO, crs)], crs)
-    km = ck.make_rotkeys([ck.rotkey_share(sR, crs), ck.rotkey_share(sO, crs)], crs)
+    kseed = os.urandom(32)
+    sk = ck.sample_secret()                              # R's key (single-key CKKS, DEVIATIONS A27)
+    pk = ck.load_pk(ck.pk_gen(sk, kseed), kseed)
+    km = ck.load_rotkeys(ck.rotkey_gen(sk, kseed), kseed)
     ids_O = list(dO_['ids']) + [f'dummy:{i}' for i in range(nbar - len(dO_['ids']))]
     perm = np.random.default_rng(nbar).permutation(nbar) + 1
     tau = {i: int(p) for i, p in zip(ids_O, perm)}
@@ -137,9 +137,9 @@ def bench_path(nbar, dR_, dO_, b, ag, calib='fullrecord'):
                 seg[:len(ch)] = ch
                 seed = os.urandom(32)
                 t0 = time.perf_counter()
-                c0 = ck.encrypt_seeded(sR, seg, OmU, seed)
+                c0 = ck.encrypt_seeded(sk, seg, OmU, seed)
                 t1 = time.perf_counter()
-                row.append(ck.convert(c0, seed, sO, OmU))
+                row.append(ck.load_upload(c0, seed, OmU))
                 t2 = time.perf_counter()
                 enc += t1 - t0
                 conv += t2 - t1
@@ -174,20 +174,20 @@ def bench_path(nbar, dR_, dO_, b, ag, calib='fullrecord'):
         Omf_dd = omf_dd(c)
         t0 = time.perf_counter()
         eta = S.residues(S.sample_vector(s2, ck.N, rng), q0t)
-        c1p, h = ck.rerand_partial_decrypt(M, pk, sO, eta)
+        c0, c1 = ck.rerandomize(M, pk, eta)
         t1 = time.perf_counter()
-        hi, lo = ck.combine(c1p, h, sR)
+        hi, lo = ck.decrypt(c0, c1, sk)
         z = ck.decode_i128(hi, lo, Omf_dd)
         t2 = time.perf_counter()
-        return t1 - t0, t2 - t1, len(c1p) + len(h) if isinstance(c1p, (bytes, bytearray)) else c1p.nbytes + h.nbytes
+        return t1 - t0, t2 - t1, c0.nbytes + c1.nbytes
 
     rel = {}
     for tag, Ms, c in (('v31', Ms_b, cal), ('full', Ms_f, cal_f)):
         rel[tag] = [release(Ms[s], s, c) for s in stages]
     # correctness of the benchmark path: noiseless decryption of stage 2, the 14 A entries against the plaintext
     zero = np.zeros((2, ck.N), dtype=np.uint64)
-    c1p, h = ck.rerand_partial_decrypt(Ms_f[2], pk, sO, zero)
-    hi, lo = ck.combine(c1p, h, sR)
+    c0, c1 = ck.rerandomize(Ms_f[2], pk, zero)
+    hi, lo = ck.decrypt(c0, c1, sk)
     z = ck.decode_i128(hi, lo, omf_dd(cal_f))
     A_true = vecs[1:] @ (vecs[1:] * vecs[0]).T          # sum_t b xdot xdot^T over the matched rows
     err = max(abs(float(z[e['slot']].real) - A_true[int(e['name'][2]), int(e['name'][3])])
@@ -227,7 +227,7 @@ if __name__ == '__main__':
         d_rel = sum(r['O'] + r['R'] for r in bp['release_full']) - sum(r['O'] + r['R'] for r in bp['release_v31'])
         d_O = d_agg + bp['upload_extra']['convert_O'] + sum(r['O'] for r in bp['release_full']) - sum(r['O'] for r in bp['release_v31'])
         cpu_O_base = sum(v for k, v in base['O'].items() if isinstance(v, (int, float)) and k not in ('release_deadline',))
-        cpu_O_base += sum(r['sample'] + r['rerand_pdec'] for r in base['O'].get('release', {}).values())
+        cpu_O_base += sum(r['sample'] + r.get('rerandomize', r.get('rerand_pdec', 0.0)) for r in base['O'].get('release', {}).values())
         row = dict(n_bar_O=nbar, baseline=base, bench=bp,
                    extra=dict(aggregate=d_agg, upload_encrypt_R=bp['upload_extra']['encrypt_R'],
                               upload_convert_O=bp['upload_extra']['convert_O'], releases=d_rel,

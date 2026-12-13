@@ -1,10 +1,11 @@
-"""Party O (organization): holds the register (ids, X_O, y).  Never decrypts anything.
+"""Party O (organization): holds the register (ids, X_O, y).  Holds no CKKS secret and never decrypts anything.
 
 Phases (spec Algorithms 1-5): Setup (scope padding, fresh shuffle tau, Calibrate, ledger admission, which charges
-the run's full planned cost atomically, threshold keygen), Link (fresh OPRF key, PSI preprocessing and evaluation
-with SanitizeBFV), Upload conversion, Aggregate and pack, Release (re-randomize, exact discrete Gaussian eta,
-h_O = c0' + c1' s_O + eta, send (c1', h_O) only).  Every exact discrete Gaussian (the release noise and the flooding
-of SanitizeBFV) comes from the budgeted sampler (sampler.sample_residues; DEVIATIONS A24), whose work does not
+the run's full planned cost atomically, receipt of R's public key and rotation keys: single-key CKKS, DEVIATIONS
+A27), Link (fresh OPRF key, PSI preprocessing and evaluation with SanitizeBFV), Upload (rebuild R's seeded
+ciphertexts), Aggregate and pack, Release (re-randomize under R's public key with fresh (u, e0, e1), add the exact
+discrete Gaussian eta to c0', send the release ciphertext (c0' + eta, c1') only).  Every exact discrete Gaussian
+(the release noise and the flooding of SanitizeBFV) comes from the budgeted sampler (sampler.sample_residues; DEVIATIONS A24), whose work does not
 depend on the values it draws; a budget failure (probability at most sampler_xi per call, charged) refuses.
 """
 from __future__ import annotations
@@ -48,11 +49,11 @@ def _hold_until(t_end: float):
         time.sleep(rem - 0.002 if rem > 0.004 else 0)
 
 
-def calibrate_release_time(ck, sigma_c2: int, M, pk, sO, q0_towers, reps: int = dp.RELEASE_PAD_REPS,
+def calibrate_release_time(ck, sigma_c2: int, M, pk, q0_towers, reps: int = dp.RELEASE_PAD_REPS,
                            xi: float = S.XI_DEFAULT) -> dict:
     """Time one release on public inputs only: `reps` budgeted samplings of N values at sigma_c2 with their residues
-    (with an independent generator; the values are discarded), and one re-randomized partial decryption of M with
-    eta = 0 (its output is discarded, never sent).  Returns the worst sampling time and the decryption time."""
+    (with an independent generator; the values are discarded), and one re-randomization of M with eta = 0 (its
+    output is discarded, never sent).  Returns the worst sampling time and the re-randomization time."""
     rng = S.CSPRNG()
     ts = []
     for _ in range(reps):
@@ -63,13 +64,13 @@ def calibrate_release_time(ck, sigma_c2: int, M, pk, sO, q0_towers, reps: int = 
             pass
         ts.append(time.perf_counter() - t0)
     t0 = time.perf_counter()
-    out = ck.rerand_partial_decrypt(M, pk, sO, np.zeros((2, ck.N), dtype=np.uint64))
-    t_pdec = time.perf_counter() - t0
+    out = ck.rerandomize(M, pk, np.zeros((2, ck.N), dtype=np.uint64))
+    t_rr = time.perf_counter() - t0
     del out
-    return dict(sample_max=max(ts), samples=ts, rerand_pdec=t_pdec)
+    return dict(sample_max=max(ts), samples=ts, rerandomize=t_rr)
 
 
-def release_deadline(ag: dp.Agreement, ck, cal, M, pk, sO, q0_towers, debug_no_dp=False):
+def release_deadline(ag: dp.Agreement, ck, cal, M, pk, q0_towers, debug_no_dp=False):
     """The release deadline in seconds (Agreement.release_pad), or None without padding.  It is fixed before the
     first release and depends only on public parameters (N, the run's sigma_c^2, the margin) and the machine."""
     if ag.release_pad is None:
@@ -77,8 +78,8 @@ def release_deadline(ag: dp.Agreement, ck, cal, M, pk, sO, q0_towers, debug_no_d
     if ag.release_pad != 'auto':
         return float(ag.release_pad)
     s2 = max(int(r['sigma_c2']) for r in cal['releases'].values())
-    c = calibrate_release_time(ck, s2, M, pk, sO, q0_towers, xi=ag.sampler_xi)
-    return float(ag.release_pad_margin) * (c['sample_max'] + c['rerand_pdec'])
+    c = calibrate_release_time(ck, s2, M, pk, q0_towers, xi=ag.sampler_xi)
+    return float(ag.release_pad_margin) * (c['sample_max'] + c['rerandomize'])
 
 
 def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
@@ -166,24 +167,21 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     D, alpha, Bload = pp.sizes(ag.n_bar_O)
     W = pp.windows(D)
     n_tables = psi_check['tables']
-    crs = os.urandom(32)
     Omega_V = cal['Omega_V']
     pub = dict(agreement=asdict(ag), ckks=cp.as_dict(), qs=[int(q) for q in qs], ps=[int(p) for p in ck.ps],
                calibration=cal, psi=asdict(pp), psi_sizes=dict(D=D, alpha=alpha, W=W, load_bound=Bload, tables=n_tables, felts=pp.felts),
-               crs=crs.hex(), Omega_V=Omega_V)
+               Omega_V=Omega_V)
     T['setup_calibrate'] = time.time() - t0
     C.mark(MK, 'setup')
     ch.send('public_params', meta=pub)
 
-    # threshold key generation (shares with the common random string)
+    # single-key CKKS: R's public key and rotation keys (O generates no key material of its own)
     t0 = time.time()
     _, _, kb = ch.recv('keygen_R')
-    sO = ck.sample_secret()
-    p0O = ck.pk_share(sO, crs)
-    bO = ck.rotkey_share(sO, crs)
-    pk = ck.make_pk([kb['p0_R'], p0O], crs)
-    km = ck.make_rotkeys([kb['rotkey_b_R'], bO], crs)
-    ch.send('keygen_O', blobs={'p0_O': p0O})
+    if set(kb) != {'key_seed', 'p0', 'rotkey_b'} or len(kb['key_seed']) != 32:
+        raise RuntimeError('keygen_R must carry exactly (key_seed, p0, rotkey_b)')
+    pk = ck.load_pk(kb['p0'], kb['key_seed'])
+    km = ck.load_rotkeys(kb['rotkey_b'], kb['key_seed'])
     T['keygen_O'] = time.time() - t0
     C.mark(MK, 'keygen')
 
@@ -253,7 +251,7 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         ch.send('psi_response', meta=dict(batch=bi), blobs=rep)
 
     C.mark(MK, 'psi_eval')
-    # ------------------------------------------------------------------ Phase 2: upload conversion
+    # ------------------------------------------------------------------ Phase 2: upload (already under R's key)
     _, um, ub = ch.recv('upload')
     C.mark(MK, 'upload_recv')
     t0 = time.time()
@@ -263,9 +261,9 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     if um['m'] != m or um['nvec'] != nvec:
         raise RuntimeError('upload shape mismatch')
     OmU = C.dd(cal['Omega_U'])
-    U = [[ck.convert(ub[f'c0_{v}_{h}'], ub[f'seed_{v}_{h}'], sO, OmU) for h in range(m)] for v in range(nvec)]
-    T['upload_convert'] = time.time() - t0
-    C.mark(MK, 'upload_convert')
+    U = [[ck.load_upload(ub[f'c0_{v}_{h}'], ub[f'seed_{v}_{h}'], OmU) for h in range(m)] for v in range(nvec)]
+    T['upload_load'] = time.time() - t0
+    C.mark(MK, 'upload_load')
 
     # ------------------------------------------------------------------ Phase 3: aggregate and pack
     t0 = time.time()
@@ -290,7 +288,7 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     released = set()
     T['release'] = {}
     t0 = time.time()
-    deadline = release_deadline(ag, ck, cal, Ms[stages[0]], pk, sO, q0_towers, debug_no_dp)
+    deadline = release_deadline(ag, ck, cal, Ms[stages[0]], pk, q0_towers, debug_no_dp)
     T['release_deadline'] = deadline
     T['release_calibrate'] = time.time() - t0
     while True:
@@ -319,23 +317,23 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
                 break
         t1 = time.time()
         if opts.get('test_record_c0p') and os.environ.get(DEBUG_ENV) == '1':
-            c1p, h, c0p = ck._test_rerand_partial_decrypt_c0p(Ms[s], pk, sO, eta_res)
+            c0, c1, c0p = ck._test_rerandomize_c0p(Ms[s], pk, eta_res)
             debug.setdefault('c0p_fingerprints', {})[str(s)] = c0p.tobytes()[:256]
         else:
-            c1p, h = ck.rerand_partial_decrypt(Ms[s], pk, sO, eta_res)
+            c0, c1 = ck.rerandomize(Ms[s], pk, eta_res)     # (c0' + eta, c1')
         del eta_res                                     # (the release was charged at admission)
         released.add(s)
-        T['release'][str(s)] = dict(sample=t1 - t0, rerand_pdec=time.time() - t1)
+        T['release'][str(s)] = dict(sample=t1 - t0, rerandomize=time.time() - t1)
         if deadline is not None:
             busy = time.perf_counter() - tq
             T['release'][str(s)].update(busy=busy, deadline=deadline, overrun=busy > deadline)
             if busy > deadline:                         # rule: an overrun release is refused, never sent late
-                del c1p, h
+                del c0, c1
                 ch.send('refuse', meta=dict(reason='release deadline overrun', stage=str(s)))
                 break
             _hold_until(tq + deadline)
             T['release'][str(s)]['held'] = time.perf_counter() - tq - busy
-        ch.send('release', meta=dict(stage=str(s), deadline=deadline), blobs={'c1p': c1p, 'h': h})
+        ch.send('release', meta=dict(stage=str(s), deadline=deadline), blobs={'c0': c0, 'c1': c1})
     C.mark(MK, 'releases')
     out = dict(timings=T, transcript=tr.records, summary=tr.summary(), calibration=cal, debug=debug, marks=MK,
                tau={i: p for i, p in zip(all_ids, tau) if not i.startswith('dummy:')})

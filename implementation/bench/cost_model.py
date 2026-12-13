@@ -117,7 +117,9 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
     ck = m14 if logN == 14 else mu15
     t = {}
     # ---------------- O
-    t['O.keygen'] = ck['ckks_rotkey_share'] + ck['ckks_make_rotkeys'] + ck['ckks_pk_share']
+    # single-key CKKS (DEVIATIONS A27): O only loads R's rotation keys (bench_micro: ckks_make_rotkeys = load_rotkeys);
+    # bench results measured before A27 time the two-share sum instead (an upper bound)
+    t['O.keygen'] = ck['ckks_make_rotkeys']
     t['O.psi.oprf_self'] = nbar * m14['oprf_server_evaluate_per_item' + sfx]
     t['O.psi.binning'] = nbar * e2e_fit['bin_per_item']
     t['O.psi.polys'] = polys_time(nbar, mu1, pp, fill, mu4=m14) if mu1 is not None else polys_time(nbar, m14, pp, fill)
@@ -141,8 +143,7 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
     # ---------------- communication
     ct_up = ck['size_seeded_upload_bytes']
     b = {}
-    b['R->O keygen (pk + rotation-key shares)'] = ck['size_rotkey_share_bytes'] + ct_up
-    b['O->R keygen (pk share)'] = ct_up
+    b['R->O keygen (pk + rotation keys)'] = ck['size_rotkey_share_bytes'] + ct_up
     b['R->O OPRF'] = 32 * nRmax
     b['O->R OPRF'] = 32 * nRmax
     b['R->O BFV keys'] = m14['size_bfv_pk_relin_bytes']
@@ -152,7 +153,7 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
     b['O->R releases'] = N_REL * ck['size_release_bytes']
     # ---------------- memory at O (peak, approximate)
     ct_full = ck['size_ckks_ct_L0_bytes']
-    mem = dict(uploaded_cts=N_VEC_ * m * ct_full, rotation_keys=2 * ck['size_rotkey_share_bytes'],
+    mem = dict(uploaded_cts=N_VEC_ * m * ct_full, rotation_keys=ck['size_rotkey_share_bytes'],
                psi_tables=alpha * (2 * D + 1) * pp.n_slots * 8, bfv_powers=D * m14['size_bfv_query_ct_bytes'],
                register=nbar * (d_O + 1) * 8 * 4 + nbar * 64)
     return dict(n_bar_O=nbar, m=m, D=D, alpha=alpha, W=W, batches=batches, felts=F, t=t, bytes=b, mem=mem,

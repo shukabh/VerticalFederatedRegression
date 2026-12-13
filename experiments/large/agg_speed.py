@@ -31,9 +31,9 @@ if __name__ == '__main__':
     ck = C.make_ckks(C.CKKSParams())
     qs = list(ck.qs)
     cal = dp.calibrate(ag, ck.N, qs[2], qs[3], qs[0] * qs[1], C.gadget_constants(ck))
-    crs = os.urandom(32)
-    sR, sO = ck.sample_secret(), ck.sample_secret()
-    km = ck.make_rotkeys([ck.rotkey_share(sR, crs), ck.rotkey_share(sO, crs)], crs)
+    kseed = os.urandom(32)
+    sk = ck.sample_secret()                             # R's key (single-key CKKS, DEVIATIONS A27)
+    km = ck.load_rotkeys(ck.rotkey_gen(sk, kseed), kseed)
     Ns = ck.N // 2
     m = -(-a.n_bar // Ns)
     OmU = C.dd(cal['Omega_U'])
@@ -43,7 +43,7 @@ if __name__ == '__main__':
         row = []
         for h in range(m):
             seed = os.urandom(32)
-            row.append(ck.convert(ck.encrypt_seeded(sR, rng.uniform(-1, 1, Ns), OmU, seed), seed, sO, OmU))
+            row.append(ck.load_upload(ck.encrypt_seeded(sk, rng.uniform(-1, 1, Ns), OmU, seed), seed, OmU))
         U.append(row)
     XO = rng.uniform(-0.5, 0.5, (a.n_bar, 6))
     yt = rng.uniform(-1, 1, a.n_bar)

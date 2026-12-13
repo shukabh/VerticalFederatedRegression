@@ -1,9 +1,11 @@
 """Party R (researcher): holds the cohort (ids, X_R) and receives the output.
 
-Phases: verify O's public parameters (recomputes Calibrate), threshold keygen share, Link (padded OPRF
-queries, labeled PSI under its own BFV key, I and pi, exact local A), Upload (seeded symmetric encryption
-under s_R of b and xdot in tau-order), Release reconstruction (v = h_O + c1' s_R, decode with the exact final
-scale), Solve and infer (Algorithm 6).  R never sends a decryption share.
+Phases: verify O's public parameters (recomputes Calibrate), key generation (R alone holds the CKKS secret s and
+sends O its public key and rotation keys; DEVIATIONS A27), Link (padded OPRF queries, labeled PSI under its own BFV
+key, I and pi, exact local A), Upload (seeded symmetric encryption under s of b and xdot in tau-order), Release
+decryption (v = c0 + c1 s of the release ciphertext (c0' + eta, c1'), decode with the exact final scale), Solve and
+infer (Algorithm 6).  R never sends anything that depends on s other than its public key, rotation keys and its
+encrypted upload.
 """
 from __future__ import annotations
 
@@ -96,16 +98,16 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         raise RuntimeError('PSI parameters do not meet their requirements: ' + '; '.join(psi_check['reasons']))
     if (D, alpha, W) != (*pp.sizes(ag.n_bar_O)[:2], pp.windows(D)) or pub['psi_sizes']['tables'] != psi_check['tables']:
         raise RuntimeError('PSI sizes differ from the public parameters')
-    crs = bytes.fromhex(pub['crs'])
     T['setup_verify'] = time.time() - t0
     C.mark(MK, 'setup')
 
+    # single-key CKKS: R samples s and sends (seed, p0, rotation keys); the uniform parts a expand from the seed
     t0 = time.time()
-    sR = ck.sample_secret()
-    p0R = ck.pk_share(sR, crs)
-    bR = ck.rotkey_share(sR, crs)
-    ch.send('keygen_R', blobs={'p0_R': p0R, 'rotkey_b_R': bR})
-    ch.recv('keygen_O')
+    sk = ck.sample_secret()
+    key_seed = os.urandom(32)
+    p0 = ck.pk_gen(sk, key_seed)
+    rk = ck.rotkey_gen(sk, key_seed)
+    ch.send('keygen_R', blobs={'key_seed': key_seed, 'p0': p0, 'rotkey_b': rk})
     T['keygen_R'] = time.time() - t0
     C.mark(MK, 'keygen')
 
@@ -189,7 +191,7 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
             chunk = vecs[v, h * Ns:(h + 1) * Ns]
             seg[:len(chunk)] = chunk
             seed = os.urandom(32)
-            blobs[f'c0_{v}_{h}'] = ck.encrypt_seeded(sR, seg, OmU, seed)
+            blobs[f'c0_{v}_{h}'] = ck.encrypt_seeded(sk, seg, OmU, seed)
             blobs[f'seed_{v}_{h}'] = seed
     T['upload_encrypt'] = time.time() - t0
     C.mark(MK, 'upload_encrypt')
@@ -199,7 +201,6 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     # ------------------------------------------------------------------ Phase 4/5: releases, solve, infer
     ents = C.entries(ag.d_R, ag.d_O, joint)
     sig = {s: cal['releases'][s]['sigma_slot'] for s in cal['releases']}
-    fp = {}
 
     def release(stage):
         tq = time.perf_counter()
@@ -213,9 +214,9 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         if ag.release_pad is not None and isinstance(ag.release_pad, (int, float)) and rm.get('deadline') != float(ag.release_pad):
             raise RuntimeError('release deadline differs from the agreement')
         ta = time.time()
-        if opts.get('test_partial_share') and os.environ.get('VFR_DEBUG_NO_DP') == '1':
-            fp.setdefault(str(stage), ck._test_partial_share(rb['c1p'], sR).tobytes()[:256])
-        hi, lo = ck.combine(rb['c1p'], rb['h'], sR)
+        if set(rb) != {'c0', 'c1'}:
+            raise RuntimeError('a release carries exactly one ciphertext (c0, c1)')
+        hi, lo = ck.decrypt(rb['c0'], rb['c1'], sk)
         z = ck.decode_i128(hi, lo, Omf_dd)
         T.setdefault('release_R', {})[str(stage)] = time.time() - ta
         return {e['name']: float(z[e['slot']].real) for e in C.release_entries(ents, stage)}, z
@@ -275,6 +276,4 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
                decoded={'1': z1, '2': z2, 'y': zy})
     if opts.get('keep_raw'):
         out['raw'] = tr.raw
-    if fp:
-        out['partial_share_fingerprints'] = fp
     return out
