@@ -1,0 +1,57 @@
+{
+ "note": "Produced with investigate.recheck('3droad', 1.0, 1500, seed_offset=1) and investigate.fixed('3droad', 1.0, 3000) (the code path of `python experiments/v2_stats/investigate.py --extra-3droad`); wald summarized to coverage/se/z/per_coef.",
+ "recheck_seed_offset_1": {
+  "kind": "recheck",
+  "dataset": "3droad",
+  "eps": 1.0,
+  "reps": 1500,
+  "wald": {
+   "coverage": 0.958,
+   "se": 0.0029052948679880617,
+   "z": 0.9991495447488566,
+   "per_coef": [
+    0.9533333333333334,
+    0.964,
+    0.9586666666666667,
+    0.956
+   ],
+   "releases": 1500
+  },
+  "failures": {}
+ },
+ "fixed_3000": {
+  "kind": "fixed",
+  "dataset": "3droad",
+  "eps": 1.0,
+  "reps": 3000,
+  "wald": {
+   "coverage": 0.95425,
+   "se": 0.002079564224171535,
+   "z": -0.3635026797140583,
+   "per_coef": [
+    0.955,
+    0.9566666666666667,
+    0.9533333333333334,
+    0.952
+   ],
+   "releases": 3000
+  },
+  "sd_ratio_per_coef": [
+   0.9904848762484598,
+   1.0017955643722494,
+   1.0002080358022751,
+   1.004445213888565
+  ],
+  "sd_ratio_mean": 0.9992334225778874,
+  "sd_ratio_mean_se": 0.006451099280523618,
+  "ridge_on": 0.0,
+  "sigma2_sqrt_p_over_lmin": 0.0012676127166303315,
+  "failures": {}
+ },
+ "pooled_resampled": {
+  "releases": 3400,
+  "coverage": 0.9513117647058824,
+  "note": "first run (400) + recheck (1,500) + recheck seed offset 1 (1,500), weighted by releases",
+  "se": 0.0020967803626687643
+ }
+}

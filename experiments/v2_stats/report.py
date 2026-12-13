@@ -83,12 +83,12 @@ def fig_real(rc):
     axes[0].set_xlabel('Wald coverage of theta_lambda (95% MC interval)', fontsize=9)
     axes[1].set_xlabel('share of releases with a finite bias-aware interval', fontsize=9)
     axes[2].set_xlabel('bias-aware coverage of beta*, finite intervals only\n(identified datasets)', fontsize=9)
-    axes[0].legend(fontsize=8, frameon=False, loc='lower left')
+    fig.legend(*axes[0].get_legend_handles_labels(), fontsize=8, frameon=False, loc='lower center', ncol=5)
     for ax in axes:
         style(ax)
     fig.suptitle('Setting I on the 29 real datasets: resampled cohorts of the population size (N), delta = 1e-9; '
-                 'grey band: 0.955 +- 1.96 MC SE', fontsize=10, color=INK)
-    fig.tight_layout()
+                 'grey band: 0.955 +- 1.96 MC SE (median over cells)', fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(os.path.join(c2.FIGDIR, 'real_coverage.png'), dpi=150)
     plt.close(fig)
 
