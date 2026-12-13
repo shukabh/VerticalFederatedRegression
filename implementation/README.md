@@ -1,6 +1,7 @@
 # Protocol v3.1: implementation
 
-Two-party vertical federated ridge regression with threshold CKKS and lattice DP releases (honest-but-curious),
+Two-party vertical federated ridge regression with single-key CKKS (R holds the only key; DEVIATIONS A27) and lattice DP
+releases (honest-but-curious),
 implemented end to end: R and O run as separate OS processes that exchange explicit, structured messages over a
 socket, and both log a transcript of every message. Validated at small scale; benchmarked at 1k-64k register rows,
 and run end to end at 100k, 300k and 1M register rows (n_R^max = 20,000 and 100,000; 78 runs; `reports/large/`): about
@@ -49,14 +50,14 @@ python3 ../experiments/eng/refresh_cost_model.py         # re-measure the cost-m
 |---|---|---|
 | 0 Setup (Alg. 1, 7) | `vfr/dp.py` | `delta_rep` (exact enumeration over the three cubics, all regimes; Delta and Delta_noyy), `delta_G`, joint/separate mode, `rho_tight` (Canonne-Kamath-Steinke, rounded down), `eps_smudge` (eps'(kappa, delta') of the hockey-stick smudging lemma, rounded up), `choose_kappa` (derived flooding parameter: max(kappa_min, kappa_run, kappa_L), with the hockey-stick kappa_L rule by default), `calibrate` (paper's Algorithm 7: gamma with (1+e^eps), Delta_x of the centred mechanism, integer sigma_c^2, smallest admissible scale with sigma_c >= max(2^kappa B_tot / sqrt(2 pi), 2^42) (tested exactly, with B_tot rounded up), q0 check (diagnostic (Q) with the proved decoding offset), log QP against the 128-bit bound for N; the run's ledger cost; raises `CalibrationRefused`), `Ledger` (cap per base register; hockey-stick accounting with three sums rho, eps', Gamma and the share xi_L = 1e-3 of eps_L for smudging, or the earlier statistical-distance accounting with `xi=None`; 'filter' rule with the split zeta_L, xi_L, or 'fixed' with a split committed from a plan of run costs at creation, both valid for adaptive runs; the full cost of a run is charged once, at admission, under a file lock, and never refunded; exact fractions, capacities rounded down, no tolerance; OPRF quota) |
 | | `vfr/btot.py` | worst-case, data-independent B_tot (port of the proofs' btot.py, generalized to separate scales and OpenFHE's gadget; reproduces the proofs' table) and Delta_x; `CircuitParams.fullrecord` gives the full-record SSP baseline's circuit (triu A released too, whole-record adjacency; Lemma S10e), used by `dp.calibrate(..., fullrecord_sens=...)` for the cost benchmark only |
-| | `native: CKKSCore.pk_share / make_pk / rotkey_share / make_rotkeys` | threshold keygen with a CRS (SHAKE-256): `p0 = -a s + e` with `s = s_R + s_O`; joint rotation keys for the 13 shifts 2^i in OpenFHE's hybrid layout; no relinearization or conjugation key |
+| | `native: CKKSCore.sample_secret / pk_gen / rotkey_gen` (R), `load_pk / load_rotkeys` (O) | single-key CKKS (DEVIATIONS A27; the threshold keygen of A4 was removed 2026-12-13): R samples one uniform ternary s, `p0 = -a s + e` and rotation keys for the 13 shifts 2^i in OpenFHE's hybrid layout, every `a` expanded from R's 32-byte seed (SHAKE-256); R sends (seed, p0, b); O rebuilds them and holds no secret; no relinearization or conjugation key |
 | 1 Link (Alg. 2) | `vfr/oprf.py` | 2HashDH OPRF, RFC 9497 mode 0, ristretto255-SHA512 over libsodium; passes the RFC test vectors; fresh key k per run; exactly n_R^max blinded queries |
 | | `vfr/oprf.py` `evaluate_batch`, `blind_evaluate_batch`; `native: oprf_evaluate_batch, oprf_blind_evaluate_batch` | O's OPRF over its register and its answer to the blinded queries, batched and parallel over the items (OpenMP, the run's threads), the same libsodium calls and key; bit-identical to the item-by-item functions (DEVIATIONS A25) |
 | | `vfr/psi.py`, `native: BFVCore, psi_build_polys` | labeled PSI: 64-bit items as F = 2 field elements (felts) of Z_t, felt f of bin b in slot f N_bins + b (ciphertext f); cuckoo hashing at R (h = 3, N_bins = 16384, k balanced tables with total failure bound <= delta_psi; random walk with an augmenting-path fallback), O's membership/label polynomials per slot and partition (label felts tau(j) + H_f(F'_k(id)) mod t); a match needs all felts zero and consistent label felts; Setup checks the false-match, cuckoo and SanitizeBFV conditions (`PSIParams.check`), windowed powers under R's own BFV key, fresh masks r1, r2, SanitizeBFV (switch to 2 limbs + Enc_pk(0) + exact discrete-Gaussian flooding with 2^40 B_err); R recovers I and pi, computes A exactly |
-| 2 Upload (Alg. 3) | `native: encrypt_seeded / convert` | R: `c0 = -a s_R + e + Ecd(v)`, `a = PRG(seed)`, sends (c0, seed) (seeded form, half size); O: `c0 <- c0 - a s_O` |
+| 2 Upload (Alg. 3) | `native: encrypt_seeded / load_upload` | R: `c0 = -a s + e + Ecd(v)`, `a = PRG(seed)`, sends (c0, seed) (seeded form, half size); O rebuilds (c0, a), already under s (no key conversion) |
 | 3 Aggregate (Alg. 4) | `vfr/aggregate.py` | circuit A as written (`T_e = EvalSum(Rescale(sum_h U_e[h] * Ecd(V_e[h])))`, `P_e = Rescale(T_e * Ecd(u_slot))`, M1 = sum over (triu B, C), M2 = all stage-2 entries, My if separate); circuit C as an option; optional entry-parallel threads |
-| 4 Release (Alg. 5) | `vfr/aggregate.release_share`, `native: rerand_partial_decrypt` | fresh ternary u and errors e0, e1; `c0' = c0 + p0 u + e0`, `c1' = c1 + a u + e1`; eta exact `N_Z(0, sigma_c^2)^N` from the budgeted sampler (`vfr/sampler.py`: a fixed public number of candidate trials in fixed-width limb arithmetic, failure probability <= `sampler_xi` = 2^-80 per release, charged in gamma; DEVIATIONS A13, A24); `h_O = c0' + c1' s_O + eta mod q0`; sends only (c1', h_O) (the ledger was charged at admission); each release is held until a deadline fixed before the first one from public parameters (`Agreement.release_pad`, default 'auto': 2 x the calibrated time of one release), and refused if its computation overruns it (DEVIATIONS A24) |
-| | `native: combine / decode_i128` | R: `v = h_O + c1' s_R mod q0`, CRT to int128, decode with the exact rational final scale |
+| 4 Release (Alg. 5) | `vfr/aggregate.release_ciphertext`, `native: rerandomize` | fresh ternary u and errors e0, e1 under R's pk; `c0' = c0 + p0 u + e0`, `c1' = c1 + a u + e1`; eta exact `N_Z(0, sigma_c^2)^N` from the budgeted sampler (`vfr/sampler.py`: a fixed public number of candidate trials in fixed-width limb arithmetic, failure probability <= `sampler_xi` = 2^-80 per release, charged in gamma; DEVIATIONS A13, A24); sends only the ciphertext `(c0' + eta, c1') mod q0` (the ledger was charged at admission); each release is held until a deadline fixed before the first one from public parameters (`Agreement.release_pad`, default 'auto': 2 x the calibrated time of one release), and refused if its computation overruns it (DEVIATIONS A24) |
+| | `native: decrypt / decode_i128` | R: `v = c0 + c1 s mod q0`, CRT to int128, decode with the exact rational final scale |
 | 5 Solve and infer (Alg. 6) | `vfr/solve.py` | corrected Algorithm 6 (port of alg6.py with the paper's corrections); stage-1 radius r_1 by the union bound (`r1_mode='union'`) or the exact Monte Carlo quantile (`'exact'`, `r1_quantile_exact`, cached in `vfr/r1_quantiles.json`); `intervals=False` for estimate-only settings |
 | parties | `vfr/party_r.py`, `vfr/party_o.py`, `vfr/protocol.py`, `vfr/wire.py` | two processes, one socket; JSON header + binary fields, no pickle; per-message transcript (type, direction, bytes per field, SHA-256); each party also returns local phase marks (wall time, process CPU time over all threads, peak RSS; `common.mark`) |
 | inputs | `vfr/data.py` | toy example; synthetic cohorts from `experiments/sim_core.Population` (d_R = 4, d_O = 6) |
@@ -92,14 +93,19 @@ t = 4293918721, 2 felts per item (64-bit items; `PSIParams.felts`), 7 x 60-bit l
 SanitizeBFV flooding kappa_psi = 40. delta_B = 2^-50, delta_psi = 2^-40. At 1M rows and n_R^max = 20,000 the
 false-match bound p_pass is 2^-67.5 and R's two cuckoo tables fail with probability at most 2^-43.4 (DEVIATIONS A22, A23).
 
-## Tests (`tests/`, 123 passing)
+## Tests (`tests/`, 170 passing)
 
 - `test_primitives.py`: RFC 9497 vectors; exact sampler (chi-square at sigma^2 = 3, moments and low bits at
   sigma = 2^55); DeltaRep against the closed forms, the paper's (1, 1, 5) example and a random search; rho_run =
-  0.01496; the generalized B_tot reproduces the proofs' table (2^25.34 for A, 2^17.56 for C'); Calibrate floods;
+  0.01496; the generalized B_tot reproduces the proofs' table (2^25.34 for A, 2^17.56 for C'; with the table's
+  two-party key `v_s = 4/3, n_key = 2`); the single-key terms T3-T7 equal a direct computation, T1 and T7 are
+  unchanged, every other term falls by at most sqrt(2), stage-2 log2 B_tot 26.59 -> 26.10 and Omega_f 0.5 bit lower
+  at the evaluation chain with the same kappa and q0; Calibrate floods;
   `round_published` rounds to the stated precision relative to sigma.
-- `test_ckks_psi.py`: encoder round trip at scales up to 2^61.5; seeded upload and key conversion (and failure
-  with a wrong share or seed); EvalSum with joint keys = trace; circuits A, A with Omega_U = 2^68, and C reproduce
+- `test_ckks_psi.py`: encoder round trip at scales up to 2^61.5; R's secret is one ternary polynomial (variance
+  2/3); O's rebuilt pk is an RLWE sample under s with one discrete-Gaussian error; seeded upload decrypts under s (and
+  not under another secret or with the wrong seed); EvalSum with R's rotation keys = trace; a release decrypts to the
+  value + eta + only the fresh encryption error, and not under another secret; circuits A, A with Omega_U = 2^68, and C reproduce
   the plaintext statistics with eta = 0; the randomness-dependent error measured from two independent key sets
   stays more than 3 bits below the worst-case B_tot; fresh re-randomization; labeled PSI exact recovery with two felts
   through BFV and SanitizeBFV; forced near collisions (one felt alone, or two felts from two different items of a
@@ -111,9 +117,12 @@ false-match bound p_pass is 2^-67.5 and R's two cuckoo tables fail with probabil
 - `test_protocol.py` (two processes): toy example (I = {104, 221}, pi(104) = 6, pi(221) = 3; B, C, c_R, c_O, y'y
   equal toy.json to < 1e-10); synthetic cohort n_bar_O = 4096, n = 300: exact match set and alignment, noise-off
   G and c equal to 1e-11 relative; transcript checks (allowed message types only; both transcripts agree frame by
-  frame; a release carries exactly two ring elements mod q0; Setup refuses one-felt PSI items before charging the ledger; OPRF count = n_R^max; the bytes of c0' never appear in
-  anything R receives; the bytes of R's would-be share c1' s_R never appear in anything O receives); noise on: the
-  stage-2 estimate, both intervals, V_mech, RSS correction equal alg6.py fed the same decoded statistics; the debug
+  frame; a release carries exactly one ciphertext (c0, c1) mod q0; R's only key message is (seed, p0, rotation keys)
+  and O sends no key material; Setup refuses one-felt PSI items before charging the ledger; OPRF count =
+  n_R^max); O's code holds no CKKS secret (no secret argument in anything O calls; the threshold-key functions are
+  gone); noise on: the stage-2 estimate, both intervals, V_mech, RSS correction equal alg6.py fed the same decoded
+  statistics, and R's view decrypts only the releases (the bytes of c0' before eta never appear in anything R
+  receives); the debug
   flag is refused without the test-only environment variable; O's ledger holds the run's full cost, charged once at
   admission.
 - `test_calibrate.py`: the derived kappa (40, 40, 40, 41, 46 for eps = 0.5 ... 8 at delta = 1e-9) is the smallest
@@ -125,7 +134,8 @@ false-match bound p_pass is 2^-67.5 and R's two cuckoo tables fail with probabil
   runs, the hockey-stick ledger after 102; a single-run ledger is filled exactly; the floor sigma_c >= 2^42, and
   Calibrate raises the scale to it when it binds; the flooding test is conservative (a case that the double-precision
   test passes at the boundary is refused, and every release floods in exact rational arithmetic); the q0 diagnostic
-  uses the proved decoding offset (d_max = 2^30.3 at 1M rows with n_R^max = 2,000, 2^38.6 if every row may match).
+  uses the proved decoding offset (d_max = 2^30.0 at 1M rows with n_R^max = 2,000, 2^38.1 if every row may match;
+  2^30.3 and 2^38.6 with the earlier two-party key).
 - `test_ledger.py`: eps'(kappa, delta') equals the tight values of the composition proof and is below the closed form;
   rho_tight rounds down and is tight to 1e-9; the capacities are rounded down and the delta budget adds up (Corollary
   5.4); the filter and the fixed rule test without tolerance (a run that fills a capacity exactly is admitted, the

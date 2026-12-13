@@ -43,12 +43,16 @@ def test_discrete_gaussian_small_sigma_pmf():
     s2 = 3
     n = 60000
     xs = np.array(S.sample_vector(s2, n, rng))
-    ks = np.arange(-10, 11)
-    p = np.exp(-ks ** 2 / (2 * s2))
-    p /= np.exp(-np.arange(-60, 61) ** 2 / (2 * s2)).sum()
-    emp = np.array([(xs == k).sum() for k in ks])
+    ks = np.arange(-6, 7)
+    allk = np.arange(-60, 61)
+    pall = np.exp(-allk ** 2 / (2 * s2))
+    pall /= pall.sum()
+    p = np.array([pall[allk == k][0] for k in ks] + [pall[np.abs(allk) > 6].sum()])
+    emp = np.array([(xs == k).sum() for k in ks] + [(np.abs(xs) > 6).sum()])
     chi2 = (((emp - n * p) ** 2) / (n * p)).sum()
-    assert chi2 < 60          # 21 cells; P[chi2_21 > 60] ~ 1e-5
+    # 13 cells and the pooled tail |k| > 6 (n p ~ 3; the earlier unpooled cells |k| = 9, 10 had n p < 0.02, so a single
+    # draw there failed the test about 4% of the time); P[chi2_13 > 45] ~ 2e-5
+    assert chi2 < 45
     assert abs(xs.var() - s2) < 0.1
 
 
@@ -137,11 +141,12 @@ def test_rho_tight_matches_proofs():
 
 # ------------------------------------------------------------------------------------------- B_tot
 def test_btot_reproduces_proof_table():
-    """Example parameters of crypto/03b_error_bound.tex, Table btot: (A) 25.34 -> 61.5, (C') 17.56."""
+    """Example parameters of crypto/03b_error_bound.tex, Table btot: (A) 25.34 -> 61.5, (C') 17.56.  The table is for the
+    earlier two-party key s = s_R + s_O (v_s = 4/3, two parties' key errors), reproduced with v_s = 4/3, n_key = 2."""
     Om = 2 ** 52.5
     base = dict(N=2 ** 14, n_bar=10 ** 6, d_R=4, d_O=6, B_R=5.59, B_O=6.24, B_y=2.89, q1=Om, q2=Om, Omega_U=Om,
                 Omega_V=Om, Omega_u=Om, Qtilde_max_A=1, Qtilde_max_C=1, P=1, k_digit_A=1, k_digit_C=1, dnum_A=2,
-                dnum_C=2, k_P=1, varsigma_up=1, varsigma_down=1)
+                dnum_C=2, k_P=1, varsigma_up=1, varsigma_down=1, v_s=4 / 3, n_key=2)   # the table's threshold key
     cp = bt.CircuitParams(**base)
     assert abs(math.log2(bt.B_tot(cp, 2, True, 'A')) - 25.34) < 0.01
     cpc = bt.CircuitParams(**{**base, 'P': 2 ** 10, 'Omega_U': 2 ** 60, 'q2': 2 ** 60})
@@ -166,6 +171,75 @@ def test_btot_mean_terms():
                 assert T0[k] < T[k] <= T0[k] * (1 + 2.0 ** -37)
             else:
                 assert T[k] == T0[k]
+
+
+def _eval_chain_cp(**kw):
+    from vfr import common as C
+    ck = C.make_ckks(C.CKKSParams())
+    qs = list(ck.qs)
+    ag = dp.Agreement(n_R_max=20000, n_bar_O=1_007_616, d_R=4, d_O=6, B_R=5.59, B_O=6.24, B_y=2.89)
+    cal = dp.calibrate(ag, ck.N, qs[2], qs[3], qs[0] * qs[1], C.gadget_constants(ck))
+    cp = bt.CircuitParams(N=ck.N, n_bar=ag.n_bar_O, d_R=4, d_O=6, B_R=ag.B_R, B_O=ag.B_O, B_y=ag.B_y, q1=qs[2],
+                          q2=qs[3], Omega_U=float(cal['Omega_U']), Omega_V=cal['Omega_V'], Omega_u=float(cal['Omega_u']),
+                          **C.gadget_constants(ck), **kw)
+    return cp, cal
+
+
+def test_btot_single_key_terms_direct():
+    """Single-key CKKS (DEVIATIONS A27): the defaults are R's one ternary secret (v_s = 2/3) and one party's e_pk and
+    e_rk.  The key-dependent terms are recomputed here directly from the error model with those constants: T3 (key
+    switching: digit x e_rk), T4 (ModDown rounding x s), T5 (final rounding x s) and T6 (fresh re-randomization
+    error e_pk u + e0 + e1 s); T1 (R's encryption error x O's data) and T7 do not involve the key."""
+    import dataclasses
+    from math import log, sqrt
+    cp, cal = _eval_chain_cp()
+    assert cp.v_s == 2 / 3 and cp.n_key == 1
+    T = bt.bounds(cp, 2, True, 'A')
+    N, L, sg, me = cp.N, cp.L, cp.sigma_e, cp.mu_e
+    nE = bt.entry_counts(4, 6, True)[2]
+    t = log(cp.n_ev / cp.delta_B)
+    tt = 1 + sqrt(2 * t)
+    lnN = log(2 * N * cp.n_ev / cp.delta_B)
+    mu = cp.Omega_u / cp.q1
+    QtP = cp.Qtilde_max_A / cp.P
+    dnum, vsU, vsD = cp.dnum_A, 2 * cp.k_digit_A, 2 * cp.k_P
+    ss = sqrt(2 / 3)                                     # s.d. of one ternary coefficient
+    T3 = sqrt(2 / N) * mu * sqrt(nE * L * dnum) * vsU * N ** 1.5 / 2 * QtP * (sg * tt + me * sqrt(N * L * dnum))
+    rd = (N / 2) * sum(2 ** ((L - 1 - i) / 2) for i in range(L))
+    T4 = sqrt(2 / N) * mu * sqrt(nE) * (rd + ss * L * N ** 1.5 / 2 * tt) * vsD
+    T5 = nE * sqrt(N) / 2 + ss * nE * (N / 2) * tt
+    s2, scan = ss * (sqrt(N) + sqrt(2 * t)), sqrt(2 * (2 / 3) * N * lnN)
+    epk2 = sg * (sqrt(N) + sqrt(2 * t)) + me * sqrt(N)  # e_pk: ONE discrete Gaussian (R's)
+    epk_can = sqrt(2 * sg ** 2 * N * lnN) + me * N
+    T6 = (sqrt(N * (2 / 3 * epk2 ** 2 + sg ** 2 + sg ** 2 * s2 ** 2))
+          + sqrt(2 * t * (2 / 3 * epk_can ** 2 + sg ** 2 + sg ** 2 * scan ** 2)) + me * sqrt(N) * (1 + scan))
+    for k, v in (('T3', T3), ('T4', T4), ('T5', T5), ('T6', T6), ('T7', sqrt(N) / 2)):
+        assert abs(T[k] / v - 1) < 1e-12, k
+    # against the earlier two-party key (v_s = 4/3, two parties' e_pk and e_rk): T1, T7 unchanged, every other term
+    # smaller by at most a factor sqrt(2), and stage-2 log2 B_tot lower by about 0.5 bit (26.59 -> 26.10)
+    To = bt.bounds(dataclasses.replace(cp, v_s=4 / 3, n_key=2), 2, True, 'A')
+    assert T['T1'] == To['T1'] and T['T7'] == To['T7']
+    for k in ('T2', 'T3', 'T4', 'T5', 'T6', 'T8'):
+        assert To[k] / sqrt(2) * (1 - 1e-9) <= T[k] < To[k], k
+    b, bo = math.log2(sum(T.values())), math.log2(sum(To.values()))
+    assert abs(b - 26.10) < 0.02 and abs(bo - 26.59) < 0.02
+    assert 0.45 < bo - b <= 0.5
+    # Calibrate on the evaluation chain: same kappa and q0 = 2^119, Omega_f one half bit lower (grid 1/32 bit)
+    assert cal['kappa'] == 40 and abs(cal['q0_bits'] - 119) < 1e-6 and cal['q0_need_bits'] < 119
+    assert abs(cal['log2_Omega_f'] - 62.25) < 1e-6                 # 62.75 with the two-party key
+    orig = bt.B_tot
+    try:
+        dp.bt.B_tot = lambda c, *a, **k: orig(dataclasses.replace(c, v_s=4 / 3, n_key=2), *a, **k)
+        from vfr import common as C
+        ck = C.make_ckks(C.CKKSParams())
+        qs = list(ck.qs)
+        ag = dp.Agreement(n_R_max=20000, n_bar_O=1_007_616, d_R=4, d_O=6, B_R=5.59, B_O=6.24, B_y=2.89)
+        cal_o = dp.calibrate(ag, ck.N, qs[2], qs[3], qs[0] * qs[1], C.gadget_constants(ck))
+    finally:
+        dp.bt.B_tot = orig
+    assert abs(cal_o['log2_Omega_f'] - cal['log2_Omega_f'] - 0.5) < 1e-6
+    assert cal_o['kappa'] == cal['kappa'] and cal_o['q0_bits'] == cal['q0_bits']
+    assert abs(cal_o['q0_need_bits'] - cal['q0_need_bits'] - 0.5) < 0.01
 
 
 def test_calibrate_flooding_and_q0():

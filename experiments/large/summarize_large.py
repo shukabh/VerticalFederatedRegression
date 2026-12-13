@@ -39,7 +39,7 @@ from lcommon import cs, ev, mc  # noqa: E402
 MB = 2 ** 20
 GATE_MIN_S = 2.0
 GATE_TOL = 0.25
-MSG_MAP = {'keygen_R': 'R->O keygen (pk + rotation-key shares)', 'keygen_O': 'O->R keygen (pk share)',
+MSG_MAP = {'keygen_R': 'R->O keygen (pk + rotation keys)',
            'oprf_request': 'R->O OPRF', 'oprf_response': 'O->R OPRF', 'psi_keys': 'R->O BFV keys',
            'psi_query': 'R->O PSI query', 'psi_response': 'O->R PSI reply', 'upload': 'R->O upload',
            'release': 'O->R releases'}

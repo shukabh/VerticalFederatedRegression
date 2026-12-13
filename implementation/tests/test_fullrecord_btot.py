@@ -120,7 +120,8 @@ def test_calibrate_full_record(ctx):
         assert dp.floods(r['sigma_c2'], r['B_tot'], f['kappa'])
         assert r['epsilon_x'] < 2 ** -30
     assert f['q0_bits'] > f['q0_need_bits']
-    assert abs(v['log2_Omega_f'] - 62.625) < 1e-5 and abs(f['log2_Omega_f'] - 62.65625) < 1e-5   # one grid step
+    # one grid step (single-key CKKS, DEVIATIONS A27; 62.625 and 62.65625 with the earlier two-party key)
+    assert abs(v['log2_Omega_f'] - 62.125) < 1e-5 and abs(f['log2_Omega_f'] - 62.15625) < 1e-5
     # the v3.1 stage-2 noise at the v3.1 scale does not flood the full-record B_tot there
     cp = dataclasses.replace(bt.CircuitParams(N=ctx[0], n_bar=65536, d_R=4, d_O=6, B_R=5.59, B_O=6.24, B_y=2.89,
                                               q1=ctx[1], q2=ctx[2], Omega_U=float(dp.admissible_scale(68)),

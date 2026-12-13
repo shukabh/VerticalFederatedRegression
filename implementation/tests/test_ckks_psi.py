@@ -1,4 +1,4 @@
-"""CKKS core (threshold keys, seeded upload, conversion, circuits A and C, release) and labeled PSI, in process."""
+"""CKKS core (single key held by R, seeded upload, circuits A and C, release) and labeled PSI, in process."""
 import math
 import os
 
@@ -30,37 +30,85 @@ def test_encoder_exact_scale_roundtrip(ck):
         assert np.abs(back.real - z).max() < 64 * 2 ** 7 / sc * ck.N + 1e-12
 
 
-def test_seeded_upload_and_key_conversion(ck):
-    crs = os.urandom(32)
-    sR, sO = ck.sample_secret(), ck.sample_secret()
+def _keys(ck):
+    """R's single-key CKKS key material, and O's view of it (pk and rotation keys rebuilt from (seed, p0, b))."""
+    sk, seed = ck.sample_secret(), os.urandom(32)
+    p0, rk = ck.pk_gen(sk, seed), ck.rotkey_gen(sk, seed)
+    return sk, seed, p0, rk, ck.load_pk(p0, seed), ck.load_rotkeys(rk, seed)
+
+
+def test_secret_is_one_ternary_key(ck):
+    """R's secret is one uniform ternary polynomial (variance 2/3, the v_s of btot), not a sum of two."""
+    s = np.concatenate([ck._test_secret_coeffs(ck.sample_secret()) for _ in range(4)])
+    assert set(np.unique(s)) <= {-1, 0, 1}
+    assert abs(s.var() - 2 / 3) < 0.02 and abs(s.mean()) < 0.02
+
+
+def test_public_key_is_rlwe_under_R_secret(ck):
+    """O's pk rebuilt from (seed, p0): p0 + a s = e_pk is one discrete Gaussian (s.d. ~3.2), not a sum of two."""
+    sk, seed, p0, rk, pk, km = _keys(ck)
+    e = ck._test_pk_error(pk, sk)
+    assert np.abs(e).max() < 40
+    assert 2.9 < e.std() < 3.5
+    # under another secret the same pk is uniform-looking
+    assert np.abs(ck._test_pk_error(pk, ck.sample_secret())).max() > 2 ** 40
+    # p0 carries one tower per prime of Q, the rotation keys (indices x dnum x |QP| x N) with the seed only
+    assert p0.shape == (ck.nQ, ck.N)
+    assert rk.shape == (len(ck.automorphism_indices()), ck.dnum, ck.nQ + ck.nP, ck.N)
+
+
+def test_seeded_upload_is_under_R_key(ck):
+    sk, seed_k, p0, rk, pk, km = _keys(ck)
     z = (np.random.default_rng(2).uniform(size=ck.N // 2) < 0.3).astype(float)
     OmU = C.dd(ck.qs[3])
     seed = os.urandom(32)
-    c0 = ck.encrypt_seeded(sR, z, OmU, seed)
-    ct = ck.convert(c0, seed, sO, OmU)
-    v = _i128(*ck._test_decrypt_both(ct, sR, sO, 2))
+    c0 = ck.encrypt_seeded(sk, z, OmU, seed)
+    ct = ck.load_upload(c0, seed, OmU)                  # O: (c0, a = PRG(seed)), no conversion
+    v = _i128(*ck._test_decrypt(ct, sk, 2))
     assert np.abs(ck.decode_coeffs(v, OmU).real - z).max() < 1e-12
-    # converting with the wrong share (or the wrong seed) does not give a ciphertext under s_R + s_O
-    bad = ck.convert(c0, seed, ck.sample_secret(), OmU)
-    vb = _i128(*ck._test_decrypt_both(bad, sR, sO, 2))
+    # another secret, or the wrong seed, does not decrypt it
+    vb = _i128(*ck._test_decrypt(ct, ck.sample_secret(), 2))
     assert np.abs(ck.decode_coeffs(vb, OmU).real - z).max() > 1e3
-    bad2 = ck.convert(c0, os.urandom(32), sO, OmU)
-    vb2 = _i128(*ck._test_decrypt_both(bad2, sR, sO, 2))
+    bad2 = ck.load_upload(c0, os.urandom(32), OmU)
+    vb2 = _i128(*ck._test_decrypt(bad2, sk, 2))
     assert np.abs(ck.decode_coeffs(vb2, OmU).real - z).max() > 1e3
 
 
-def test_evalsum_with_joint_keys_is_the_trace(ck):
-    crs = os.urandom(32)
-    sR, sO = ck.sample_secret(), ck.sample_secret()
-    km = ck.make_rotkeys([ck.rotkey_share(sR, crs), ck.rotkey_share(sO, crs)], crs)
+def test_evalsum_with_R_rotation_keys_is_the_trace(ck):
+    sk, seed_k, p0, rk, pk, km = _keys(ck)
     z = np.random.default_rng(3).uniform(-1, 1, ck.N // 2)
     Om = C.dd(2.0 ** 50)
     seed = os.urandom(32)
-    ct = ck.convert(ck.encrypt_seeded(sR, z, Om, seed), seed, sO, Om)
+    ct = ck.load_upload(ck.encrypt_seeded(sk, z, Om, seed), seed, Om)
     T = ck.eval_sum(ct, km)
-    v = _i128(*ck._test_decrypt_both(T, sR, sO, 2))
+    v = _i128(*ck._test_decrypt(T, sk, 2))
     dec = ck.decode_coeffs(v, Om)
     assert np.abs(dec.real - z.sum()).max() < 1e-6 and np.abs(dec.imag).max() < 1e-6
+
+
+def test_release_decrypts_to_value_plus_eta(ck):
+    """O's release (c0' + eta, c1'): R's decryption is the plaintext plus e_tot plus exactly eta (a known eta
+    planted here), and the rerandomized ciphertext differs from the input in both components."""
+    sk, seed_k, p0, rk, pk, km = _keys(ck)
+    z = np.random.default_rng(4).uniform(-1, 1, ck.N // 2)
+    Om = C.dd(2.0 ** 40)
+    seed = os.urandom(32)
+    ct = ck.load_upload(ck.encrypt_seeded(sk, z, Om, seed), seed, Om)
+    ct = ck.rescale(ck.rescale(ct, False), False)       # down to q0 (two towers), as a release
+    q0t = [int(q) for q in ck.qs[:2]]
+    eta = np.random.default_rng(5).integers(-10 ** 6, 10 ** 6, ck.N)
+    eta_res = S.residues([int(x) for x in eta], q0t)
+    c0, c1 = ck.rerandomize(ct, pk, eta_res)
+    c0z, c1z = ck.rerandomize(ct, pk, np.zeros((2, ck.N), dtype=np.uint64))
+    v = np.array(_i128(*ck.decrypt(c0, c1, sk)), dtype=object)
+    v0 = np.array(_i128(*ck._test_decrypt(ct, sk, 2)), dtype=object)
+    d = np.array([int(a) - int(b) - int(e) for a, b, e in zip(v, v0, eta)], dtype=float)
+    assert np.abs(d).max() < 2 ** 20                    # only the fresh encryption error e_pk u + e0 + e1 s remains
+    a0, a1 = ck.ctxt_np(ct)
+    assert not np.array_equal(c1, a1) and not np.array_equal(c0, a0) and not np.array_equal(c1, c1z)
+    # another secret does not decrypt the release
+    vb = np.array(_i128(*ck.decrypt(c0, c1, ck.sample_secret())), dtype=float)
+    assert np.abs(vb).max() > 2 ** 100
 
 
 def _small_problem(n_bar=4096, n=300, seed=3, variant='A', log2_Omega_U='auto'):
@@ -113,10 +161,10 @@ def test_rerandomization_is_fresh():
     pl = Pipeline(ag, C.CKKSParams(), vecs, XO, yt)
     rel = pl.cal['releases']['1']
     from vfr import aggregate as AG
-    c1a, ha = AG.release_share(pl.ck, pl.Ms[1], pl.pk, pl.sO, rel['sigma_c2'], pl.q0t, pl.rng, debug_no_dp=True)
-    c1b, hb = AG.release_share(pl.ck, pl.Ms[1], pl.pk, pl.sO, rel['sigma_c2'], pl.q0t, pl.rng, debug_no_dp=True)
-    assert not np.array_equal(c1a, c1b) and not np.array_equal(ha, hb)
-    assert c1a.shape == (2, pl.ck.N) and ha.shape == (2, pl.ck.N)
+    c0a, c1a = AG.release_ciphertext(pl.ck, pl.Ms[1], pl.pk, rel['sigma_c2'], pl.q0t, pl.rng, debug_no_dp=True)
+    c0b, c1b = AG.release_ciphertext(pl.ck, pl.Ms[1], pl.pk, rel['sigma_c2'], pl.q0t, pl.rng, debug_no_dp=True)
+    assert not np.array_equal(c1a, c1b) and not np.array_equal(c0a, c0b)
+    assert c1a.shape == (2, pl.ck.N) and c0a.shape == (2, pl.ck.N)
 
 
 def test_labeled_psi_exact_recovery():

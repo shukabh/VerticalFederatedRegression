@@ -137,12 +137,12 @@ def plain_by_value(s2, n, rng):
     return out
 
 
-def time_releases(ck, s2, ct, pk, sO, q0t, K, rng):
+def time_releases(ck, s2, ct, pk, q0t, K, rng):
     ts = []
     for _ in range(K):
         t0 = time.perf_counter()
         eta = S.sample_residues(s2, ck.N, q0t, rng)
-        ck.rerand_partial_decrypt(ct, pk, sO, eta)
+        ck.rerandomize(ct, pk, eta)
         ts.append(time.perf_counter() - t0)
     return ts
 
@@ -186,20 +186,20 @@ if __name__ == '__main__':
     print('crafted', res['crafted_values'], flush=True)
     res['plain_by_value'] = plain_by_value(s2, a.n_plain, rng)
     print('plain', res['plain_by_value'], flush=True)
-    ct, pk, sO = q0_ciphertext(ck, cal)
-    c = calibrate_release_time(ck, s2, ct, pk, sO, q0t)
-    deadline = a.margin * (c['sample_max'] + c['rerand_pdec'])
+    ct, pk = q0_ciphertext(ck, cal)
+    c = calibrate_release_time(ck, s2, ct, pk, q0t)
+    deadline = a.margin * (c['sample_max'] + c['rerandomize'])
     res['calibration'] = c
     res['deadline_s'] = deadline
     res['load_release'] = os.getloadavg()
-    res['release'] = summary(time_releases(ck, s2, ct, pk, sO, q0t, a.K_release, rng), deadline)
+    res['release'] = summary(time_releases(ck, s2, ct, pk, q0t, a.K_release, rng), deadline)
     print('release', res['release'], flush=True)
     stop = time.time() + 3600
     hogs = [mp.Process(target=hog, args=(stop,)) for _ in range(4)]
     for h in hogs:
         h.start()
     try:
-        res['release_loaded_4_hogs'] = summary(time_releases(ck, s2, ct, pk, sO, q0t, a.K_loaded, rng), deadline)
+        res['release_loaded_4_hogs'] = summary(time_releases(ck, s2, ct, pk, q0t, a.K_loaded, rng), deadline)
     finally:
         for h in hogs:
             h.terminate()

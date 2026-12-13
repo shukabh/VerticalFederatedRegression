@@ -19,6 +19,17 @@ mean-zero formulas):
 
 Every quantity is an l2 norm of a coefficient vector.  B_tot is a function of public parameters only.
 
+Single-key CKKS (DEVIATIONS A27).  R alone holds the secret s (uniform ternary, variance v_s = 2/3 per coefficient)
+and generates the public key (p0 = -a s + e_pk) and the rotation keys, so e_pk and every rotation-key error e_rk is
+ONE discrete Gaussian of s.d. sigma_e (variance sigma_e^2, |mean| <= mu_e) instead of the sum of two parties' errors
+(2 sigma_e^2, 2 mu_e).  CircuitParams.n_key is the number of independent key-error contributions (1 for the single
+key; n_key = 2 with v_s = 4/3 reproduces the earlier two-party threshold key s = s_R + s_O and the proof review's
+table).  The rest of the decomposition is unchanged: R's upload is already under s (the key conversion c0 - a s_O was
+exact and added no error, so dropping it changes no term); T1 (R's encryption errors times O's data) does not involve
+the key; there is no ciphertext-ciphertext product (no relinearization); the release re-randomizes under R's pk with
+fresh (u, e0, e1) and adds eta to c0', so R decrypts c0' + eta + c1' s = Delta + e_tot + eta exactly as
+h_O + c1' s_R did before (T6 is the same fresh-encryption error with the single-party e_pk).
+
 Full-record circuit (CircuitParams.fullrecord=True; the full-record SSP baseline, Lemma S10e of
 docs/proofs/stats_s7_s10.tex).  Stages 1 and 2 also release triu A without the constant n: n_A = d_R(d_R+3)/2 more
 entries, the d_R first moments sum_t b_t x_j,t (R's existing vector U = b xdot_j) and the d_R(d_R+1)/2 products
@@ -65,7 +76,8 @@ class CircuitParams:
     mu_e: float = 2.0 ** -43
     delta_B: float = 2.0 ** -50
     n_ev: int = 12
-    v_s: float = 4 / 3         # s = s_R + s_O, both uniform ternary
+    v_s: float = 2 / 3         # R's secret s, uniform ternary (single key; 4/3 for the earlier s = s_R + s_O)
+    n_key: int = 1             # independent key-error contributions to e_pk and each e_rk (single key: 1; earlier: 2)
     v_u: float = 2 / 3
     varsigma_up: float | None = None    # override (None: 2 k_digit, OpenFHE's ApproxModUp)
     varsigma_down: float | None = None  # override (None: 2 k_P, OpenFHE's ApproxModDown)
@@ -190,17 +202,18 @@ def bounds(cp: CircuitParams, stage, joint: bool, variant: str = 'A', fresh: boo
     vsD = 2 * cp.k_P if cp.varsigma_down is None else cp.varsigma_down   # ModDown rounding in [0, k_P)
     QtP = (cp.Qtilde_max_A if variant == 'A' else cp.Qtilde_max_C) / cp.P
     dnum = cp.dnum_A if variant == 'A' else cp.dnum_C
-    v_rk = 2 * sig_e ** 2                         # e_rk = e_rk,R + e_rk,O
-    me = cp.mu_e                                  # |mean| of one error coefficient; e_rk and e_pk have mean <= 2 me
+    nk = cp.n_key
+    v_rk = nk * sig_e ** 2                        # e_rk: R's error alone (single key, nk = 1)
+    me = cp.mu_e                                  # |mean| of one error coefficient; e_rk and e_pk have mean <= nk me
     T = {}
     # T1: R's encryption errors times O's data, traced and masked
     mV = cp.Omega_V * sq * sqrt(cp.n_bar * Gam) + sqrt(nE * m * N) / 2
     T['T1'] = sq * mu * (N / 2) / cp.q2 * sqrt(2) * mV * (sig_e * tt + me * sqrt(N * m))
     s2 = sqrt(v_s) * (sqrt(N) + sqrt(2 * t))      # ||s|| bound
     scan = sqrt(2 * v_s * N * lnN)                 # canonical-norm bound of s
-    epk_can = sqrt(2 * 2 * sig_e ** 2 * N * lnN) + 2 * me * N        # canonical norm of e_pk (mean part: 2 me N)
-    epk2 = sqrt(2) * sig_e * (sqrt(N) + sqrt(2 * t)) + 2 * me * sqrt(N)
-    ks_key = sqrt(v_rk) * tt + 2 * me * sqrt(N * L * dnum)            # key errors: centred part and mean part
+    epk_can = sqrt(2 * nk * sig_e ** 2 * N * lnN) + nk * me * N      # canonical norm of e_pk (mean part: nk me N)
+    epk2 = sqrt(nk) * sig_e * (sqrt(N) + sqrt(2 * t)) + nk * me * sqrt(N)
+    ks_key = sqrt(v_rk) * tt + nk * me * sqrt(N * L * dnum)           # key errors: centred part and mean part
     rd_det = (N / 2) * sum(2 ** ((L - 1 - i) / 2) for i in range(L))
     if variant == 'A':
         T['T2'] = sq * mu * (N / 2) * (sqrt(nE / 2) + sqrt(v_s) * sqrt(2 * nE) * (sqrt(N) / 2) * tt)
@@ -214,14 +227,14 @@ def bounds(cp: CircuitParams, stage, joint: bool, variant: str = 'A', fresh: boo
         T['T5'] = 0.5 * (sqrt(N) + sqrt(N) * s2 + sqrt(2 * t) * (1 + scan))
     else:
         raise ValueError(variant)
-    # T6: fresh-encryption error e_pk u + e0 + e1 s of the re-randomization
+    # T6: fresh-encryption error e_pk u + e0 + e1 s of the re-randomization under R's pk (e_pk: R's alone)
     T['T6'] = (sqrt(N * (v_u * epk2 ** 2 + sig_e ** 2 + sig_e ** 2 * s2 ** 2))
                + sqrt(2 * t * (v_u * epk_can ** 2 + sig_e ** 2 + sig_e ** 2 * scan ** 2))
                + me * sqrt(N) * (1 + scan)) if fresh else 0.0          # mean part of e0 + e1 s
     T['T7'] = sqrt(N) / 2
     # T8: spill of the errors through the mask rounding r_u
     tp = 1 + sqrt(2 * (t + log(nE * L)))
-    eks = (sqrt(v_rk) * dnum * N * QtP * vsU / 2 * tp + 2 * me * dnum * N ** 1.5 * QtP * vsU / 2
+    eks = (sqrt(v_rk) * dnum * N * QtP * vsU / 2 * tp + nk * me * dnum * N ** 1.5 * QtP * vsU / 2
            + vsD * (sqrt(N) / 2 + sqrt(v_s) * (N / 2) * tp))
     if variant == 'C':
         eks = eks / cp.q2

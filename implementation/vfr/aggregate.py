@@ -33,7 +33,7 @@ def v_vector(spec, XO, yt):
 
 
 def aggregate(ck, km, U, XO, yt, ents, stages, variant, Omega_V, Omega_u, n_bar, workers=1):
-    """U[v][h]: converted ciphertexts of R's vectors (v = 0: b, 1 + j: xdot_j), chunk h.
+    """U[v][h]: R's uploaded ciphertexts (under R's key s) of its vectors (v = 0: b, 1 + j: xdot_j), chunk h.
     XO, yt: O's columns in tau-order (length n_bar).  Returns ({stage: packed ciphertext}, timing dict).
     workers > 1 processes entries in parallel threads (the native calls release the GIL; set
     OMP_NUM_THREADS=1 for the process to avoid oversubscription)."""
@@ -113,10 +113,11 @@ def aggregate(ck, km, U, XO, yt, ents, stages, variant, Omega_V, Omega_u, n_bar,
     return Ms, tm
 
 
-def release_share(ck, M, pk, sO, sigma_c2, q0_towers, rng, debug_no_dp=False):
-    """Algorithm 5 at O: fresh (u, e0, e1) and exact eta inside the native call; returns (c1', h_O)."""
+def release_ciphertext(ck, M, pk, sigma_c2, q0_towers, rng, debug_no_dp=False):
+    """Algorithm 5 at O: fresh (u, e0, e1) under R's public key and the exact eta added to c0' inside the native
+    call; returns the release ciphertext (c0' + eta, c1')."""
     if debug_no_dp:
         eta_res = np.zeros((len(q0_towers), ck.N), dtype=np.uint64)
     else:
         eta_res = S.sample_residues(sigma_c2, ck.N, q0_towers, rng)      # budgeted exact sampler (A24)
-    return ck.rerand_partial_decrypt(M, pk, sO, eta_res)
+    return ck.rerandomize(M, pk, eta_res)

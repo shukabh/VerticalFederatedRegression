@@ -4,10 +4,11 @@ The existing encrypted validation (implementation/bench/results/utility*.json) c
 ridge on and the synthetic population with the ridge off.  This adds the synthetic population with the
 stage-1 ridge on: n = 10,000 matched records in a 12,000-row register (padded to 16,384), eps = 2
 (n_off = 21.5k), fixed data, a few full encrypted runs of implementation/vfr/protocol.py (OPRF, labeled
-PSI, threshold CKKS, two releases with exact discrete-Gaussian noise in O's share, solve).  Each run's
+PSI, single-key CKKS held by R (DEVIATIONS A27; threshold CKKS before 2026-12-13), two releases with exact
+discrete-Gaussian noise added by O to the re-randomized ciphertext, solve).  Each run's
 lambda and estimate are compared with a plaintext simulation of the same mechanism on the same data.
 
-    python experiments/v31_eval/encrypted_spot.py [--reps 4] [--eps 2] [--n 10000]
+    python experiments/v31_eval/encrypted_spot.py [--reps 4] [--eps 2] [--n 10000] [--out path.json]
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ def main():
     ap.add_argument('--eps', type=float, default=2.0)
     ap.add_argument('--n', type=int, default=10000)
     ap.add_argument('--seed', type=int, default=11)
+    ap.add_argument('--out', default=os.path.join(cm.REPORT, 'encrypted_spot.json'))
     a = ap.parse_args()
     n_scope = int(1.2 * a.n)
     n_bar = int(math.ceil(n_scope / SLOTS) * SLOTS)
@@ -103,7 +105,13 @@ def main():
                                  for st, v in (('stage2', [z for r in runs for z in r['noise']['z_stage2']]),
                                                ('stage1', [z for r in runs for z in r['noise']['z_stage1']]))),
                coverage=f"{sum(sum(r['covered']) for r in runs)}/{sum(len(r['covered']) for r in runs)}")
-    cm.save_json(out, os.path.join(cm.REPORT, 'encrypted_spot.json'))
+    for key in ('z_vs_sim', 'z_vs_sim_given_lambda'):                  # pooled over runs and coefficients
+        zz = np.array([z for r in runs for z in r[key]])
+        out[key + '_pooled'] = dict(n=int(zz.size), mean=float(zz.mean()), sd=float(zz.std()),
+                                    frac_abs_gt_196=float((np.abs(zz) > 1.96).mean()))
+    out['lam_in_sim_95'] = f"{sum(r['lam_in_sim_95'] for r in runs)}/{len(runs)}"
+    out['refused_runs'] = int(sum(r['refused'] for r in runs))
+    cm.save_json(out, a.out)
     print('max |z| vs simulation', out['max_abs_z'], 'lambda 95% range', lq, 'coverage', out['coverage'])
 
 

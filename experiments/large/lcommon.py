@@ -342,9 +342,11 @@ def measured_phases_from(R, O):
         'O.oprf_requests': _mark_cpu(O['marks'], 'oprf_requests'),
         'O.psi_eval': TO['psi_eval'],
         'O.psi_sanitize': TO['psi_sanitize'],
-        'O.upload_convert': TO['upload_convert'],
+        # single-key CKKS (DEVIATIONS A27): O only rebuilds R's seeded upload ('upload_load') and re-randomizes each
+        # release ('rerandomize'); runs of the earlier two-party key used 'upload_convert' and 'rerand_pdec'
+        'O.upload_convert': TO['upload_load'] if 'upload_load' in TO else TO['upload_convert'],
         'O.aggregate': TO['aggregate'],
-        'O.release': sum(v['sample'] + v['rerand_pdec'] for v in rel.values()),
+        'O.release': sum(v['sample'] + v.get('rerandomize', v.get('rerand_pdec', 0.0)) for v in rel.values()),
         'O.keygen': TO['keygen_O'],
         'R.oprf': _mark_cpu(R['marks'], 'oprf'),
         'R.psi_bfv': TR['psi_query'] + TR['psi_decode'],
