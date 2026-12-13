@@ -136,20 +136,29 @@ def one_run(ag, data_R, data_O, k):
         R, O = protocol.run(ag, C.CKKSParams(), data_R, data_O,
                             dict(omp_threads=1, solve_seed=1000 + k), dict(omp_threads=1, ledger_path=os.path.join(td, 'ledger.json')))
         wall = time.time() - t0
+    if 'stage1' not in R:       # a release refused by O (deadline overrun or sampler budget): a result, not an error
+        return dict(k=k, wall=wall, refused=True, release_refused=True, refusal_reason=str(R.get('refused')))
     res = R['result'] or {}
     s1 = R['stage1']
     out = dict(k=k, wall=wall, n=R['n'], lam=s1['lam'], kind=s1['kind'], Psi=np.asarray(s1['Psi']).tolist(),
                sigma=R['sigma'], log2_Omega_f=math.log2(R['Omega_f']), refused=bool(res.get('refused', True)),
-               gate=res.get('theta_hat_gate'))
+               gate=res.get('theta_hat_gate'), release_refused=False)
     if not out['refused']:
         out.update(theta=np.asarray(res['theta']).tolist(), half_theta=np.asarray(res['half_theta']).tolist(),
                    half_beta=np.asarray(res['half_beta']).tolist(), z=res['z'], sigma2_trP=res['sigma2_trP'])
     return out
 
 
-def run_many(ag, data_R, data_O, reps, workers):
+def run_many(ag, data_R, data_O, reps, workers, log=None):
+    """reps runs (workers at a time); each finished run is appended to the jsonl file `log` at once."""
+    def job(k):
+        r = one_run(ag, data_R, data_O, k)
+        if log:
+            with open(log, 'a') as fh:
+                fh.write(json.dumps(r, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)) + '\n')
+        return r
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(one_run, ag, data_R, data_O, k) for k in range(reps)]
+        futs = [ex.submit(job, k) for k in range(reps)]
         return [f.result() for f in futs]
 
 
@@ -179,7 +188,11 @@ def analyse(runs, ps, dA, ag, test=None):
     ols = np.linalg.solve(G, c)
     rows = []
     for r in runs:
-        row = dict(k=r['k'], wall=r['wall'], lam=r['lam'], kind=r['kind'], refused=r['refused'], gate=r['gate'])
+        if r.get('release_refused'):
+            rows.append(dict(k=r['k'], wall=r['wall'], refused=True, release_refused=True, refusal_reason=r['refusal_reason']))
+            continue
+        row = dict(k=r['k'], wall=r['wall'], lam=r['lam'], kind=r['kind'], refused=r['refused'], gate=r['gate'],
+                   release_refused=False)
         if not r['refused']:
             th = np.array(r['theta'])
             th_lam = np.linalg.solve(G + r['lam'] * np.array(r['Psi']), c)
@@ -195,7 +208,7 @@ def analyse(runs, ps, dA, ag, test=None):
     out = dict(ols=ols.tolist(), n=int(ps['n']), runs=rows)
     if test is not None:
         out.update(mse_ols=float(np.mean((test['y'] - test['Z'] @ ols) ** 2)), mse_zero=float(np.mean(test['y'] ** 2)))
-    sig = runs[0]['sigma']
+    sig = next(r['sigma'] for r in runs if not r.get('release_refused'))
     ths, lams, rf = simulate_mechanism(G, c, ps['yy'], dA, sig['1'], sig['2'], ag)
     sim = dict(refused=rf, lam_median=float(np.median(lams)) if len(lams) else None,
                theta_mean=ths.mean(0).tolist() if len(ths) else None, theta_sd=ths.std(0).tolist() if len(ths) else None)
@@ -218,16 +231,17 @@ def cmd_real(a):
         ag = dp.Agreement(n_R_max=meta['n_cohort'], n_bar_O=meta['n_bar_O'], d_R=meta['d_R'], d_O=meta['d_O'],
                           eps_run=eps, delta_run=a.delta, kappa=a.kappa, **b)
         t0 = time.time()
-        runs = run_many(ag, data_R, data_O, a.reps, a.workers)
-        res = analyse(runs, ps, meta['d_R'] + 1, ag, test)
-        res.update(eps=eps, kappa=a.kappa, delta=a.delta, sigma=runs[0]['sigma'], log2_Omega_f=runs[0]['log2_Omega_f'],
-                   elapsed=time.time() - t0)
+        suffix = '' if a.preproc == 'zscore' else f'_{a.preproc}'
+        path = os.path.join(a.outdir or RES, f'utility_real_{a.dataset}{suffix}.json')
+        runs = run_many(ag, data_R, data_O, a.reps, a.workers, log=path[:-5] + f'_eps{eps:g}_runs.jsonl')
+        ok = [r for r in runs if not r.get('release_refused')]
+        res = analyse(runs, ps, meta['d_R'] + 1, ag, test) if ok else dict(runs=runs)
+        res.update(eps=eps, kappa=a.kappa, delta=a.delta, sigma=ok[0]['sigma'] if ok else None,
+                   log2_Omega_f=ok[0]['log2_Omega_f'] if ok else None, elapsed=time.time() - t0,
+                   release_refused=len(runs) - len(ok))
         out['results'][str(eps)] = res
-        print(f"eps={eps}: {a.reps} runs in {time.time() - t0:.0f}s; lam={[round(r['lam']) for r in runs]}; "
-              f"refused={[r['refused'] for r in runs]}", flush=True)
-    suffix = '' if a.preproc == 'zscore' else f'_{a.preproc}'
-    path = os.path.join(a.outdir or RES, f'utility_real_{a.dataset}{suffix}.json')
-    json.dump(out, open(path, 'w'), indent=1)
+        json.dump(out, open(path, 'w'), indent=1)          # after every configuration
+        print(f"eps={eps}: {a.reps} runs in {time.time() - t0:.0f}s", flush=True)
     print('wrote', path)
 
 

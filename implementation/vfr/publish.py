@@ -23,8 +23,8 @@ R samples E_R EXACTLY: each statistic is rounded to the grid 2^-PUB_GRID_LOG2 an
 (vfr/sampler.py, CKS20) is added in grid units, with the integer sensitivity Delta * 2^g + sqrt(m) (rounding moves
 each of the m entries by less than one grid unit) and sigma_c^2 = ceil(Delta_Z^2 / (2 rho_k)).  sampler='float'
 draws N(0, sigma_eff^2) with numpy instead (simulation only).  R's decoded statistics carry, besides eta, a CKKS
-decoding error that O does not know exactly; its per-entry bound dec_err (decoding_error_bound, ~1e-4 at the
-paper's parameters) is added to the sensitivity, Delta + 2 sqrt(m) dec_err.
+decoding error that O does not know exactly; its per-entry bound dec_err (decoding_error_bound, 1e-5 to 2.3e-5
+at the paper's settings) is added to the sensitivity, Delta + 2 sqrt(m) dec_err.
 
 Guarantee.  For any two cohorts that differ in one member's full record, and any fixed value of everything O holds
 (its register, its keys, eta, its whole protocol view), the publication is (eps_pub, delta_pub)-DP: given O's view,
@@ -232,7 +232,7 @@ def decoding_error_bound(calibration):
     most d_max + 1/2 + B_tot (the decoding offset, the rounding and the flooded error, as in the condition (Q) on q0),
     and a slot is a combination of the N coefficients with unit-modulus weights, scaled by 1 / Omega_f, so each entry
     is off by at most N (d_max + 1/2 + B_tot) / Omega_f.  N is recovered from sigma_slot = sigma_c sqrt(N/2) / Omega_f.
-    Maximum over the releases (about 1e-4 at the paper's parameters, against Delta ~ 90)."""
+    Maximum over the releases (1e-5 to 2.3e-5 at the paper's settings, 16k-1M rows, eps 1-4, against Delta ~ 90)."""
     Om = float(calibration['Omega_f'])
     out = 0.0
     for r in calibration['releases'].values():

@@ -195,7 +195,12 @@ def main():
                 log2_deterministic=(min(r['log2_deterministic'] for r in rows), max(r['log2_deterministic'] for r in rows)),
                 log2_T6=(min(r['log2_T6'] for r in rows), max(r['log2_T6'] for r in rows)),
                 max_increase_from_T6_bits=max(r['log2_e_tot'] - r['log2_e_tot_before_rerand'] for r in rows))
-    json.dump(dict(summary=summ, rows=rows), open(OUT, 'w'), indent=1)
+    note = ("Agreements: vfr.dp.Agreement defaults (previous evaluation setting, eps_run 1, delta 1e-9, kappa auto), "
+            "n_R^max 600 (4,096 rows) and 3,000 (16,384 rows), simulation-population bounds; not the replication's "
+            "settings (B_tot depends on the circuit, the bounds and n_bar_O, not on eps or the setting). 'bounds' data: "
+            "every row at its clipping norm with nonnegative coordinates and y = +B_y, which makes all cross-products "
+            "large but is not literally the worst case of the error bound.")
+    json.dump(dict(note=note, summary=summ, rows=rows), open(OUT, 'w'), indent=1)
     print(json.dumps(summ, indent=1))
 
 

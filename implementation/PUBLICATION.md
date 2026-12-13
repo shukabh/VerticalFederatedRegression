@@ -97,8 +97,8 @@ never exceeds the value and attains it to 2e-3.
 
 **Decoding error.** R's decoded statistics are G + η + e, with e the CKKS decoding error (deterministic encoding
 terms and the flooded encryption error), which depends on the data and which O does not know exactly. Per entry,
-|e| ≤ N (d_max + 1/2 + B_tot)/Ω_f (`publish.decoding_error_bound`, from the run's calibration; about 9e-5 at the
-paper's parameters). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
+|e| ≤ N (d_max + 1/2 + B_tot)/Ω_f (`publish.decoding_error_bound`, from the run's calibration; 1e-5 to 2.3e-5 at the
+paper's settings, 16k-1M rows, eps 1-4). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
 increase 2e-5). In the plaintext simulation dec_err = 0.
 
 **Floating-point decoding (DEVIATIONS A29).** R's decoder (`CKKSCore.decode_i128`) computes the slot values with a

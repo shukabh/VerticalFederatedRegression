@@ -144,20 +144,57 @@ def raw_path(cfg, pilot):
     return os.path.join(RAW, f'pilot_{cfg}.jsonl' if pilot else f'encrypted_{cfg}.jsonl')
 
 
+def git_state():
+    """(HEAD, porcelain status of the working tree; '' when clean)."""
+    import subprocess
+    try:
+        dirty = subprocess.check_output(['git', '-C', ROOT, 'status', '--porcelain', '--untracked-files=no'], text=True)
+    except Exception:  # noqa: BLE001
+        dirty = None
+    return em.git_head(), dirty
+
+
+def read_jsonl(path, repair=False):
+    """Records of a jsonl file.  A truncated last line (a run killed while writing) is dropped; with repair=True the
+    file is rewritten without it, so that run k is made again with the same seeds (Amendment 2)."""
+    if not os.path.exists(path):
+        return []
+    lines = open(path).read().split('\n')
+    recs, bad = [], []
+    for i, l in enumerate(lines):
+        if not l.strip():
+            continue
+        try:
+            recs.append(json.loads(l))
+        except json.JSONDecodeError:
+            bad.append(i)
+    if bad:
+        if bad != [max(i for i, l in enumerate(lines) if l.strip())]:
+            raise RuntimeError(f'{path}: unparsable line(s) {bad} other than the last one')
+        if repair:
+            with open(path, 'w') as fh:
+                fh.write(''.join(json.dumps(r) + '\n' for r in recs))
+            print(f'{path}: dropped a truncated last line; run {len(recs)} will be made again', flush=True)
+    return recs
+
+
 def cmd_run(a):
     name, eps = CFG[a.cfg]
     dR_, dO_, b, meta, mu_O, Z, oidx, pop = dataset()
     G, beta_star = targets(Z, oidx, mu_O, pop)
     ag = em.agreement(name, eps, meta, b)
     path = raw_path(a.cfg, a.pilot)
-    done = sum(1 for _ in open(path)) if os.path.exists(path) else 0
+    prev = read_jsonl(path, repair=True)
+    if [r['k'] for r in prev] != list(range(len(prev))):
+        raise RuntimeError(f'{path}: run indices are not 0..{len(prev) - 1}')
+    done = len(prev)
     iu = np.triu_indices(P)
     mask = np.ones((P, P), bool)
     mask[:DA, :DA] = False
     sel = mask[iu]
     ents = VC.entries(4, 6, True)
     used = {s: [e['slot'] for e in VC.release_entries(ents, s)] for s in (1, 2)}
-    head = em.git_head()
+    head, dirty = git_state()
     for k in range(done, a.reps):
         ent = [SEED, ID[a.cfg], 9 if a.pilot else 0, k]
         y = outcome(mu_O, pop, ent)
@@ -170,27 +207,33 @@ def cmd_run(a):
             R, O = protocol.run(ag, VC.CKKSParams(), dR_, dO_k, dict(omp_threads=1, solve_seed=solve_seed),
                                 dict(omp_threads=1, ledger_path=os.path.join(td, 'ledger.json')))
             wall = time.time() - t0
-        assert R['joint'] and R['n'] == N_MATCHED
-        res = R['result'] or {}
-        s1 = R['stage1']
-        sg = R['sigma']
-        z1 = ((np.asarray(R['G1']) - G)[iu][sel]) / sg['1']
-        z2 = np.concatenate([((np.asarray(R['G2']) - G)[iu][sel]) / sg['2'], (np.asarray(R['c2']) - c) / sg['2']])
-        zyy = (float(R['yy']) - yy) / sg['2']
-        th_lam = np.linalg.solve(G + s1['lam'] * np.asarray(s1['Psi']), c)
-        rec = dict(cfg=a.cfg, pilot=bool(a.pilot), k=k, seed_entropy=ent, solve_seed=solve_seed, setting=name, eps=eps,
-                   wall=wall, git_head=head, n=R['n'], lam=float(s1['lam']), kind=s1['kind'], L_hat=float(s1['L_hat']),
-                   r1=float(s1['r1']), sigma=sg, refused=bool(res.get('refused', True)), gate=res.get('theta_hat_gate'),
-                   c=c.tolist(), yy=yy, theta_lam=th_lam.tolist(),
-                   theta=np.asarray(res['theta']).tolist() if 'theta' in res else None,
-                   half_theta=np.asarray(res['half_theta']).tolist() if 'half_theta' in res else None,
-                   half_beta_g=np.asarray(res['half_beta_guaranteed']).tolist() if 'half_beta_guaranteed' in res else None,
-                   half_beta_m=np.asarray(res['half_beta_model']).tolist() if 'half_beta_model' in res else None,
-                   z_stage1=z1.tolist(), z_stage2=z2.tolist(), z_yy=zyy,
-                   A_exact=bool(np.allclose(np.asarray(R['G2'])[:DA, :DA], G[:DA, :DA], rtol=1e-9, atol=1e-6)
-                                and np.allclose(np.asarray(R['G1'])[:DA, :DA], G[:DA, :DA], rtol=1e-9, atol=1e-6)),
-                   slots={str(s): em.slot_stats(R['decoded'][str(s)], used[s], sg[str(s)]) for s in (1, 2)},
-                   log2_Omega_f=math.log2(R['Omega_f']), timings_O=O['timings'].get('aggregate'))
+        base = dict(cfg=a.cfg, pilot=bool(a.pilot), k=k, seed_entropy=ent, solve_seed=solve_seed, setting=name,
+                    eps=eps, wall=wall, git_head=head, git_dirty=dirty, c=c.tolist(), yy=yy)
+        if 'stage1' not in R:
+            # a release refused by O (deadline overrun or sampler budget, DEVIATIONS A24): a result, never re-run
+            rec = dict(base, refused=True, release_refused=True, refusal_reason=str(R.get('refused')))
+        else:
+            assert R['joint'] and R['n'] == N_MATCHED
+            res = R['result'] or {}
+            s1 = R['stage1']
+            sg = R['sigma']
+            z1 = ((np.asarray(R['G1']) - G)[iu][sel]) / sg['1']
+            z2 = np.concatenate([((np.asarray(R['G2']) - G)[iu][sel]) / sg['2'], (np.asarray(R['c2']) - c) / sg['2']])
+            zyy = (float(R['yy']) - yy) / sg['2']
+            th_lam = np.linalg.solve(G + s1['lam'] * np.asarray(s1['Psi']), c)
+            rec = dict(base, release_refused=False, refusal_reason=None, n=R['n'], lam=float(s1['lam']),
+                       kind=s1['kind'], L_hat=float(s1['L_hat']), r1=float(s1['r1']), sigma=sg,
+                       refused=bool(res.get('refused', True)), gate=res.get('theta_hat_gate'), theta_lam=th_lam.tolist(),
+                       theta=np.asarray(res['theta']).tolist() if 'theta' in res else None,
+                       half_theta=np.asarray(res['half_theta']).tolist() if 'half_theta' in res else None,
+                       half_beta_g=np.asarray(res['half_beta_guaranteed']).tolist() if 'half_beta_guaranteed' in res else None,
+                       half_beta_m=np.asarray(res['half_beta_model']).tolist() if 'half_beta_model' in res else None,
+                       z_stage1=z1.tolist(), z_stage2=z2.tolist(), z_yy=zyy,
+                       # PSI / matching check: R's exact block A (its own data over the matched set) equals the truth
+                       A_exact=bool(np.allclose(np.asarray(R['G2'])[:DA, :DA], G[:DA, :DA], rtol=1e-9, atol=1e-6)
+                                    and np.allclose(np.asarray(R['G1'])[:DA, :DA], G[:DA, :DA], rtol=1e-9, atol=1e-6)),
+                       slots={str(s): em.slot_stats(R['decoded'][str(s)], used[s], sg[str(s)]) for s in (1, 2)},
+                       log2_Omega_f=math.log2(R['Omega_f']), timings_O=O['timings'].get('aggregate'))
         with open(path, 'a') as fh:
             fh.write(json.dumps(ev.jsonable(rec)) + '\n')
         print(f"[{a.cfg}{' pilot' if a.pilot else ''}] run {k}: {wall:.1f}s", flush=True)   # no results printed
@@ -245,9 +288,23 @@ def cmd_plain(a):
 
 
 # ------------------------------------------------------------------------------------------- analysis
-def load_runs(cfg):
-    path = raw_path(cfg, False)
-    return [json.loads(l) for l in open(path)] if os.path.exists(path) else []
+REPS = {'I2': 200, 'I8': 200, 'P1': 100}     # pre-registered counts
+PLAIN_REPS = 10000
+ABS_TOL, REL_TOL = 1e-10, 1e-9             # H4d reproduction tolerance: |replay - run| <= ABS_TOL + REL_TOL |run|
+
+
+def load_runs(cfg, check=True):
+    """The counted runs of a configuration.  With check (summarize): exactly the pre-registered number, k = 0..N-1
+    with no gap or duplicate, one git head, a clean working tree (Amendment 2)."""
+    runs = read_jsonl(raw_path(cfg, False))
+    if check:
+        ks = [r['k'] for r in runs]
+        if ks != list(range(REPS[cfg])):
+            raise RuntimeError(f'{cfg}: run indices are not 0..{REPS[cfg] - 1} (have {len(ks)} records)')
+        heads = sorted(set(r.get('git_head') for r in runs))
+        if len(heads) != 1 or heads[0] is None:
+            raise RuntimeError(f'{cfg}: runs come from git heads {heads}')
+    return runs
 
 
 def cp(k, n, a=0.05):
@@ -299,7 +356,9 @@ def sd_test(z, level=0.975):
 
 def reproduce(runs, G, b, st):
     """Each run's decrypted releases rebuilt from its recorded noise through the plaintext solver with the run's
-    solve seed: lambda, theta and the half-widths must come back (max relative error)."""
+    solve seed: lambda, theta and the half-widths must come back.  Errors are reported as max |replay - run| /
+    (ABS_TOL + REL_TOL |run|) (pass if <= 1), and the gate's refusal decision of the replay is compared with the run's.
+    Runs with a release refused by O have no releases and are skipped (counted in 'release_refused')."""
     iu = np.triu_indices(P)
     mask = np.ones((P, P), bool)
     mask[:DA, :DA] = False
@@ -312,7 +371,16 @@ def reproduce(runs, G, b, st):
         M[iu] = vals
         return G + M + np.triu(M, 1).T
     err = dict(lam=0.0, theta=0.0, half_theta=0.0)
+    agree = dict(replayed=0, refusal_agree=0, refusal_disagree=0, release_refused=0)
+
+    def sc(x, ref):
+        x, ref = np.asarray(x, float), np.asarray(ref, float)
+        return float(np.max(np.abs(x - ref) / (ABS_TOL + REL_TOL * np.abs(ref))))
     for r in runs:
+        if r.get('release_refused'):
+            agree['release_refused'] += 1
+            continue
+        agree['replayed'] += 1
         s1, s2 = r['sigma']['1'], r['sigma']['2']
         z2 = np.asarray(r['z_stage2'])
         G1, G2 = build(r['z_stage1'], s1), build(z2[:51], s2)
@@ -321,30 +389,38 @@ def reproduce(runs, G, b, st):
                                  s2, b['B_y'], st['alpha'], st['alpha_L'], st['alpha_U'], np.inf,
                                  np.random.default_rng(r['solve_seed']), intervals=st['intervals'],
                                  sigma_bar2=b['B_y'] ** 2)
-        err['lam'] = max(err['lam'], abs(S1['lam'] - r['lam']) / max(1.0, r['lam']))
-        if not res['refused'] and r['theta'] is not None:
-            th = np.asarray(r['theta'])
-            err['theta'] = max(err['theta'], float(np.max(np.abs(res['theta'] - th) / np.maximum(np.abs(th), 1e-12))))
+        err['lam'] = max(err['lam'], sc(S1['lam'], r['lam']))
+        if bool(res['refused']) == bool(r['refused']):
+            agree['refusal_agree'] += 1
+        else:
+            agree['refusal_disagree'] += 1
+            continue
+        if not res['refused']:
+            err['theta'] = max(err['theta'], sc(res['theta'], r['theta']))
             if st['intervals']:
-                err['half_theta'] = max(err['half_theta'], float(np.max(np.abs(res['half_theta'] / np.asarray(r['half_theta']) - 1))))
-    return err
+                err['half_theta'] = max(err['half_theta'], sc(res['half_theta'], r['half_theta']))
+    return dict(scaled_error=err, abs_tol=ABS_TOL, rel_tol=REL_TOL, **agree)
 
 
 def summarize_cfg(cfg, G, beta_star, b, plain):
     from scipy import stats
     runs = load_runs(cfg)
-    if not runs:
-        return None
+    rel = [r for r in runs if not r.get('release_refused')]       # runs whose two releases reached R
     name, eps = CFG[cfg]
     st = mc.setting(name)
-    ok = [r for r in runs if not r['refused']]
+    ok = [r for r in rel if not r['refused']]
+    for r in rel:                                                  # hard check: the encrypted runs used the comparator's sigmas
+        if not (abs(r['sigma']['1'] / plain['sigma'][0] - 1) < 1e-9 and abs(r['sigma']['2'] / plain['sigma'][1] - 1) < 1e-9):
+            raise RuntimeError(f"{cfg} run {r['k']}: sigma {r['sigma']} differs from the comparator's {plain['sigma']}")
     out = dict(cfg=cfg, setting=name, eps=eps, kappa=cs.kappa_for(eps), runs=len(runs), refused=len(runs) - len(ok),
                git_heads=sorted(set(r['git_head'] for r in runs if r.get('git_head'))),
                wall=dict(median=float(np.median([r['wall'] for r in runs])), total_h=float(sum(r['wall'] for r in runs) / 3600)),
-               sigma_encrypted=runs[0]['sigma'], sigma_plaintext=plain['sigma'].tolist(),
-               sigma_match=bool(abs(runs[0]['sigma']['1'] / plain['sigma'][0] - 1) < 1e-9 and abs(runs[0]['sigma']['2'] / plain['sigma'][1] - 1) < 1e-9),
-               A_exact=all(r['A_exact'] for r in runs), reproduced=reproduce(runs, G, b, st),
-               ridge_on_runs=int(sum(r['lam'] > 0 for r in runs)), Lhat_pos_runs=int(sum(r['L_hat'] > 0 for r in runs)))
+               release_refused=len(runs) - len(rel), gate_refused=len(rel) - len(ok),
+               refusal_reasons=[r['refusal_reason'] for r in runs if r.get('release_refused')],
+               git_dirty=sorted(set(r.get('git_dirty') or '' for r in runs)),
+               sigma_encrypted=rel[0]['sigma'] if rel else None, sigma_plaintext=plain['sigma'].tolist(), sigma_match=True,
+               A_exact_psi_matching=all(r['A_exact'] for r in rel), reproduced=reproduce(runs, G, b, st),
+               ridge_on_runs=int(sum(r['lam'] > 0 for r in rel)), Lhat_pos_runs=int(sum(r['L_hat'] > 0 for r in rel)))
     pl_ok = ~plain['refused']
     out['plain'] = dict(reps=int(plain['lam'].size), refused=int(plain['refused'].sum()),
                         ridge_on=float(np.mean(plain['lam'] > 0)), Lhat_pos=float(np.mean(plain['L_hat'] > 0)))
@@ -376,22 +452,22 @@ def summarize_cfg(cfg, G, beta_star, b, plain):
         se = math.hypot(out['H2_bias_aware_beta_star_guaranteed']['mc_se_clustered'], pg['mc_se_clustered'])
         out['secondary_beta_g_enc_minus_plain'] = dict(diff=d, mc_se=se, ci95=(d - 1.959964 * se, d + 1.959964 * se))
     # H3: noise
-    z1 = np.concatenate([r['z_stage1'] for r in runs])
-    z2 = np.concatenate([np.append(r['z_stage2'], r['z_yy']) for r in runs])
+    z1 = np.concatenate([r['z_stage1'] for r in rel])
+    z2 = np.concatenate([np.append(r['z_stage2'], r['z_yy']) for r in rel])
     out['H3_noise'] = dict(stage1=sd_test(z1, 1 - 0.05 / 6), stage2=sd_test(z2, 1 - 0.05 / 6),
                            stage1_ks_p=float(stats.kstest(z1, 'norm').pvalue), stage2_ks_p=float(stats.kstest(z2, 'norm').pvalue))
     sl = {}
     for s in ('1', '2'):
-        mu = np.array([r['slots'][s]['mean'] for r in runs])
-        nn = np.array([r['slots'][s]['n'] for r in runs])
-        sdv = np.array([r['slots'][s]['sd'] for r in runs])
+        mu = np.array([r['slots'][s]['mean'] for r in rel])
+        nn = np.array([r['slots'][s]['n'] for r in rel])
+        sdv = np.array([r['slots'][s]['sd'] for r in rel])
         pm_ = float(np.sum(mu * nn) / nn.sum())
         pv_ = float(np.sum(nn * (sdv ** 2 + mu ** 2)) / nn.sum())
         sl[s] = dict(values=int(nn.sum()), mean=pm_, mean_mc_se=float(1 / math.sqrt(nn.sum())), sd=math.sqrt(pv_),
-                     sd_mc_se=float(math.sqrt(pv_) / math.sqrt(2 * nn.sum())), max_abs=float(max(r['slots'][s]['max_abs'] for r in runs)))
+                     sd_mc_se=float(math.sqrt(pv_) / math.sqrt(2 * nn.sum())), max_abs=float(max(r['slots'][s]['max_abs'] for r in rel)))
     out['H3_noise_all_slots'] = sl
     # H4: agreement in distribution with the plaintext replicates
-    lam_e = np.array([r['lam'] for r in runs])
+    lam_e = np.array([r['lam'] for r in rel])
     out['H4_lambda'] = dict(ks=ks2(lam_e, plain['lam']), enc_median=float(np.median(lam_e)), plain_median=float(np.median(plain['lam'])),
                             enc_mean=float(lam_e.mean()), enc_mean_mc_se=float(lam_e.std(ddof=1) / math.sqrt(lam_e.size)),
                             plain_mean=float(plain['lam'].mean()), plain_mean_mc_se=float(plain['lam'].std(ddof=1) / math.sqrt(plain['lam'].size)))
@@ -431,9 +507,21 @@ def verdicts(r):
     v['H4a_lambda_ks'] = r['H4_lambda']['ks']['p'] >= 0.01
     if 'H4_theta' in r:
         v['H4b_theta_ks_bonferroni'] = r['H4_theta']['bonferroni_p'] >= 0.01
-    v['H4d_reproduced'] = max(r['reproduced'].values()) <= 1e-9
+    v['H4d_reproduced'] = (max(r['reproduced']['scaled_error'].values()) <= 1.0
+                           and r['reproduced']['refusal_disagree'] == 0)
     v['H4e_no_refusal_excess'] = r['H4_refusal']['enc_cp95'][0] <= max(r['H4_refusal']['plain'], 1e-12) or r['refused'] == 0
     return {k: bool(x) for k, x in v.items()}
+
+
+def rollup(verd):
+    """Overall verdict per hypothesis (pre-registration: a hypothesis passes if every criterion holds in every
+    configuration it applies to; H3's primary criteria are the pooled ones, with the per-configuration ones)."""
+    out = {}
+    for h in ('H1', 'H2', 'H3', 'H4'):
+        crit = {f'{cfg}:{k}': x for cfg, v in verd.items() for k, x in v.items() if k.startswith(h)}
+        out[h] = dict(passed=bool(crit) and all(crit.values()), failed=sorted(k for k, x in crit.items() if not x),
+                      criteria=len(crit))
+    return out
 
 
 def cmd_summarize(a):
@@ -443,15 +531,18 @@ def cmd_summarize(a):
     for cfg in CFG:
         pp = os.path.join(RAW, f'plain_{cfg}.npz')
         if not os.path.exists(pp):
-            continue
+            raise FileNotFoundError(f'{pp}: run `encrypted_v2.py plain --cfg {cfg}` first')
         plain = dict(np.load(pp))
+        if plain['lam'].size != PLAIN_REPS:
+            raise RuntimeError(f'{pp}: {plain["lam"].size} replicates, {PLAIN_REPS} pre-registered')
         r = summarize_cfg(cfg, G, beta_star, b, plain)
-        if r is None:
-            continue
         out['results'][cfg] = r
         out['verdicts'][cfg] = verdicts(r)
     # pooled noise over all configurations (primary H3 test)
-    allr = [r for cfg in CFG for r in load_runs(cfg)]
+    allr = [r for cfg in CFG for r in load_runs(cfg) if not r.get('release_refused')]
+    heads = sorted(set(r['git_head'] for cfg in CFG for r in load_runs(cfg)))
+    if len(heads) != 1:
+        raise RuntimeError(f'the configurations ran at different git heads {heads}')
     if allr:
         z1 = np.concatenate([r['z_stage1'] for r in allr])
         z2 = np.concatenate([np.append(r['z_stage2'], r['z_yy']) for r in allr])
@@ -459,6 +550,7 @@ def cmd_summarize(a):
         out['verdicts']['pooled'] = {f'H3_pooled_{s}_sd_ci_contains_1': bool(out['H3_pooled'][s]['ci'][0] <= 1 <= out['H3_pooled'][s]['ci'][1])
                                      for s in ('stage1', 'stage2')}
         out['verdicts']['pooled'].update({f'H3_pooled_{s}_sd_band': bool(abs(out['H3_pooled'][s]['sd'] - 1) <= 0.02) for s in ('stage1', 'stage2')})
+    out['overall'] = rollup(out['verdicts'])
     ev.save_json(out, os.path.join(REPORT, 'results.json'))
     print(json.dumps(ev.jsonable(out['verdicts']), indent=1))
 

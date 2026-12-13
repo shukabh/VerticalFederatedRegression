@@ -113,7 +113,7 @@ A hypothesis **passes** if every criterion below holds in every configuration it
 * **H3.** Primary, pooled over all 500 runs, per release (stage 1, stage 2 with y'y): the exact 97.5% chi-square CI of
   the s.d. contains 1 and |s.d. - 1| <= 0.02. Per configuration and release (Bonferroni over 3 x 2): the exact
   (1 - 0.05/6) CI of the s.d. contains 1, and |z of the mean| <= 2.638; all-slot noise per configuration and release:
-  |s.d. - 1| <= 0.003 and |mean| <= 0.003 (more than 5 Monte Carlo s.e. at the expected 1.6-3.2 million values).
+  |s.d. - 1| <= 0.003 and |mean| <= 0.003 (more than 5 Monte Carlo s.e. at the expected 1.6-3.2 million values) [wording corrected in Amendment 2].
 * **H4** (all configurations): (a) KS p >= 0.01 for lambda; (b) Bonferroni-adjusted KS p (11 x min p) >= 0.01 for the
   coefficients; (c) (I2, I8) the 95% CI of encrypted minus plaintext pooled Wald coverage (run-clustered s.e. of
   both, combined) contains 0; (d) the reproduction error of lambda, theta and the half-widths is <= 1e-9 (relative);
@@ -152,3 +152,47 @@ After the review the replication will be **restarted from scratch with the same 
 acceptance rules** (outcome and solve seeds are deterministic, so the restarted runs reuse exactly the seeds above;
 the protocol's CSPRNG randomness is fresh). Any change the review requires to the scripts will be listed here, dated,
 before the restart.
+
+## Amendment 2 (2026-12-13, after an independent code review, before the restart; no counted result has been seen)
+
+Changes to the scripts and to the procedure, all made before the restart:
+
+1. **Refusals by O are recorded, not re-run.** A release refused by O (deadline overrun or sampler budget) makes R
+   return no statistics; the earlier script would have crashed on it, and the crash rule would have re-run the run,
+   contrary to the rule that a refusal is a result. Now such a run is written with `refused = true`,
+   `release_refused = true`, the reason, and no statistics. It counts as refused in H4(e) (together with runs whose
+   release the gate refused) and is excluded from the noise (H3), lambda, theta and reproduction analyses, which need
+   the releases; coverage is over non-refused runs as before. The number of such runs and their reasons are reported.
+   The same fix is made in `implementation/bench/utility_runs.py` (protein reruns), which now also writes every
+   finished run to a jsonl file at once and the JSON after every configuration.
+2. **Protein reruns one at a time:** the command line is `utility_runs.py real ... --workers 1` (the script's default
+   is 2).
+3. **H4(d) tolerance** is absolute plus relative: a run is reproduced if |replay - run| <= 1e-10 + 1e-9 |run| for
+   lambda, every coefficient and every half-width (a purely relative tolerance fails spuriously for coefficients near
+   0). In addition the replay's gate decision (refused or not) must equal the run's in every run; disagreements are
+   counted and reported and fail H4(d).
+4. **Integrity checks in `summarize`** (it stops with an error instead of reporting): a missing comparator file or one
+   with other than 10,000 replicates; other than 200 / 200 / 100 runs, run indices other than 0..N-1, duplicates or
+   gaps; more than one git head across all counted runs; any run whose calibrated sigma_1, sigma_2 differ from the
+   comparator's by more than 1e-9 (relative). Each run also records `git status --porcelain` (tracked files) next to its
+   git head.
+5. **Truncated records.** If a run is killed while its record is being written, the unparsable last line of the jsonl
+   file is dropped when the chain resumes and that run k is made again with the same seeds (it produced no result).
+   An unparsable line anywhere else stops the script.
+6. **Overall verdict per hypothesis** (`results.json` key `overall`): H1, H2, H3, H4 each pass if and only if every
+   criterion of that hypothesis passes in every configuration it applies to (for H3 including the pooled criteria),
+   as the acceptance section states; failed criteria are listed.
+7. **Wording.** A_exact (R's block A equals the truth in both releases) is a check of the PSI and matching, not of the
+   releases. In the acceptance section, the all-slot band of 0.003 is about 5.4 Monte Carlo s.e. per configuration and
+   release for I2 and I8 (200 runs, ~3.2 million values) but **3.8 s.e. for P1** (100 runs, ~1.6 million values), not
+   "more than 5" there. The band itself is unchanged.
+8. **Launch script.** The run order and thread limits are enforced by the committed
+   `experiments/encrypted_v2/launch.sh` (OMP/OpenBLAS/MKL threads 1 for every process; lane A the encrypted chain
+   I2 -> I8 -> P1, lane B the comparator, then the whole-error measurement, then the protein reruns; summarize after
+   both; it refuses to start with uncommitted tracked changes).
+9. **Whole-error measurement** (descriptive): it uses the Agreement defaults (previous setting, eps 1, n_R^max 600 and
+   3,000), not the replication's settings (B_tot does not depend on eps or the statistical setting), and its
+   "bounds" data (rows at their clipping norms, nonnegative coordinates, y = +B_y) is large but not literally the
+   worst case; both are stated in its output.
+
+Unchanged: hypotheses, configurations, counts, order, seeds, analysis and acceptance thresholds.
