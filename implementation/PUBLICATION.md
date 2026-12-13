@@ -122,11 +122,11 @@ under setting I: σ₁ = 892.4, σ₂ = 575.2).
 
 ## 4. Budget
 
-R's own (eps_pub, delta_pub), set in the Agreement (`publish`, `eps_pub`, `delta_pub`, `f1_pub`; default off).
+R's own (eps_pub, delta_pub), set in the Agreement (the guarantee reported is (eps_pub, delta_pub_eff), Section 3) (`publish`, `eps_pub`, `delta_pub`, `f1_pub`; default off).
 It is not charged to O's ledger and plays no part in Calibrate. The two budgets protect different parties under
 different adjacencies against different adversaries:
 
-| | protocol (eps_run, delta_run) | publication (eps_pub, delta_pub) |
+| | protocol (eps_run, delta_run) | publication (eps_pub, delta_pub_eff = delta_pub + n_rel δ_B) |
 |---|---|---|
 | protects | O's register rows | cohort members' full records |
 | adjacency | replace one O-side row (x_O, y), R's row fixed | replace one cohort member's (x_R, x_O, y) |
