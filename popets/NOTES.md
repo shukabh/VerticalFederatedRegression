@@ -71,12 +71,8 @@ non-filter result reframed as an illustration of Rogers et al. (Section 5.5 and 
 table (Table `tab:litcompare`) appended to Appendix H. Descriptions of prior work are at abstract level
 (the review read no full texts).
 
-### `dasylva2025linking` could not be found -- verify before submission
-The review found no trace of this entry (JOS 41(2):569-597, "Linking trade data from different national
-statistical offices through a private set intersection") in two searches; a search found a different Statistics
-Canada paper (Dasylva-Goussanou, linkage accuracy in waves). It is cited once, in `sections/08_related.tex`
-("Agencies have linked by MPC and PSI~\cite{dasylva2025linking,...}"). The citation is kept; confirm it exists
-with these details or replace it (the UN PET Guide's PSI case studies, also cited there, may cover the point).
+### `dasylva2025linking` removed
+The entry (JOS 41(2):569-597) could not be found in the literature review's searches, so the citation and its bib entry were removed at the author's request.
 
 ### New bibliography entries (end of refs.bib) that need completion
 Titles and author lists were confirmed from search-result snippets (DBLP, ACM, USENIX, publisher pages);
