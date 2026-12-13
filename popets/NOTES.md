@@ -1,5 +1,38 @@
 # Notes for the author (body: sections 00-11, appendices A, B, H)
 
+## Single-key update (2026-12-13; DEVIATIONS A27, A28)
+Applied: threshold key replaced by R's single fresh key everywhere (title, abstract, Sections 1-10, Fig. 1, Table 1,
+Algorithms 1-2, Appendix D (circuit model, error terms with v_s = 2/3 and one party's key errors, Assumption
+A:as:rlweO now "honest key generation by R; no key material of O", hybrid H4 removed), Appendix F (no key-share step,
+nu_A without Adv_2), Table tab:litcompare); joint key seed SHA3-256(seed_O || seed_R) (Section 4, Algorithm 1);
+optional key proof (Section 4 paragraph, Appendix D subsection app:zkkeys); researcher-side publication (Section 5.6,
+Theorem thm:publish, new Appendix I app:publish); threat-model scope (abstract, Section 1, Section 2, Table 1, Section 9).
+The erasure step that Algorithm 2 used to list ("erase c0', u, e0, e1, eta") was removed: erasure cannot be assumed
+under honest-but-curious and is not needed.
+To fit 12 body pages: related work, discussion, Sections 5.1, 5.2, 5.4, 5.5, 6.4, 6.5, 7.1, 7.3-7.6 and 4 (sampler, preprocessing)
+were condensed; dropped from the body: the (1,1,5) example of a separate y'y release, the 35% comparison with the
+f1 = 0.1 reference setting, the block-normalized P numbers of Section 7.4, the low first 100-run draw (0.943), the
+protein bike/elevators/pol refusal remark, the sampler timing per call (0.24 s, T = 2.39N), the coins-forced timing check.
+
+### Open / unverified after this update
+- Evidence still from the threshold-key implementation: the 450 + 78 encrypted runs (Section 7.2, flagged in the text),
+  the protein end-to-end runs (Section 7.6, not flagged), the 24-release error measurement (Section 5.2, flagged),
+  and the single-threaded-OPRF rows and the 303k column of Table tab:cost (flagged in the caption). Only the 50-run
+  validation (reports/singlekey/encrypted_validation.json) and the parallel-OPRF cost rows are single-key.
+- Key proof scale: the coordinator's correction is used (+5.3 bits of scale relative to the honest single key,
+  Omega_f 67.53 vs 62.25 in reports/zk_keys, model with f1 = 0.1). docs/protocol_v31.tex (Section ext) and
+  DEVIATIONS A28 still say "4.8 bits", which is relative to the old threshold bound.
+- log2 Omega_f range in Section 5.3 (61.3-71.4 at f1 = 0.1) is taken from the spec's single-key values
+  (61.28-71.44), not recomputed here.
+- Publication theorem now carries + n_rel delta_B (as in paper/main.tex at c910406); the implementation neither adds
+  n_rel delta_B to delta_pub nor bounds its floating-point decoding error (stated in Appendix I).
+- Membership advantages without publication noise: 0.20 / 0.065 / 0.021 at n = 100 / 1,000 / 10^4, averaged over
+  records (reports/publication/key_numbers.md); the brief's "about 0.21" was not used.
+- New bib entry yang2021quicksilver (QuickSilver, CCS 2021): no pages or DOI.
+- Fig. 1 boxes and arrow labels overlap in this build environment (libertine/newtx fonts missing, so text is wider);
+  the same overlaps exist in the pre-update PDF. Check with the official fonts.
+
+
 ## Needs the author's confirmation
 - **Use of Generative AI** (`sections/11_mandatory.tex`): the disclosure is a draft written by an AI
   agent. It says that Claude (Anthropic) was used extensively to draft text, specification and proofs,
