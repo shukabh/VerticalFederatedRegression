@@ -1,0 +1,81 @@
+% proof_section.tex -- key well-formedness proof for the single-key design.
+% Uses the paper's macros \Rp, \Op (popets/macros*.tex); everything else is plain amsmath/amsthm.
+% Implementation: implementation/zk/ (DESIGN.md); measurements: reports/zk_keys/.
+% Needs in popets/refs.bib:
+% @inproceedings{yang2021quicksilver, author = {Kang Yang and Pratik Sarkar and Chenkai Weng and Xiao Wang},
+%   title = {{QuickSilver}: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field},
+%   booktitle = {ACM Conference on Computer and Communications Security (CCS)}, year = {2021}}
+\providecommand{\cann}[1]{\lVert #1\rVert^{\mathrm{can}}_{\infty}}
+
+\subsection{Well-formed keys}
+\label{sec:zkkeys}
+
+In the single-key design $\Rp$ generates the secret $s$, the public key $(b,a)$ and the rotation keys. A malformed key
+is a total break: with $b=-as+K$ for a large known $K$, $\Rp$ reads $\Op$'s re-randomization coin $u$ from
+$c_0'+c_1's=\dots+Ku$, removes $au$ from $c_1'$ and recovers $c_1$, which carries $\Op$'s data; with large structured
+rotation-key errors, the key-switching error $\sum_jD_je_j/P$ exceeds the flooding bound and exposes the digits $D_j$
+of $\Op$'s ciphertexts. $\Op$ therefore verifies a proof before it uses any key of $\Rp$'s.
+
+\paragraph{Relation.} Every polynomial $a$ is expanded from a seed chosen by $\Op$ and is never taken from $\Rp$.
+A key is a tuple $(b,a,t,(q_i,g_i)_i)$: for the public key $t=1$, $g_i=0$, $q_i$ ranges over the primes of $Q$; for
+digit $j$ of the rotation key of index $\iota$, $t=\iota^{-1}\bmod 2N$, $q_i$ ranges over the primes of $QP$ and
+$g_i=P\bmod q_i$ on the primes of digit $j$, $0$ elsewhere (OpenFHE's hybrid key switching). For bounds
+$B_e,B_{2},H_s$, the relation $\mathcal R$ holds for keys $(b_k,a_k,t_k,(q_{k,i},g_{k,i}))_{k<K}$ and a witness
+$(s,e_0,\dots,e_{K-1})$ iff $s\in\{-1,0,1\}^N$, $\|s\|_2^2\le H_s$, and for every $k$ the integer polynomial $e_k$
+satisfies $\|e_k\|_\infty\le B_e$, $\|e_k\|_2^2\le B_2$ and
+\[
+  b_k\equiv-a_k\,\psi_{t_k}(s)+e_k+g_{k,i}\,s\pmod{q_{k,i}}\qquad\text{for every }i .
+\]
+The same integer $e_k$ serves every prime of key $k$; an error that is short modulo each prime but not one integer is
+not a witness. Each relation is linear in $(s,e_k)$: $a_k\psi_{t_k}(\cdot)$ is a negacyclic convolution with public
+coefficients composed with a signed permutation.
+
+\paragraph{Proof.} A designated-verifier proof with $\Op$ as the verifier, built on vector oblivious linear evaluation
+(VOLE) over $\mathbb F_p$, $p=2^{61}-1$, with information-theoretic MACs and QuickSilver's polynomial checks
+\cite{yang2021quicksilver}. $\Rp$ commits to $s+1$ and to a mixed-radix decomposition of every $e_k+B_e$ whose digits
+span exactly $[0,2B_e]$, and to the slacks of the norm bounds. For each prime $q$, $\Op$ then sends coefficients
+$r_{k,q}\gets\mathbb Z_q^N$; the key relations modulo $q$ combine into one congruence $\langle c_q,s\rangle+\sum_k\langle
+r_{k,q},e_k\rangle\equiv t_q\pmod q$, which $\Rp$ proves as an integer equation in $\mathbb F_p$: in 30-bit limbs, with a
+committed quotient and carry, and with every intermediate value below $2^{52}<p$ given the proved ranges. One batched
+polynomial check of degree $D=\max_d r_d$ establishes all digit ranges, the ternarity of $s$ and the norm bounds.
+
+\begin{theorem}[Key well-formedness]\label{thm:zkkeys}
+In the $\mathcal F_{\mathrm{VOLE}}$-hybrid model, the proof is perfectly zero-knowledge against a malicious $\Op$, and
+for every (unbounded) prover, if $\Op$ accepts then, except with probability
+\[
+  \varepsilon_{\mathrm{sound}}\le\frac1{q_{\min}}+\frac{D+2}{p}<2^{-56.9}\qquad(D=11,\ q_{\min}>2^{59}),
+\]
+the witness extracted from $\Rp$'s commitments satisfies $\mathcal R$ with $B_e=27$, $B_2=\lfloor1.25\,N\sigma_e^2\rfloor$
+and $H_s=\lceil0.7N\rceil$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The committed values are fixed before any challenge and are extracted from $\mathcal F_{\mathrm{VOLE}}$. If a digit is
+out of range, $s$ is not ternary or a norm bound fails, the random combination of the constraint polynomials is nonzero
+except with probability $1/p$, and $\Op$'s check is then a nonzero polynomial identity of degree at most $D$ in the
+hidden global key $\Delta$, which holds with probability at most $D/p$. Otherwise all digits, quotients and carries lie
+in their ranges, so the two opened linear forms per prime have absolute value below $p$; a successful opening of a
+nonzero value requires guessing $\Delta$ ($1/p$), so both are zero over $\mathbb Z$, and the congruence modulo $q$
+holds. If some key relation failed modulo $q$ for the extracted witness, the congruence would be a nonzero linear form
+in the uniform $r_{\cdot,q}$, zero with probability $1/q$. For zero knowledge, $\Rp$ sends one-time-padded commitments,
+polynomial coefficients masked by fresh VOLE correlations (uniform subject to $\Op$'s check), and openings of zero,
+which equal $\Op$'s own keys.
+\end{proof}
+
+\paragraph{Protocol step and the attack.} After $\Rp$'s key message, and before $\Op$ converts an upload, aggregates or
+releases anything, $\Rp$ proves and $\Op$ verifies; on rejection $\Op$ aborts the run (no release, no privacy cost). By
+Theorem~\ref{thm:zkkeys}, an accepted public key has $b=-as+e$ with $\|e\|_\infty\le27$, so $c_0'+c_1's$ contains
+$e\,u$ instead of $K\,u$: the re-randomization term is short and is flooded, $\Rp$ learns nothing about $u$, and
+$(a,au+e_1)$ is a fresh RLWE sample under $\Op$'s secret $u$ with $a$ uniform from $\Op$'s seed. Every accepted
+rotation-key digit has $\|e_j\|_2\le\beta_2=\sqrt{B_2}$, so the key-switching error is bounded by
+Cauchy--Schwarz whatever $\Rp$'s choice.
+
+\paragraph{Bounds proved versus assumed.} Model (M5) treats $s$ and the key errors as random and independent of what
+they multiply; a malicious $\Rp$ chooses them within the proved bounds. Replacing, term by term, each sub-Gaussian
+factor $\sigma\tau_t\|\beta\|_F$ of $\Rp$'s key material by $\|\beta\|_F$ times the proved $\ell_2$ norm
+($\sqrt{H_s}$ for $s$; $\sqrt{Ld_{\mathrm{num}}}\,\beta_2$ for the $Ld_{\mathrm{num}}$ rotation-key digits of an
+EvalSum; the bound for $e^{\mathrm{pk}}u+e_0+e_1s$ holds verbatim for fixed $(e^{\mathrm{pk}},s)$ with
+$\|e^{\mathrm{pk}}\|_2\le\beta_2$, $\cann{e^{\mathrm{pk}}}\le\min(NB_e,\sqrt N\beta_2)$ and $\cann s\le H_s$) gives the
+bound $B'_{\mathrm{tot}}$ that Calibrate must use in the single-key design. At the evaluation setting it is
+$2^{31.4}$ instead of $2^{26.6}$ (threshold, model (M5)); Calibrate absorbs it with a $4.8$-bit larger scale, $q_0$ keeps
+$25$ bits of headroom, and the noise in slot units, hence every statistical result, is unchanged.

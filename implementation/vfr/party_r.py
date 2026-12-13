@@ -105,6 +105,12 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     p0R = ck.pk_share(sR, crs)
     bR = ck.rotkey_share(sR, crs)
     ch.send('keygen_R', blobs={'p0_R': p0R, 'rotkey_b_R': bR})
+    if opts.get('zk_keys'):                             # optional hook: prove R's key material well formed (zk/)
+        from zk import hooks as ZH
+        zres = ZH.r_prove_keys(ch, ck, cp, crs, sR, p0R, bR)
+        T['zk_keys_R'] = zres.get('t_total')
+        if not zres.get('accepted'):
+            return dict(refused=zres.get('reason'), transcript=tr.records, timings=T)
     ch.recv('keygen_O')
     T['keygen_R'] = time.time() - t0
     C.mark(MK, 'keygen')

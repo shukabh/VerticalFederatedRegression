@@ -2,3 +2,4 @@
 vfr/*.so
 ledger_O.json
 bench/results/work/
+zk/*.so

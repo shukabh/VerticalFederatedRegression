@@ -178,6 +178,12 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     # threshold key generation (shares with the common random string)
     t0 = time.time()
     _, _, kb = ch.recv('keygen_R')
+    if opts.get('zk_keys'):                             # optional hook: verify R's key material before using it (zk/)
+        from zk import hooks as ZH
+        zok, zst = ZH.o_verify_keys(ch, ck, cp, crs, kb['p0_R'], kb['rotkey_b_R'])
+        T['zk_keys_O'] = zst.get('t_total')
+        if not zok:
+            return dict(refused='key proof rejected', transcript=tr.records, timings=T)
     sO = ck.sample_secret()
     p0O = ck.pk_share(sO, crs)
     bO = ck.rotkey_share(sO, crs)
