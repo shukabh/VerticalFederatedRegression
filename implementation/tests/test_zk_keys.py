@@ -103,7 +103,9 @@ def test_pk_error_K_at_one_coefficient(small):
     """b_pk = -a s + e + K X^j: the attack that lets R read O's re-randomization coin.  Rejected whichever witness the
     prover uses (the true e: relation fails; e + K X^j: range fails)."""
     _, keys, s, e = small
-    for K in (1 << 40, 28, -28 - int(e[0, 7])):
+    # each shift puts coefficient 7 outside [-27, 27] whatever its honest value (a fixed K = 28 leaves it in range
+    # when e[0, 7] < 0, giving a well-formed key that is rightly accepted)
+    for K in (1 << 40, 28 - int(e[0, 7]), -28 - int(e[0, 7])):
         e_bad = e.copy()
         e_bad[0, 7] += K
         bad = zk.keys_from_witness(keys, s, e_bad)
