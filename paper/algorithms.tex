@@ -22,8 +22,9 @@
 \State $\textit{mode}\gets\textsf{joint}$ if $\Delta-\Delta_{\neg yy}\le10^{-9}\Delta$, otherwise $\textsf{separate}$ \Comment{release $\by^\top\by$ jointly only when it is free}
 \State \Odo $(\kappa,\Omega_V,\Omega_f,\{\sigma_{c,s},\rho_s\}_s,\mathit{cost})\gets\textsc{Calibrate}(\mathcal P)$; refuse if it refuses \Comment{$\Rp$ repeats it and checks}
 \State \Odo atomically: \textbf{if} the ledger of the base register admits $\mathit{cost}=(\rho_{\mathrm{run}},\varepsilon'_{\mathrm{run}},\gamma_L)$ (Section~\ref{sec:privacy:ledger}) \textbf{then} charge it in full, for every planned release, \textbf{else} refuse \Comment{no refund}
-\State \Bdo threshold key generation with a common random $a$: $s=s_R+s_O$, $\pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$
-\Statex \hspace{\algorithmicindent}($\Rp$ sends $p_{0,R}$ and its rotation-key shares; $\Op$ sends only $p_{0,O}$ and keeps the joint rotation keys; no relinearization or conjugation key)
+\State \Rdo fresh key generation for this run: secret $s$ (uniform ternary), $\pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$; every uniform $a$, $a_{g,j}$ is expanded from $\mathrm{SHA3\text{-}256}(\varsigma_O\Vert\varsigma_R)$, with $\varsigma_O$ fixed in $\Op$'s public parameters and $\varsigma_R$ drawn by $\Rp$ afterwards
+\Statex \hspace{\algorithmicindent}send $(\varsigma_R,p_0,\text{the rotation keys' $b$ parts})$; no relinearization or conjugation key. $\Op$ expands the $a$'s itself and holds no CKKS key material
+\State \Rdo and \Odo if the agreement sets \textit{key\_proof}: $\Rp$ proves its key set well formed (Section~\ref{sec:zkkeys}); $\Op$ verifies before it uses any key and refuses the run on rejection
 \State \Odo fresh OPRF key $k$; PSI preprocessing on the items $\{F_k(\mathrm{id}_j)\}$ with labels $\tau(j)$ encrypted under keys derived from $F'_k(\mathrm{id}_j)$; bin sizes and partition counts public; log the run against the OPRF quota of (researcher, project)
 \end{algorithmic}
 \end{algorithm}
@@ -54,8 +55,8 @@
 \EndFor
 \State $m\gets\lceil\bar n_O/N_s\rceil$ \Comment{chunks of at most $N_s=N/2$ slots}
 \For{each vector $\mathbf v\in\{\bb,\bxd_{\cdot0},\dots,\bxd_{\cdot d_R}\}$ and each chunk $h\le m$}
-  \State \Rdo draw a seed $\varsigma$; $a\gets\mathrm{PRG}(\varsigma)$; $c_0\gets-a\,s_R+e+\Ecd_{\Omega_U}(\mathbf v[h])$, with $e$ from the RLWE error distribution; send $(c_0,\varsigma)$
-  \State \Odo $a\gets\mathrm{PRG}(\varsigma)$;\ $c_0\gets c_0-a\,s_O$ \Comment{$(c_0,a)$ now encrypts $\mathbf v[h]$ under $s=s_R+s_O$}
+  \State \Rdo draw a seed $\varsigma$; $a\gets\mathrm{PRG}(\varsigma)$; $c_0\gets-a\,s+e+\Ecd_{\Omega_U}(\mathbf v[h])$, with $e$ from the RLWE error distribution; send $(c_0,\varsigma)$
+  \State \Odo $a\gets\mathrm{PRG}(\varsigma)$ \Comment{$(c_0,a)$ encrypts $\mathbf v[h]$ under $\Rp$'s key $s$; no key conversion}
 \EndFor
 \Statex $\Rp$ encodes at the parameter $\Omega_U$ (Section~\ref{sec:privacy:calib})
 \end{algorithmic}
@@ -86,11 +87,11 @@
 \small
 \begin{algorithmic}[1]
 \State \Odo sample fresh $u$ from the key distribution and $e_0,e_1$ from the error distribution
-\State \Odo $c_0'\gets c_0+p_0u+e_0$;\quad $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$ under the joint $\pk$}
+\State \Odo $c_0'\gets c_0+p_0u+e_0$;\quad $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$ under $\Rp$'s $\pk$}
 \State \Odo $\eta\gets\textsc{SampleDGBudget}(\sigma_c^2,N)$, fresh; \textbf{refuse} the release if it fails \Comment{exact on $\Z^N$; fixed work; fails w.p.\ $\le\xi_T$}
-\State \Odo $h_O\gets c_0'+c_1's_O+\eta\bmod q_0$
-\State \Odo send $(c_1',h_O)$; erase $c_0',u,e_0,e_1,\eta$ \Comment{$c_0'$ is never sent; the ledger was charged at admission}
-\State \Rdo $v\gets h_O+c_1's_R\bmod q_0$;\quad \Return $\Dcd(v)$ restricted to the slots of this release \Comment{exact final scale; $v$ never leaves $\Rp$}
+\State \Odo $h_O\gets c_0'+\eta\bmod q_0$ \Comment{$\Op$ holds no key: the noise goes on $c_0'$}
+\State \Odo send the ciphertext $(h_O,c_1')=(c_0'+\eta,\,c_1')$ \Comment{$c_0'$ is never sent without $\eta$; the ledger was charged at admission}
+\State \Rdo $v\gets h_O+c_1's\bmod q_0$;\quad \Return $\Dcd(v)$ restricted to the slots of this release \Comment{exact final scale; $v$ never leaves $\Rp$}
 \State \Rdo before publishing any decoded value, round it to a fixed precision relative to $\sigma_s$; never publish $v$ \Comment{Remark~\ref{rem:publish}; no budget}
 \end{algorithmic}
 \end{algorithm}
@@ -152,7 +153,7 @@
   \State $\rho_1\gets f_1\rho_{\mathrm{run}}$;\quad $\rho_y\gets f_y\rho_{\mathrm{run}}$ (0 in joint mode);\quad $\rho_2\gets\rho_{\mathrm{run}}-\rho_1-\rho_y$
   \For{$\Omega_f$ in increasing admissible scales} \Comment{$\Omega_V=\Omega_fq_1q_2/(\Omega_U\Omega_u)$, exactly representable}
     \State for each release $s$: $\widehat\Delta_{\mathrm{enc},s}\gets\sqrt{2/N}\,\Omega_f\Delta_s+\Delta_{x,s}+\sqrt N$;\quad $\sigma_{c,s}^2\gets\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$
-    \State \textbf{if} $\sigma_{c,s}\ge\max\{2^{\kappa}B_{\mathrm{tot},s}(\Omega_f)/\sqrt{2\pi},\,2^{42}\}$ for every $s$ \textbf{then break} \Comment{worst-case $B_{\mathrm{tot},s}$}
+    \State \textbf{if} $\sigma_{c,s}\ge\max\{2^{\kappa}B_{\mathrm{tot},s}(\Omega_f)/\sqrt{2\pi},\,2^{42}\}$ for every $s$ \textbf{then break} \Comment{worst-case $B_{\mathrm{tot},s}$; with \textit{key\_proof}, the bound over all proved key material}
   \EndFor \Comment{refuse if no scale floods}
   \State $\sigma_s\gets\sigma_{c,s}\sqrt{N/2}/\Omega_f$;\quad \textbf{refuse unless} $q_0>2\bigl(\Omega_fS_{\max}+2^{\kappa}B_{\mathrm{tot},\max}+t_\eta\sigma_{c,\max}\bigr)$
   \Statex \hspace{\algorithmicindent}with $S_{\max}=\bar n_O\max(r,o,w,\sqrt{ro},\sqrt{rw},\sqrt{ow})$ \Comment{no wraparound}
