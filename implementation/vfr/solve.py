@@ -15,6 +15,10 @@ and intervals can be compared draw for draw), with the corrections of the paper:
     (Agreement.sigma_bar2, default B_y^2; valid for the projection coefficient beta* whether or not clipping binds,
     proofs Part B, Proposition S10b), and 'model', with the data-driven s~^2 (valid only under the working model:
     homoskedastic clipped errors, e.g. clipping not binding).  The Wald interval for theta_lambda is unchanged.
+  * researcher-side publication (vfr/publish.py, PUBLICATION.md): stage1_rule(sigma_A1=...) and
+    stage2_infer(sigma_A=...) run Algorithm 6 on R's published releases, whose block A carries R's noise E_R and
+    whose other entries carry eta + E_R (block_noise, r1_unit_blocks); with sigma_A = 0 (the default) every output
+    is bit-identical to before.
 """
 from __future__ import annotations
 
@@ -39,6 +43,24 @@ def masked_noise(rng, R, p, dA, sigma):
     E[..., np.arange(p), np.arange(p)] = rng.standard_normal((R, p))
     E[..., :dA, :dA] = 0.0
     return sigma * E
+
+
+def block_noise(rng, R, p, dA, sigma, sigma_A=0.0, exact00=True):
+    """Noise of a published release (vfr/publish.py): s.d. sigma on every entry outside R's block A (as
+    masked_noise, same draws first) and s.d. sigma_A on A's upper triangle, mirrored; A's (0, 0) entry (the cohort
+    size n, invariant under replace-one) is left exact when exact00.  sigma_A = 0 returns masked_noise unchanged
+    (same draws, same random-number consumption)."""
+    E = masked_noise(rng, R, p, dA, sigma)
+    if not sigma_A:
+        return E
+    M = rng.standard_normal((R, dA, dA))
+    EA = np.triu(M, 1)
+    EA = EA + np.swapaxes(EA, -1, -2)
+    EA[..., np.arange(dA), np.arange(dA)] = rng.standard_normal((R, dA))
+    if exact00:
+        EA[..., 0, 0] = 0.0
+    E[..., :dA, :dA] = sigma_A * EA
+    return E
 
 
 # =============================================================================================
@@ -141,6 +163,60 @@ def r1_unit(p, dA, alpha_L, mode='union'):
     raise ValueError(f'r1_mode must be one of {R1_MODES}, not {mode!r}')
 
 
+# Stage-1 radius for a published release (vfr/publish.py): the noise is sigma on B, C (the protocol's eta plus R's
+# E_R) and sigma_A = ratio * sigma on A (E_R only), with A's (0, 0) entry exact.  The union bound needs only that
+# every entry has variance <= sigma^2 (proofs Part B, Lemma S2 allows any mask and any variances <= sigma^2), so
+# the union radius is unchanged; the exact mode uses a Monte Carlo of this structure, cached in its own file.
+R1_PUB_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r1_quantiles_pub.json')
+
+
+def r1_quantile_mc_blocks(dA, dO, alpha_L, ratio, draws, conf=R1_CONF, seed=R1_SEED):
+    """As r1_quantile_mc for the unit noise of block_noise(sigma=1, sigma_A=ratio)."""
+    p = dA + dO
+    rng = np.random.default_rng([seed, dA, dO, 1])
+    lm = np.empty(draws)
+    chunk = min(_CHUNK, max(500, int(2e7 / p ** 2)))
+    for s in range(0, draws, chunk):
+        k = min(chunk, draws - s)
+        lm[s:s + k] = np.linalg.eigvalsh(block_noise(rng, k, p, dA, 1.0, float(ratio)))[:, -1]
+    j = min(int(binom.ppf(conf, draws, 1 - alpha_L)), draws - 1)
+    return dict(point=float(np.quantile(lm, 1 - alpha_L)), ucb=float(np.partition(lm, j)[j]), draws=draws,
+                conf=conf, seed=seed, index=j, dA=dA, dO=dO, alpha_L=float(alpha_L), ratio=float(ratio),
+                union=r1_union_unit(p, alpha_L))
+
+
+@lru_cache(maxsize=None)
+def r1_quantile_exact_blocks(dA, dO, alpha_L, ratio, draws=None, conf=R1_CONF, seed=R1_SEED,
+                             cache_path=R1_PUB_CACHE):
+    """Exact-mode radius (units of sigma) for the published noise structure; cached as r1_quantile_exact."""
+    if not 0 < alpha_L < 1:
+        raise ValueError('alpha_L must lie in (0, 1)')
+    if not 0 <= ratio <= 1:
+        raise ValueError('ratio = sigma_A / sigma must lie in [0, 1]')
+    dA, dO = int(dA), int(dO)
+    draws = r1_draws(alpha_L) if draws is None else int(draws)
+    key = _r1_key(dA, dO, alpha_L, draws, conf, seed) + f',ratio={float(ratio)!r}'
+    if cache_path:
+        hit = _read_cache(cache_path).get(key)
+        if hit is not None:
+            return float(hit['ucb'])
+    entry = r1_quantile_mc_blocks(dA, dO, alpha_L, ratio, draws, conf, seed)
+    if cache_path:
+        _write_cache(cache_path, key, entry)
+    return entry['ucb']
+
+
+def r1_unit_blocks(p, dA, alpha_L, mode='union', ratio=0.0):
+    """r_1 / sigma for noise of s.d. sigma off R's block and ratio * sigma on it; ratio = 0 is r1_unit."""
+    if not ratio:
+        return r1_unit(p, dA, alpha_L, mode)
+    if mode == 'union':
+        return r1_union_unit(p, alpha_L)
+    if mode == 'exact':
+        return r1_quantile_exact_blocks(dA, p - dA, alpha_L, float(ratio))
+    raise ValueError(f'r1_mode must be one of {R1_MODES}, not {mode!r}')
+
+
 def lambda_O_closed(A, B1, C1, gamma):
     """min{lam >= 0: lam_min(G1 + lam Pi_O) >= gamma} (Lemma S3(c)); inf if lam_min(A) <= gamma."""
     lamA = np.linalg.eigvalsh(A)[0]
@@ -176,11 +252,16 @@ def assemble(A, B_triu, C):
     return G
 
 
-def stage1_rule(G1, dA, sigma1, sigma2, alpha_L, theta_star, kappa_Psi, r1_mode='union'):
+def stage1_rule(G1, dA, sigma1, sigma2, alpha_L, theta_star, kappa_Psi, r1_mode='union', sigma_A1=0.0):
     """Stage-1 ridge rule.  r1_mode 'union': r_1 = sigma_1 (2 sqrt p + 2 sqrt(ln(1/alpha_L))); 'exact':
-    r_1 = sigma_1 times the Monte Carlo (1 - alpha_L) quantile of lambda_max of the unit noise (upper bound)."""
+    r_1 = sigma_1 times the Monte Carlo (1 - alpha_L) quantile of lambda_max of the unit noise (upper bound).
+    sigma_A1 > 0 (a published release, vfr/publish.py): R's block A carries noise of s.d. sigma_A1 <= sigma_1,
+    and sigma_1, sigma_2 are the total s.d.s off A; sigma_A1 = 0 is the protocol's rule unchanged."""
     p = G1.shape[0]
-    r1 = sigma1 * r1_unit(p, dA, alpha_L, r1_mode)
+    if sigma_A1:
+        r1 = sigma1 * r1_unit_blocks(p, dA, alpha_L, r1_mode, sigma_A1 / sigma1)
+    else:
+        r1 = sigma1 * r1_unit(p, dA, alpha_L, r1_mode)
     lmin1 = np.linalg.eigvalsh(G1)[0]
     L_hat = max(0.0, lmin1 - r1)
     g_star = 2 * theta_star * sigma2 * np.sqrt(p)
@@ -202,7 +283,7 @@ def rss_fun(G, c, yy, lam, Psi):
 
 
 def stage2_infer(G2, c2, yy2, n, dA, s1, sigma2, sigma_yy, B_y, alpha, alpha_L, alpha_U, B_pub, rng,
-                 Bboot=2000, truncate=True, antithetic=True, intervals=True, sigma_bar2=None):
+                 Bboot=2000, truncate=True, antithetic=True, intervals=True, sigma_bar2=None, sigma_A=0.0):
     """Gate, estimate, parametric bootstrap, RSS correction, the intervals.  rng: numpy Generator.
     intervals=False (a setting without the interval guarantee, e.g. the prediction setting): gate and estimate
     only; alpha and alpha_U are then unused and alpha_L only sized the stage-1 radius.
@@ -214,7 +295,11 @@ def stage2_infer(G2, c2, yy2, n, dA, s1, sigma2, sigma_yy, B_y, alpha, alpha_L, 
       half_beta_model       bias-aware interval with V_model = Vmech + s~^2 P~ G2 P~: valid only under the working
                             model (homoskedastic clipped errors, clipping not binding).
     half_beta and V are kept as aliases of half_beta_model and V_model (the earlier output, so that earlier results
-    reproduce); new code should use the explicit names.  The random-number consumption is unchanged."""
+    reproduce); new code should use the explicit names.  The random-number consumption is unchanged.
+
+    sigma_A > 0 (a published release, vfr/publish.py): R's block A carries noise of s.d. sigma_A (R's own E_R),
+    and sigma2, sigma_yy are the TOTAL s.d.s of the other entries (eta and E_R); the gate, the bootstrap (which then
+    adds both noises) and the intervals use them.  sigma_A = 0 is the protocol's inference, bit for bit."""
     p = G2.shape[0]
     lam, Psi = s1['lam'], s1['Psi']
     Gl2 = G2 + lam * Psi
@@ -237,7 +322,7 @@ def stage2_infer(G2, c2, yy2, n, dA, s1, sigma2, sigma_yy, B_y, alpha, alpha_L, 
     a_CI = alpha - alpha_L - alpha_U
     if not a_CI > 0:
         raise ValueError('alpha_CI = alpha - alpha_L - alpha_U must be positive when intervals are computed')
-    Es = masked_noise(rng, Bboot, p, dA, sigma2)
+    Es = block_noise(rng, Bboot, p, dA, sigma2, sigma_A)
     fs = sigma2 * rng.standard_normal((Bboot, p))
     gs = sigma_yy * rng.standard_normal(Bboot)
     if antithetic:

@@ -1,0 +1,163 @@
+% Researcher-side publication (implementation/PUBLICATION.md, vfr/publish.py, reports/publication/).
+% Drop-in block for paper/main.tex: uses the paper's macros (\Rp, \Op, \bxd, \triu, \DG, \tocheck) and labels
+% (rem:whoknows, prop:sens, prop:sens_full, thm:output, lem:smudge).  The appendix block at the end is self-contained.
+
+\subsection{Publishing the results}
+\label{sec:publish}
+
+$\Op$ draws all of the protocol's noise and knows it (Remark~\ref{rem:whoknows}). Whatever $\Rp$ publishes is
+therefore, to $\Op$, a function of the noiseless statistics. If $\Rp$ published its decoded release $\hat\bG_2$,
+$\Op$ would subtract $\eta_2$ and obtain the exact $\bC$, $\bc_R$ and the cohort's exact moments over $\Op$'s own
+register ($\bB$, $\bc_O$, $\by^\top\by$, $n$, $\sum\bx_O$, $\sum y$); a published $\tilde\btheta$ with intervals gives
+about $2p$ exact equations. From the moments over its register $\Op$ can test whether one of its records is in the
+cohort: the likelihood-ratio test on $\phi(\bx_O,y) = (\bx_O, y, \triu(\bx_O\bx_O^\top), \bx_O y, y^2)$ has advantage
+$\approx 2\Phi(M_j/(2\sqrt n)) - 1$, with $M_j$ the Mahalanobis distance of $\phi_j$ from its population mean. On the
+synthetic population the median record has $M_j = 4.56$ and advantage $0.058$ at $n = 1{,}000$ ($0.35$ at $n = 25$); a
+99th-percentile record has $0.20$ ($0.90$ at $n = 25$). This is the obstruction of Hwang et al.~\cite{hwang2025insecurity}
+from the other side: noise that a party drew does not protect anything against that party. Against $\Op$ only noise
+that $\Op$ does not know can help, so $\Rp$'s own noise must suffice alone.
+
+\paragraph{Mechanism.} Before publishing, $\Rp$ adds its own noise to \emph{all} sufficient statistics, its exact
+block $\bA$ included, in two releases:
+\[
+  \mathrm{Pub}_1 = \triu^{\circ}\hat\bG_1 + \bE_{R,1},\qquad
+  \mathrm{Pub}_2 = \triu^{\circ}\!\begin{pmatrix}\hat\bG_2 & \hat\bc_2\\ \hat\bc_2^\top & \widehat{\by^\top\by}\end{pmatrix} + \bE_{R,2},
+\]
+where $\triu^\circ$ takes the upper triangle without the $(0,0)$ entry $n$ (published exactly, since it does not
+change under replace-one), and $\bE_{R,k}$ has i.i.d.\ entries of standard deviation $\sigma_{R,k}$, drawn by $\Rp$
+and never disclosed. The published estimate, gate and intervals are Algorithm~6 applied to $(\mathrm{Pub}_1,
+\mathrm{Pub}_2)$ alone, with the total noise; anyone can recompute them. Stage~1 must be published too, because the
+ridge $\lambda_I = g^\star + r_1 - \lambda_{\min}(\hat\bG_1)$ is, to $\Op$, an exact function of the noiseless
+$(\bA, \bC, \bB)$. For the same reason nothing computed from $\hat\bG_1$ or $\hat\bG_2$ may be published, and the
+decision to publish must not depend on them (not even on the protocol's gate). Publishing only $\tilde\btheta$ and
+its intervals gives the same guarantee and is the same mechanism: they are post-processing, the per-entry noise of a
+Gaussian mechanism depends only on the $\ell_2$ sensitivity, and output perturbation of $\tilde\btheta$ would need a
+data-dependent sensitivity and would have to privatize the intervals as well.
+
+\paragraph{Calibration.} The adjacency replaces one cohort member's full record $(\bx_R, \bx_O, y)$. Its change of
+$\mathrm{Pub}_2$ is the first moments $\mathbf w - \mathbf w'$ (the intercept row of $\bA$, $\bC$ and $\bc_R$) and
+$\triu(\mathbf w\mathbf w^\top - \mathbf w'\mathbf w'^\top)$: entry for entry the release of the full-record
+baseline, so its exact sensitivity is that of Proposition~\ref{prop:sens_full}. On the synthetic population
+$\Delta_{\mathrm{pub},2} = 92.67$ and $\Delta_{\mathrm{pub},1} = 85.82$, against $\Delta = 86.18$ and
+$\Delta_G = 77.20$ for the protocol's adjacency. $\Rp$'s decoded statistics also carry the CKKS decoding error,
+which depends on the data and which $\Op$ does not know exactly; it is at most
+$e_{\mathrm{dec}} = N(d_{\max} + \tfrac12 + B_{\mathrm{tot}})/\Omega_f$ per entry ($\approx 10^{-4}$), and adds
+$2\sqrt{m_k}\,e_{\mathrm{dec}}$ to the sensitivity. $\Rp$ sets $\rho_{\mathrm{pub}} = \rho(\varepsilon_{\mathrm{pub}},
+\delta_{\mathrm{pub}})$ by the tight conversion of Section~\ref{sec:privacy:calib}, splits it as $f_1 : 1-f_1$, rounds the
+statistics to the grid $2^{-40}$ and adds an exact discrete Gaussian $\DG(0, \sigma_{c,k}^2)$ in grid units with
+$\sigma_{c,k}^2 = \lceil \Delta_{Z,k}^2/(2\rho_k)\rceil$, $\Delta_{Z,k} = (\Delta_{\mathrm{pub},k} + 2\sqrt{m_k}
+e_{\mathrm{dec}})2^{40} + \sqrt{m_k}$ (the last term covers the rounding). At $\varepsilon_{\mathrm{pub}} = 1$:
+$\sigma_{R,1} = 991.8$, $\sigma_{R,2} = 618.4$, against $\sigma_1 = 892.4$, $\sigma_2 = 575.2$ for the protocol at
+$\varepsilon_{\mathrm{run}} = 1$ (setting I).
+
+\paragraph{Budget.} $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$ is $\Rp$'s budget, not charged to
+$\Op$'s ledger. The two budgets protect different parties: $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$
+protects $\Op$'s register rows against $\Rp$ (and, by post-processing, against anyone who does not know $\eta$),
+for replace-one of an $\Op$-side row with $\Rp$'s row fixed; $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$
+protects the cohort's full records against $\Op$ and the public. Each rests on the noise that the \emph{other} party
+drew.
+
+\paragraph{Inference.} The published entries carry $\eta + \bE_R$ off $\bA$ and $\bE_R$ alone on $\bA$:
+$\sigma_{\mathrm{tot},k} = (\sigma_k^2 + \sigma_{R,k}^2)^{1/2}$ off $\bA$ (and on $\bc$), $\sigma_{R,k}$ on $\bA$,
+$(\sigma_{yy}^2 + \sigma_{R,2}^2)^{1/2}$ on $\by^\top\by$. Algorithm~6 runs unchanged with these: $g^\star$ and the
+gate use $\sigma_{\mathrm{tot},2}$ (the largest entry s.d.); the union radius $r_1$ holds with
+$\sigma_{\mathrm{tot},1}$ (Lemma~S2 allows any variances $\le\sigma^2$), and the exact radius is the quantile for the
+published structure ($7.43$--$7.84$ at $\alpha_L = 0.0025$, against $7.42$); the parametric bootstrap adds both noises,
+so $\bV_{\mathrm{mech}}$, the Wald interval for $\btheta_\lambda$ and the bias-aware interval include $\bE_R$. A
+bootstrap that forgot $\bE_R$ would under-cover.
+
+\begin{theorem}[Publication]
+\label{thm:publish}
+Let $D, D'$ be cohorts of size $n$ that differ in one member's full record, all records in the agreed box, and fix
+any value $v$ of $\Op$'s view of the run (its register, keys and coins, $\eta_1$, $\eta_2$ and its transcript). Then
+$(\mathrm{Pub}_1, \mathrm{Pub}_2)$, and everything computed from it, satisfies
+$\Pr[\mathrm{Pub}(D) \in S \mid v] \le e^{\varepsilon_{\mathrm{pub}}}\Pr[\mathrm{Pub}(D') \in S \mid v] +
+\delta_{\mathrm{pub}}$ for every event $S$. In particular it is $(\varepsilon_{\mathrm{pub}},
+\delta_{\mathrm{pub}})$-DP against third parties.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Given $v$, $\eta_k$ is a known shift, so it suffices that $\mathrm{round}(2^{40}(f_k(D) + e_k(D))) + Z_k$ is
+$\rho_k$-zCDP, where $f_k$ is the noiseless statistic and $e_k$ the decoding error. Its sensitivity in grid units is
+at most $\Delta_{Z,k}$ (Proposition~\ref{prop:sens_full}, the decoding error bound, the rounding), and $Z_k$ is an
+exact discrete Gaussian of variance $\ge \Delta_{Z,k}^2/(2\rho_k)$ drawn independently of $v$ and $D$. The two
+releases compose to $\rho_{\mathrm{pub}}$, which gives $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$ by the
+tight conversion; the rest is post-processing (Appendix~\ref{app:publish}).
+\end{proof}
+
+\paragraph{Cost and effect.} On the synthetic population (plaintext simulation of the same mechanism; 200 cohorts
+per $n$; \texttt{reports/publication}) the published Wald interval covers $\btheta_\lambda$ in $0.947$--$0.972$ of
+slope coordinates (nominal $0.955$) and the bias-aware interval covers $\bbeta^\ast$ in $0.975$--$1$, as without
+publication noise. With $\varepsilon_{\mathrm{pub}} = \varepsilon_{\mathrm{run}}$ the total stage-2 noise grows by
+$1.47\times$, the switch-off size $n_{\mathrm{off}}$ by $1.50\times$ (settings I and P), and matching the excess
+coefficient or prediction error along $n$ needs $1.45$--$1.51\times$ as many matched records; with
+$\varepsilon_{\mathrm{pub}} = 4$ at $\varepsilon_{\mathrm{run}} = 1$ the factor is $1.03$--$1.05$. Against $\Op$,
+the likelihood-ratio membership attack on the register moments drops at $n = 1{,}000$ from $0.058$ to $0.004$
+($\varepsilon_{\mathrm{pub}} = 1$) or $0.014$ ($\varepsilon_{\mathrm{pub}} = 4$) for the median record and from
+$0.20$ to $0.021$ or $0.068$ for a 99th-percentile record (empirical values within two standard errors of the
+analytic ones), and for every record and test it is at most $2\Phi(\mu/2) - 1$ with $\mu = \sqrt{2\rho_{\mathrm{pub}}}$:
+$0.069$ and $0.252$.
+
+% ------------------------------------------------------------------------------------------------ appendix block
+\section{Proof of Theorem~\ref{thm:publish}}
+\label{app:publish}
+
+\paragraph{Setting.} Write $\mathbf w = (\bxd_R, \bx_O, y)$ for a cohort member's record, with $\|\bxd_R\| \le B_R$
+(intercept included), $\|\bx_O\| \le B_O$, $|y| \le B_y$. For a cohort $D$ of size $n$ let $f_1(D) =
+\triu^\circ\sum_i \bxd_i\bxd_i^\top \in \R^{m_1}$ and $f_2(D) = \triu^\circ\sum_i (\bxd_i, y_i)(\bxd_i, y_i)^\top \in
+\R^{m_2}$ ($\bxd = (\bxd_R, \bx_O)$; $m_1 = p(p+1)/2 - 1$, $m_2 = (p+1)(p+2)/2 - 1$). $\Rp$'s decoded stage-$k$ statistic
+is $\hat f_k = f_k(D) + \eta_k + e_k$, where $\eta_k$ is $\Op$'s noise mapped to the released slots and $e_k$ is the
+decoding error, a function of $D$ and of both parties' coins with $\|e_k\|_\infty \le e_{\mathrm{dec}}$ (each
+coefficient of the decrypted plaintext is within $d_{\max} + \frac12 + B_{\mathrm{tot}}$ of the encoded statistic plus
+$\eta$; each slot is a unit-modulus combination of the $N$ coefficients scaled by $1/\Omega_f$). $\Rp$ publishes
+$P_k = 2^{-g}(\mathrm{round}(2^g\hat f_k) + Z_k)$ with $Z_k \sim \DG(0, \sigma_{c,k}^2)^{m_k}$, drawn from a CSPRNG
+independent of everything else, and $g = 40$.
+
+\begin{lemma}[Sensitivity]
+\label{lem:pubsens}
+For $D \sim D'$ (one full record replaced) and any fixed $\eta_k$ and coins,
+$\|\mathrm{round}(2^g\hat f_k(D)) - \mathrm{round}(2^g\hat f_k(D'))\|_2 \le \Delta_{Z,k} :=
+2^g(\Delta_{\mathrm{pub},k} + 2\sqrt{m_k}\,e_{\mathrm{dec}}) + \sqrt{m_k}$, where $\Delta_{\mathrm{pub},2}$ and
+$\Delta_{\mathrm{pub},1}$ are the full-record sensitivities of Proposition~\ref{prop:sens_full} (stage~2 with
+$\by^\top\by$, and stage~1).
+\end{lemma}
+
+\begin{proof}
+$f_k(D) - f_k(D')$ is the change of the full-record release when $\mathbf w$ is replaced by $\mathbf w'$: the
+intercept row of $\triu\sum\bxd\bxd^\top$ (and of $\bc_R$) is the vector of first moments, and the remaining entries
+are $\triu(\mathbf w\mathbf w^\top - \mathbf w'\mathbf w'^\top)$; the entry $n$ is excluded. So $\|f_k(D) -
+f_k(D')\|_2 \le \Delta_{\mathrm{pub},k}$ by Proposition~\ref{prop:sens_full}. The shift $\eta_k$ cancels, $\|e_k(D) -
+e_k(D')\|_2 \le 2\sqrt{m_k}e_{\mathrm{dec}}$, and $|\mathrm{round}(a) - \mathrm{round}(b)| \le |a - b| + 1$ entrywise
+gives the last term by the triangle inequality in $\R^{m_k}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:publish}]
+Fix $v$. Given $v$, $\eta_k$ and $\Op$'s coins are constants and $Z_k$ is still $\DG(0,\sigma_{c,k}^2)^{m_k}$,
+because $\Rp$ draws it independently of $\Op$'s view. The map $x \mapsto 2^{-g}(\mathrm{round}(2^g(x + \eta_k)) + z)$
+differs from $x \mapsto 2^{-g}(\mathrm{round}(2^g x') + z)$ only through the known $\eta_k$, so the conditional law
+of $P_k$ is that of the discrete Gaussian mechanism applied to the integer vector $q_k(D) =
+\mathrm{round}(2^g\hat f_k(D))$, whose $\ell_2$ sensitivity is at most $\Delta_{Z,k}$ by Lemma~\ref{lem:pubsens},
+\emph{for every value of $\Rp$'s encryption coins} entering $e_k$; those coins are independent of $Z_k$, so averaging
+over them preserves the bound below (zCDP is preserved under mixtures with a common mixing distribution, since the
+R\'enyi divergence is jointly quasi-convex). By Canonne, Kamath and Steinke (discrete Gaussian mechanism), adding
+$\DG(0, \sigma^2)$ to an integer vector of $\ell_2$ sensitivity $\Delta$ is $\Delta^2/(2\sigma^2)$-zCDP; with
+$\sigma_{c,k}^2 \ge \Delta_{Z,k}^2/(2\rho_k)$ stage $k$ is $\rho_k$-zCDP conditionally on $v$. $Z_1$ and $Z_2$ are
+independent, so the pair is $(\rho_1 + \rho_2) = \rho_{\mathrm{pub}}$-zCDP, and $\rho_{\mathrm{pub}} =
+\rho(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$ was chosen so that the tight conversion gives
+$(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$-DP. The estimate, the gate and the intervals are computed from
+$(P_1, P_2)$ and public parameters with fresh coins (the bootstrap), so they are post-processing. A third party knows
+less than $v$; averaging the conditional statement over $v$ gives the unconditional one. $\Op$'s view $v$ itself
+depends on $D$ only through the protocol, which reveals nothing to $\Op$ beyond its input (guarantees G1 and G2); the
+statement is conditional on $v$ and needs nothing further.
+\end{proof}
+
+\begin{remark}[What is not covered]
+Anything $\Rp$ discloses that is not a function of $(P_1, P_2)$: the protocol's own estimate, its gate decision,
+the stage-1 ridge computed from $\hat\bG_1$, a decision to publish taken after seeing them, or facts about which of
+$\Rp$'s records matched. A second publication with fresh noise composes in zCDP.
+\end{remark}
+
+\tocheck{(Publication) The decoding-error bound $e_{\mathrm{dec}} = N(d_{\max} + \frac12 + B_{\mathrm{tot}})/\Omega_f$
+uses the per-coefficient bound of condition (Q) of the crypto proofs and the trivial $\ell_1$ bound of the decoding
+map; confirm that $d_{\max}$ there covers every deterministic term of $\Rp$'s decoded value under the full-record
+adjacency (it is a bound on absolute size, so it does).}
