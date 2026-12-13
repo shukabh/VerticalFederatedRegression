@@ -234,9 +234,12 @@ def cv_alpha(t, alpha):
 
 def bias_aware_half(bbar, V, alpha):
     """Half-widths cv_alpha(bbar_j / sd_j) sd_j of the bias-aware interval, sd_j = sqrt(V_jj); inf where the bias
-    bound is infinite."""
-    sd = np.sqrt(np.diag(V))
-    return np.array([cv_alpha(bbar[j] / sd[j], alpha) * sd[j] if np.isfinite(bbar[j]) else np.inf
+    bound is infinite, or where the noisy variance estimate V_jj is not positive (no valid finite interval exists,
+    so the interval is unbounded rather than an error)."""
+    v = np.diag(V)
+    ok = np.isfinite(v) & (v > 0)
+    sd = np.sqrt(np.where(ok, v, 1.0))
+    return np.array([cv_alpha(bbar[j] / sd[j], alpha) * sd[j] if (ok[j] and np.isfinite(bbar[j])) else np.inf
                      for j in range(len(bbar))])
 
 
