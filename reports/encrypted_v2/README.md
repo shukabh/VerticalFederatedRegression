@@ -114,6 +114,14 @@ throughout. Wall times are reported only descriptively; coverage, noise and util
 The protein wall times (median 31-33 s, one at a time) are not comparable with the threshold-era ones (41-44 s, two
 in parallel, different load).
 
+## Tests
+
+Full suite in this worktree (`cd implementation && python -m pytest -q`, native and zk modules built, 21:04 UTC):
+217 passed, 1 failed. The failure was `tests/test_release_timing.py::test_auto_deadline_latency_is_the_deadline`
+(`assert max(busy) < d`: 0.225 s against the calibrated release deadline of 0.218 s), at load average 5 on 4 cores
+while another agent's simulations were running. This is a wall-clock test, and none of the files it exercises
+changed here. The file then passed 3 times in a row (9/9 each).
+
 ## Files
 
 | file | what |
