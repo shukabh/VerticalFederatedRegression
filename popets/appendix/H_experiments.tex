@@ -39,7 +39,7 @@ Table~\ref{tab:litcompare} compares this work with the closest prior systems dis
 \toprule
 Work & Linkage & Who learns & Computation & DP & Output \\
 \midrule
-\textbf{This paper} & OPRF + labeled PSI & $\Rp$: matches and positions; $\Op$: sizes & two-party threshold CKKS & exact discrete Gaussian in $\Op$'s share; zCDP / computational DP, replace-one, one-sided & ridge estimate, Wald and bias-aware intervals \\
+\textbf{This paper} & OPRF + labeled PSI & $\Rp$: matches and positions; $\Op$: sizes & CKKS under $\Rp$'s key, $\Op$ holds none; honest-but-curious & exact discrete Gaussian on $\Op$'s re-randomized release; zCDP / computational DP, replace-one, one-sided; optional researcher-side publication noise & ridge estimate, Wald and bias-aware intervals \\
 Karr et al.~\cite{karr2009privacy} & aligned & -- & secure summation & none & exact OLS \\
 Hall et al.~\cite{hall2011secure} & aligned & -- & Paillier & none & exact coefficients, SEs \\
 Gasc\'on et al.~\cite{gascon2017privacy} & aligned & -- & garbled circuits + LHE & none & exact ridge \\
@@ -59,4 +59,3 @@ Bogdanov et al.~\cite{bogdanov2016students} & MPC join & hidden & three-party se
 \bottomrule
 \end{tabularx}
 \end{table*}
-\clearpage

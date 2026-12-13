@@ -19,7 +19,7 @@ Algorithms~\ref{alg:setup}--\ref{alg:solve} give the core of a run: setup with \
 \State $(\Delta,\Delta_{\neg yy})\gets\textsc{DeltaRep}(B_R,B_O,B_y)$, $\Delta_G\gets\textsc{DeltaRep}(B_R,B_O,0)$; mode joint iff $\Delta=\Delta_{\neg yy}$ (then $n_{\mathrm{rel}}=2$, else $3$ with $\Delta_y=B_y^2$)
 \State \Odo $(\kappa,\Omega_V,\Omega_f,\{\sigma_{c,s}\}_s,\mathit{cost})\gets\textsc{Calibrate}(\mathcal P)$, or refuse; \Rdo repeats it and checks
 \State \Odo atomically: if the register's ledger admits $\mathit{cost}$ then charge it in full, else refuse \Comment{no refund}
-\State \Bdo threshold key generation: $\Rp$ sends $p_{0,R}$ and rotation-key shares; $\Op$ sends only $p_{0,O}$ and keeps the joint rotation keys
+\State \Rdo fresh uniform ternary $s$; seed $\varsigma_R$; $a$, $a_{g,j}$ from $\mathrm{SHA3\text{-}256}(\varsigma_O\Vert\varsigma_R)$ ($\varsigma_O$ in $\Op$'s public parameters); send $\varsigma_R$, $p_0=-as+e$ and the rotation keys; optionally prove them well formed (Appendix~\ref{app:zkkeys}), \Odo verifies or aborts. $\Op$ holds no CKKS key
 \Statex
 \Function{Calibrate}{$\mathcal P$} \Comment{public values only; refuses when a step has no solution}
   \State $\gamma(k):=n_{\mathrm{rel}}\bigl(\delta_B+2^{-k}(1+2^{-80})+2^{-97}+\xi_T\bigr)$; \ $\varepsilon'(k):=\min\{\varepsilon:\delta(\pi4^{-k},\varepsilon)\le\delta'\}$
@@ -40,10 +40,10 @@ Algorithms~\ref{alg:setup}--\ref{alg:solve} give the core of a run: setup with \
 \label{alg:release}
 \small
 \begin{algorithmic}[1]
-\State \Odo fresh $u$ from the key distribution and $e_0,e_1$ from the error distribution; \ $c_0'\gets c_0+p_0u+e_0$, \ $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$}
+\State \Odo fresh $u$ from the key distribution and $e_0,e_1$ from the error distribution; \ $c_0'\gets c_0+p_0u+e_0$, \ $c_1'\gets c_1+au+e_1$ \Comment{re-randomize $M=(c_0,c_1)$ under $\Rp$'s $\pk=(p_0,a)$}
 \State \Odo $\eta\gets\textsc{SampleDGBudget}(\sigma_c^2,N)$, fresh; refuse the release if it fails \Comment{exact on $\Z^N$; fixed work; fails w.p.\ $\le\xi_T$}
-\State \Odo $h_O\gets c_0'+c_1's_O+\eta\bmod q_0$; hold until the deadline; send $(c_1',h_O)$; erase $c_0',u,e_0,e_1,\eta$ \Comment{$c_0'$ is never sent}
-\State \Rdo $v\gets h_O+c_1's_R\bmod q_0$; \Return $\Dcd(v)$ at the exact scale $\Omega_f$ on the slots of this release; round before publishing; never publish $v$
+\State \Odo $c_0''\gets c_0'+\eta\bmod q_0$; hold until the deadline; send $(c_0'',c_1')$ \Comment{$c_0'$ is never sent without $\eta$; no aggregated ciphertext is sent}
+\State \Rdo $v\gets c_0''+c_1's\bmod q_0$; \Return $\Dcd(v)$ at the exact scale $\Omega_f$ on the slots of this release; round before publishing; never publish $v$
 \end{algorithmic}
 \end{algorithm*}
 
@@ -68,7 +68,7 @@ Algorithms~\ref{alg:setup}--\ref{alg:solve} give the core of a run: setup with \
 \end{algorithmic}
 \end{algorithm*}
 
-\paragraph{Link, upload and aggregate.} $\Rp$ pads its identifiers to $n_R^{\max}$, runs the OPRF ($\Op$ evaluates exactly $n_R^{\max}$ calls), cuckoo-hashes the items into $N_{\mathrm{bins}}$ bins and sends BFV encryptions of their windowed powers under its own BFV key. $\Op$ evaluates the membership and label polynomials, masks and sanitizes the replies; $\Rp$ recovers $I$ and $\pi$ and computes $\bA$. In the upload, for each vector $\mathbf v\in\{\bb,\bxd_{\cdot0},\dots,\bxd_{\cdot d_R}\}$ and each chunk of $N/2$ slots, $\Rp$ sends $(c_0,\varsigma)$ with $c_0=-as_R+e+\Ecd_{\Omega_U}(\mathbf v)$ and $a=\mathrm{PRG}(\varsigma)$, and $\Op$ sets $c_0\gets c_0-as_O$. For each entry $e$, $\Op$ computes $T_e=\textsc{EvalSum}(\textsc{Rescale}(\sum_hU_e[h]\odot\Ecd_{\Omega_V}(V_e[h])))$, where $U_e$ is one of $\Rp$'s ciphertext vectors and $V_e$ one of its plaintext columns (e.g.\ $\bx_{O,j}\odot\bx_{O,k}$ against $\Enc{\bb}$ for $B_{jk}$), masks it into its own slot at scale $\Omega_u$, and sums the masked entries into $M_1$ and $M_2$.
+\paragraph{Link, upload and aggregate.} $\Rp$ pads its identifiers to $n_R^{\max}$, runs the OPRF ($\Op$ evaluates exactly $n_R^{\max}$ calls), cuckoo-hashes the items into $N_{\mathrm{bins}}$ bins and sends BFV encryptions of their windowed powers under its own BFV key. $\Op$ evaluates the membership and label polynomials, masks and sanitizes the replies; $\Rp$ recovers $I$ and $\pi$ and computes $\bA$. In the upload, for each vector $\mathbf v\in\{\bb,\bxd_{\cdot0},\dots,\bxd_{\cdot d_R}\}$ and each chunk of $N/2$ slots, $\Rp$ sends $(c_0,\varsigma)$ with $c_0=-as+e+\Ecd_{\Omega_U}(\mathbf v)$ and $a=\mathrm{PRG}(\varsigma)$, and $\Op$ expands $a$ from $\varsigma$. For each entry $e$, $\Op$ computes $T_e=\textsc{EvalSum}(\textsc{Rescale}(\sum_hU_e[h]\odot\Ecd_{\Omega_V}(V_e[h])))$, where $U_e$ is one of $\Rp$'s ciphertext vectors and $V_e$ one of its plaintext columns (e.g.\ $\bx_{O,j}\odot\bx_{O,k}$ against $\Enc{\bb}$ for $B_{jk}$), masks it into its own slot at scale $\Omega_u$, and sums the masked entries into $M_1$ and $M_2$.
 
 \paragraph{Subroutines.} \textsc{DeltaRep} evaluates Proposition~\ref{prop:sens}, enumerating the candidates of the third regime exactly. \textsc{SampleDGBudget}$(\sigma^2,n)$ runs exactly $T$ candidate trials of an exact rejection sampler (a uniform-plus-geometric proposal and an acceptance test built from Bernoulli$(e^{-x})$ coins with 128-bit randomness), each with the same fixed-width operations, and returns the first $n$ accepted values; it fails if a trial is undecided or fewer than $n$ accept, with probability at most $\xi_T$, where $T$ and the inner bounds are public functions of $(\sigma^2,n,\xi_T)$. \textsc{SanitizeBFV} switches a reply and a fresh encryption of zero to $q'$, adds them, and adds a vector from \textsc{SampleDGBudget}$(\sigma_\psi^2,N_B)$ with $\sigma_\psi\ge\max\{2^{\kappa_\psi}B_\psi/\sqrt{2\pi},2^{42}\}$ and $q'/(2t)>t_\eta\sigma_\psi+B_\psi+t$.
 
