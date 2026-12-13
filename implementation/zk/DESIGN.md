@@ -199,11 +199,13 @@ worth 2.6 bits of `B_tot`. Consequence for integration: in the single-key design
 
 `ZKParams` defaults: `B_e = 27`, digits `[(11, 1), (5, 11)]`, `B2e = floor(1.25 N 3.2^2)`, `Hs = ceil(0.7 N)`,
 `W = 30`. At N = 2^14: 901,926 committed values (`s`: 16,384; error digits: 27 x 2 x 16,384; norm slacks 27 x 18 + 14
-bits; per prime `k`, `c`: about 45 bits), D = 11. Measured (`reports/zk_keys/`): about 41 MB from R to O (of which
-about 34 MB is emp-ot's fixed sVOLE bootstrap, then 8 bytes per committed value) and 0.7 MB from O to R; about 1.3 s
-wall with both parties on the same 4-core VM, about 1-2 CPU-seconds per party. The earlier estimate ("well under 1 s,
-tens of MB") is right on communication; the time is dominated by the sVOLE bootstrap (about 0.5 s) and by the NTTs of
-the random linear combination (160 negacyclic products per party), and is about 1 s per party rather than well under.
+bits; per prime `k`, `c`: about 45 bits), D = 11. Measured (`reports/zk_keys/key_numbers.md`, median of 3, both
+parties as processes on one 4-core VM that another job was loading, load average about 6): 38.9 MiB from R to O
+(32.0 MiB fixed sVOLE bootstrap of emp-ot + exactly 8 bytes per committed value) and 0.7 MiB from O to R; proof wall
+time 1.05 s with one thread per party, 0.61 s with four; CPU time 0.8 s (R) and 0.6 s (O); peak RSS about 250 MiB per
+party. The earlier estimate ("well under 1 s and tens of MB with VOLE-ZK") holds: about 0.6-1 s and 40 MB. Time is
+dominated by the sVOLE bootstrap (0.2-0.45 s) and by the 160 negacyclic products of the random linear combination
+(about 0.2 s per party). For comparison, R's key material itself is 20 MiB (b only).
 
 ## 7. API and integration
 
@@ -231,5 +233,5 @@ privacy budget is spent (the ledger is charged later, at admission).
   proofs (spec, Section ext, item (i)); with them, T1 would need the same adversarial treatment.
 * `B_tot` must be recomputed with the proved bounds (Section 5); the 'proved' model replaces Frobenius-type
   sub-Gaussian bounds by Cauchy-Schwarz ones term by term, a sound but not tight treatment (in particular for T3).
-* The timings come from a shared VM on which four CPU-bound processes run only about 1.5x faster than one, with
-  another agent's test suite running at the same time; CPU time per party is the more portable figure.
+* The timings come from a shared VM (four CPU-bound processes run about 2.3x faster than one; another job was
+  running at the same time); CPU time per party is the more portable figure.
