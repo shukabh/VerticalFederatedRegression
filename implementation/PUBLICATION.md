@@ -101,6 +101,15 @@ terms and the flooded encryption error), which depends on the data and which O d
 paper's parameters). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
 increase 2e-5). In the plaintext simulation dec_err = 0.
 
+**Floating-point decoding (DEVIATIONS A29).** R's decoder (`CKKSCore.decode_i128`) computes the slot values with a
+double-double FFT and rounds them to double. `publish.decoding_fp_error_bound` bounds the difference from the exact
+real slot value with the code path: E_dd = 2^−93.2 N (q0/2)/Ω_f for the double-double part (|v_n| ≤ q0/2 after the
+centred CRT) plus u|x|, u = 2^−53, for the final rounding. Because the second term grows with the value, which
+contains η, R clips its decoded statistics at a public power of two X ≥ n_R^max max(B_R², B_O², B_y²) + 2^20 σ_max
+(`publish.clip_bound`) before adding E_R; then the error is at most E_dd + uX/(1−u) for every value, and
+`publish_from_run` adds it to dec_err. At the paper's parameters (1M rows, eps 1) this is 2.1e-7, 0.9% of the decoding bound (2.3e-5).
+`tests/test_decode_fp.py` checks the decoder against an exact integer reference.
+
 **Noise (zCDP, tight conversion, exact sampler).** ρ_pub = `dp.rho_tight(eps_pub, delta_pub)` (the
 Canonne–Kamath–Steinke conversion used for the protocol), split ρ₁ = f1_pub ρ_pub and ρ₂ = (1 − f1_pub) ρ_pub
 (default f1_pub = f1). R rounds each statistic to the grid 2^−40 and adds an exact discrete Gaussian

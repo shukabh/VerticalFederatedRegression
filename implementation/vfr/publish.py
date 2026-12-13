@@ -241,6 +241,60 @@ def decoding_error_bound(calibration):
     return out * (1 + 1e-9)
 
 
+U_DD = 2.0 ** -100          # relative error of one double-double operation in the native decoder (bound, see below)
+U_D = 2.0 ** -53            # unit roundoff of IEEE double
+
+
+def clip_bound(ag, sig):
+    """Public clipping level X of the decoded statistics before publication (a power of two): every noiseless entry
+    is at most S = n_R^max max(B_R^2, B_O^2, B_y^2) in absolute value, so clipping at X >= S + 2^20 sigma_max binds
+    only if the protocol's noise exceeds 2^20 standard deviations.  Clipping is part of R's publication map (applied
+    to the decoded values, before E_R), so it costs no privacy; it bounds the floating-point rounding of the decoded
+    values (decoding_fp_error_bound)."""
+    S = float(ag.n_R_max) * max(float(ag.B_R) ** 2, float(ag.B_O) ** 2, float(ag.B_y) ** 2)
+    s_max = max(float(v) for v in sig.values())
+    return 2.0 ** math.ceil(math.log2(S + 2.0 ** 20 * s_max + 1.0))
+
+
+def decoding_fp_error_bound(calibration, X):
+    """Per-entry bound on the floating-point error of R's decoding (CKKSCore.decode_i128 in native/vfr_native.cpp,
+    Encoder::decode) AFTER clipping at X, relative to the exact real slot value x = tau(v)_k / Omega_f of the
+    decrypted coefficients v (the value decoding_error_bound is about):
+
+        |clip_X(decoded) - clip_X(x)| <= E_dd + u X / (1 - u),   E_dd = 2^-93.2 N (q0 / 2) / Omega_f,   u = 2^-53.
+
+    Code path and derivation (u_dd = 2^-100 bounds the relative error of each double-double operation: the accurate
+    double-word addition dd_add <= 3 2^-106, the product dd_mul <= 7 2^-106 and the QD-style division dd_div
+    <= 15 2^-106, Joldes, Muller and Popescu, ACM TOMS 44(2), 2017; the twiddles W, twist are __float128 cosq/sinq
+    rounded to double-double, |w^ - w| <= 2^-104.5 =: mu <= u_dd):
+      1. v_n: R's decryption returns the centred representative modulo q0 (crt_centered), |v_n| <= q0/2 < 2^120;
+         dd_from_i128 splits v_n into three doubles exactly and adds them in dd: relative error <= 2 u_dd.
+      2. G_n = x_n twist_n (two dd_mul per component): |G_n - v_n zeta^n| <= 6 u_dd |v_n|.
+      3. fft(G, +1): radix-2 Cooley-Tukey with computed twiddles; Higham, Accuracy and Stability of Numerical
+         Algorithms (2nd ed.), Theorem 24.2: ||Y^ - Y||_2 <= log2(N) eta / (1 - log2(N) eta) ||Y||_2 with
+         eta = mu + gamma_4 (sqrt 2 + mu) <= 6.66 u_dd; with log2 N = 14 and the input error of step 2 propagated by
+         ||F d||_2 = sqrt(N) ||d||_2: ||Y^ - tau(v)||_2 <= 2^-93.3 sqrt(N) ||v||_2.
+      4. dd_div by the double-double of Omega_f (relative error <= 2^-105): adds <= 2^-99.9 |tau(v)_k| / Omega_f, with
+         |tau(v)_k| <= ||v||_1 <= sqrt(N) ||v||_2.  So the double-double slot value y^ satisfies
+         |y^ - x| <= 2^-93.2 sqrt(N) ||v||_2 / Omega_f <= 2^-93.2 N (q0/2) / Omega_f = E_dd   (||v||_inf <= q0/2).
+      5. re.hi + re.lo in double: correctly rounded, |fl(y^) - y^| <= u |y^|.  This term is relative to the value,
+         and the value contains eta, which is unbounded; clipping makes it uniform: fl is monotone, so if
+         |y^| > X/(1-u) both clip_X(fl(y^)) and clip_X(y^) equal sign(y^) X, and otherwise they differ by at most
+         u X/(1-u).  clip_X is 1-Lipschitz, so |clip_X(fl(y^)) - clip_X(x)| <= u X/(1-u) + E_dd.
+    N and q0 are recovered from the calibration (sigma_slot = sigma_c sqrt(N/2)/Omega_f; q0_bits).  At the paper's
+    parameters (N = 2^14, q0 = 2^119, Omega_f = 2^62.1, X = 2^30, 1M rows, eps 1) this is 2.1e-7, 0.9% of
+    decoding_error_bound (2.3e-5); 0.25-1.1% at the agreements of tests/test_decode_fp.py and its docstring."""
+    Om = float(calibration['Omega_f'])
+    q0 = 2.0 ** float(calibration['q0_bits']) * (1 + 1e-12)
+    N = max(round(2 * (r['sigma_slot'] * Om / r['sigma_c']) ** 2) for r in calibration['releases'].values())
+    E_dd = 2.0 ** -93.2 * N * (q0 / 2) / Om
+    return (E_dd + U_D * float(X) / (1 - U_D)) * (1 + 1e-9)
+
+
+def clip_values(values, X):
+    return np.clip(np.asarray(values, float), -float(X), float(X))
+
+
 def total_sigmas(sig, cal):
     """Total noise of the published releases: protocol s.d.s sig = {'1', '2', 'yy'} plus E_R."""
     s1, s2, syy = float(sig['1']), float(sig['2']), float(sig['yy'])
@@ -331,8 +385,10 @@ def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, 
     if not ag.publish:
         raise ValueError('ag.publish is False: publication noise is off, nothing may be published')
     cal = calibrate_pub(ag, grid_log2, dec_err)
-    v1 = add_publication_noise(to_vector(G1), cal, 1, sampler, rng)
-    v2 = add_publication_noise(to_vector(G2, c2, yy2), cal, 2, sampler, rng)
+    X = clip_bound(ag, sig)                     # public; binds only beyond 2^20 protocol s.d.s (clip_bound)
+    cal['clip_X'] = X
+    v1 = add_publication_noise(clip_values(to_vector(G1), X), cal, 1, sampler, rng)
+    v2 = add_publication_noise(clip_values(to_vector(G2, c2, yy2), X), cal, 2, sampler, rng)
     release = dict(n=int(n), stage1=v1, stage2=v2, calibration=cal, protocol_sigmas=dict(sig))
     out = dict(release=release, guarantee=guarantee(cal))
     if infer:
@@ -342,7 +398,9 @@ def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, 
 
 def publish_from_run(ag, run, **kw):
     """publish() on the output of party_r.run (keys G1, G2, c2, yy, n, sigma, joint, calibration), with the decoding
-    error bound of the run's calibration."""
+    error bound of the run's calibration plus the floating-point bound of R's decoder at the clipping level
+    publish() applies (decoding_fp_error_bound)."""
     sig = protocol_sigmas(run['sigma'], run['joint'])
-    kw.setdefault('dec_err', decoding_error_bound(run['calibration']))
+    kw.setdefault('dec_err', decoding_error_bound(run['calibration'])
+                  + decoding_fp_error_bound(run['calibration'], clip_bound(ag, sig)))
     return publish(ag, run['G1'], run['G2'], run['c2'], run['yy'], run['n'], sig, **kw)

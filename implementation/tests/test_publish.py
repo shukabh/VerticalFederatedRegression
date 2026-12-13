@@ -272,6 +272,10 @@ def test_publish_from_encrypted_toy_run(workdir):
     rel = out['release']
     cal = rel['calibration']
     assert 0 < cal['dec_err'] < 1e-3
+    # dec_err = the decoding bound plus the floating-point bound of R's decoder at the clipping level (test_decode_fp)
+    X = pb.clip_bound(ag, pb.protocol_sigmas(R['sigma'], R['joint']))
+    assert cal['clip_X'] == X
+    assert cal['dec_err'] >= pb.decoding_error_bound(R['calibration']) + pb.decoding_fp_error_bound(R['calibration'], X)
     assert cal['releases']['2']['Delta_eff'] > cal['releases']['2']['Delta']
     assert len(rel['stage1']) == pb.n_entries(5, 1) and len(rel['stage2']) == pb.n_entries(5, 2)
     G1 = pb.from_vector(rel['stage1'], R['n'], 5, 1)
