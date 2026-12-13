@@ -278,7 +278,7 @@ Let rule~(N$_G$) be rule~(N) with the exact Gaussian privacy profile $\delta_G$ 
 \begin{proof}
 For fixed runs, sufficiency reduces Gaussian steps to one; adaptively, continuing with the Gaussian run only where the first loss is already high keeps $0.9945\,\delta_L$ of divergence and the slack branch adds $0.5251\,\delta_L$, by numerical quadrature (\path{experiments/proofs_check/rule_n_adaptive.py}); the construction, with all parameters, is in the extended version.
 \end{proof}
-With the conversion $\delta(\rho,\varepsilon)$ itself the question is open.
+The proposition illustrates, for our three-cost rule, the known failure of composition bounds for fixed parameters under adaptive parameter choice~\cite{rogers2016odometers}. With the conversion $\delta(\rho,\varepsilon)$ itself the question is open.
 
 \paragraph{What is used.}\label{C:sec:used} Everything here is proved except the results of Appendix~\ref{app:crypto} it imports, the bound of~\cite[Lemma~3.3]{micciancio2007worst}, the definitions of zCDP~\cite{bun2016concentrated} and SIM-/IND-CDP~\cite{mironov2009computational}, and RLWE as an assumption; \cite{rogers2016odometers,feldman2021individual,whitehouse2023fully} are cited for attribution only.
 \par\endgroup

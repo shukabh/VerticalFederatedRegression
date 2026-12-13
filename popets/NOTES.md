@@ -20,8 +20,10 @@ Only cited entries are printed. `appendix/refs_appendix.bib` must not repeat any
 ### Entries whose details paper/main.tex marks as unverified (tell the author)
 - `froelicher2017unlynx` (UnLynx): not in the verified reference list; authors, title, issue, pages and DOI
   confirmed only via a search-engine summary; the description of its noise protocol comes from the Drynx paper.
-- `ion2020deploying` (Ion et al.): ePrint 2019/723 title and nine-author list conflict with Google's listing
-  of the EuroS&P 2020 paper (different title, six authors); confirm title, authors and pages 370-389.
+- `ion2020deploying` (Ion et al.): FIXED after the literature-positioning review to the published EuroS&P 2020
+  title ("Private intersection-sum protocols with applications to attributing aggregate ad conversions") and the
+  six authors Ion, Kreuter, Nergiz, Patel, Saxena, Shanahan (key kept). Given names of the last four are not
+  confirmed, so they are surnames only; pages 370-389 still from Google Research's listing only.
 - `hwang2025insecurity` (Hwang et al.): later title and venue (listed as ASIACRYPT 2026) only from search
   extracts; definitions checked against an FHE.org 2026 poster only. Body text relies on its two-party obstruction.
 - `guo2024key` (Guo et al.): claims from abstracts/extracts; pages (7447-7461) not verified and not in the bib.
@@ -61,3 +63,39 @@ Everything else points to the appendix sections `app:sensitivity`, `app:crypto`,
 - Mouchet et al. 2021 (multiparty HE): the exact statement that the rotation-key protocol relies on circular security.
 - Chen et al. 2018 (labeled PSI): the concrete OPRF instantiation and whether its query blinding is perfectly or computationally hiding.
 - Also flagged by the appendix agent (appendix/PORTING.md): han2020better (pages), boucheron2013concentration and vershynin2018high (theorem numbers), chatterjee2005error (theorem number), petrov1975sums (chapter only).
+
+## Literature-positioning revision (reports/literature_positioning/report.md)
+Applied: contributions paragraph (one scoped "first" claim, precedents per ingredient, membership leak),
+related work rewritten by clusters, membership-disclosure paragraph in the discussion, the running-sum
+non-filter result reframed as an illustration of Rogers et al. (Section 5.5 and Appendix F), and a comparison
+table (Table `tab:litcompare`) appended to Appendix H. Descriptions of prior work are at abstract level
+(the review read no full texts).
+
+### `dasylva2025linking` could not be found -- verify before submission
+The review found no trace of this entry (JOS 41(2):569-597, "Linking trade data from different national
+statistical offices through a private set intersection") in two searches; a search found a different Statistics
+Canada paper (Dasylva-Goussanou, linkage accuracy in waves). It is cited once, in `sections/08_related.tex`
+("Agencies have linked by MPC and PSI~\cite{dasylva2025linking,...}"). The citation is kept; confirm it exists
+with these details or replace it (the UN PET Guide's PSI case studies, also cited there, may cover the point).
+
+### New bibliography entries (end of refs.bib) that need completion
+Titles and author lists were confirmed from search-result snippets (DBLP, ACM, USENIX, publisher pages);
+nothing else was added beyond the fields the review gives.
+- `jin2026secure` (Jin et al., PoPETs 2026(3):625-645): full author list not confirmed in order; search
+  snippets name Shan Jin, Sai Rahul Rachuri, Yizhen Wang, Anderson C. A. Nascimento and Yiwei Cai (Visa
+  Research). Entry has "Jin, S. and others".
+- `kacsmar2020differentially` (EuroS&P 2020, pp. 390-404): co-authors not listed ("Kacsmar, B. and others").
+- `pettai2015combining` (ACSAC 2015), `truex2019hybrid` (AISec 2019), `papernot2022hyperparameter` (ICLR 2022),
+  `alabi2022hypothesis` (NeurIPS 2022): no pages.
+- `truex2019hybrid`: author list is the seven-author arXiv v2 list; the AISec author list was not seen.
+- `kelkar2022secure`, `uzun2021fuzzy`, `liu2019private`: no DOI.
+- `vanbaarsen2024fuzzy`: DOI (10.1007/978-3-031-58740-5_12) seen in a search result but not added.
+- `christen2020linking`: title given as "Linking Sensitive Data" only (subtitle not confirmed).
+- `un2023pet` (UN PET Guide 2023) and `abs2025keeping` (ABS, "Keeping integrated data safe", page released
+  24 Sep 2025 per search result): grey literature; check how the target venue wants them cited.
+- `liu2020asymmetrical`, `sun2021vertical`, `verslype2025labeled`: arXiv only; check for published versions.
+- `barrientos2019differentially`: volume 28(2) and DOI added from the review.
+- Not added (the review lists them as "verify before adding"): Dwork-Lei, Sheffet ALT 2019, Chaudhuri-Vinterbo,
+  Wang-Kifer-Lee, Alabi et al. PoPETs 2022, PrivaDA, PrivateKube, PSI-Stats, Kuzu et al., Niedermeyer et al.
+  Also not added: Lin-Kolaczyk NBER WP 32940 (title not confirmed), Ranbaduge-Ding (title only).
+- `xu2019achieving` remains arXiv only (the review asks to check for a peer-reviewed venue).

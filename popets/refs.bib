@@ -1,5 +1,6 @@
 % Converted from the thebibliography of paper/main.tex, with the same keys and fields.
-% No DOI, page or venue was added. Entries whose details are unverified are listed in NOTES.md.
+% No DOI, page or venue was added, except in the entries added after the literature-positioning
+% review (end of file), whose fields come from that review and search results (see NOTES.md). Entries whose details are unverified are listed in NOTES.md.
 
 @techreport{albrecht2018he,
   author = {Albrecht, M. and Chase, M. and Chen, H. and Ding, J. and Goldwasser, S. and Gorbunov, S. and Halevi, S. and Hoffstein, J. and Laine, K. and Lauter, K. and Lokam, S. and Micciancio, D. and Moody, D. and Morrison, T. and Sahai, A. and Vaikuntanathan, V.},
@@ -39,8 +40,11 @@
   author = {Barrientos, A. F. and Reiter, J. P. and Machanavajjhala, A. and Chen, Y.},
   title = {Differentially private significance tests for regression coefficients},
   journal = {J.\ Comput.\ Graph.\ Statist.},
+  volume = {28},
+  number = {2},
   pages = {440--453},
-  year = {2019}
+  year = {2019},
+  doi = {10.1080/10618600.2018.1538881}
 }
 
 @article{barrientos2024feasibility,
@@ -376,12 +380,12 @@
 }
 
 @inproceedings{ion2020deploying,
-  author = {Ion, M. and Kreuter, B. and others},
-  title = {On deploying secure computing: Private intersection-sum-with-cardinality},
+  author = {Ion, M. and Kreuter, B. and Nergiz and Patel and Saxena and Shanahan},
+  title = {Private intersection-sum protocols with applications to attributing aggregate ad conversions},
   booktitle = {Proc.\ IEEE EuroS\&P},
   pages = {370--389},
   year = {2020},
-  note = {Cryptology ePrint Archive, Paper 2019/723}
+  note = {An earlier version is Cryptology ePrint Archive, Paper 2019/723}
 }
 
 @inproceedings{jarecki2014round,
@@ -780,4 +784,264 @@
   title = {Protocol v3.1, proofs, composition appendix: composition across runs and the hockey-stick ledger},
   howpublished = {Repository file \texttt{docs/proofs/composition/composition\_proof.pdf}},
   year = {2026}
+}
+
+% ---------------------------------------------------------------------------
+% Added after the literature-positioning review (reports/literature_positioning/report.md).
+% Fields are those given in the review, completed only where search results confirmed them
+% (titles, author lists). Entries needing completion are listed in NOTES.md.
+% ---------------------------------------------------------------------------
+
+@inproceedings{he2017composing,
+  author = {He, X. and Machanavajjhala, A. and Flynn, C. and Srivastava, D.},
+  title = {Composing differential privacy and secure computation: A case study on scaling private record linkage},
+  booktitle = {Proc.\ ACM CCS},
+  pages = {1389--1406},
+  year = {2017},
+  doi = {10.1145/3133956.3134030}
+}
+
+@inproceedings{kacsmar2020differentially,
+  author = {Kacsmar, B. and others},
+  title = {Differentially private two-party set operations},
+  booktitle = {Proc.\ IEEE EuroS\&P},
+  pages = {390--404},
+  year = {2020}
+}
+
+@article{groce2019cheaper,
+  author = {Groce, A. and Rindal, P. and Rosulek, M.},
+  title = {Cheaper private set intersection via differentially private leakage},
+  journal = {Proc.\ Privacy Enhancing Technologies},
+  volume = {2019},
+  number = {3},
+  pages = {6--25},
+  year = {2019},
+  doi = {10.2478/popets-2019-0034}
+}
+
+@article{jin2026secure,
+  author = {Jin, S. and others},
+  title = {Secure and privacy-preserving vertical federated learning},
+  journal = {Proc.\ Privacy Enhancing Technologies},
+  volume = {2026},
+  number = {3},
+  pages = {625--645},
+  year = {2026},
+  doi = {10.56553/popets-2026-0099}
+}
+
+@inproceedings{kelkar2022secure,
+  author = {Kelkar, M. and Le, P. H. and Raykova, M. and Seth, K.},
+  title = {Secure {P}oisson regression},
+  booktitle = {Proc.\ USENIX Security},
+  pages = {791--808},
+  year = {2022}
+}
+
+@misc{liu2020asymmetrical,
+  author = {Liu, Y. and Zhang, X. and Wang, L.},
+  title = {Asymmetrical vertical federated learning},
+  howpublished = {arXiv:2004.07427},
+  year = {2020}
+}
+
+@misc{sun2021vertical,
+  author = {Sun, J. and Yang, X. and Yao, Y. and Zhang, A. and Gao, W. and Xie, J. and Wang, C.},
+  title = {Vertical federated learning without revealing intersection membership},
+  howpublished = {arXiv:2106.05508},
+  year = {2021}
+}
+
+@inproceedings{lecuyer2019privacy,
+  author = {L\'ecuyer, M. and Spahn, R. and Vodrahalli, K. and Geambasu, R. and Hsu, D.},
+  title = {Privacy accounting and quality control in the {S}age differentially private {ML} platform},
+  booktitle = {Proc.\ ACM SOSP},
+  pages = {181--195},
+  year = {2019},
+  doi = {10.1145/3341301.3359639}
+}
+
+@inproceedings{pettai2015combining,
+  author = {Pettai, M. and Laud, P.},
+  title = {Combining differential privacy and secure multiparty computation},
+  booktitle = {Proc.\ ACSAC},
+  year = {2015},
+  doi = {10.1145/2818000.2818027}
+}
+
+@inproceedings{truex2019hybrid,
+  author = {Truex, S. and Baracaldo, N. and Anwar, A. and Steinke, T. and Ludwig, H. and Zhang, R. and Zhou, Y.},
+  title = {A hybrid approach to privacy-preserving federated learning},
+  booktitle = {Proc.\ ACM AISec},
+  year = {2019},
+  note = {arXiv:1812.03224}
+}
+
+@inproceedings{roychowdhury2020crypte,
+  author = {Roy Chowdhury, A. and Wang, C. and He, X. and Machanavajjhala, A. and Jha, S.},
+  title = {Crypt$\epsilon$: Crypto-assisted differential privacy on untrusted servers},
+  booktitle = {Proc.\ ACM SIGMOD},
+  pages = {603--619},
+  year = {2020},
+  doi = {10.1145/3318464.3380596}
+}
+
+@article{bater2018shrinkwrap,
+  author = {Bater, J. and He, X. and Ehrich, W. and Machanavajjhala, A. and Rogers, J.},
+  title = {{ShrinkWrap}: Efficient {SQL} query processing in differentially private data federations},
+  journal = {Proc.\ VLDB Endow.},
+  volume = {12},
+  number = {3},
+  pages = {307--320},
+  year = {2018},
+  doi = {10.14778/3291264.3291274}
+}
+
+@inproceedings{wei2023securely,
+  author = {Wei, C. and Yu, R. and Fan, Y. and Chen, W. and Wang, T.},
+  title = {Securely sampling discrete {G}aussian noise for multi-party differential privacy},
+  booktitle = {Proc.\ ACM CCS},
+  pages = {2262--2276},
+  year = {2023},
+  doi = {10.1145/3576915.3616641}
+}
+
+@inproceedings{alabi2022hypothesis,
+  author = {Alabi, D. and Vadhan, S.},
+  title = {Hypothesis testing for differentially private linear regression},
+  booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS)},
+  year = {2022}
+}
+
+@article{alabi2023differentially,
+  author = {Alabi, D. and Vadhan, S.},
+  title = {Differentially private hypothesis testing for linear regression},
+  journal = {J.\ Mach.\ Learn.\ Res.},
+  volume = {24},
+  number = {361},
+  pages = {1--50},
+  year = {2023}
+}
+
+@article{avellamedina2023differentially,
+  author = {Avella-Medina, M. and Bradshaw, C. and Loh, P.-L.},
+  title = {Differentially private inference via noisy optimization},
+  journal = {Ann.\ Statist.},
+  volume = {51},
+  number = {5},
+  pages = {2067--2092},
+  year = {2023},
+  doi = {10.1214/23-AOS2321}
+}
+
+@article{covington2025unbiased,
+  author = {Covington, C. and He, X. and Honaker, J. and Kamath, G.},
+  title = {Unbiased statistical estimation and valid confidence intervals under differential privacy},
+  journal = {Statist.\ Sinica},
+  volume = {35},
+  pages = {651--670},
+  year = {2025}
+}
+
+@inproceedings{liu2019private,
+  author = {Liu, J. and Talwar, K.},
+  title = {Private selection from private candidates},
+  booktitle = {Proc.\ ACM STOC},
+  pages = {298--309},
+  year = {2019}
+}
+
+@inproceedings{papernot2022hyperparameter,
+  author = {Papernot, N. and Steinke, T.},
+  title = {Hyperparameter tuning with {R}\'enyi differential privacy},
+  booktitle = {Proc.\ ICLR},
+  year = {2022}
+}
+
+@article{schnell2009privacy,
+  author = {Schnell, R. and Bachteler, T. and Reiher, J.},
+  title = {Privacy-preserving record linkage using {B}loom filters},
+  journal = {BMC Med.\ Inform.\ Decis.\ Mak.},
+  volume = {9},
+  pages = {41},
+  year = {2009},
+  doi = {10.1186/1472-6947-9-41}
+}
+
+@article{vatsalan2013taxonomy,
+  author = {Vatsalan, D. and Christen, P. and Verykios, V. S.},
+  title = {A taxonomy of privacy-preserving record linkage techniques},
+  journal = {Inf.\ Syst.},
+  volume = {38},
+  number = {6},
+  pages = {946--969},
+  year = {2013}
+}
+
+@book{christen2020linking,
+  author = {Christen, P. and Ranbaduge, T. and Schnell, R.},
+  title = {Linking Sensitive Data},
+  publisher = {Springer},
+  year = {2020},
+  doi = {10.1007/978-3-030-59706-1}
+}
+
+@inproceedings{vidanage2020graph,
+  author = {Vidanage, A. and Christen, P. and Ranbaduge, T. and Schnell, R.},
+  title = {A graph matching attack on privacy-preserving record linkage},
+  booktitle = {Proc.\ ACM CIKM},
+  pages = {1485--1494},
+  year = {2020},
+  doi = {10.1145/3340531.3411931}
+}
+
+@article{stammler2022mainsel,
+  author = {Stammler, S. and Kussel, T. and Schoppmann, P. and Stampe, F. and Tremper, G. and Katzenbeisser, S. and Hamacher, K. and Lablans, M.},
+  title = {Mainzelliste {SecureEpiLinker} ({MainSEL}): Privacy-preserving record linkage using secure multi-party computation},
+  journal = {Bioinformatics},
+  volume = {38},
+  number = {6},
+  pages = {1657--1668},
+  year = {2022},
+  doi = {10.1093/bioinformatics/btaa764}
+}
+
+@inproceedings{uzun2021fuzzy,
+  author = {Uzun, E. and Chung, S. P. and Kolesnikov, V. and Boldyreva, A. and Lee, W.},
+  title = {Fuzzy labeled private set intersection with applications to private real-time biometric search},
+  booktitle = {Proc.\ USENIX Security},
+  pages = {911--928},
+  year = {2021}
+}
+
+@inproceedings{vanbaarsen2024fuzzy,
+  author = {van Baarsen, A. and Pu, S.},
+  title = {Fuzzy private set intersection with large hyperballs},
+  booktitle = {Proc.\ EUROCRYPT},
+  series = {LNCS},
+  volume = {14655},
+  pages = {340--369},
+  year = {2024}
+}
+
+@misc{verslype2025labeled,
+  author = {Verslype, K. and Kerschbaum, F. and Delpech de Saint Guilhem, C. and De Decker, B. and Lapon, J.},
+  title = {Labeled delegated {PSI} and its applications in the public sector},
+  howpublished = {arXiv:2512.08558},
+  year = {2025}
+}
+
+@misc{un2023pet,
+  author = {{United Nations}},
+  title = {United {N}ations Guide on Privacy-Enhancing Technologies for Official Statistics},
+  howpublished = {UN Committee of Experts on Big Data and Data Science for Official Statistics},
+  year = {2023}
+}
+
+@misc{abs2025keeping,
+  author = {{Australian Bureau of Statistics}},
+  title = {Keeping integrated data safe},
+  howpublished = {\url{https://www.abs.gov.au/about/data-services/data-integration/keeping-integrated-data-safe}},
+  year = {2025}
 }
