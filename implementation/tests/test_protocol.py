@@ -92,8 +92,8 @@ def test_transcript(synthetic_noise_off):
     # single-key CKKS: R's only key message carries (seed, p0, rotation keys); O sends no key material at all
     kg = [r for r in tr_R if r['type'] == 'keygen_R']
     assert len(kg) == 1 and kg[0]['dir'] == 'sent'
-    assert kg[0]['fields']['key_seed'] == 32 and kg[0]['fields']['p0'] == nQ * N * 8
-    assert set(kg[0]['fields']) == {'key_seed', 'p0', 'rotkey_b'}
+    assert kg[0]['fields']['seed_R'] == 32 and kg[0]['fields']['p0'] == nQ * N * 8
+    assert set(kg[0]['fields']) == {'seed_R', 'p0', 'rotkey_b'}
     assert kg[0]['fields']['rotkey_b'] == (cp.logN - 1) * cp.dnum * (nQ + 2) * N * 8
     assert not any(r['type'].startswith('keygen') for r in tr_O if r['dir'] == 'sent')
     # O's OPRF evaluation count is exactly n_R_max

@@ -68,7 +68,7 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
               'zeta', 'kappa_min', 'delta_B', 't_eta', 'lambda_sec', 'ledger_eps', 'ledger_delta', 'ledger_zeta',
               'ledger_mode', 'ledger_xi', 'ledger_delta_prime', 'variant', 'theta_star', 'kappa_Psi', 'alpha',
               'alpha_L', 'alpha_U', 'r1_mode', 'sigma_bar2',
-              'intervals', 'release_pad', 'release_pad_margin', 'sampler_xi'):
+              'intervals', 'release_pad', 'release_pad_margin', 'sampler_xi', 'key_proof'):
         if a2[f] != getattr(ag, f):
             raise RuntimeError(f'agreement mismatch on {f}')
     a_L, a_U, _ = dp.alpha_split(ag)                    # validates the statistical setting
@@ -104,10 +104,18 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     # single-key CKKS: R samples s and sends (seed, p0, rotation keys); the uniform parts a expand from the seed
     t0 = time.time()
     sk = ck.sample_secret()
-    key_seed = os.urandom(32)
+    seed_O = bytes.fromhex(pub['key_seed_O'])
+    seed_R = os.urandom(32)
+    key_seed = C.key_seed(seed_O, seed_R)               # neither party chooses the a's alone
     p0 = ck.pk_gen(sk, key_seed)
     rk = ck.rotkey_gen(sk, key_seed)
-    ch.send('keygen_R', blobs={'key_seed': key_seed, 'p0': p0, 'rotkey_b': rk})
+    ch.send('keygen_R', blobs={'seed_R': seed_R, 'p0': p0, 'rotkey_b': rk})
+    if ag.key_proof:                             # optional hook: prove R's key material well formed (zk/)
+        from zk import hooks as ZH
+        zres = ZH.r_prove_keys(ch, ck, cp, key_seed, sk, p0, rk)
+        T['zk_keys_R'] = zres.get('t_total')
+        if not zres.get('accepted'):
+            return dict(refused=zres.get('reason'), transcript=tr.records, timings=T)
     T['keygen_R'] = time.time() - t0
     C.mark(MK, 'keygen')
 

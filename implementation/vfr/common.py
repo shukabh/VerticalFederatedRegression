@@ -20,6 +20,16 @@ class CKKSParams:
                     first_mod_size=self.first_mod_size, dnum=self.dnum, sec128=self.sec128)
 
 
+def key_seed(seed_O: bytes, seed_R: bytes) -> bytes:
+    """Seed of every uniform key component a (pk and rotation keys).  Jointly derived so that neither party
+    chooses a: O's 32-byte seed is fixed in the public parameters before R draws its own (an `a` chosen by O,
+    e.g. a = 1, would expose s in b = -a s + e; one chosen by R would void the key proof's assumption)."""
+    import hashlib
+    if len(seed_O) != 32 or len(seed_R) != 32:
+        raise ValueError('key seeds must be 32 bytes')
+    return hashlib.sha3_256(b'VFR31-keyseed|' + bytes(seed_O) + bytes(seed_R)).digest()
+
+
 def make_ckks(cp: CKKSParams):
     from . import vfr_native as vn
     return vn.CKKSCore(cp.logN, cp.depth, cp.scaling_mod_size, cp.first_mod_size, cp.dnum, cp.sec128)

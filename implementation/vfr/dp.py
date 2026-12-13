@@ -258,6 +258,10 @@ class Agreement:
     # work budget (sampler.budget) whose failure probability is at most sampler_xi; a failed release is refused, and
     # sampler_xi is charged per release in the statistical slack gamma (and in the ledger's Gamma)
     sampler_xi: float = 2.0 ** -80
+    # key well-formedness proof (implementation/zk/): R proves in zero knowledge that its secret is ternary and its key
+    # errors are bounded; O verifies before using any key and refuses otherwise.  Calibrate then bounds B_tot for ANY
+    # key material within the proved bounds (zk/btot_proved.py, model 'proved') instead of for random key material.
+    key_proof: bool = False
     # researcher-side publication (vfr/publish.py, implementation/PUBLICATION.md): before publishing anything, R adds
     # its own Gaussian noise E_R, calibrated to a replace-one change of one cohort member's FULL record, so that the
     # publication is (eps_pub, delta_pub)-DP against O (who knows eta) and third parties.  R's own budget: it is not
@@ -578,7 +582,11 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
         cp = cparams(OmV)
         ok, rows = True, {}
         for s in stages:
-            Bt = bt.B_tot(cp, s, joint, ag.variant)
+            if ag.key_proof:                            # worst case over key material within the proved bounds
+                from zk import btot_proved as _bp
+                Bt = _bp.B_tot(cp, s, joint, ag.variant, model='proved')
+            else:
+                Bt = bt.B_tot(cp, s, joint, ag.variant)
             Dx = bt.delta_x(cp, s, joint, sens[s])
             Denc = math.sqrt(2 / N) * Om * sens[s] + Dx + math.sqrt(N)
             sig2 = math.ceil(Fraction(Denc) ** 2 / (2 * Fraction(rho[s])))     # integer sigma_c^2

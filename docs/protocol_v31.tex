@@ -210,7 +210,7 @@ Figure~\ref{fig:flow} shows the message flow. Algorithms~\ref{alg:setup}--\ref{a
 \State $\textit{mode}\gets\textsf{joint}$ if $\Delta-\Delta_{\neg yy}\le10^{-9}\Delta$, otherwise $\textsf{separate}$ \Comment{release $\by^\top\by$ jointly only when it is free}
 \State \Odo $(\kappa,\Omega_V,\Omega_f,\{\sigma_{c,s},\rho_s\}_s,\mathit{cost})\gets\textsc{Calibrate}(\mathcal P)$; refuse if it refuses \Comment{Algorithm~\ref{alg:sub}; $\Rp$ repeats it}
 \State \Odo atomically: \textbf{if} the ledger of the base register admits the run's cost $(\rho_{\mathrm{run}},\varepsilon'_{\mathrm{run}},\gamma_L)$ (Section~\ref{sec:ledger}) \textbf{then} charge it in full \textbf{else} refuse \Comment{no refund}
-\State \Rdo fresh key generation for this run, with a common random $a$: secret $s$ (uniform ternary), $pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$
+\State \Rdo fresh key generation for this run, with common random $a$'s expanded from $\mathrm{H}(\varsigma_O\Vert\varsigma_R)$ ($\varsigma_O$ fixed in $\Op$'s public parameters, $\varsigma_R$ drawn by $\Rp$ and sent; neither party chooses $a$): secret $s$ (uniform ternary), $pk=(p_0,a)$ with $p_0=-as+e$, and rotation keys for $\{2^i\}$
 \Statex \hspace{\algorithmicindent}(common random $a_{g,j}$; no relinearization or conjugation key); send $p_0$ and the rotation keys to $\Op$. $\Op$ holds no CKKS key
 \State \Odo fresh OPRF key $k$; per-run PSI preprocessing on $\{F_k(\mathrm{id}_j)\}$ with labels $\tau(j)$ encrypted under $H(F'_k(\mathrm{id}_j))$
 \Statex \hspace{\algorithmicindent} padding (bin degree, number of partitions) public; log the run against the quota for (researcher, project)
@@ -498,7 +498,7 @@ Release ($\times2$ or $3$) & 2 ring elements each & 1 re-randomization, $N$ exac
 \paragraph{A deviating researcher.} v3.1 makes no claim against a malicious $\Rp$. Making G3 hold against one requires:
 \begin{enumerate}[nosep,label=(\roman*)]
   \item zero-knowledge proofs at upload that the ciphertexts are well formed with short errors, and that $b_t\in\{0,1\}$, $\|\bxd_t\|\le B_R$, $(1-b_t)\bxd_t=\mathbf0$, $\sum_tb_t\le n_R^{\max}$, together with a coarse norm bound that rules out wraparound. Candidates include lattice proofs (LNP22, LaBRADOR) and VOLE-based proofs;
-  \item proofs that $\Rp$'s public key and rotation keys are well formed (short secret and errors, on the common random strings);
+  \item proofs that $\Rp$'s public key and rotation keys are well formed (short secret and errors, on the common random strings). \emph{Implemented} as an option (\texttt{implementation/zk/}, \texttt{Agreement.key\_proof}): a VOLE-based zero-knowledge proof that $s$ is ternary and every key error lies in $[-27,27]$ with a bounded $\ell_2$ norm, about 1\,s and 40\,MB; with it, Calibrate bounds $B_{\mathrm{tot}}$ over every key within these bounds ($\log_2 B_{\mathrm{tot},2}=31.4$ instead of $26.1$; 4.8 bits more scale, same $\kappa$ and $\sigma_s$);
   \item OPRF inputs bound to a certified cohort.
 \end{enumerate}
 A homomorphic check whose outcome $\Rp$ decrypts cannot do this job; that was critical issue C1.

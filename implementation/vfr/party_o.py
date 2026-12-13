@@ -170,7 +170,7 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     Omega_V = cal['Omega_V']
     pub = dict(agreement=asdict(ag), ckks=cp.as_dict(), qs=[int(q) for q in qs], ps=[int(p) for p in ck.ps],
                calibration=cal, psi=asdict(pp), psi_sizes=dict(D=D, alpha=alpha, W=W, load_bound=Bload, tables=n_tables, felts=pp.felts),
-               Omega_V=Omega_V)
+               Omega_V=Omega_V, key_seed_O=os.urandom(32).hex())
     T['setup_calibrate'] = time.time() - t0
     C.mark(MK, 'setup')
     ch.send('public_params', meta=pub)
@@ -178,10 +178,17 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     # single-key CKKS: R's public key and rotation keys (O generates no key material of its own)
     t0 = time.time()
     _, _, kb = ch.recv('keygen_R')
-    if set(kb) != {'key_seed', 'p0', 'rotkey_b'} or len(kb['key_seed']) != 32:
-        raise RuntimeError('keygen_R must carry exactly (key_seed, p0, rotkey_b)')
-    pk = ck.load_pk(kb['p0'], kb['key_seed'])
-    km = ck.load_rotkeys(kb['rotkey_b'], kb['key_seed'])
+    if set(kb) != {'seed_R', 'p0', 'rotkey_b'} or len(kb['seed_R']) != 32:
+        raise RuntimeError('keygen_R must carry exactly (seed_R, p0, rotkey_b)')
+    key_seed = C.key_seed(bytes.fromhex(pub['key_seed_O']), kb['seed_R'])
+    if ag.key_proof:                             # optional hook: verify R's key material before using it (zk/)
+        from zk import hooks as ZH
+        zok, zst = ZH.o_verify_keys(ch, ck, cp, key_seed, kb['p0'], kb['rotkey_b'])
+        T['zk_keys_O'] = zst.get('t_total')
+        if not zok:
+            return dict(refused='key proof rejected', transcript=tr.records, timings=T)
+    pk = ck.load_pk(kb['p0'], key_seed)
+    km = ck.load_rotkeys(kb['rotkey_b'], key_seed)
     T['keygen_O'] = time.time() - t0
     C.mark(MK, 'keygen')
 
