@@ -28,8 +28,10 @@ paper's parameters) is added to the sensitivity, Delta + 2 sqrt(m) dec_err.
 
 Guarantee.  For any two cohorts that differ in one member's full record, and any fixed value of everything O holds
 (its register, its keys, eta, its whole protocol view), the publication is (eps_pub, delta_pub)-DP: given O's view,
-it is a post-processing of G + E_R (eta is a known shift), and E_R is independent of O's view.  It holds against
-third parties a fortiori.  It is R's own budget, separate from the protocol's (eps_run, delta_run), which protects
+it is a post-processing of G + E_R (eta is a known shift), and E_R is independent of O's view.  This holds outside
+an event of probability n_rel delta_B over the keys and coins (where the decoding-error bound may fail), so the
+reported guarantee is (eps_pub, delta_pub + n_rel delta_B) (calibration['delta_pub_eff']; delta_pub exactly for
+plaintext statistics).  It holds against third parties a fortiori.  It is R's own budget, separate from the protocol's (eps_run, delta_run), which protects
 O's register against R under a different adjacency.
 """
 from __future__ import annotations
@@ -191,7 +193,28 @@ def f1_pub_of(ag):
     return float(f)
 
 
-def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0):
+def delta_B_event(ag, dec_err, n_rel_delta_B=None):
+    """Probability bound n_rel delta_B of the event (outside G) on which the decoding-error bound dec_err fails
+    (Theorem btot: each release's flooded error exceeds B_tot with probability at most delta_B over keys and coins).
+    The publication theorem claims nothing there, so it adds n_rel delta_B to delta_pub.  n_rel_delta_B: the value
+    from the run's calibration (publish_from_run); None: 0 for plaintext statistics (dec_err = 0: no decoding, no
+    event), else the conservative 3 delta_B of the Agreement (n_rel <= 3)."""
+    if n_rel_delta_B is not None:
+        v = float(n_rel_delta_B)
+        if not (0 <= v < 1):
+            raise ValueError('n_rel_delta_B must lie in [0, 1)')
+        return v
+    return 0.0 if float(dec_err) == 0.0 else 3 * float(ag.delta_B)
+
+
+def _sum_up(a, b):
+    """a + b rounded up to a float (exact rational sum, then the next float up if the rounding went down)."""
+    s = Fraction(a) + Fraction(b)
+    f = float(s)
+    return f if Fraction(f) >= s else math.nextafter(f, math.inf)
+
+
+def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
     """R's publication noise: rho_pub = rho_tight(eps_pub, delta_pub), split f1_pub : 1 - f1_pub; per release the
     integer variance sigma_c^2 = ceil(Delta_Z^2 / (2 rho_k)) of the exact sampler in grid units, and
     sigma_eff = sigma_c 2^-g, the s.d. of E_R that inference uses (it exceeds Delta / sqrt(2 rho_k) by ~1e-10).
@@ -200,7 +223,12 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0):
     statistics; dec_err bounds, per entry, the CKKS decoding error of R's decoded statistics beyond eta (the
     deterministic encoding terms and the encryption error, which depend on the data and are not known to O exactly;
     decoding_error_bound), so that what O can compute, decoded - eta, moves by at most Delta + 2 sqrt(m) dec_err; the
-    last sqrt(m) covers the rounding to the grid.  dec_err = 0 for plaintext statistics."""
+    last sqrt(m) covers the rounding to the grid.  dec_err = 0 for plaintext statistics.
+
+    The decoding-error bound holds only outside an event of probability n_rel delta_B (delta_B_event), on which
+    nothing is claimed, so the publication is (eps_pub, delta_pub_eff)-DP with delta_pub_eff = delta_pub + n_rel delta_B
+    (rounded up; the paper's publication theorem).  rho_pub is still rho_tight(eps_pub, delta_pub): delta_pub is the
+    conversion's delta, and the reported guarantee is delta_pub_eff (equal to delta_pub in plaintext)."""
     if not (ag.eps_pub > 0 and math.isfinite(ag.eps_pub)):
         raise ValueError('eps_pub must be positive and finite')
     if not 0 < ag.delta_pub < 1:
@@ -220,7 +248,10 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0):
                                sigma_eff=math.sqrt(s2c) / Om, sigma_cont=D / math.sqrt(2 * rk),
                                rho_achieved=DZ * DZ / (2 * s2c))
     rho_ach = rel['1']['rho_achieved'] + rel['2']['rho_achieved']
-    return dict(eps_pub=float(ag.eps_pub), delta_pub=float(ag.delta_pub), rho_pub=rho, f1_pub=f1, dec_err=float(dec_err),
+    dB = delta_B_event(ag, dec_err, n_rel_delta_B)
+    d_eff = _sum_up(float(ag.delta_pub), dB) if dB > 0 else float(ag.delta_pub)
+    return dict(eps_pub=float(ag.eps_pub), delta_pub=float(ag.delta_pub), delta_B_event=dB, delta_pub_eff=d_eff,
+                rho_pub=rho, f1_pub=f1, dec_err=float(dec_err),
                 rho_achieved=rho_ach, grid_log2=int(grid_log2), sensitivity=sens, releases=rel,
                 sigma_R1=rel['1']['sigma_eff'], sigma_R2=rel['2']['sigma_eff'],
                 gdp_mu=math.sqrt(2 * rho_ach))
@@ -313,24 +344,30 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
 
 
 def guarantee(cal):
-    return (f"(eps_pub, delta_pub) = ({cal['eps_pub']:g}, {cal['delta_pub']:g})-DP (rho = {cal['rho_achieved']:.6g}"
-            f"-zCDP, tight conversion) for the replacement of one cohort member's full record (x_R, x_O, y), against "
+    d_eff = cal.get('delta_pub_eff', cal['delta_pub'])
+    dB = cal.get('delta_B_event', 0.0)
+    extra = (f" = delta_pub {cal['delta_pub']:g} + n_rel delta_B {dB:.3g} (the decoding-error bound fails with "
+             f"probability at most n_rel delta_B)" if dB > 0 else "")
+    return (f"(eps_pub, delta_pub_eff) = ({cal['eps_pub']:g}, {d_eff:.10g}{extra})-DP (rho = {cal['rho_achieved']:.6g}"
+            f"-zCDP, tight conversion at delta_pub) for the replacement of one cohort member's full record (x_R, x_O, y), against "
             f"an adversary who knows eta, O's whole register and O's protocol view (and against third parties); "
             f"sensitivities Delta_1 = {cal['sensitivity']['Delta1']:.6g}, Delta_2 = {cal['sensitivity']['Delta2']:.6g} "
             f"({cal['sensitivity']['method']}).")
 
 
 def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, boot_rng=None, Bboot=2000,
-            antithetic=True, grid_log2=PUB_GRID_LOG2, dec_err=0.0):
+            antithetic=True, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
     """R-side publication.  Inputs: R's decoded protocol statistics (G1 and G2 with R's exact A, c2, yy2), the
     cohort size n and the protocol's s.d.s sig = {'1', '2', 'yy'}.  Returns the release (n, both published vectors,
     the calibration), the estimate and intervals computed from it by infer_published, and the guarantee.
     dec_err: per-entry bound on the decoding error of the inputs beyond eta (decoding_error_bound; 0 in plaintext).
+    n_rel_delta_B: probability of the event on which that bound fails (delta_B_event; from the run's calibration in
+    publish_from_run); it is added to delta_pub in the reported guarantee (calibration['delta_pub_eff']).
     Refuses (ValueError) unless ag.publish is set.  Nothing returned depends on the unpublished statistics except
     through the published vectors."""
     if not ag.publish:
         raise ValueError('ag.publish is False: publication noise is off, nothing may be published')
-    cal = calibrate_pub(ag, grid_log2, dec_err)
+    cal = calibrate_pub(ag, grid_log2, dec_err, n_rel_delta_B)
     v1 = add_publication_noise(to_vector(G1), cal, 1, sampler, rng)
     v2 = add_publication_noise(to_vector(G2, c2, yy2), cal, 2, sampler, rng)
     release = dict(n=int(n), stage1=v1, stage2=v2, calibration=cal, protocol_sigmas=dict(sig))
@@ -342,7 +379,10 @@ def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, 
 
 def publish_from_run(ag, run, **kw):
     """publish() on the output of party_r.run (keys G1, G2, c2, yy, n, sigma, joint, calibration), with the decoding
-    error bound of the run's calibration."""
+    error bound of the run's calibration and the probability n_rel delta_B of the event on which it fails."""
     sig = protocol_sigmas(run['sigma'], run['joint'])
-    kw.setdefault('dec_err', decoding_error_bound(run['calibration']))
+    cal = run['calibration']
+    kw.setdefault('dec_err', decoding_error_bound(cal))
+    if 'n_rel' in cal and 'delta_B' in cal:
+        kw.setdefault('n_rel_delta_B', int(cal['n_rel']) * float(cal['delta_B']))
     return publish(ag, run['G1'], run['G2'], run['c2'], run['yy'], run['n'], sig, **kw)

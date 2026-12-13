@@ -134,10 +134,29 @@ def test_calibration():
         assert r['sigma_eff'] >= r['sigma_cont']
     assert cal['rho_achieved'] <= rho
     assert dp.zcdp_to_eps(cal['rho_achieved'], 1e-9) <= 1.0 + 1e-9
+    assert cal['delta_B_event'] == 0.0 and cal['delta_pub_eff'] == 1e-9      # plaintext: no decoding event
     ag2 = agreement(B=BOUNDS[0], d_R=4, d_O=6, eps_pub=1.0, f1=0.25, f1_pub=0.5)
     assert pb.calibrate_pub(ag2)['f1_pub'] == 0.5
     with pytest.raises(ValueError):
         pb.calibrate_pub(agreement(eps_pub=0.0))
+
+
+def test_delta_B_added_to_delta_pub():
+    """The decoding-error bound holds outside an event of probability n_rel delta_B: the reported delta is
+    delta_pub + n_rel delta_B (rounded up), the noise (rho at delta_pub) is unchanged, and the guarantee states it."""
+    ag = agreement(B=BOUNDS[0], d_R=4, d_O=6, eps_pub=1.0, delta_pub=1e-9, f1=0.25)
+    base = pb.calibrate_pub(ag)
+    cal = pb.calibrate_pub(ag, dec_err=1e-4, n_rel_delta_B=2 * 2.0 ** -50)
+    assert cal['delta_B_event'] == 2.0 ** -49
+    assert cal['delta_pub_eff'] >= 1e-9 + 2.0 ** -49 and cal['delta_pub_eff'] == pytest.approx(1e-9 + 2.0 ** -49,
+                                                                                              rel=1e-15)
+    assert cal['rho_pub'] == base['rho_pub']
+    assert f"{cal['delta_pub_eff']:.10g}" in pb.guarantee(cal) and 'n_rel delta_B' in pb.guarantee(cal)
+    # decoded statistics without a stated n_rel delta_B: the conservative 3 delta_B of the Agreement
+    cal3 = pb.calibrate_pub(ag, dec_err=1e-4)
+    assert cal3['delta_B_event'] == 3 * ag.delta_B and cal3['delta_pub_eff'] > 1e-9
+    with pytest.raises(ValueError):
+        pb.calibrate_pub(ag, n_rel_delta_B=-1.0)
 
 
 @pytest.mark.parametrize('sampler', ['exact', 'float'])
@@ -272,6 +291,9 @@ def test_publish_from_encrypted_toy_run(workdir):
     rel = out['release']
     cal = rel['calibration']
     assert 0 < cal['dec_err'] < 1e-3
+    run_cal = R['calibration']
+    assert cal['delta_B_event'] == run_cal['n_rel'] * run_cal['delta_B'] > 0
+    assert cal['delta_pub_eff'] >= cal['delta_pub'] + cal['delta_B_event']
     assert cal['releases']['2']['Delta_eff'] > cal['releases']['2']['Delta']
     assert len(rel['stage1']) == pb.n_entries(5, 1) and len(rel['stage2']) == pb.n_entries(5, 2)
     G1 = pb.from_vector(rel['stage1'], R['n'], 5, 1)

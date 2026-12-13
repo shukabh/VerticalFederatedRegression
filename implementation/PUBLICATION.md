@@ -101,6 +101,16 @@ terms and the flooded encryption error), which depends on the data and which O d
 paper's parameters). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
 increase 2e-5). In the plaintext simulation dec_err = 0.
 
+The bound on e holds on the event G that every release's flooded error stays within B_tot, which fails with
+probability at most n_rel δ_B over the keys and coins (n_rel = 2 releases in joint mode, 3 with a separate yᵀy;
+δ_B = 2^−50 by default). Nothing is claimed outside G, so the publication's unconditional δ is
+**delta_pub_eff = delta_pub + n_rel δ_B** (`publish.delta_B_event`; `calibration['delta_pub_eff']`, rounded up, and
+`out['guarantee']` report it). `publish_from_run` takes n_rel and δ_B from the run's calibration; `publish(...)` takes
+`n_rel_delta_B` directly, and without it uses 0 for plaintext statistics (dec_err = 0: there is no decoding and no
+event) and the conservative 3 δ_B otherwise. ρ_pub is still calibrated at delta_pub (below), so the noise is
+unchanged: at the paper's parameters n_rel δ_B = 2^−49 ≈ 1.8e-15 against delta_pub = 1e-9, i.e. delta_pub_eff =
+1.0000018e-9.
+
 **Noise (zCDP, tight conversion, exact sampler).** ρ_pub = `dp.rho_tight(eps_pub, delta_pub)` (the
 Canonne–Kamath–Steinke conversion used for the protocol), split ρ₁ = f1_pub ρ_pub and ρ₂ = (1 − f1_pub) ρ_pub
 (default f1_pub = f1). R rounds each statistic to the grid 2^−40 and adds an exact discrete Gaussian
@@ -161,9 +171,12 @@ whole protocol view. Then for every measurable S,
 
   Pr[Pub(D) ∈ S | V_O = v] ≤ e^{eps_pub} Pr[Pub(D′) ∈ S | V_O = v] + delta_pub,
 
-where Pub is the pair of published releases together with everything computed from them (θ̃, gate, intervals). The
-same holds for an adversary with any side information independent of R's publication coins, and in particular for
-third parties.
+outside the event (probability at most n_rel δ_B over the keys and coins, Section 3) on which some release's
+flooded error exceeds B_tot, where Pub is the pair of published releases together with everything computed from
+them (θ̃, gate, intervals). Unconditionally on that event the publication is (eps_pub, delta_pub + n_rel δ_B)-DP
+(`delta_pub_eff`). The same holds for an adversary with any side information independent of R's publication coins,
+and in particular for third parties. For plaintext statistics (simulation) there is no such event and the δ is
+delta_pub.
 
 *Proof sketch.* Given V_O = v, the stage-k release is round(z_k(D)·2^40) + Z_k over 2^40, with
 z_k(D) = (decoded statistics) − η_k + η_k and η_k fixed by v; the shift by the known η_k is a bijection, so it
@@ -171,8 +184,9 @@ suffices that round((G_k(D) + e_k(D))·2^40) + Z_k is ρ_k-zCDP. Its ℓ₂ sens
 (Δ_k + 2√m_k dec_err)·2^40 + √m_k = Δ_Z,k (exact full-record sensitivity, decoding error, rounding). Z_k is an exact
 discrete Gaussian of variance σ_c,k² ≥ Δ_Z,k²/(2ρ_k), drawn by R from a CSPRNG independent of v and of D, so the
 release is ρ_k-zCDP (Canonne, Kamath and Steinke 2020, discrete Gaussian mechanism), conditionally on v. The two
-releases compose to ρ_pub-zCDP, which implies (eps_pub, delta_pub)-DP by the tight conversion; θ̃, the gate and the
-intervals are post-processing (the bootstrap uses fresh coins independent of D). Conditioning on V_O = v is allowed
+releases compose to ρ_pub-zCDP, which implies (eps_pub, delta_pub)-DP by the tight conversion, for every value of
+R's keys and coins in G (Δ_Z,k uses the decoding-error bound, valid on G only); outside G, of probability at most
+n_rel δ_B, nothing is claimed, which adds n_rel δ_B to δ; θ̃, the gate and the intervals are post-processing (the bootstrap uses fresh coins independent of D). Conditioning on V_O = v is allowed
 because E_R is independent of V_O; O's view itself may depend on D only through the protocol, whose transcript to O
 is simulatable from O's input (the protocol's security against O, G1/G2), and the statement above is conditional on
 it. ∎
@@ -193,7 +207,8 @@ from vfr import dp, publish
 ag = dp.Agreement(..., publish=True, eps_pub=1.0, delta_pub=1e-9)           # f1_pub=None: f1
 run = party_r.run(...)                                                       # R's protocol output
 out = publish.publish_from_run(ag, run, boot_rng=np.random.default_rng())   # exact sampler, dec_err from the run
-out['release']      # n, stage1, stage2 (published vectors), calibration (sigma_R1, sigma_R2, Delta, rho, ...)
+out['release']      # n, stage1, stage2 (published vectors), calibration (sigma_R1, sigma_R2, Delta, rho,
+                    #   delta_B_event = n_rel delta_B, delta_pub_eff = delta_pub + n_rel delta_B, ...)
 out['estimate']     # infer_published: stage-1 rule and stage2_infer on the release (theta, gate, intervals)
 out['guarantee']    # the statement with the numbers
 publish.infer_published(ag, out['release'], sig, rng)   # what anyone can recompute from the release
