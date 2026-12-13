@@ -1,0 +1,138 @@
+# Pre-registration: encrypted coverage replication with the single-key implementation
+
+Written 2026-12-13, **before any counted run**, and committed on its own (together with the script that implements
+it, `experiments/encrypted_v2/encrypted_v2.py`). The commit hash is recorded in `README.md`. After this commit no
+run will be added, dropped, re-run or re-weighted because of what it shows, the acceptance rules below will not be
+changed, and every result is reported whether it passes or fails.
+
+## Why
+
+A referee noted that the earlier encrypted coverage evidence deviated from its plan: "about 50 runs per
+configuration" became 100 after a look at the first 22-26 runs, and a replication (I2r) followed a low draw
+(I2: 1037/1100 = 0.943; `reports/v31_more/README.md`, #31). Those 450 runs, the 78 large runs and the protein
+end-to-end runs were also made with the earlier two-party threshold key; the implementation now uses a single
+CKKS key held by R (`implementation/DEVIATIONS.md` A27, A28). This is a fresh, fixed-size replication with the
+single-key implementation. Model: honest-but-curious.
+
+## Implementation under test
+
+The full two-process protocol of `implementation/vfr/protocol.py` (OPRF, labeled PSI, single-key CKKS upload under
+R's key, aggregation by O, two releases each re-randomized under R's public key with exact discrete-Gaussian
+noise eta added by O, R's decryption, R's solve with the parametric bootstrap, Bboot = 2,000 antithetic pairs),
+at the commit of this pre-registration (native module built from `implementation/native/vfr_native.cpp` at that
+commit). One protocol run at a time (two processes, 1 OpenMP thread each).
+
+## Design: fixed design, fresh outcomes
+
+* Features, identities, register and cohort: the synthetic dataset of all earlier encrypted checks
+  (`vfr/data.py` `synthetic(16384, 12000, 11000, 10000, seed=11)`, reproduced draw for draw): n = 10,000 matched
+  records (p = 11 with the intercept; R holds 4 features, O 6 and y), O's register 12,000 rows padded to 16,384,
+  R's cohort 11,000; bounds B_R = 5.591, B_O = 6.242, B_y = 2.888 (simulation population, 99.5% quantiles);
+  delta_run = 1e-9; kappa = 40 (eps <= 2) and 48 (eps = 8).
+* Each run draws **fresh outcome noise** for O's rows: y_i = clip(mu_i + 0.7071 e_i, -B_y, B_y) with mu_i the
+  noise-free mean of the population model and e_i ~ N(0, 1) from the run's own seed. The design X (hence G) is
+  fixed, the cross-products c and y'y change from run to run.
+* Targets:
+  * **theta_lambda** = (G + lambda Psi)^{-1} c of the run's own data and the run's stage-1 (lambda, Psi): target of
+    the Wald interval;
+  * **beta\*** = G^{-1} Z' E[y~ | X], the projection coefficient of the clipped outcome given the design, computed
+    exactly (closed form of E[clip(m + s e)] for Gaussian e). It is the same in every run: target of the bias-aware
+    interval reported as guaranteed (`half_beta_guaranteed`, sigma_bar^2 = B_y^2, no model). beta\* =
+    (0.0010, 0.4481, -0.2690, 0.1834, 0.0901, 0.3570, -0.2235, 0.1338, 0.0460, -0.0899, 0.2715).
+
+## Configurations and number of runs
+
+| cfg | setting (vfr/dp.py SETTINGS) | eps | regime (plaintext design check, 100 releases) | intervals | encrypted runs |
+|---|---|---|---|---|---|
+| I2 | I | 2 | ridge on in 100%, L_hat > 0 in 100%, bias-aware interval finite in 100% | yes | **200** |
+| I8 | I | 8 | ridge off (lambda = 0) in 100%, bias-aware interval finite in 100% | yes | **200** |
+| P1 | P | 1 | ridge on in 100% | no (setting P reports none) | **100** |
+
+**500 counted encrypted runs.** Plaintext comparator: **10,000** plaintext replicates per configuration of the same
+design and mechanism (fresh outcomes from a separate seed stream, the same calibrated sigma_1, sigma_2, the
+implementation's stage-1 rule and `solve.stage2_infer`), `encrypted_v2.py plain`.
+
+Sizing. A pilot of **2 encrypted runs of I2 (not counted)**, made with this script before this document was written,
+took 27.3 s and 27.1 s per run (wall, one run at a time, about one core). Only the wall time and the presence of
+every recorded field were looked at; no statistic of the pilot was computed or inspected. 500 runs x 27.2 s is
+about 3.8 h on one core; the plaintext comparator (about 25 min) runs alongside on the second core. The pilot
+records are kept in `raw/pilot_I2.jsonl`, marked `pilot: true`, and excluded from every analysis.
+
+Order: I2 runs k = 0..199, then I8 k = 0..199, then P1 k = 0..99, in one sequential chain.
+
+Seeds. Outcome noise of encrypted run k of configuration c: `SeedSequence([20261213, ID[c], 0, k])`, ID = {I2: 1,
+I8: 2, P1: 3}; R's solve (bootstrap) seed `10**6 * ID[c] + k`; plaintext replicate r: outcomes
+`SeedSequence([20261213, ID[c], 1, r])`, release noise `SeedSequence([20261213, ID[c], 1, 10**6])`, bootstrap
+`[20261213, ID[c], 2, r]`. The protocol's own randomness (R's key, encryption errors, (u, e0, e1), eta, the OPRF key,
+the shuffle) comes from the OS CSPRNG and is not seeded.
+
+Crashes. A run that raises an exception (no result recorded) is re-run with the same k and seeds; this is logged.
+A release refused by the protocol (gate, deadline, sampler budget) is a result: it is counted and reported, never
+re-run. Runs are not inspected while the chain is in progress (the progress line prints only the wall time).
+
+## Hypotheses
+
+* **H1 (Wald coverage).** The Wald interval for theta_lambda covers at its nominal per-coefficient level
+  1 - alpha_CI = 0.955 (alpha = 0.05, alpha_L = alpha_U = 0.0025) in I2 and I8.
+* **H2 (bias-aware coverage).** The bias-aware interval reported as guaranteed covers beta\* at least at
+  1 - alpha = 0.95 per coefficient in I2 (ridge on, bias bound active) and I8 (ridge off). It is a one-sided
+  guarantee (conservative by design), so only coverage *below* 0.95 is evidence against it.
+* **H3 (noise).** The decrypted released noise, standardized by the calibrated slot s.d. sigma_s, has mean 0 and
+  s.d. 1: on the released entries (stage 1: the 51 O-dependent entries of G; stage 2: those 51, the 11 of c and
+  y'y) and on all other slots of each decrypted release.
+* **H4 (agreement with the plaintext simulation).** The encrypted runs and the plaintext replicates of the same
+  design have the same distribution of lambda and of each estimated coefficient, the same Wald coverage and the same
+  refusal rate; and every run's decrypted releases, rebuilt from its recorded noise and fed to the plaintext solver
+  with the run's seed, reproduce its lambda, estimate and half-widths.
+
+## Analysis (implemented in `encrypted_v2.py summarize`, writes `results.json`)
+
+Coverage is computed over the non-refused runs; each run contributes 11 coefficient intervals.
+* Per coefficient: covered in k_j of R runs, runs independent, so k_j ~ Binomial(R, pi_j): Clopper-Pearson exact 95%
+  CIs, exact two-sided binomial test against the target, Monte Carlo s.e. sqrt(p(1-p)/R).
+* Pooled over coefficients: coverage = covered / (11 R). The 11 indicators of one run share its noise, so the
+  primary pooled CI is run-clustered: s.e. = s.d.(per-run covered fraction) / sqrt(R), 95% CI +- 1.96 s.e. The naive
+  pooled Clopper-Pearson CI is reported alongside.
+* Noise: entries standardized by sigma_s are i.i.d. N(0, 1) under H3 (the slot noise is the canonical embedding of an
+  exact discrete Gaussian with log2 sigma_c about 60), so the s.d. (mean known to be 0) has an exact chi-square CI
+  and the mean a z test; all-slot statistics are pooled over runs with s.e. 1/sqrt(n) (mean) and sd/sqrt(2n) (s.d.).
+* Distributions: two-sample Kolmogorov-Smirnov tests, encrypted vs plaintext replicates, for lambda and for each
+  coefficient (Bonferroni over the 11).
+* Every coverage, mean, s.d. and difference is reported with its Monte Carlo standard error.
+
+## Acceptance (fixed now; applied mechanically by `verdicts()` in the script)
+
+A hypothesis **passes** if every criterion below holds in every configuration it applies to.
+
+* **H1** (I2, I8): (a) the upper end of the run-clustered 95% CI of pooled Wald coverage is >= 0.955; (b) pooled
+  coverage lies in [0.94, 0.97]; (c) no coefficient is significantly below 0.955 (exact binomial two-sided
+  p < 0.05/11 with k_j/R < 0.955).
+* **H2** (I2, I8): (a) the upper ends of both the naive pooled Clopper-Pearson 95% CI and the run-clustered 95% CI of
+  pooled guaranteed bias-aware coverage of beta\* are >= 0.95; (b) no coefficient is significantly below 0.95
+  (exact binomial two-sided p < 0.05/11 with k_j/R < 0.95).
+* **H3.** Primary, pooled over all 500 runs, per release (stage 1, stage 2 with y'y): the exact 97.5% chi-square CI of
+  the s.d. contains 1 and |s.d. - 1| <= 0.02. Per configuration and release (Bonferroni over 3 x 2): the exact
+  (1 - 0.05/6) CI of the s.d. contains 1, and |z of the mean| <= 2.638; all-slot noise per configuration and release:
+  |s.d. - 1| <= 0.003 and |mean| <= 0.003 (more than 5 Monte Carlo s.e. at the expected 1.6-3.2 million values).
+* **H4** (all configurations): (a) KS p >= 0.01 for lambda; (b) Bonferroni-adjusted KS p (11 x min p) >= 0.01 for the
+  coefficients; (c) (I2, I8) the 95% CI of encrypted minus plaintext pooled Wald coverage (run-clustered s.e. of
+  both, combined) contains 0; (d) the reproduction error of lambda, theta and the half-widths is <= 1e-9 (relative);
+  (e) no refusal excess: either no encrypted run is refused or the lower end of the Clopper-Pearson CI of the
+  encrypted refusal rate is <= the plaintext rate.
+
+Not hypotheses (reported descriptively): the bias-aware interval under the working model (`half_beta_model`), the
+coverage among runs with finite intervals, the fraction of finite intervals, wall times.
+
+## Also planned (descriptive, not hypothesis tests; fixed now)
+
+1. **Protein end-to-end runs** (Section 7.6 of the PoPETs draft cites five per configuration from the threshold-key
+   implementation, `implementation/bench/results/utility_real_protein*.json`): rerun with the single key exactly as
+   before, `implementation/bench/utility_runs.py real --dataset protein --eps 1 4 --reps 5` for preprocessing
+   zscore, winsor2 and blocknorm (6 configurations, 30 runs; previous evaluation setting, delta 1e-9, kappa 40, data
+   seed 0, solve seeds 1000 + k), one run at a time, output to `reports/encrypted_v2/`; compared with the old files.
+2. **Whole-error measurement** (Section 5.2 cites "24 releases (threshold-key runs) 7.8-8.7 bits below the bound";
+   no script for it is in the repository): 12 in-process runs with fresh single keys (`tests/helpers.py` Pipeline,
+   the parties' own native and aggregate code, noise off), n_bar_O in {4096, 16384} x {synthetic population, data at
+   the clipping bounds} x 3, both releases: ||v - f_s(D)||_2 with the centre f_s(D) of Definition def:centre
+   computed exactly in integer arithmetic, against B_tot; also before re-randomization, and the deterministic part
+   ||f_s(D) - Ecd_{Omega_f}(z_s(D))||_2.
