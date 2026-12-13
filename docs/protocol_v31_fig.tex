@@ -23,9 +23,9 @@
 \begin{document}
 \begin{tikzcd}[math mode=false, column sep=0.55cm, row sep=0.32cm, cells={nodes={anchor=center}}]
 |[lbl]| {Phase}
-  & |[hdr]| \textcolor{rcol}{Researcher $\mathsf{R}$}\newline {\normalfont\scriptsize cohort $\mathbf{X}_R$; key share $s_R$}
+  & |[hdr]| \textcolor{rcol}{Researcher $\mathsf{R}$}\newline {\normalfont\scriptsize cohort $\mathbf{X}_R$; the CKKS key $s$}
   & |[hdr]| Public / joint
-  & |[hdr]| \textcolor{ocol}{Organization $\mathsf{O}$}\newline {\normalfont\scriptsize register $(\mathbf{X}_O,\mathbf{y})$; key share $s_O$; ledger}
+  & |[hdr]| \textcolor{ocol}{Organization $\mathsf{O}$}\newline {\normalfont\scriptsize register $(\mathbf{X}_O,\mathbf{y})$; ledger; no CKKS key}
 \\[4pt]
 % ---------------------------------------------------------------- Phase 0
 |[lbl]| {0\\ Setup}
@@ -40,11 +40,12 @@
      \textsc{Calibrate}: $\Omega$, $\sigma_{c,s}$, $\rho_s$ (flooding built in)\newline
      \textbf{ledger check} per base register
 \\
-  &
-  & |[jbox]| \textbf{Threshold key generation}\newline
-     $s=s_R+s_O$; joint $pk$; rotation keys only\newline
+  & |[rbox]| \textbf{Key generation} (fresh per run)\newline
+     secret $s$; $pk=(p_0,a)$; rotation keys only\newline
      (no relinearization or conjugation key)
+      \arrow[rr, toO, "{\scriptsize $p_0$, rotation keys}" {msg}]
   &
+  & |[obox]| Keeps $pk$ and the rotation keys;\newline holds no secret key
 \\[10pt]
 % ---------------------------------------------------------------- Phase 1
 |[lbl]| {1\\ Link}
@@ -69,11 +70,11 @@
 |[lbl]| {2\\ Upload}
   & |[rbox]| $\mathbf{b}$ and $\dot{\mathbf{X}}_R$ over the $\bar n_O$ positions,\newline
       clipped as specified (honest-but-curious);\newline
-      symmetric encryption under $s_R$, seeded $a$
+      symmetric encryption under $s$, seeded $a$
       \arrow[rr, toO, "{\scriptsize $(c_0,\ \mathrm{seed})$ per chunk}" {msg}]
   &
-  & |[obox]| Convert to the joint key:\newline
-      $c_0\leftarrow c_0-a\,s_O$ with $a=\mathrm{PRG}(\mathrm{seed})$
+  & |[obox]| Expand $a=\mathrm{PRG}(\mathrm{seed})$:\newline
+      $(c_0,a)$ encrypts under $s$ (no conversion)
 \\[10pt]
 % ---------------------------------------------------------------- Phase 3
 |[lbl]| {3\\ Aggregate}
@@ -85,13 +86,13 @@
 \\[10pt]
 % ---------------------------------------------------------------- Phase 4a
 |[lbl]| {4a\\ Release 1}
-  & |[rbox]| $v=h_O+c_1's_R$; decode $\to\hat{\mathbf{G}}_1$\newline
+  & |[rbox]| $v=h_O+c_1's$; decode $\to\hat{\mathbf{G}}_1$\newline
       choose $(\lambda,\Psi)$ from $\hat{\mathbf{G}}_1$ and $\mathbf{A}$ only
   &
   & |[obox]| Fresh $(u,e_0,e_1)$: re-randomize $M_1$\newline
       fresh exact $\eta\sim\mathcal{N}_{\mathbb{Z}}(0,\sigma_{c,1}^2)^N$\newline
-      $h_O=c_0'+c_1's_O+\eta$; ledger $\mathrel{+}=\rho_1$\newline
-      \textbf{$c_0'$ is never sent}
+      $h_O=c_0'+\eta$ (ledger charged at admission)\newline
+      \textbf{$c_0'$ is never sent without $\eta$}
       \arrow[ll, toR, "{\scriptsize $(c_1',\ h_O)$}" {msg}]
 \\
 % ---------------------------------------------------------------- Phase 4b
@@ -100,7 +101,7 @@
       $\tilde{\boldsymbol\theta}=(\hat{\mathbf{G}}_2+\lambda\Psi)^{-1}\hat{\mathbf{c}}_2$
   &
   & |[obox]| Same, with fresh $(u,e_0,e_1,\eta)$ on $M_2$\newline
-      (and on $M_y$); ledger $\mathrel{+}=\rho_2\,(+\rho_y)$
+      (and on $M_y$)
       \arrow[ll, toR, "{\scriptsize $(c_1',\ h_O)$}" {msg}]
 \\[10pt]
 % ---------------------------------------------------------------- Phase 5

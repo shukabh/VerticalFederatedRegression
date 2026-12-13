@@ -23,9 +23,9 @@ Throughout Lemma~1, \textsc{Calibrate}, $\sigma_s$ and $\Dcd$, $\Omega$ must be 
 \begin{correction}[Obligation O1: the value of $\Btot$ and the required scale]\label{cor:btot}
 \emph{Spec:} $\log_2\Omega\approx52.5$ at $\varepsilon=1$.
 
-\emph{Problem:} that figure floods only the fresh-encryption error, and only at its mean $\ell_2$ norm. For the circuit of Algorithm~4 as written, Theorem~\ref{thm:O1} gives a rigorous worst-case bound of $\Btot\approx2^{25.3}$ for stage~2, with $\delta_B=2^{-50}$. That requires $\log_2\Omega\approx61.5$, or $60.5$ if $P\ge2^{20}\tilde Q_{\max}$ (Table~\ref{tab:btot}).
+\emph{Problem:} that figure floods only the fresh-encryption error, and only at its mean $\ell_2$ norm. For the circuit of Algorithm~4 as written, Theorem~\ref{thm:O1} gives a rigorous worst-case bound of $\Btot\approx2^{24.9}$ for stage~2, with $\delta_B=2^{-50}$ (single key; $2^{25.3}$ with the threshold key of earlier drafts). That requires $\log_2\Omega\approx61.0$, or $60.1$ if $P\ge2^{20}\tilde Q_{\max}$ (Table~\ref{tab:btot}).
 
-\emph{Recommended changes:} the following give $\Btot\approx2^{17.6}$ and $\log_2\Omega\approx53.7$:
+\emph{Recommended changes:} the following give $\Btot\approx2^{17.1}$ and $\log_2\Omega\approx53.2$:
 \begin{enumerate}[nosep,label=(\roman*)]
   \item evaluate \textsc{EvalSum} before the first rescale, at level~2;
   \item sum the masked products of a release \emph{before} a single second rescale, instead of rescaling each $P_e$;
@@ -62,8 +62,8 @@ plus the sampler-cap failures of Section~\ref{sec:corr}. A single indistinguisha
 
 \begin{correction}[Assumptions of Theorem~1]\label{cor:assump}
 \begin{itemize}[nosep]
-  \item \emph{RLWE in two forms.} RLWE is needed both for the re-randomizer (one sample per release, at modulus $q_0$, with ternary $u$ and $\DG(0,3.2^2)$ errors) and for $\Op$'s key shares (multi-sample, at modulus $PQ_2$, with circular security for the rotation-key shares). These are Assumptions~\ref{as:rlweu} and~\ref{as:rlweO}.
-  \item \emph{What ``threshold key-generation security'' means here.} For the one-round protocols of~\cite{MTBH21} it is exactly Assumption~\ref{as:rlweO}.
+  \item \emph{RLWE for the re-randomizer only.} Theorem~1 needs RLWE for the re-randomizer (one sample per release, at modulus $q_0$, with ternary $u$ and $\DG(0,3.2^2)$ errors), Assumption~\ref{as:rlweu}, and honest key generation by $\Rp$, Assumption~\ref{as:rlweO}. With the threshold key of earlier drafts it also needed RLWE for $\Op$'s key shares (multi-sample, at modulus $PQ_2$, with circular security for the rotation-key shares), which was the meaning of ``threshold key-generation security'' for the one-round protocols of~\cite{MTBH21}; the single-key design removes that assumption, because $\Op$ holds no key material.
+  \item \emph{RLWE in $\Rp$'s key.} RLWE with circular security in $\Rp$'s key $s$ is needed for G1 only (Assumption~\ref{as:G1}), not for Theorem~1: $\Rp$ knows $s$.
   \item \emph{Unneeded assumptions.} PSI security is \emph{not} needed for G3 under the spec's adjacency, because the identifiers are fixed and the PSI transcript is independent of $(\bx_O,y)$. Nor is the random-oracle model.
   \item \emph{An implicit requirement.} \textsc{Calibrate}'s outputs must be data-independent.
 \end{itemize}
@@ -76,7 +76,7 @@ G4 says that $\Rp$ learns only $I$ and $\pi|_I$ from the Link phase. This requir
 \begin{correction}[G1 and G2: assumptions and slack]\label{cor:G1}
 \emph{Missing assumptions:} G1 needs Assumption~\ref{as:G1}:
 \begin{itemize}[nosep]
-  \item RLWE with circular security in $s_R$, covering $\Rp$'s rotation-key shares;
+  \item RLWE with circular security in $\Rp$'s key $s$, covering its rotation keys;
   \item the random oracle for the seed expansion;
   \item IND-CPA of the PSI's BFV, with circular security for any relinearization key;
   \item obliviousness of the OPRF.
@@ -104,9 +104,9 @@ The following claims of the spec were checked and need no correction:
   \item the identity $\nrm{\tau^{-1}(\mathbf z)}_2=\sqrt{2/N}\nrm{\mathbf z}_2$ and the rounding term $\sqrt N$ of Lemma~1;
   \item the zCDP cost $\rho_s=\Delta_{\mathrm{enc},s}^2/(2\sigma_{c,s}^2)$ of the lattice discrete Gaussian, once $\Delta_{\mathrm{enc}}$ is replaced by $\widehat\Delta_{\mathrm{enc}}$;
   \item the validity of the conversion used in \textsc{Calibrate};
-  \item the release format $(c_1',h_O)$ with $c_0'$ withheld, which removes the C3 leak;
+  \item the release format $(c_1',h_O)$ with $c_0'$ sent only with $\eta$ added (in the threshold design this removed the C3 leak; in the single-key design $\Op$ has no key share to leak, and the format keeps $\Rp$ from an unnoised decryption);
   \item the need for fresh $(u,e_0,e_1,\eta)$ in every release;
-  \item the absence of any decryption share from $\Rp$.
+  \item the absence of any decryption on $\Op$'s side ($\Op$ holds no CKKS key).
 \end{itemize}
 The spec's remark that stage~1's error ``cannot depend on the entries released only in stage~2'' is true but not needed: flooding covers any correlation.
 \end{remark}
