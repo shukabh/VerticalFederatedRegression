@@ -97,8 +97,8 @@ never exceeds the value and attains it to 2e-3.
 
 **Decoding error.** R's decoded statistics are G + η + e, with e the CKKS decoding error (deterministic encoding
 terms and the flooded encryption error), which depends on the data and which O does not know exactly. Per entry,
-|e| ≤ N (d_max + 1/2 + B_tot)/Ω_f (`publish.decoding_error_bound`, from the run's calibration; about 9e-5 at the
-paper's parameters). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
+|e| ≤ N (d_max + 1/2 + B_tot)/Ω_f (`publish.decoding_error_bound`, from the run's calibration; 1e-5 to 2.3e-5 at the
+paper's settings, 16k-1M rows, eps 1-4). So the quantity O can compute, decoded − η, has sensitivity at most Δ + 2√m · dec_err (relative
 increase 2e-5). In the plaintext simulation dec_err = 0.
 
 The bound on e holds on the event G that every release's flooded error stays within B_tot, which fails with
@@ -110,6 +110,15 @@ probability at most n_rel δ_B over the keys and coins (n_rel = 2 releases in jo
 event) and the conservative 3 δ_B otherwise. ρ_pub is still calibrated at delta_pub (below), so the noise is
 unchanged: at the paper's parameters n_rel δ_B = 2^−49 ≈ 1.8e-15 against delta_pub = 1e-9, i.e. delta_pub_eff =
 1.0000018e-9.
+
+**Floating-point decoding (DEVIATIONS A29).** R's decoder (`CKKSCore.decode_i128`) computes the slot values with a
+double-double FFT and rounds them to double. `publish.decoding_fp_error_bound` bounds the difference from the exact
+real slot value with the code path: E_dd = 2^−93.2 N (q0/2)/Ω_f for the double-double part (|v_n| ≤ q0/2 after the
+centred CRT) plus u|x|, u = 2^−53, for the final rounding. Because the second term grows with the value, which
+contains η, R clips its decoded statistics at a public power of two X ≥ n_R^max max(B_R², B_O², B_y²) + 2^20 σ_max
+(`publish.clip_bound`) before adding E_R; then the error is at most E_dd + uX/(1−u) for every value, and
+`publish_from_run` adds it to dec_err. At the paper's parameters (1M rows, eps 1) this is 2.1e-7, 0.9% of the decoding bound (2.3e-5).
+`tests/test_decode_fp.py` checks the decoder against an exact integer reference.
 
 **Noise (zCDP, tight conversion, exact sampler).** ρ_pub = `dp.rho_tight(eps_pub, delta_pub)` (the
 Canonne–Kamath–Steinke conversion used for the protocol), split ρ₁ = f1_pub ρ_pub and ρ₂ = (1 − f1_pub) ρ_pub
