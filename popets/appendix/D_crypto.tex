@@ -1,8 +1,9 @@
 %% Appendix D. Ported from docs/proofs/crypto/01_encoding.tex ... 06b_calibrate.tex (Part A) by
 %% appendix/port.py, then condensed by hand (see appendix/PORTING.md).
 \section{Cryptographic and privacy proofs}\label{app:crypto}
+\begingroup\sloppy\setlength{\emergencystretch}{3em}%
 
-We work in the honest-but-curious model. Steps that are not fully rigorous are marked \gap{\dots}; citation details we could not verify are marked \unsure{\dots}. An extended version with all intermediate steps, the circuit variants and the implementation notes is in the repository (\path{docs/proofs/crypto_proofs.tex}).
+We work in the honest-but-curious model. Steps that are not fully rigorous are marked as such. An extended version with all intermediate steps, the circuit variants and the implementation notes is in the repository (\path{docs/proofs/crypto_proofs.tex}).
 
 \subsection{Encoding sensitivity}\label{A:sec:enc}
 
@@ -27,9 +28,7 @@ Let $\tau^{-1}:\C^{N/2}\to\R[X]/(X^N+1)$ be the inverse of the slot map.
 (a) is Lemma~\ref{A:lem:parseval}; (b) the two roundings differ by at most $1$ per coefficient; (c) follows.
 \end{proof}
 
-\begin{remark}[Scope]\label{A:rem:enc}
-The constant $\sqrt{2/N}$ belongs to the convention of $N/2$ complex slots; with real data, $\Delta_s$, a real $\ell_2$ sensitivity, is the right input. The rounding term $\sqrt N$ cannot be improved in the worst case. The protocol's decrypted value is centred at a noiseless evaluation of the circuit rather than at $\Ecd_\Omega(\mathbf z_s)$; Corollary~\ref{A:cor:sensZ} and Lemma~\ref{A:lem:sensZdec} give the sensitivity of that centre. $\Omega$ must be the exact final scale $\Omf=\Omega_U\Omega_V\Omega_u/(q_1q_2)$: decoding with a nominal power-of-two scale causes a deterministic relative bias of about $2^{-30}$.
-\end{remark}
+The protocol centres its decrypted value at a noiseless evaluation of the circuit rather than at $\Ecd_\Omega(\mathbf z_s)$; Corollary~\ref{A:cor:sensZ} and Lemma~\ref{A:lem:sensZdec} give the sensitivity of that centre, with $\Omega$ the exact final scale $\Omf=\Omega_U\Omega_V\Omega_u/(q_1q_2)$.\label{A:rem:enc}
 
 \begin{lemma}[Norms, automorphisms, trace, slot functionals, masking]\label{A:lem:norms}
 For $f,g\in\R[X]/(X^N+1)$: $\nrm{fg}_2\le\cann f\,\nrm g_2$, $\nrm{fg}_2\le\nrm f_1\nrm g_2$ and $\nrm f_2\le\cann f\le\nrm f_1\le\sqrt N\nrm f_2$; every $\psi_g$ is a signed permutation of coefficients and a permutation of $\sigma$, and preserves these norms.
@@ -79,9 +78,10 @@ Let $(Z,\mathbf e)$ have any joint law, with $\mathbf e\in\Z^N$. Let $\eta\sim D
   \SD\bigl((Z,\mathbf e+\eta),(Z,\eta)\bigr)\le\Pr[\nrm{\mathbf e}_2>B]+\sup_{\nrm{\mathbf e'}_2\le B}\SD(\mathbf e'+\eta,\eta).
 \]
 The same bound holds after reducing $\mathbf e+\eta$ and $\eta$ modulo $q_0$, by data processing. In particular, if $\sigma\ge\max\{2^{\kappa}B/\sqrt{2\pi},\,2^{42}\}$, with $\epsilon=2^{-100}$ and $\sigma_2=2.1$ as above, the right-hand side is at most
-\[
-  \Pr[\nrm{\mathbf e}>B]+2^{-\kappa}\sigma/\sigma_1+2^{-97.9}\le\Pr[\nrm{\mathbf e}>B]+2^{-\kappa}(1+2^{-80})+2^{-97}.
-\]
+\begin{multline*}
+  \Pr[\nrm{\mathbf e}>B]+2^{-\kappa}\sigma/\sigma_1+2^{-97.9}\\
+  \le\Pr[\nrm{\mathbf e}>B]+2^{-\kappa}(1+2^{-80})+2^{-97}.
+\end{multline*}
 \end{corollary}
 \begin{proof}
 Condition on $(Z,\mathbf e)$ and average. For the numerical form, Lemma~\ref{A:lem:smudge}(b) and $\sigma/\sigma_1\le1+\sigma_2^2/\sigma^2<1+2^{-81}$ for $\sigma\ge2^{42}$.
@@ -91,41 +91,23 @@ Condition on $(Z,\mathbf e)$ and average. For the numerical form, Lemma~\ref{A:l
 The factor $1+2^{-80}$ needs $\sigma\ge2.1\cdot2^{40}\approx2^{41.1}$ (at $\sigma=2^{20}$ the factor is $1+2^{-38.9}$, and the final inequality fails for $\kappa<60$); hence the floor $2^{42}$ (Remark~\ref{C:rem:floor}). At every evaluation setting $\sigma_c\ge2^{\kappa}\Btot/\sqrt{2\pi}\ge2^{55}$. The hockey-stick form of this step (Lemma~\ref{C:lem:hssmudge}) needs no floor.
 \end{remark}
 
-\begin{remark}[Comparison with the informal statement]\label{A:rem:smudge}
-Lemma~\ref{A:lem:smudge}(b) makes ``$\sigma_c\gg1$'' and ``$+\mathrm{negl}$'' precise: the condition is $\sigma_c>\sigma_2\approx2.1$, the negligible term is $4\epsilon/(1-\epsilon)\le2^{-97}$, and the per-release distance is $2^{-\kappa}(1+2^{-80})+2^{-97}$, which the $\delta$ accounting uses (Theorem~\ref{A:thm:output}). The elementary bound (a) needs $\sigma_c\ge2^{\kappa}\Btot/2$, which costs $0.33$ bits of $\Omega$.
-\end{remark}
+The elementary bound (a) would need $\sigma_c\ge2^{\kappa}\Btot/2$, which costs $0.33$ bits of $\Omega$.\label{A:rem:smudge}
 
 \subsection{A worst-case bound on the whole error (O1)}\label{A:sec:err}
 
 CKKS decryptions leak the secret through their error~\cite{li2021security}, and flooding calibrated to average-case noise has been broken by adversarial inputs~\cite{guo2024key}. Below, every polynomial determined by the data or the public randomness is treated adversarially; probabilities are only over secrets, errors and fresh coins, which are independent of those polynomials (Lemma~\ref{A:lem:c1indep}). $X$ is \emph{$v$-subgaussian} if $\Ex e^{\lambda X}\le e^{v\lambda^2/2}$ for all $\lambda$.
 
-\begin{lemma}[Variance proxies]\label{A:lem:proxy}
-(a) The uniform distribution on $\{-1,0,1\}$ is $\frac23$-subgaussian; sums of independent variables add proxies, so each coefficient of $s=s_R+s_O$ is $\frac43$-subgaussian. (b) $\DG(0,\sigma^2)$ is $\sigma^2$-subgaussian. (c) A mean-zero variable supported on an interval of length $1$ is $\frac14$-subgaussian.
-\end{lemma}
-\begin{proof}
-(a) Compare $\frac13+\frac23\cosh\lambda$ and $e^{\lambda^2/3}$ term by term. (b) Complete the square and apply Lemma~\ref{A:lem:gsum}. (c) Hoeffding's lemma~\cite{hoeffding1963probability}.
-\end{proof}
-
-\begin{lemma}[Hsu, Kakade and Zhang~\cite{hsu2012tail}, Theorem~1]\label{A:lem:hkz}
-Let $x\in\R^n$ satisfy $\Ex e^{\alpha^\top x}\le e^{\nrm\alpha^2/2}$ for all $\alpha$, $A\in\R^{m\times n}$ and $\Sigma=A^\top A$. Then for all $t>0$, $\Pr[\nrm{Ax}^2>\tr\Sigma+2\sqrt{\tr(\Sigma^2)t}+2\nrm\Sigma t]\le e^{-t}$; hence $\nrm{Ax}_2\le\nrm A_F+\sqrt{2t}\,\nrm A_{\mathrm{op}}$ with probability at least $1-e^{-t}$.
-\end{lemma}
-
-\begin{corollary}[Products with fixed polynomials]\label{A:cor:polyhkz}
-Let $\xi_1,\dots,\xi_m\in\Z^N$ be independent random vectors with independent coordinates, those of $\xi_j$ mean-zero and $v_j$-subgaussian, and let $f_j$ be fixed polynomials, or random but independent of the $\xi_j$. Then with probability at least $1-e^{-t}$,
+\begin{lemma}[Probability tools]\label{A:lem:proxy}\label{A:lem:hkz}\label{A:cor:polyhkz}\label{A:lem:randnorm}
+(a) The uniform distribution on $\{-1,0,1\}$ is $\frac23$-subgaussian (so each coefficient of $s=s_R+s_O$ is $\frac43$-subgaussian); $\DG(0,\sigma^2)$ is $\sigma^2$-subgaussian; a mean-zero variable on an interval of length $1$ is $\frac14$-subgaussian.
+(b) \emph{(Products with fixed polynomials.)} Let $\xi_1,\dots,\xi_m\in\Z^N$ be independent with independent coordinates, those of $\xi_j$ mean-zero and $v_j$-subgaussian, and let $f_j$ be fixed polynomials, or random but independent of the $\xi_j$. With probability at least $1-e^{-t}$,
 \[
-  \Bigl\|\sum_j f_j\xi_j\Bigr\|_2\le\Bigl(N\sum_jv_j\nrm{f_j}_2^2\Bigr)^{1/2}+\Bigl(2t\sum_jv_j(\cann{f_j})^2\Bigr)^{1/2}.
+  \Bigl\|\sum_j f_j\xi_j\Bigr\|_2\le\Bigl(N\sum_jv_j\nrm{f_j}_2^2\Bigr)^{1/2}+\Bigl(2t\sum_jv_j(\cann{f_j})^2\Bigr)^{1/2},
 \]
-For any fixed real-linear map $\ell$ with matrix $A$ in the scaled variables $\xi_j/\sqrt{v_j}$, $\nrm{\ell(\xi)}\le\nrm A_F(1+\sqrt{2t})$ with probability at least $1-e^{-t}$. \emph{With a mean:} if instead $\xi-\Ex\xi$ satisfies these hypotheses (integrality is not used) and $|\Ex\xi_{j,k}|\le\bar\mu$, the bounds hold with a deterministic mean part added: $\nrm{\ell(\Ex\xi)}_2\le\bar\mu\sqrt{s}\,\nrm{A'}_F$, with $A'$ the matrix of $\ell$ in the unscaled variables and $s$ the largest number of nonzero entries in a row of $A'$; and $\nrm{\sum_jf_j\Ex\xi_j}_2\le\bar\mu\sqrt N\sum_j\cann{f_j}$.
-\end{corollary}
-\begin{proof}
-Multiplication by $f$ has a normal matrix $M_f$ with $\nrm{M_f}_F^2=N\nrm f^2$ and $\nrm{M_f}_{\mathrm{op}}=\cann f$; apply Lemma~\ref{A:lem:hkz} to $[\sqrt{v_1}M_{f_1}|\cdots|\sqrt{v_m}M_{f_m}]$. The mean part follows by Cauchy--Schwarz row by row.
-\end{proof}
-
-\begin{lemma}[Norms of random polynomials]\label{A:lem:randnorm}
-Let $\xi\in\Z^N$ have independent, mean-zero, $v$-subgaussian coordinates. Then $\nrm\xi_2\le\sqrt v(\sqrt N+\sqrt{2t})$ with probability at least $1-e^{-t}$, and $\cann\xi\le\sqrt{2vN\ln(2N/\delta)}$ with probability at least $1-\delta$. If $\xi-\Ex\xi$ satisfies these hypotheses and $|\Ex\xi_k|\le\bar\mu$, add $\bar\mu\sqrt N$ and $\bar\mu N$.
+and for any fixed real-linear map $\ell$ with matrix $A$ in the scaled variables $\xi_j/\sqrt{v_j}$, $\nrm{\ell(\xi)}\le\nrm A_F(1+\sqrt{2t})$. \emph{With a mean:} if instead $\xi-\Ex\xi$ satisfies these hypotheses (integrality is not used) and $|\Ex\xi_{j,k}|\le\bar\mu$, the bounds hold with a deterministic mean part added: $\bar\mu\sqrt{s}\,\nrm{A'}_F$, with $A'$ the matrix of $\ell$ in the unscaled variables and $s$ the largest number of nonzero entries in a row of $A'$; and $\bar\mu\sqrt N\sum_j\cann{f_j}$ for the products.
+(c) If $\xi\in\Z^N$ has independent, mean-zero, $v$-subgaussian coordinates, $\nrm\xi_2\le\sqrt v(\sqrt N+\sqrt{2t})$ with probability at least $1-e^{-t}$ and $\cann\xi\le\sqrt{2vN\ln(2N/\delta)}$ with probability at least $1-\delta$; with means bounded by $\bar\mu$, add $\bar\mu\sqrt N$ and $\bar\mu N$.
 \end{lemma}
 \begin{proof}
-Lemma~\ref{A:lem:hkz} with $A=\bI$; each of $\Re\sigma(\xi)_h,\Im\sigma(\xi)_h$ is $vN/2$-subgaussian, and a union bound over $N$ parts.
+(a) Compare moment generating functions term by term; complete the square with Lemma~\ref{A:lem:gsum}; Hoeffding's lemma~\cite{hoeffding1963probability}. (b) Multiplication by $f$ has a normal matrix with Frobenius norm $\sqrt N\nrm f$ and operator norm $\cann f$; apply the tail bound $\nrm{Ax}_2\le\nrm A_F+\sqrt{2t}\nrm A_{\mathrm{op}}$ of Hsu, Kakade and Zhang~\cite[Theorem~1]{hsu2012tail}; the mean part by Cauchy--Schwarz row by row. (c) (b) with $A=\bI$, and a union bound over the $N$ real parts of $\sigma(\xi)$, each $vN/2$-subgaussian.
 \end{proof}
 
 \subsubsection{The circuit}\label{A:sec:model}
@@ -156,9 +138,10 @@ For entry $e$ let $U_e,V_e$ be the parties' vectors, $m_{U_e,h}=\Ecd_{\Omega_U}(
 
 \begin{definition}[Noiseless evaluation]\label{A:def:centre}
 For release $s$,
-\[
-  \Zh_s(D)=\sum_{e\in\mathcal E_s}\frac{1}{q_1q_2}\,\Tr\Bigl(\sum_{h\le m}m_{U_e,h}m_{V_e,h}\Bigr)m_{u_e},\qquad \fs_s(D)=\lfloor\Zh_s(D)\rceil\in\Z^N .
-\]
+\begin{gather*}
+  \Zh_s(D)=\sum_{e\in\mathcal E_s}\frac{1}{q_1q_2}\,\Tr\Bigl(\sum_{h\le m}m_{U_e,h}m_{V_e,h}\Bigr)m_{u_e},\\
+  \fs_s(D)=\lfloor\Zh_s(D)\rceil\in\Z^N .
+\end{gather*}
 This is a deterministic function of both parties' data and the public parameters, independent of every key, error and coin.
 \end{definition}
 
@@ -177,7 +160,10 @@ Centring at $\Ecd_\Omega(\mathbf z_s(D))$ instead would count as error the deter
 Let $|\mathcal E|$ be the number of entries, $n_{\mathrm{ev}}=12$, $t=\ln(n_{\mathrm{ev}}/\delta_B)$, $\tau_t=1+\sqrt{2t}$, $\ell_N=\ln(2Nn_{\mathrm{ev}}/\delta_B)$, $v_s=\tfrac43$, $v_u=\tfrac23$.
 
 \begin{lemma}[Data bounds]\label{A:lem:data}
-Every dataset in the clipped domain satisfies $\sum_{e\in\mathcal E}V_{e,t}^2\le\Gamma_{\mathcal E}$ for every row $t$, with $\Gamma_{\mathcal E_G}=o^2+(d_R+1)o$ and $\Gamma_{\mathcal E_2}=o^2+(d_R+1)(o+w)+ow+w^2$. Hence $\sum_e\sum_h\nrm{m_{V_e,h}}_2^2\le M_V^2$, $M_V:=\Omega_V\sqrt{2/N}(\bar n_O\Gamma_{\mathcal E})^{1/2}+\tfrac12(|\mathcal E|mN)^{1/2}$.
+Every dataset in the clipped domain satisfies $\sum_{e\in\mathcal E}V_{e,t}^2\le\Gamma_{\mathcal E}$ for every row $t$, with $\Gamma_{\mathcal E_G}=o^2+(d_R+1)o$ and $\Gamma_{\mathcal E_2}=o^2+(d_R+1)(o+w)+ow+w^2$. Hence $\sum_e\sum_h\nrm{m_{V_e,h}}_2^2\le M_V^2$ with
+\[
+  M_V:=\Omega_V\sqrt{2/N}(\bar n_O\Gamma_{\mathcal E})^{1/2}+\tfrac12(|\mathcal E|mN)^{1/2}.
+\]
 \end{lemma}
 \begin{proof}
 Block by block: $\sum_{j\le k}(x_jx_k)^2\le\nrm\bx^4$, $(d_R+1)\nrm\bx^2$, $(d_R+1)y^2$, $\nrm\bx^2y^2$, $y^4$; then Lemma~\ref{A:lem:enc} and Minkowski.
@@ -199,7 +185,7 @@ Assume (M1)--(M5), let $\tilde Q_{\max}=\max_j\tilde Q_j$, and fix all public ra
 with $\beta_{\mathrm{pk}}=\sqrt2\sigma_e(\sqrt N+\sqrt{2t})+2\bar\mu_e\sqrt N$, $\gamma_{\mathrm{pk}}=(4\sigma_e^2N\ell_N)^{1/2}+2\bar\mu_eN$, $\beta_s=\sqrt{v_s}(\sqrt N+\sqrt{2t})$, $\gamma_s=(2v_sN\ell_N)^{1/2}$, and $\epsilon_{\mathrm{ks}}=\sqrt2\sigma_ed_{\mathrm{num}}\tfrac{N\tilde Q_{\max}}{2P}\tau_{t'}+2\bar\mu_ed_{\mathrm{num}}\tfrac{N^{3/2}\tilde Q_{\max}}{2P}+\tfrac{\sqrt N}2+\sqrt{v_s}\tfrac N2\tau_{t'}$, $t'=t+\ln(|\mathcal E|L)$; $\nrm{T_i}\le B_i$.
 \end{proposition}
 \begin{proof}
-Three facts are used throughout: by Lemma~\ref{A:lem:norms}(c) the main part of $\sum_e\Pi_e(y_e)$ has norm $\sqrt{2/N}(\Omega_u/q_1)(\sum_e|\tau(y_e)_{k_e}|^2)^{1/2}$; by Lemma~\ref{A:lem:c1indep}, $\tilde D$, $\mathrm{rd}_1$, $\varepsilon_1$, $\varepsilon'_1$ are independent of what they multiply, so Corollary~\ref{A:cor:polyhkz} applies with them fixed (the worst case over data); and $\varepsilon_0,\varepsilon'_0,\mathrm{rd}_0$ are bounded only through $\nrm\cdot_\infty\le\frac12$. $T_1$: by Lemma~\ref{A:lem:norms}(a) the slot is $\tfrac N2(x_0+ix_{N/2})$, a linear map of $e_R$ with Frobenius norm at most $\tfrac N{2q_2}\sqrt2M_V$ (Lemma~\ref{A:lem:data}), plus the mean part over the $mN$ coefficients of one vector. $T_2$, $T_5$: the deterministic part per entry and the part linear in $s$ with rows of norm at most $\tfrac N2\cdot\tfrac{\sqrt N}2$. $T_3$: Lemma~\ref{A:lem:norms}(b) with $f=P^{-1}\tilde D_{e,i,j}$ gives $\nrm\beta\le N^{3/2}\varsigma_\uparrow\tilde Q_j/(2P)$ against $2\sigma_e^2$-subgaussian key errors, independent across $(i,j)$. $T_4$: (b) with $f=1$ and $f=\mathrm{rd}_1$. $T_6$: condition on $(e^{\mathrm{pk}},s)$, apply Corollary~\ref{A:cor:polyhkz} to the fresh $(u,e_0,e_1)$ and bound $e^{\mathrm{pk}},s$ by Lemma~\ref{A:lem:randnorm}. $T_8$: Lemma~\ref{A:lem:norms}(c), $\nrm{\Tr y}\le\sqrt{N/2}(q_1/\Omega_u)(B_1+B_2)$ per entry, $\nrm{T_{i+1}w}\le|\Hg_{i+1}|\nrm w$, and a union bound over the $|\mathcal E|L$ key switchings.
+By Lemma~\ref{A:lem:c1indep}, $\tilde D$, $\mathrm{rd}_1$ and the $c_1$-roundings are independent of what they multiply, so Corollary~\ref{A:cor:polyhkz} applies with them fixed, worst case over the data; deterministic roundings are bounded through $\nrm\cdot_\infty\le\frac12$. Each slot of $\sum_e\Pi_e(y_e)$ is read through Lemma~\ref{A:lem:norms}(a),(c): $T_1$ is a linear map of $e_R$ with Frobenius norm at most $\frac N{2q_2}\sqrt2M_V$ (Lemma~\ref{A:lem:data}) plus its mean part; $T_3$, $T_4$ use Lemma~\ref{A:lem:norms}(b) with $f=P^{-1}\tilde D$, $f=1$ and $f=\mathrm{rd}_1$; $T_6$ conditions on $(e^{\mathrm{pk}},s)$ and uses Lemma~\ref{A:lem:randnorm}; $T_8$ uses a union bound over the $|\mathcal E|L$ key switchings.
 \end{proof}
 
 \begin{theorem}[Obligation O1 discharged]\label{A:thm:O1}
@@ -215,9 +201,10 @@ Propositions~\ref{A:prop:decomp} and~\ref{A:prop:terms}, the triangle inequality
 
 \begin{corollary}[Sensitivity of the centre, equal scales]\label{A:cor:sensZ}
 Let $U_{\max,e}$ bound $|U_e|$ ($1$ for $\bb$, $B_R$ for $\bxd_j$), $\nu_U=(\sum_eU_{\max,e}^2)^{1/2}$ and $\nu_V=\sup_{D\sim D'}(\sum_e(V_e-V'_e)_t^2)^{1/2}\le2\Gamma_{\mathcal E}^{1/2}$. With $\Omega_U=\Omega_V=\Omega_u=q_1=q_2$,
-\[
-  \sup_{D\sim D'}\nrm{\fs_s(D)-\fs_s(D')}_2\le\widehat\Delta_{\mathrm{enc},s}:=\sqrt{2/N}\,\Omf\Delta_s+\Delta_{x,s}+\sqrt N,
-\]
+\begin{multline*}
+  \sup_{D\sim D'}\nrm{\fs_s(D)-\fs_s(D')}_2\le\widehat\Delta_{\mathrm{enc},s}\\
+  :=\sqrt{2/N}\,\Omf\Delta_s+\Delta_{x,s}+\sqrt N,
+\end{multline*}
 \begin{multline*}
   \Delta_{x,s}=\sqrt{N/2}\,(\nu_V+\sqrt N\nu_U)+\tfrac{\sqrt N}2\sqrt{|\mathcal E|}\,\Delta_s\\
   +\tfrac{N^{3/2}}{4q_1}\sqrt{|\mathcal E|}(\nu_V+\sqrt N\nu_U)+1 .
@@ -227,7 +214,7 @@ Let $U_{\max,e}$ bound $|U_e|$ ($1$ for $\bb$, $B_R$ for $\bxd_j$), $\nu_U=(\sum
 The case of equal scales of Lemma~\ref{A:lem:sensZdec}, whose $\epsilon_x$ is covered by the ``$+1$''.
 \end{proof}
 
-\label{A:sec:numeric}\label{A:sec:empirical}At the example of the extended version (stage~2, $\bar n_O=10^6$, $\delta_B=2^{-50}$), the circuit as specified gives $\Btot\approx2^{25.3}$, and the fresh-encryption error alone $2^{17.2}$; improved circuit variants are analysed there. An OpenFHE run (single key, $N=2^{14}$, $m\in\{4,16\}$) measured the random error at $2^{14.0}$ and $2^{15.7}$ against the bounds $2^{21.8}$ and $2^{21.9}$.
+\label{A:sec:numeric}\label{A:sec:empirical}Numerical evaluations, an OpenFHE check and improved circuit variants are in the extended version.
 
 \subsection{Decoupled scales, OpenFHE's key switching, the decoding offset}\label{A:sec:general}
 
@@ -244,9 +231,7 @@ Assume (M1), (M2), (M3$'$), (M4), (M5). Then Proposition~\ref{A:prop:decomp} hol
 As in Lemma~\ref{A:lem:ks} (the CRT identity holds for uncentred digits, and $\mathrm{MD}(x)\bmod Q_1$ depends only on $x\bmod PQ_1$), the switched pair decrypts under $\psi_g^{-1}(s)$ to $\mu+e'_{\mathrm{ks}}$; the automorphism maps it to $\psi_g(\mu)+\psi_g(e'_{\mathrm{ks}})$ under $s$, which has the form of Lemma~\ref{A:lem:ks} with starred quantities. $\psi_g$ is a signed permutation (Lemma~\ref{A:lem:norms}), so norms, the independence of coordinates and the bound $2\bar\mu_e$ on each mean are preserved; the starred digits are functions of the $c_1$-component (Lemma~\ref{A:lem:c1indep}). The proofs of $B_3,B_4,B_8$ use only these facts.
 \end{proof}
 
-\begin{remark}[Conformance of OpenFHE~1.5.1 to (M3$'$)]\label{A:rem:ofhecode}
-That OpenFHE~1.5.1 implements (M3$'$) is a reading of its code at tag \texttt{v1.5.1} (\texttt{ApproxSwitchCRTBasis}, \texttt{ApproxModDown}, \texttt{keyswitch-hybrid.cpp}, \texttt{EvalAutomorphism}), not a proof; the implementation uses its own centred rescale, encodings and release, so (M1) holds as stated and only key switching is OpenFHE's.
-\end{remark}
+That OpenFHE~1.5.1 implements (M3$'$) is a reading of its code at tag \texttt{v1.5.1}, not a proof\label{A:rem:ofhecode}; the implementation uses its own centred rescale, encodings and release, so only key switching is OpenFHE's.
 
 For release $s$ let $\nu_U=(\sum_{e}U_{\max,e}^2)^{1/2}$ and $\nu_V=\sup_{D\sim D'}\max_t(\sum_e(V_{e,t}-V'_{e,t})^2)^{1/2}\le2\Gamma_{\mathcal E}^{1/2}$.
 
@@ -254,8 +239,8 @@ For release $s$ let $\nu_U=(\sum_{e}U_{\max,e}^2)^{1/2}$ and $\nu_V=\sup_{D\sim 
 Assume (M1), (M2) with arbitrary $\Omega_U,\Omega_V,\Omega_u,q_1,q_2$, and that $\Ecd$ rounds to the nearest integer coefficient-wise. Put
 \begin{align*}
   \epsilon_x&=\frac{\Omega_u}{q_1q_2}\,\frac{N^{3/2}\sqrt{|\mathcal E|}}{2\sqrt2}+\frac{N^{5/2}|\mathcal E|}{8q_1q_2},\\
-  \Delta_{x,s}&=\sqrt{\tfrac N2}\,\frac{\Omega_u}{q_1q_2}\bigl(\Omega_V\nu_V+\sqrt N\,\Omega_U\nu_U\bigr)
-  +\frac{\sqrt N}{2}\,\frac{\Omega_U\Omega_V}{q_1q_2}\sqrt{|\mathcal E|}\,\Delta_s\\
+  \Delta_{x,s}&=\sqrt{\tfrac N2}\,\frac{\Omega_u}{q_1q_2}\bigl(\Omega_V\nu_V+\sqrt N\,\Omega_U\nu_U\bigr)\\
+  &\quad+\frac{\sqrt N}{2}\,\frac{\Omega_U\Omega_V}{q_1q_2}\sqrt{|\mathcal E|}\,\Delta_s\\
   &\quad+\frac{N^{3/2}}{4q_1q_2}\sqrt{|\mathcal E|}\bigl(\Omega_V\nu_V+\sqrt N\,\Omega_U\nu_U\bigr)+1 .
 \end{align*}
 For every pair of neighbours $D\sim D'$ (differing in one row of $\OpM$, matched or not) and every input and alignment of $\RpM$, $\nrm{\Zh_s(D)-\Zh_s(D')}_2\le\sqrt{2/N}\,\Omf\Delta_s+\Delta_{x,s}-1+\epsilon_x$; hence, if $\epsilon_x\le1$,
@@ -265,14 +250,10 @@ For every pair of neighbours $D\sim D'$ (differing in one row of $\OpM$, matched
 With equal scales this reduces to Corollary~\ref{A:cor:sensZ}.
 \end{lemma}
 \begin{proof}
-The changed row sits in chunk $h^*$, slot $l^*$; $\Delta m_e=\Omega_V\tau^{-1}(\Delta V_e\mathbf u_{l^*})+\delta r_e$, $\nrm{\delta r_e}_\infty\le1$, and $\Zh_s(D)-\Zh_s(D')=\sum_e(q_1q_2)^{-1}y_em_{u_e}$ with $y_e=\Tr(m_{U_e,h^*}\Delta m_e)$, every slot of which equals
-\[
-  c_e=\Omega_U\Omega_VU_{e,l^*}\Delta V_e+\Omega_V\tau(r_{U_e})_{l^*}\Delta V_e+\textstyle\sum_l\tau(m_{U_e,h^*})_l\tau(\delta r_e)_l .
-\]
-The first vector is the change of the statistic (zero if the row is unmatched); $|\tau(r_{U_e})_{l^*}|\le N/2$; the last term is at most $\tfrac N2(\Omega_UU_{\max,e}+\tfrac{\sqrt N}2)\sqrt N$. So $\nrm{(c_e)_e}\le\Omega_U\Omega_V\Delta_s+\tfrac N2(\Omega_V\nu_V+\sqrt N\Omega_U\nu_U)+\tfrac{N^2}4\sqrt{|\mathcal E|}$. The main part of the masking contributes $\sqrt{2/N}(\Omega_u/(q_1q_2))\nrm{(c_e)}$ (Lemma~\ref{A:lem:norms}(c)); since $y_e=a+bX^{N/2}$ and multiplication by $X^{N/2}$ is orthogonal and skew, the spill is at most $\tfrac{\sqrt N}{2q_1q_2}\sum_e|c_e|$. Collect, and use $\nrm{\lfloor x\rceil-\lfloor x'\rceil}\le\nrm{x-x'}+\sqrt N$.
+Only the chunk $h^*$ and slot $l^*$ of the changed row change; every slot of $\Tr(m_{U_e,h^*}\Delta m_e)$ is $c_e=\Omega_U\Omega_VU_{e,l^*}\Delta V_e+\Omega_V\tau(r_{U_e})_{l^*}\Delta V_e+\sum_l\tau(m_{U_e,h^*})_l\tau(\delta r_e)_l$, whose three parts have norms at most $\Omega_U\Omega_V\Delta_s$, $\frac N2\Omega_V\nu_V$ and $\frac N2(\Omega_U\nu_U+\frac{\sqrt N}2\sqrt{|\mathcal E|})\sqrt N$. The main part of the masking contributes $\sqrt{2/N}(\Omega_u/(q_1q_2))\nrm{(c_e)}$ (Lemma~\ref{A:lem:norms}(c)) and the spill at most $\frac{\sqrt N}{2q_1q_2}\sum_e|c_e|$, since multiplication by $X^{N/2}$ is orthogonal and skew; rounding adds $\sqrt N$.
 \end{proof}
 
-A brute-force check at $N=16$ with decoupled scales and exact rational arithmetic gives a largest ratio $0.93$ of the change of $\fs_s$ to the bound over $30$ random instances. If the encoder deviates from exact rounding by $\delta$ per coefficient, the first three terms of $\Delta_{x,s}$ are multiplied by $(1+2\delta)^2$; the implementation's double-double encoder is not analysed here.
+If the encoder deviates from exact rounding by $\delta$ per coefficient, the first three terms of $\Delta_{x,s}$ are multiplied by $(1+2\delta)^2$; the implementation's double-double encoder is not analysed here.
 
 Let $\zeta_{\mathcal E}^2=\sup_{\text{rows}}\sum_e(U_{e,t}V_{e,t})^2$ (with $r=B_R^2$: $\zeta_{\mathcal E_G}^2\le o^2+ro$, $\zeta_{\mathcal E_2}^2\le o^2+r(o+w)+ow+w^2$) and let $n_{\max}$ bound the number of matched rows.
 
@@ -292,25 +273,23 @@ with $\Dcd(v)=\tau(v)/\Omf$, and, in the coefficient domain, $\nrm{\Zh_s(D)-\Omf
 \]
 \end{proposition}
 \begin{proof}
-Every slot of $\Tr(\sum_hm_{U_e,h}m_{V_e,h})$ equals $c_e=\Omega_U\Omega_V\mathbf z_e+\bar r_e$ with $\bar r_e=\Omega_Ua_e+\Omega_Vb_e+d_e$ the bilinear rounding cross sums; Cauchy--Schwarz over slots and chunks, $\sum_e\nrm{U_e}^2\le n_{\max}\nu_U^2$ and Lemma~\ref{A:lem:data} give $\nrm{(\bar r_e)}\le\bar r_s$. Then $\Dcd(\Zh_s)_{k_e}-\mathbf z_e=\bar r_e/(\Omega_U\Omega_V)+\sum_{e'}c_{e'}\tau(r_{u_{e'}})_{k_e}/(\Omega_U\Omega_V\Omega_u)$, with $\nrm{\tau(r_u)}\le N/(2\sqrt2)$ and $\nrm{\mathbf z}\le n_{\max}\zeta_{\mathcal E}$; the rounding $\fs_s-\Zh_s$ adds $N/(2\sqrt2\Omf)$. The coefficient bound follows as in Lemma~\ref{A:lem:sensZdec}.
+Every slot of $\Tr(\sum_hm_{U_e,h}m_{V_e,h})$ is $\Omega_U\Omega_V\mathbf z_e+\bar r_e$, with $\bar r_e$ the bilinear rounding cross sums, $\nrm{(\bar r_e)}\le\bar r_s$ by Cauchy--Schwarz and Lemma~\ref{A:lem:data}; the masks spill at most $N/(2\sqrt2)$ per slot vector, $\nrm{\mathbf z}\le n_{\max}\zeta_{\mathcal E}$, and the rounding of the centre adds $N/(2\sqrt2\Omf)$.
 \end{proof}
 
-At the evaluation setting (chain $[60,59,59,59]$, $q_0\approx2^{119}$, $d_{\mathrm{num}}=2$, $\varsigma_\uparrow=\varsigma_\downarrow=4$, $\varepsilon=1$, $\kappa=40$): $\log_2\Omf=62.75$, $B_{\mathrm{tot},2}=2^{26.59}$, $\Delta_{x,2}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, $\bar d_2\le4.8\cdot10^{-6}$ against $\sigma_2=525$, and $d_{\max}=2^{30.3}$ ($n_{\max}=2{,}000$) or $2^{38.6}$ ($n_{\max}=10^6$) at $\bar n_O=10^6$.
+At the evaluation setting $B_{\mathrm{tot},2}=2^{26.59}$, $\Delta_{x,2}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, and $\bar d_2\le4.8\cdot10^{-6}$ against $\sigma_2=525$ (\path{experiments/proofs_check/check_btot_offset.py}).
 
 \subsubsection{OpenFHE's error sampler satisfies (M5)}\label{A:sec:ofhedgg}
 The implementation draws every error coefficient with OpenFHE~1.5.1's inversion-table sampler \texttt{GenerateInt} at the binary32 constant $\tilde\sigma=3.19\mathrm{f}$. It builds a table $T_x=\mathrm{fl}(c_xa)$, $c_x=\mathrm{fl}(c_{x-1}+E_x)$ with $E_x$ the returned $\exp(-\mathrm{fl}(x^2/V))$, $x\le39$, draws $U$ from $64$ random bits, and returns $\sgn(\vartheta)\min\{x:T_x\ge\tau\}$ with $\vartheta=\mathrm{fl}(U-\frac12)$, $\tau=\mathrm{fl}(|\vartheta|-a/2)$ ($0$ if $\tau\le0$; an exception if $\tau>T_{39}$).
 
 \begin{lemma}[OpenFHE~1.5.1's error sampler; computer-assisted]\label{A:lem:ofhedgg}
-Assume: (H1) the 32-bit words of OpenFHE's pseudorandom generator are independent and uniform; (H2) every value \texttt{std::exp} returns while the table is built is one of the two doubles adjacent to the exact value; (H3) binary64 arithmetic is rounded to nearest, ties to even, and \texttt{uniform\_real\_distribution<double>} is libstdc++'s \texttt{generate\_canonical<double,53>}. Then, for every table that (H2) allows, an exception has probability at most $513\cdot2^{-64}<2^{-55}$ per coefficient, and conditionally on no exception the output $X$ satisfies: (a) $X\in\{-27,\dots,27\}$; (b) $|\Ex X|\le6.19\cdot10^{-14}<2^{-43}$; (c) $X-\Ex X$ is $3.2^2$-subgaussian. For the table built with correctly rounded exponentials no exception occurs, $\Ex X=-3431\cdot2^{-64}\approx-2^{-52.26}$ and $\mathrm{Var}\,X=10.1761004$. The same conclusions hold, with $|\Ex X|\le6.33\cdot10^{-14}$ in (b), if the uniform generator redraws instead of clamping, and they hold if \texttt{std::exp} is only within two ulps.
+Assume: (H1) the generator's 32-bit words are independent and uniform; (H2) every value \texttt{std::exp} returns while the table is built is one of the two doubles adjacent to the exact value; (H3) binary64 arithmetic rounds to nearest-even and the uniform double is libstdc++'s \texttt{generate\_canonical<double,53>}. Then, for every table that (H2) allows, an exception has probability at most $513\cdot2^{-64}<2^{-55}$ per coefficient, and conditionally on no exception the output $X$ satisfies: (a) $X\in\{-27,\dots,27\}$; (b) $|\Ex X|\le6.19\cdot10^{-14}<2^{-43}$; (c) $X-\Ex X$ is $3.2^2$-subgaussian. (For correctly rounded exponentials, $\Ex X\approx-2^{-52.26}$ and $\mathrm{Var}\,X=10.1761$.)
 \end{lemma}
 Coefficients are independent and an exception aborts the run, so (M5) holds for the implementation with $\sigma_e=3.2$ and $\bar\mu_e=2^{-43}$.
 \begin{proof}[Proof (computer-assisted)]
-\path{experiments/proofs_check/ofhe_sampler_subgauss.py}, output in \path{experiments/proofs_check/out/ofhe_sampler_subgauss.json}, in exact integer and rational arithmetic except for the emulated program, whose IEEE-754 operations are those of the C++ code. (i) Rounding is monotone, so each event $\{X=x\}$ is an interval of the $64$-bit input, found by binary search: the law is a vector of integers over $2^{64}$. (ii) Each exponential is enclosed by rational bounds (Taylor series with remainder, directed rounding), which determine its adjacent doubles. (iii) Every admissible table lies between the tables built from the lower and the upper adjacent doubles; all sums lie in $[2,4)$ and the upper double of $E_x$ is below $2^{-52}$ for $x\ge28$, which gives (a); counting at the interval ends gives $|p_x-p^*_x|\le d_x$ with $\sum_x|x|d_x\le6.17\cdot10^{-14}$, hence (b). (iv) For (c), with $v=256/25$: for $|\lambda|\le2^{-10}$, $\Ex e^{\lambda Y}\le1+\frac{\lambda^2}2\Ex[Y^2e^{\lambda_0|Y|}]\le1+v\lambda^2/2$ (enclosed value $10.2269$); for $|\lambda|\ge5.275$ boundedness suffices; in between, $417$ intervals with second-order enclosures of $\Ex_{p^*}e^{\lambda(X-\mu^*)-v\lambda^2/2}$ plus the perturbation terms give at most $1-3.0\cdot10^{-8}$.
+\path{experiments/proofs_check/ofhe_sampler_subgauss.py} emulates the program's IEEE-754 operations and otherwise uses exact arithmetic. By monotonicity of rounding, each event $\{X=x\}$ is an interval of the $64$-bit input, found by binary search, for the extreme admissible tables; this gives (a), (b) ($\sum_x|x|d_x\le6.17\cdot10^{-14}$). For (c), certified enclosures of $e^{-v\lambda^2/2}\Ex e^{\lambda(X-\Ex X)}$, $v=256/25$, on $417$ intervals of $\lambda$ give at most $1-3.0\cdot10^{-8}$.
 \end{proof}
 
-\begin{remark}[Scope of Lemma~\ref{A:lem:ofhedgg}]\label{A:rem:ofhedgg}
-It is a theorem about the sampler as written at tag \texttt{v1.5.1} under (H1)--(H3); that the installed library is built from that source, and (H1)--(H3) themselves, are statements about the platform and are not proved (glibc~2.39's \texttt{exp} satisfies (H2); libc++ is not covered; with \texttt{exp} errors of four ulps the certification fails). A histogram of $2\cdot10^8$ samples gives $\chi^2=41.3$ on $34$ degrees of freedom (\path{experiments/proofs_check/ofhe_dgg_freq.cpp}), a sanity check only.
-\end{remark}
+Lemma~\ref{A:lem:ofhedgg} is a theorem about the sampler as written at tag \texttt{v1.5.1} under (H1)--(H3); that the installed library is built from that source, and (H1)--(H3) themselves, are not proved.\label{A:rem:ofhedgg}
 
 \subsection{Output privacy}\label{A:sec:out}
 
@@ -348,9 +327,10 @@ The protocol is \emph{$(\varepsilon,\delta)$-SIM-CDP for $\RpM$ with statistical
 
 \begin{lemma}[From SIM-CDP to indistinguishability]\label{A:lem:sim2ind}
 Suppose the protocol is $(\varepsilon,\delta)$-SIM-CDP with slack $\gamma$. Then for all $D\sim D'$ and every PPT $\mathcal A$,
-\[
-  \Pr[\mathcal A(\view(D))=1]\le e^\varepsilon\Pr[\mathcal A(\view(D'))=1]+\delta+(1+e^\varepsilon)\gamma+\negl(\lambda),
-\]
+\begin{multline*}
+  \Pr[\mathcal A(\view(D))=1]\le e^\varepsilon\Pr[\mathcal A(\view(D'))=1]\\
+  +\delta+(1+e^\varepsilon)\gamma+\negl(\lambda),
+\end{multline*}
 that is, the protocol is $(\varepsilon,\delta+(1+e^\varepsilon)\gamma)$-IND-CDP in the sense of~\cite{mironov2009computational}.
 \end{lemma}
 \begin{proof}
@@ -397,101 +377,43 @@ and computational loss $n_{\mathrm{rel}}\mathrm{Adv}_1+\mathrm{Adv}_2$. The mech
 \emph{Hybrids.} H0 is the real view. H1 computes $h_{O,s}=v_s-c'_{1,s}s_R$, identically. H2$^{(s)}$ replaces $v_s$ by $\fs_s+\eta_s\bmod q_0$: by Proposition~\ref{A:prop:decomp}, $v_s\equiv\fs_s+\etots+\eta_s$, and $\eta_s$ is fresh and independent of everything else $Z$, which includes $\omega_{\RpM}$ and hence $s_R$ and $\RpM$'s errors; Corollary~\ref{A:cor:flood} (any joint law of $(Z,\etots)$) and Theorem~\ref{A:thm:O1} (every $D$, every public randomness) bound each step by $\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}$. So the simulator needs only $\mathcal M(D)$, not the exact $\fs_s(D)$: simulation in the standard sense, not the relaxed one of~\cite{hwang2025insecurity}. $\RpM$'s errors must be honestly sampled, which is part of the model. H3$^{(s)}$ replaces $c'_{1,s}=c_{1,s}+au_s+e_{1,s}$ by a uniform element: after H2, $u_s,e_{1,s}$ enter only there; a reduction to Assumption~\ref{A:as:rlweu} lifts $a$ from the challenge, computes $c_{1,s}$ (Lemma~\ref{A:lem:c1indep}) and simulates everything else; fresh $u_s$ per release is essential. H4 replaces $\OpM$'s key shares by uniform ones (Assumption~\ref{A:as:rlweO}); after H3 they enter only through the shares. As $\OpM$ sends only its public-key share $p_{0,O}$ and sums the rotation-key shares itself, H4 needs only the first component of Assumption~\ref{A:as:rlweO}. H4 is distributed as $\mathcal S(\mathcal M(D))$.
 \end{proof}
 
-The proof needs neither PSI security, nor the random-oracle model, nor any assumption on rounding errors. It needs $\eta_s$ to be exactly $D_{\Z^N,\sigma}$: a sampler at statistical distance $\nu$ adds $N\nu$ per release to $\gamma$, and a floating-point sampler at $\sigma\approx2^{52}$ misses odd integers, so its R\'enyi divergence can be infinite.
+The proof needs no PSI security and no random oracle, but it needs $\eta_s$ to be exactly $D_{\Z^N,\sigma}$ (a floating-point sampler at $\sigma\approx2^{52}$ misses odd integers).
 
 \subsubsection{Release timing and the budgeted sampler}\label{A:sec:timing}
-The view contains messages, not their arrival times $\tau_s$; but $\RpM$ can record them, and with the plain sampler of~\cite{canonne2020discrete} the time grows with $|\eta_s|$. The implementation uses a sampler with a fixed work budget.
+$\RpM$ can record the arrival times $\tau_s$ of the releases, and with the plain sampler of~\cite{canonne2020discrete} the time grows with $|\eta_s|$. The implementation draws $\eta_s$ with \textsc{SampleDGBudget}$(S,n)$\label{A:def:budget}, which always computes a fixed number $T$ of rejection trials of that sampler for the integer variance $S$, each with a fixed number of $r$-bit coins compared against certified integer thresholds, returns the first $n$ accepted values, and fails (event $\mathsf F$) if fewer than $n$ trials accept or a trial is undecided at the coins' precision. On the same coins the ideal sampler (full-precision coins, unbounded loops) outputs exactly $\DG(0,S)^n$, independently of its acceptance sequence\label{A:lem:idealsampler}; the two agree outside $\mathsf F$\label{A:lem:coupling}; and a Chernoff bound for the acceptances (rate at least $p_{\mathrm{lo}}=(1-e^{-1})e^{-c}\sqrt{2\pi S}/(2t)$) and a union bound over undecided trials give $\Pr[\mathsf F]\le\exp(-T\,\mathrm{KL}(\frac{n-1}T\Vert p_{\mathrm{lo}}))+T(e^{-J_v}+\frac1{k_{\max}!}+(J_v+1+k_{\max})2^{-r})\le\xi_T$ for the public parameters chosen by \textsc{Calibrate}\label{A:lem:budgetfail}.
 
-\begin{definition}[\textsc{SampleDGBudget}$(S,n)$]\label{A:def:budget}
-Fix an integer variance $S\ge1$, $r$ bits per coin, $t=2^b$, $C=\lceil2^rS/(2t^2)\rceil$, $c=C/2^r$, $E_i=\lfloor2^re^{-i}\rfloor$, $J_0=\min\{i:E_i=0\}$, and public integers $T$, $J_v<J_0$, $k_{\max}$. For $j=1,\dots,T$, with fresh coins: draw a sign $s_j$, $u_j$ uniform on $\{0,\dots,t-1\}$ and $v_j=\#\{i\le J_v:R^v_j<E_i\}$; set $m_j=u_j+tv_j$, $y_j=m_j$ or $-(m_j+1)$; compute $G_j=\lfloor2^{r-1}y_j^2/S\rfloor-2^rv_j+C$ exactly, $n_j=\lfloor G_j/2^r\rfloor$, $F_j=G_j\bmod2^r$; accept ($\alpha_j=1$) iff [$n_j=0$ or $R^a_j<E_{\min(n_j,J_0)}$] and $L_j$ is even, $L_j$ the number of leading $k\le k_{\max}$ with $R^{(k)}_j<\lfloor F_j/k\rfloor$. A trial is \emph{undecided} if $v_j=J_v$, a coin equals a threshold, or $L_j=k_{\max}$; the call \emph{fails} ($\mathsf F$) if a trial is undecided or fewer than $n$ trials accept; otherwise it returns the first $n$ accepted $y_j$. All $T$ trials are always computed.
-\end{definition}
+Under the cost assumption \textbf{(W)}\label{A:as:W}---$\OpM$'s execution time is a function $\Phi(\varpi,Z)$ of the trace $\varpi$ of operations with their public shapes (not the operand values) and of machine noise $Z$ independent of every secret and of $D$---and since by inspection of the code the trace of a non-failing call depends only on public parameters and the number of accepted trials\label{A:lem:sampletrace}, the arrival time equals, outside $\mathsf F$, a variable $\tau^*_s$ independent of the view with exact noise\label{A:lem:releasetiming}.
 
-\begin{lemma}[The ideal sampler is exact]\label{A:lem:idealsampler}
-The ideal sampler (the same trials with full-precision coins, unbounded loops and infinitely many trials) has i.i.d.\ trials with $\Pr[y^*_j=y,\alpha^*_j=1]=p\,\pi_S(y)$, $\pi_S(y)=e^{-y^2/(2S)}/\Theta$, $\Theta=\sum_ye^{-y^2/(2S)}$, $p=(1-e^{-1})e^{-c}\Theta/(2t)\ge p_{\mathrm{lo}}:=(1-e^{-1})e^{-c}\sqrt{2\pi S}/(2t)$. Hence its output is exactly $\DG(0,S)^n$ and independent of the acceptance sequence.
-\end{lemma}
-\begin{proof}
-$v^*$ is geometric and $(s,u,v)\mapsto y$ is a bijection onto $\Z$, so $\Pr[y^*=y]=(1-e^{-1})e^{-v(y)}/(2t)$; $g(y)=y^2/(2S)-v+c\ge0$, and acceptance has probability $e^{-\lfloor g\rfloor}e^{-\{g\}}$ (\cite{canonne2020discrete}, Algorithm~1), so the product is proportional to $e^{-y^2/(2S)}$. Poisson summation gives $\Theta\ge\sqrt{2\pi S}$.
-\end{proof}
-
-\begin{lemma}[Coupling]\label{A:lem:coupling}
-Outside $\mathsf F$, the budgeted sampler returns exactly the ideal sampler's output, and $A=A^*:=\sum_{j\le T}\alpha^*_j$.
-\end{lemma}
-\begin{proof}
-For a threshold $E=\lfloor2^rx\rfloor$ and a coin with $R\ne E$, $[R<E]=[U<x]$; $G_j=\lfloor2^rg_j\rfloor$ exactly. Hence every decided trial agrees with the ideal one.
-\end{proof}
-
-\begin{lemma}[Failure bound]\label{A:lem:budgetfail}
-Whenever $n-1<Tp_{\mathrm{lo}}$,
-\begin{multline*}
-  \Pr[\mathsf F]\le\xi_{\mathrm{bound}}:=\exp\Bigl(-T\,\mathrm{KL}\Bigl(\frac{n-1}T\Bigm\Vert p_{\mathrm{lo}}\Bigr)\Bigr)\\
-  +T\Bigl(e^{-J_v}+\frac1{k_{\max}!}+(J_v+1+k_{\max})2^{-r}\Bigr).
-\end{multline*}
-\textsc{Calibrate} takes $T$ the smallest integer whose first term is at most $\xi_T/2$, $J_v=\lceil\ln(8T/\xi_T)\rceil$, $k_{\max}$ the smallest with $T/k_{\max}!\le\xi_T/8$, and checks that the tie term is at most $\xi_T/8$; then $\xi_{\mathrm{bound}}\le\xi_T$.
-\end{lemma}
-\begin{proof}
-$\mathsf F\subseteq\{A^*<n\}\cup\bigcup_j\{j\text{ undecided}\}$; Chernoff for $A^*\sim\mathrm{Bin}(T,p)$, $p\ge p_{\mathrm{lo}}$, and a union bound over the trials. The $E_i$ are certified with directed rounding at $768$ bits.
-\end{proof}
-
-At $\xi_T=2^{-80}$, $N=2^{14}$ and $\sigma_c\approx2^{68.4}$: $T=39{,}088$, $J_v=69$, $k_{\max}=29$, $\xi_{\mathrm{bound}}=2^{-80.9}$.
-
-\begin{assumption}[(W): work, not values, determines time]\label{A:as:W}
-The time $\OpM$ takes to execute a sequence of operations is $\Phi(\varpi,Z)$, where the \emph{trace} $\varpi$ lists the operations with their public shapes but not the operand values, $Z$ is machine noise independent of every secret of the run and of $D$, and $\Phi$ does not depend on the operand values.
-\end{assumption}
-
-\begin{lemma}[The trace of a call]\label{A:lem:sampletrace}
-In the implementation (\texttt{sampler.sample\_residues}), the trace of a call that does not fail is a function of $(S,n,\xi_T)$, the moduli and $A$ only (by inspection of the code: fixed-shape array operations, no value-dependent branch, no hardware division).
-\end{lemma}
-
-\begin{lemma}[Release timing]\label{A:lem:releasetiming}
-Under (W), for each release $s$ there is a random variable $\tau^*_s$, whose law depends only on the public parameters and the machine, which is independent of $\RpM$'s view with exact noise (and of $D$), and such that, with $V$ the rest of $\RpM$'s view, $\mathrm{SD}((V,\tau_s),(V^*,\tau^*_s))\le\xi_T$, where $V^*$ is $V$ with $\eta_s$ replaced by the ideal sampler's output on the same coins, which is exactly $D_{\Z^N,\sigma_{c,s}}$ and independent of everything else in the run.
-\end{lemma}
-\begin{proof}
-Set $\tau^*_s=\Psi(\Phi(\varpi(A^*),Z),Z')$ ($\Psi$ the deadline rule, $Z'$ network noise). On $\mathsf F^c$ the two coincide (Lemma~\ref{A:lem:coupling}); $A^*$ is independent of the ideal output (Lemma~\ref{A:lem:idealsampler}), and $Z,Z'$ of all secrets by (W).
-\end{proof}
-
-\begin{corollary}[Output privacy with release timing; the charge]\label{A:cor:timing}
-Under the hypotheses of Theorem~\ref{A:thm:output} and (W), with every release drawn by \textsc{SampleDGBudget} at failure bound $\xi_T$, $\RpM$'s view of one run \emph{including the arrival times} $(\tau_s)_s$ is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP with statistical slack
-\[
-  \gamma=n_{\mathrm{rel}}\bigl(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}+\xi_T\bigr),
-\]
-for the mechanism $\mathcal M(D)$ of Theorem~\ref{A:thm:output} extended by the independent, data-independent component $(\tau^*_s)_s$. In the hockey-stick ledger (Definition~\ref{C:def:ledgerhs}), the run's additive slack becomes $n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$.
+\begin{corollary}[Output privacy with release timing]\label{A:cor:timing}
+Under the hypotheses of Theorem~\ref{A:thm:output} and (W), with every release drawn by \textsc{SampleDGBudget} at failure bound $\xi_T$, $\RpM$'s view including the arrival times is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP with statistical slack $\gamma=n_{\mathrm{rel}}(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}+\xi_T)$, for the mechanism of Theorem~\ref{A:thm:output} extended by the data-independent $(\tau^*_s)_s$; in the hockey-stick ledger the run's additive slack becomes $n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$.
 \end{corollary}
 \begin{proof}
-A hybrid H0$'$ before H1 replaces each $(\eta_s,\tau_s)$ by $(\eta^*_s,\tau^*_s)$ at cost $\xi_T$ (Lemma~\ref{A:lem:releasetiming}); the rest of the proof of Theorem~\ref{A:thm:output} carries $(\tau^*_s)_s$ along, which does not change any R\'enyi divergence.
+A hybrid before H1 replaces each $(\eta_s,\tau_s)$ by $(\eta^*_s,\tau^*_s)$ at cost $\xi_T$.
 \end{proof}
-
-\begin{remark}[Status of (W)]\label{A:rem:Wstatus}
-(W) is an assumption about the platform. Timing measurements on coins forced to extreme values support it for the sampler (\path{reports/v31_timing/}), which is evidence, not a proof. \gap{(W) is not verified for the implementation's CPython and numpy operations, and constant time for $(u,e_0,e_1)$ depends on OpenFHE's samplers, which were not analysed.} The flooding vectors of \textsc{SanitizeBFV} are drawn by the same sampler, adding $n_{\mathrm{calls}}\xi_T$ to the statistical distance of G4's second layer.
-\end{remark}
+\gap{(W) is not verified for the implementation's CPython and numpy operations, and constant time for $(u,e_0,e_1)$ depends on OpenFHE's samplers, which were not analysed.}\label{A:rem:Wstatus} The extended version (\path{docs/proofs/crypto/04c_release_timing.tex}) gives the sampler and these steps in full.
 
 \subsection{Input privacy (G1) and cohort privacy (G2)}\label{A:sec:in}
 
-Besides its own input and tape, $\OpM$ receives from $\RpM$: its key-generation shares; the Link messages (exactly $n_R^{\max}$ blinded OPRF queries, a BFV public key and evaluation keys, BFV ciphertexts of windowed powers, all in public numbers); the uploads $(c_{0,h},\varsigma_h)$, $c_{0,h}=-a_hs_R+e_h+m_{U,h}$, $a_h=H(\varsigma_h)$; and the release requests, on a fixed schedule. It receives no decryption share.
+Besides its own input and tape, $\OpM$ receives from $\RpM$ only its key-generation shares, the Link messages (exactly $n_R^{\max}$ blinded OPRF queries, a BFV key and ciphertexts of windowed powers, in public numbers), the uploads $c_{0,h}=-a_hs_R+e_h+m_{U,h}$ with seeds $\varsigma_h$, $a_h=H(\varsigma_h)$, and release requests on a fixed schedule; never a decryption share.
 
 \begin{assumption}[For G1 and G2]\label{A:as:G1}
-(a) \emph{RLWE with circular security in $s_R$:} $\RpM$'s public-key share, its $Ld_{\mathrm{num}}$ rotation-key shares and $(d_R+2)m$ samples $(a_h,-a_hs_R+e_h)$ at modulus $Q_2$ are jointly pseudorandom. (b) \emph{Random oracle:} the seed expansion $H$ is a random oracle, with uniform $\lambda$-bit seeds. (c) The PSI's BFV is IND-CPA, with circular security for any relinearization key. (d) The blinded OPRF queries of~\cite{chen2018labeled} are distributed independently of the queried identifiers (perfectly for the Diffie--Hellman OPRF in a prime-order group) \unsure{the concrete OPRF instantiation in~\cite{chen2018labeled} and whether its query blinding is perfectly or computationally hiding}.
+(a) $\RpM$'s public-key share, its rotation-key shares and the $(d_R+2)m$ samples $(a_h,-a_hs_R+e_h)$ are jointly pseudorandom (RLWE with circular security in $s_R$); (b) the seed expansion $H$ is a random oracle; (c) the PSI's BFV is IND-CPA (with circular security for any relinearization key); (d) the blinded OPRF queries are distributed independently of the queried identifiers \unsure{the concrete OPRF instantiation in~\cite{chen2018labeled} and whether its query blinding is perfectly or computationally hiding}.
 \end{assumption}
 
 \begin{theorem}[G1: $\RpM$-input privacy]\label{A:thm:G1}
-Under Assumption~\ref{A:as:G1} there is a PPT simulator $\mathcal S_O$ that, given $\OpM$'s input and random tape, $(n_R^{\max},\bar n_O)$ and the public parameters, outputs a view indistinguishable from $\OpM$'s real view, for every input of $\RpM$, with distance at most
-\[
-  \mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}+q_H^2/2^{\lambda}+p_{\mathrm{cuckoo}},
-\]
-where $q_H$ is the number of oracle queries and $p_{\mathrm{cuckoo}}$ the probability that $\RpM$'s cuckoo hashing fails observably (Lemma~\ref{A:lem:cuckoo}). $\RpM$'s abort on a detected false match is observable too; its probability, at most $p_{\mathrm{false}}$ (the bound on identifier collisions of the alignment, Section~\ref{sec:protocol}), is added in the same way.
+Under Assumption~\ref{A:as:G1} there is a PPT simulator $\mathcal S_O$ that, given $\OpM$'s input and tape, $(n_R^{\max},\bar n_O)$ and the public parameters, outputs a view indistinguishable from $\OpM$'s real view, for every input of $\RpM$, with distance at most $\mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}+q_H^2/2^{\lambda}+p_{\mathrm{cuckoo}}$, where $q_H$ is the number of oracle queries and $p_{\mathrm{cuckoo}}$ the probability that $\RpM$'s cuckoo hashing fails observably (Lemma~\ref{A:lem:cuckoo}); the probability $p_{\mathrm{false}}$ of an observable abort on a detected false match is added in the same way.
 \end{theorem}
 \begin{proof}
-$\mathcal S_O$ outputs uniform key shares, $n_R^{\max}$ uniform group elements, a fresh BFV key with encryptions of zero, uniform $c^*_{0,h}$ with uniform seeds, and the fixed control messages. Hybrids: replace the OPRF queries (Assumption~\ref{A:as:G1}(d)); the BFV ciphertexts ($\mathrm{Adv}_{\mathrm{BFV}}$); program $H(\varsigma_h)$ to the RLWE challenge's $a$-components (collisions $q_H^2/2^\lambda$) and replace the shares and $-a_hs_R+e_h$ by uniform ($\mathrm{Adv}_{\mathrm{RLWE},R}$); remove the cuckoo outcome ($p_{\mathrm{cuckoo}}$).
+$\mathcal S_O$ outputs uniform key shares, uniform group elements, encryptions of zero under a fresh BFV key, uniform uploads with uniform seeds, and the fixed control messages. Hybrids replace the OPRF queries, the BFV ciphertexts, and (programming $H(\varsigma_h)$ to the RLWE challenge, collisions $q_H^2/2^\lambda$) the shares and uploads, and remove the cuckoo outcome.
 \end{proof}
 
 \begin{corollary}[G2: cohort privacy]\label{A:cor:G2}
-$\mathcal S_O$ does not use $\RpM$'s cohort, $n_R$ or $\bX_R$. Hence, for any two cohorts of size at most $n_R^{\max}$, $\OpM$'s views are indistinguishable, up to twice the distance of Theorem~\ref{A:thm:G1}. Padding the OPRF queries to exactly $n_R^{\max}$ is what makes the number of OPRF calls cohort-independent; the per-run fresh OPRF key and the quota matter only for linkage across runs.
+$\mathcal S_O$ does not use $\RpM$'s cohort, $n_R$ or $\bX_R$. Hence, for any two cohorts of size at most $n_R^{\max}$, $\OpM$'s views are indistinguishable, up to twice the distance of Theorem~\ref{A:thm:G1}.
 \end{corollary}
-
-G1 and G2 hold against an honest-but-curious $\OpM$ only, and rely on $\OpM$ never receiving a decryption share from $\RpM$.
 
 \subsection{Disclosure (G4) and the PSI reply noise}\label{A:sec:G4}
 
-\paragraph{The Link phase.} $\OpM$ draws a fresh OPRF key $k$ and a uniform permutation $\tau$ of its $\bar n_O$ padded rows. Row $j$ gets $y_j=F_k(\mathrm{id}_j)=H_2(\mathrm{id}_j,H_1(\mathrm{id}_j)^k)$, from which its item, bins and label key are derived; its label is $\tau(j)$ padded with the label key. $\RpM$ pads its identifiers to a list $\bar X$ of exactly $n_R^{\max}$, obtains $F_k$ on $\bar X$ by the blinded protocol, cuckoo-hashes its items and sends BFV encryptions of windowed powers; $\OpM$ replies with \textsc{SanitizeBFV} of the masked membership and label polynomials. $\RpM$'s output is $(I,\pi|_I)$, or an abort.
+In the Link phase, $\OpM$'s row $j$ gets $F_k(\mathrm{id}_j)=H_2(\mathrm{id}_j,H_1(\mathrm{id}_j)^k)$ under a fresh OPRF key $k$, from which its item, bins and label key are derived, and the label $\tau(j)$ for a uniform permutation $\tau$; $\RpM$ obtains $F_k$ on its padded list $\bar X$ by the blinded protocol and runs the labeled PSI; its output is $(I,\pi|_I)$, or an abort.
 
 \begin{assumption}[CDH in the OPRF group]\label{A:as:cdh}
 Given $(g,g^k,h)$ with $k,h$ uniform, no PPT algorithm (with non-uniform advice) outputs $h^k$ with probability above $\mathrm{Adv}_{\mathrm{CDH}}$.
@@ -501,7 +423,7 @@ Given $(g,g^k,h)$ with $k,h$ uniform, no PPT algorithm (with non-uniform advice)
 Model $H_1$, $H_2$ and the derived hash functions as random oracles, let $\RpM$ be semi-honest, and let the distinguisher make at most $q_{H_2}$ queries to $H_2$. Let $J$ be the set of $\OpM$'s rows whose identifiers are not in $\bar X$. Then $\RpM$'s view of the OPRF phase together with $(F_k(\mathrm{id}_j))_{j\in J}$ changes by at most $q_{H_2}\mathrm{Adv}_{\mathrm{CDH}}+\epsilon_{\mathrm{coll}}$ in distinguishing advantage when these outputs are replaced by independent uniform strings, for every input; $\epsilon_{\mathrm{coll}}\le\bar n_On_R^{\max}2^{-\ell_{\mathrm{id}}}+(q_{H_1}+\bar n_O)/q_{\mathbb G}$.
 \end{lemma}
 \begin{proof}
-The experiments differ only if $H_2$ is queried at $(\mathrm{id}_j,H_1(\mathrm{id}_j)^k)$, $j\in J$. A CDH solver programs $H_1(x)=g^{a_x}$ for queried points and $H_1(\mathrm{id}_j)=hg^{b_j}$ for $j\in J$, answers blinded queries with $(g^k)^{a_xr}$, and outputs $Z(g^k)^{-b_j}$ for a random $H_2$ query $(\mathrm{id}_j,Z)$; it succeeds with probability at least $\Pr[\mathsf{Bad}]/q_{H_2}$. The reduction is non-uniform (it embeds $\OpM$'s input).
+The experiments differ only if $H_2$ is queried at $(\mathrm{id}_j,H_1(\mathrm{id}_j)^k)$, $j\in J$; a CDH solver that programs $H_1(\mathrm{id}_j)=hg^{b_j}$ and answers blinded queries with $g^k$ extracts $h^k$ from a random $H_2$ query (non-uniformly, as it embeds $\OpM$'s input).
 \end{proof}
 
 \begin{theorem}[G4, first layer: $\RpM$ learns only the match and its positions]\label{A:thm:G4}
@@ -511,7 +433,7 @@ Under the hypotheses of Lemma~\ref{A:lem:keyed} there is a PPT simulator $\mathc
 $\mathcal S_\Lambda$ runs $\RpM$'s code, answers with its own key $k^*$, creates one row per $i\in I$ with output $F_{k^*}(i)$ and position $\pi(i)$ and $\bar n_O-|I|$ rows with uniform outputs and a uniform bijection onto $[\bar n_O]\setminus\pi(I)$, and runs $\OpM$'s evaluation and sanitization with fresh coins. By Lemma~\ref{A:lem:keyed} the real view is close to the experiment with uniform outputs outside the match, in which $k$ enters only through $\RpM$'s own answers; every reply, noise included, is a randomized function of $\RpM$'s ciphertexts and these inputs.
 \end{proof}
 
-Without OPRF keying, the semi-honest receiver security of an FHE-based labeled PSI~\cite{chen2017fast,chen2018labeled} would require circuit privacy of $\OpM$'s replies. The second layer, \textsc{SanitizeBFV}, makes the reply noise independent of $\OpM$'s data up to a statistical distance, given a worst-case bound $B_\psi$ on the reply error (Corollary~\ref{A:cor:bpsi-ofhe}).
+Without OPRF keying, the semi-honest receiver security of an FHE-based labeled PSI~\cite{chen2017fast,chen2018labeled} would require circuit privacy of $\OpM$'s replies. The second layer, \textsc{SanitizeBFV}, makes the reply noise independent of $\OpM$'s data up to a statistical distance, given a worst-case bound $B_\psi$ on the reply error (Proposition~\ref{A:cor:bpsi-ofhe}).
 
 \begin{lemma}[The cuckoo-hashing slack]\label{A:lem:cuckoo}
 Let $n$ items each have $h$ candidate bins drawn independently and uniformly from $m$ bins (random-oracle model; with $m=2^{14}$ dividing $2^{256}$ the reduction of a uniform hash is exactly uniform). The probability that no assignment of the items to distinct candidate bins exists is at most
@@ -524,53 +446,14 @@ An insertion procedure that finds an assignment whenever one exists (the impleme
 Hall's theorem and a union bound over sets $S$ of $s\ge2$ items and sets of $s-1$ bins; numbers from \path{experiments/proofs_check/tv1_cuckoo.py}.
 \end{proof}
 
-\paragraph{The reply noise.}\label{A:prop:bpsi}\label{A:cor:bpsi}\label{A:rem:bpsi-status} In a textbook model of BFV (ternary key, every error coefficient at most $B_e=27$, which OpenFHE's table sampler saturates; the extended version proves the model bound) the evaluation part of the switched reply error is at most $2^{-31}$. The implementation runs OpenFHE~1.5.1's BFVrns ($N_B=2^{14}$, $t=4{,}293{,}918{,}721$, $q_B=Q$ of seven primes in $(2^{59.99},2^{60})$, multiplication \texttt{HPSPOVERQLEVELED}, BV relinearization), which departs from the model in its encoding ($\lceil Q/t\rceil m$ with $m\in[0,t)^N$), its level dropping (public, determined by \textsc{FindLevelsToDrop}: only the third product level drops one limb) and its relinearization error. We bound its algorithm directly.
+\paragraph{The reply noise.} The implementation runs OpenFHE~1.5.1's BFVrns ($N_B=2^{14}$, $t=4{,}293{,}918{,}721$, $q_B=Q$ of seven primes in $(2^{59.99},2^{60})$, multiplication \texttt{HPSPOVERQLEVELED}, BV relinearization, $D=64$ powers by product trees of depth~$3$, of which only the third level drops one limb, a public choice of \textsc{FindLevelsToDrop}).
 
-\begin{lemma}[OpenFHE's RNS primitives]\label{A:lem:ofhe-ops}
-At these parameters, with every modulus in $(2^{59},2^{60})$ and at most $k=7$ limbs in any basis:
-\begin{enumerate}[nosep,label=(O\arabic*),leftmargin=*]
-  \item \texttt{ScaleAndRound} from $x\bmod Q_lP_l$ to $\lfloor tx/P_l\rceil\bmod Q_l$, and from $x\bmod Q$ to $\lfloor Q_lx/Q\rceil\bmod Q_l$, returns the exact value plus $\epsilon$ with $|\epsilon|\le\delta_{\mathrm{sr}}:=2^{13}$ per coefficient, rounding included; the output depends only on $x$ modulo the input modulus.
-  \item \texttt{SwitchCRTBasis} and \texttt{ExpandCRTBasis} return, for $x\bmod M$, the residues of an integer $\hat x\equiv x\pmod M$ with $|\hat x|\le(\tfrac12+2^{-46})M$.
-  \item \texttt{ApproxSwitchCRTBasis} inside \texttt{FastExpandCRTBasisPloverQ} returns, for $x\bmod Q$ and any integer lift $x$, the residues modulo $P_l$ of $P_lx/Q+\theta$ with $\theta\in[0,k)$ per coefficient.
-  \item \texttt{ExpandCRTBasisQlHat} maps $y\bmod Q_l$ to $(Q/Q_l)y\bmod Q$ exactly, and \texttt{DropLastElementAndScale} maps $x\bmod Q_{j}$ to $(x-[x]_{q_j})/q_j\bmod Q_{j-1}$ exactly.
-\end{enumerate}
-\end{lemma}
-\begin{proof}[Proof (from the code)]
-(O1) The HPS scaling~\cite{halevi2019improved} accumulates the fractional part in double precision over at most $7$ limbs; each term contributes at most $1{,}028$ of error, in all $7{,}196<2^{13}-\frac12$. (O2) The correction $\alpha=\lfloor\tfrac12+\sum_iy_i/m_i\rfloor$ is computed with error below $2^{-46}$. (O3) $u=(\sum_iz_iQ/q_i+xP_l)/Q=P_lx/Q+\sum_iz_i/q_i$ with $0\le\sum_iz_i/q_i<k$. (O4) Direct. This is a reading of the source at tag v1.5.1 (64-bit integers, \texttt{\_\_int128}, IEEE doubles, no fast-math), not a proof about the compiled program.
-\end{proof}
-
-\begin{proposition}[The reply's evaluation noise in OpenFHE~1.5.1]\label{A:prop:bpsi-ofhe}
-Assume (B1) $c_0+c_1s_B=\Omega_{\mathrm B}m+v+Qk$ with $\Omega_{\mathrm B}=\lfloor Q/t\rfloor$, $r_t=Q-t\Omega_{\mathrm B}$, and (B2) every error coefficient of $\RpM$'s key and encryptions at most $B_e$; and Lemma~\ref{A:lem:ofhe-ops}. Write $\kappa:=(N+4)/2$ and
-\begin{multline*}
-  F_0(E_1,E_2)=\tfrac{Nt^2}4+t\bigl(\tfrac{Nt}4+\tfrac12\bigr)+\tfrac{Nt}2(E_1+E_2)+\tfrac{tN}{Q}E_1E_2\\
-  +Nt^2\kappa+tN\kappa(E_1+E_2).
-\end{multline*}
-Let ciphertexts at modulus $Q$ with noise sup-norms at most $E$ (each below $Q/8$) be multiplied and relinearized by OpenFHE with drops $(\lambda,\lambda')$, $l=k-1-\lambda$, $l'=k-1-\lambda'$. The product's noise has sup-norm at most
-\begin{multline*}
-  G_{\lambda,\lambda'}(E)=F_0\Bigl(E+[\lambda>0]\tfrac Q{Q_l}\delta_{\mathrm{sr}}(1+N),\ E+\tfrac Q{P_l}k(1+N)\Bigr)\\
-  +\tfrac Q{Q_l}\delta_{\mathrm{sr}}(1+N+N^2)\\
-  +\tfrac Q{Q_{l'}}\Bigl([\lambda'>0]\delta_{\mathrm{sr}}N^2+(l'+1)N\tfrac{q_{\max}}2B_e\Bigr).
-\end{multline*}
-A fresh window has noise at most $E_0:=B_e+t$. With the drops of the PSI's three levels, every power $\mathbf w^d$, $d\le D$, has noise at most $E_3$, where $E_1=G_{0,0}(E_0)$, $E_2=G_{0,0}(E_1)$, $E_3=G_{1,1}(E_2)$, and a reply $\sum_{d\ge1}a_d\odot\mathrm{ct}(\mathbf w^d)+a_0$ with $a_d\in[0,t)^N$ has noise at most
-\[
-  E'_{\mathrm{eval}}=D\Bigl(NtE_3+t\bigl(\tfrac{Nt}2+\tfrac12\bigr)\Bigr)+\tfrac{t(D+3)}2+t ,
-\]
-so that $\nrm{w_{\mathrm{eval}}}_2\le\sqrt N\,(q'/Q)\,E'_{\mathrm{eval}}$, provided $E'_{\mathrm{eval}}<Q/(2t)$.
+\begin{proposition}[A proved $B_\psi$ for the implementation]\label{A:cor:bpsi-ofhe}\label{A:prop:bpsi-ofhe}\label{A:lem:ofhe-ops}\label{A:prop:bpsi}\label{A:cor:bpsi}\label{A:rem:bpsi-status}
+Assume a ternary key for $\RpM$, error coefficients of its key and encryptions at most $B_e=27$ (Lemma~\ref{A:lem:ofhedgg}(a)), and that OpenFHE~1.5.1's RNS primitives behave as read from its source (\texttt{ScaleAndRound} exact up to $2^{13}$ per coefficient, CRT lifts at most $(\frac12+2^{-46})M$, fast base conversion adding $\theta\in[0,7)$, exact scaling and limb drops). Then the reply's evaluation noise is at most $E'_{\mathrm{eval}}=2^{264.6}<Q/(2t)=2^{387.0}$, and after the modulus switch $\nrm{w_{\mathrm{eval}}}_2\le2^{-28.4}$; so the ``$+1$'' of $B_{\mathrm{err}}=2(\sqrt{N_B}/2+N_B^{3/2}/2)+1$ covers it and $B_\psi:=\sqrt{2\pi}B_{\mathrm{err}}$ bounds the switched reply error.
 \end{proposition}
-\begin{proof}
-\emph{Fresh windows.} $(\Omega_{\mathrm B}+1)m'\equiv\Omega_{\mathrm B}m+m'-r_tb$ with $m'=m+tb$, so the noise is below $B_e+t$. \emph{Product.} By (O1)--(O3) the operands enter the tensor as $X=\Omega_{\mathrm B}m+V+QK$, $Y=\Omega_{\mathrm B}m'+V'+QK'$ (after scaling by $Q/Q_l$ and $Q/P_l$) with real noises $V,V'$ bounded by the two arguments of $F_0$ and $\nrm K_\infty,\nrm{K'}_\infty\le\kappa$. The BFV product identity
-\begin{multline*}
-  \tfrac tQXY\equiv\Omega_{\mathrm B}[mm']_t-\tfrac{r_t}{Q}\Omega_{\mathrm B}mm'-r_t\mu+\tfrac{t\Omega_{\mathrm B}}{Q}(mV'+m'V)\\
-  +\tfrac tQVV'-r_t(mK'+m'K)+t(VK'+V'K)\pmod Q,
-\end{multline*}
-$mm'=[mm']_t+t\mu$, bounds the noise by $F_0$ via $\nrm{ab}_\infty\le N\nrm a_\infty\nrm b_\infty$; \texttt{ScaleAndRound} adds $\frac Q{Q_l}(\rho_0+\rho_1s+\rho_2s^2)$ after (O4). \emph{Relinearization.} BV switching at $Q_{l'}$ with centred residues adds $\sum_{i\le l'}[\hat R_2]_{q_i}e_i$ and the scaling error $\epsilon s^2$, multiplied by $Q/Q_{l'}$. \emph{Evaluation.} $a\odot(c_0,c_1)$ has noise $av-r_t\mu_a$ with $\nrm{av}_\infty\le NtE_3$, $\nrm{\mu_a}_\infty\le Nt/2+\frac12$; the messages sum to at most $Dt/2+t$, and the reduction modulo $t$ adds at most $t(D+3)/2$. \texttt{Compress} is exact (O4).
+\begin{proof}[Proof outline]
+The BFV product identity applied to the scaled RNS operands, with noises enlarged by the scaling errors, bounds each product and relinearization explicitly (fresh windows $2^{32.0}$; three levels $2^{92.6}$, $2^{152.6}$, $2^{212.6}$); the plaintext evaluation and the exact switch give the rest, in exact rational arithmetic with the actual primes (\path{experiments/proofs_check/bpsi_openfhe.py}). The primitives' behaviour is a code reading, not a proof about the compiled program. The full proof, and a textbook-model bound of $2^{-31}$, are in \path{docs/proofs/crypto/05b_disclosure.tex}.
 \end{proof}
-
-\begin{corollary}[A proved $B_\psi$ for the implementation]\label{A:cor:bpsi-ofhe}
-At the evaluation's PSI parameters ($D=64$), Proposition~\ref{A:prop:bpsi-ofhe} gives $E_0=2^{32.0}$, $E_1=2^{92.6}$, $E_2=2^{152.6}$, $E_3=2^{212.6}$, $E'_{\mathrm{eval}}=2^{264.6}<Q/(2t)=2^{387.0}$, and $\nrm{w_{\mathrm{eval}}}_2\le2^{-28.4}$ (\path{experiments/proofs_check/bpsi_openfhe.py}, exact rational arithmetic with the actual primes). The five roundings of \texttt{Compress} are exact; compounding them adds less than $2^{-39}$. So the ``$+1$'' of $B_{\mathrm{err}}=2(\sqrt{N_B}/2+N_B^{3/2}/2)+1$ covers the evaluation part and this excess, and $B_\psi:=\sqrt{2\pi}B_{\mathrm{err}}$ bounds $\nrm w_2$ for the implementation.
-\end{corollary}
-
-The bound is worst case over $\OpM$'s inputs and needs only (B2), the ternary key and Lemma~\ref{A:lem:ofhe-ops} (a code reading). A measured reply noise of $2^{227.6}$ before the switch, $2^{37}$ below $E'_{\mathrm{eval}}$, is a sanity check (\path{implementation/tests/test_bfv_noise.py}).
 
 \subsection{Correctness}\label{A:sec:corr}
 
@@ -585,42 +468,20 @@ Then $v_s$, reduced to its centred representative modulo $q_0$, equals the integ
 $\nrm{\tau^{-1}(\mathbf z)}_\infty\le\frac{2|\mathcal E|}NS_{\max}$, so $\nrm{\fs_s}_\infty\le\Omf\frac{2|\mathcal E|}NS_{\max}+d_{\max}+\frac12$; $\nrm{\etots}_\infty\le B_{\mathrm{tot},s}$ except with probability $\delta_B$ (Theorem~\ref{A:thm:O1}); each $\eta_k$ is $\sigma^2$-subgaussian, so a union bound gives $2Ne^{-t_\eta^2/2}$. Proposition~\ref{A:prop:decomp} is an identity of congruences with no size condition, and rescales, products, automorphisms and key switching are congruences modulo the current modulus, so only the final reduction modulo $q_0$ can wrap around.
 \end{proof}
 
-\textsc{Calibrate}'s condition $q_0>2(\Omega S_{\max}+2^{\kappa}\Btot+10\,\sigma_{c,\max})$ implies (Q) with $t_\eta=10$ when $\Omega=\Omf$; the per-release correctness-failure probability is then $\delta_B+2Ne^{-50}$, a correctness event, not a privacy event.
 
-\paragraph{The exact sampler.} \textsc{SampleDG} is Algorithm~3 of~\cite{canonne2020discrete}: for rational $\sigma^2$ its output is exactly $\DG(0,\sigma^2)$, with integer arithmetic and uniform bits only; hence $\sigma_{c,s}^2:=\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$, and all arithmetic is exact arbitrary-precision. A direct implementation does not run in value-independent time; the budgeted sampler (Definition~\ref{A:def:budget}) does, under (W), up to $\xi_T$ per release (Corollary~\ref{A:cor:timing}), and unlike constant-time samplers by convolution~\cite{micciancio2017gaussian} it is exact outside its failure event.
+
+\textsc{SampleDG} is exact for rational $\sigma^2$~\cite{canonne2020discrete}, hence $\sigma_{c,s}^2:=\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$; the budgeted sampler is exact outside its failure event, unlike constant-time samplers by convolution~\cite{micciancio2017gaussian}.
 
 \subsection{\textsc{Calibrate}, secure computation, and $\OpM$'s work}\label{A:sec:calib}
 
-\textsc{Calibrate} takes the parameter vector $\mathcal P$ and the public ledger parameters and runs seven steps: the security test $\log_2(QP)\le L_{\max}(N,\lambda_{\mathrm{sec}})$; the sensitivities and the mode; $\kappa=\max\{\kappa_{\min},\kappa_{\mathrm{run}},\kappa_L\}$ (unless $\mathcal P$ fixes $\kappa$), with the test of the run's share of the ledger's slack capacity; $\gamma$ and $\delta_{\mathrm{DP}}$; $\rho_{\mathrm{run}}$ and its split, the stage-2 share rounded down; the smallest grid scale at which $\sigma_{c,s}=(\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil)^{1/2}\ge\max\{2^\kappa B_{\mathrm{tot},s}/\sqrt{2\pi},2^{42}\}$ for every release; and the test on $q_0$. It refuses when a step has no solution.
+\textsc{Calibrate} takes the parameter vector $\mathcal P$ and the public ledger parameters and computes, in order, the security test, the sensitivities, $\kappa=\max\{\kappa_{\min},\kappa_{\mathrm{run}},\kappa_L\}$, $\gamma$ and $\delta_{\mathrm{DP}}$, $\rho_{\mathrm{run}}$ and its split (the stage-2 share rounded down), the smallest grid scale at which $\sigma_{c,s}=(\lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil)^{1/2}\ge\max\{2^\kappa B_{\mathrm{tot},s}/\sqrt{2\pi},2^{42}\}$ for every release, and the test on $q_0$; it refuses when a step has no solution.
 
 \begin{proposition}[\textsc{Calibrate} is sound]\label{A:prop:calib}
-Suppose \textsc{Calibrate} does not refuse, and that it evaluates $B_{\mathrm{tot},s}$ and $\Delta_{x,s}$ by the formulas of Theorem~\ref{A:thm:O1} with Lemma~\ref{A:lem:gadget}, and of Lemma~\ref{A:lem:sensZdec}, for the circuit model in use. Then:
-\begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
-  \item every output is a deterministic function of $\mathcal P$ and the public ledger parameters;
-  \item for every release, $\sigma_{c,s}\ge\max\{2^\kappa B_{\mathrm{tot},s}/\sqrt{2\pi},2^{42}\}$, $\widehat\Delta_{\mathrm{enc},s}^2/(2\sigma_{c,s}^2)\le\rho_s$ with $\sigma_{c,s}^2$ an integer, $\sum_s\rho_s\le\rho_{\mathrm{run}}$, $\rho_{\mathrm{run}}=\max\{\rho:\delta(\rho,\varepsilon_{\mathrm{run}})\le\delta_{\mathrm{DP}}\}$ with $\delta_{\mathrm{DP}}=\delta_{\mathrm{run}}-(1+e^{\varepsilon_{\mathrm{run}}})\gamma>0$; these are the hypotheses of Theorem~\ref{A:thm:output};
-  \item condition (Q) of Proposition~\ref{A:prop:wrap} holds for every release, with $d_{\max}$ of Proposition~\ref{A:prop:offset}, and the chain meets the security bound;
-  \item if $\kappa$ is derived, $(1+e^{\varepsilon_{\mathrm{run}}})\gamma\le\zeta\delta_{\mathrm{run}}$ and $\rho_{\mathrm{run}}\ge\tilde\rho_{\mathrm{run}}$; with a ledger cap, $n_{\mathrm{rel}}\varepsilon'(\kappa)\le(\rho_{\mathrm{run}}/\rho_L)E'_L$ and $n_{\mathrm{rel}}(\delta_B+\delta')\le(\rho_{\mathrm{run}}/\rho_L)\Gamma_L$, and the costs it returns are the per-run costs of Section~\ref{C:sec:hs}.
-\end{enumerate}
+If \textsc{Calibrate} does not refuse and evaluates $B_{\mathrm{tot},s}$ and $\Delta_{x,s}$ by Theorem~\ref{A:thm:O1} with Lemma~\ref{A:lem:gadget} and by Lemma~\ref{A:lem:sensZdec}, then: (a) every output is a deterministic function of $\mathcal P$ and the public ledger parameters; (b) the hypotheses of Theorem~\ref{A:thm:output} hold, with $\sigma_{c,s}^2$ an integer and $\delta_{\mathrm{DP}}=\delta_{\mathrm{run}}-(1+e^{\varepsilon_{\mathrm{run}}})\gamma>0$; (c) (Q) holds for every release with $d_{\max}$ of Proposition~\ref{A:prop:offset}, and the chain meets the security bound; (d) if $\kappa$ is derived, $(1+e^{\varepsilon_{\mathrm{run}}})\gamma\le\zeta\delta_{\mathrm{run}}$ and $\rho_{\mathrm{run}}\ge\tilde\rho_{\mathrm{run}}$, and with a ledger cap $n_{\mathrm{rel}}\varepsilon'(\kappa)\le(\rho_{\mathrm{run}}/\rho_L)E'_L$ and $n_{\mathrm{rel}}(\delta_B+\delta')\le(\rho_{\mathrm{run}}/\rho_L)\Gamma_L$.
 \end{proposition}
 \begin{proof}
-(a) No step reads data, keys, errors or coins. (b) The scale loop stops only where flooding holds; the ceiling and the rounded-down split; $\delta(\cdot,\varepsilon)$ is continuous, increasing and $0$ at $0$. (c) The second part of $\Omf S_{\max}=\Omf\frac{2|\mathcal E_s|}NS_{\max}+(1-\frac{2|\mathcal E_s|}N)\Omf S_{\max}$ exceeds $d_{\max}+\frac12$ ($2^{38.6}$ against more than $2^{74}$). (d) $\gamma(\kappa)$ and $\varepsilon'(\kappa)$ decrease in $\kappa$.
+No step reads data, keys, errors or coins; the scale loop stops only where flooding holds; $\Omf S_{\max}$ exceeds the first term of (Q) by more than $d_{\max}+\frac12$; $\gamma(\kappa)$ and $\varepsilon'(\kappa)$ decrease in $\kappa$.
 \end{proof}
 
-The implementation computes $\sigma_{c,s}^2$ exactly and makes the flooding test conservative (a relative $2^{-40}$ rounding up of $B_{\mathrm{tot},s}$, compared in exact arithmetic).
-
-\begin{corollary}[Standard simulation for $\RpM$, jointly with its output]\label{A:cor:secureDP}
-Let $\mathcal M(D)=(\omega_{\RpM},\Lambda,([\fs_s(D;\pi)+\eta_s]_{q_0})_s)$ with $[\cdot]_{q_0}$ the centred residue. Under the hypotheses of Theorem~\ref{A:thm:output}, the pair ($\RpM$'s view, $\RpM$'s output) is within statistical distance $\gamma$ plus computational loss $n_{\mathrm{rel}}\mathrm{Adv}_1+\mathrm{Adv}_2$ of $(\mathcal S(\mathcal M(D)),\mathcal M(D))$: the run computes the functionality that hands $\mathcal M(D)$ to $\RpM$, against a semi-honest $\RpM$, in the standard (not the liberal) sense. With Theorem~\ref{A:thm:G4} in place of the transcript $\Lambda$, the functionality may output $(I,\pi|_I)$ instead of $\Lambda$, at the additional cost of that theorem.
-\end{corollary}
-\begin{proof}
-$\RpM$'s output is a deterministic function of its view, and the simulator is output-consistent: the reconstruction from $(c^*_{1,s},w_s-c^*_{1,s}s_R)$ is $w_s$ exactly because $w_s$ is already reduced. Apply $v\mapsto(v,\mathrm{Out}(v))$ to both sides of Theorem~\ref{A:thm:output}.
-\end{proof}
-
-Model $\OpM$'s computation as reading cells of its register (one per row); the protocol is $(\tau_{\mathrm{dec}},p_{\mathrm{err}})$-correct if, for every input in the clipped domain, the decrypted $\mathbf z$ is within $\tau_{\mathrm{dec}}$ of the true one in every entry except with probability $p_{\mathrm{err}}$.
-
-\begin{proposition}[Work linear in the scope]\label{A:prop:lower}
-Let the protocol be $(\tau_{\mathrm{dec}},p_{\mathrm{err}})$-correct with $B_O^2>2\tau_{\mathrm{dec}}$, and let every efficient distinguisher of $\OpM$'s views for two cohorts of the same size have advantage at most $\mathrm{adv}$. If $n_{\mathrm{Sc}}$ rows of the scope register are non-dummy, each matchable by some cohort, then $\OpM$ reads at least $(1-2p_{\mathrm{err}}-\mathrm{adv})\,n_{\mathrm{Sc}}$ rows in expectation, for every input.
-\end{proposition}
-\begin{proof}
-Let $E_t$ be the event that cell $t$ is never read. If $t$ is matched, two executions with $\bx_{O,t}=\mathbf0$ and $B_O\mathbf e_1$ coincide on $E_t$ while the true $\bB_{11}$ differ by $B_O^2>2\tau_{\mathrm{dec}}$, so $\Pr[E_t]\le2p_{\mathrm{err}}$; if $t$ is unmatched, swapping one cohort identifier for row $t$'s changes $\Pr[E_t]$ by at most $\mathrm{adv}$. Sum over the rows.
-\end{proof}
-In v3.1, $\mathrm{adv}$ is the slack of G2 (Corollary~\ref{A:cor:G2}), so $\OpM$'s work is $\Omega(n_{\mathrm{Sc}})$.
+\paragraph{Secure computation and $\OpM$'s work.}\label{A:cor:secureDP}\label{A:prop:lower} Since $\RpM$'s output is a deterministic function of its view and the simulator of Theorem~\ref{A:thm:output} is output-consistent when the mechanism outputs the centred residues $[\fs_s+\eta_s]_{q_0}$, the pair ($\RpM$'s view, $\RpM$'s output) is within $\gamma$ plus $n_{\mathrm{rel}}\mathrm{Adv}_1+\mathrm{Adv}_2$ of $(\mathcal S(\mathcal M(D)),\mathcal M(D))$: the run computes the DP functionality against a semi-honest $\RpM$ in the standard sense. And if the protocol is $(\tau_{\mathrm{dec}},p_{\mathrm{err}})$-correct with $B_O^2>2\tau_{\mathrm{dec}}$ and $\OpM$'s views for two cohorts of equal size are distinguishable with advantage at most $\mathrm{adv}$, then $\OpM$ reads at least $(1-2p_{\mathrm{err}}-\mathrm{adv})n_{\mathrm{Sc}}$ of its $n_{\mathrm{Sc}}$ non-dummy rows in expectation (a row never read cannot influence the output, and an unmatched row cannot be skipped without revealing the cohort); with $\mathrm{adv}$ the slack of G2, $\OpM$'s work is $\Omega(n_{\mathrm{Sc}})$. Both proofs are in the extended version.
+\par\endgroup

@@ -55,3 +55,9 @@ Everything else points to the appendix sections `app:sensitivity`, `app:crypto`,
   (Appendix H). Six other figure copies made earlier were removed as unused.
 - `appendix/H_experiments.tex` ends with `\clearpage`: without it its last float was lost at the end
   of the document.
+
+## Citation details to verify in the proof appendix (hidden `\unsure` markers in appendix/D_crypto.tex)
+- Mironov et al. 2009 (computational DP): whether they also define the (ε, δ) variant of SIM-CDP.
+- Mouchet et al. 2021 (multiparty HE): the exact statement that the rotation-key protocol relies on circular security.
+- Chen et al. 2018 (labeled PSI): the concrete OPRF instantiation and whether its query blinding is perfectly or computationally hiding.
+- Also flagged by the appendix agent (appendix/PORTING.md): han2020better (pages), boucheron2013concentration and vershynin2018high (theorem numbers), chatterjee2005error (theorem number), petrov1975sums (chapter only).
