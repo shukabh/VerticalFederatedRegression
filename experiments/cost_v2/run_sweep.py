@@ -1,0 +1,160 @@
+"""Driver of the end-to-end cost runs (reports/cost_v2/PLAN.md).  Resumable: completed repetitions are read back
+from reports/cost_v2/raw/<sweep>.jsonl and skipped.  A repetition flagged `contended` (1-min load average before the
+run > 1.5 after the cool-down, or external load during the run > 1.5) is kept in the file and re-run, up to
+MAX_RETRY extra attempts per repetition; the analysis uses only uncontended records.
+
+    python experiments/cost_v2/run_sweep.py --sweep nbar [--only ID ...] [--dry]
+    sweeps: nbar, nR, p, pcheck, zk, wan, all
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ccommon as cc  # noqa: E402
+
+MAX_RETRY = 3
+N_R_A, COH_A, N_A = 20_000, 15_000, 12_000          # the paper's cost configuration (old cost table)
+NBAR_SCOPES = [16_000, 100_000, 300_000, 1_000_000, 2_000_000, 2_500_000, 3_000_000]
+MEM_GUARD_GB = 6.0      # run 3M only if every 2.5M run left at least this much memory available
+P_GRID = [11, 21, 33, 65, 97, 129, 145]             # p = d_R + d_O + 1, d_R = floor((p - 1) / 2)
+NR_GRID = [2_000, 10_000, 50_000, 100_000, 200_000]  # plus 20,000 from the nbar sweep
+WAN_106K = [(10, 20), (10, 50), (10, 100), (100, 20), (100, 50), (100, 100)]
+WAN_1M = [(10, 100), (100, 50)]
+WAN_ZK = [(10, 100), (100, 20)]
+
+
+def paper_cfg(sweep, ns, n_R_max=N_R_A, coh=COH_A, n=N_A, reps=3, **kw):
+    cid = f'{sweep}_paper_ns{ns}_nR{n_R_max}' + ''.join(f'_{k}{v}' for k, v in sorted(kw.items())
+                                                       if k not in ('transport', 'wan', 'publish_bench', 'id_sfx', 'mem_guard'))
+    return dict(id=cid, sweep=sweep, data='paper', n_scope=ns, n_R_max=n_R_max, n_cohort=coh, n=n,
+                seed=10_000 + ns // 1000, setting='I', eps=1.0, reps=reps, **kw)
+
+
+def dims_cfg(sweep, p, ns, reps=3, **kw):
+    dR = (p - 1) // 2
+    dO = p - 1 - dR
+    return dict(id=f'{sweep}_p{p}_ns{ns}', sweep=sweep, data='dims', d_R=dR, d_O=dO, n_scope=ns, n_R_max=N_R_A,
+                n_cohort=COH_A, n=N_A, seed=20_000 + p, setting='I', eps=1.0, reps=reps, **kw)
+
+
+def configs(sweep):
+    out = []
+    if sweep == 'nbar':
+        for ns in NBAR_SCOPES:
+            out.append(paper_cfg('nbar', ns, reps=5 if ns <= 16_000 else 3,
+                                 publish_bench=ns in (100_000, 1_000_000)))
+        out[-1]['mem_guard'] = out[-2]['id']
+    elif sweep == 'nR':
+        for nR in NR_GRID:
+            out.append(paper_cfg('nR', 1_000_000, n_R_max=nR, coh=int(0.75 * nR), n=int(0.6 * nR)))
+    elif sweep == 'p':
+        for p in P_GRID:
+            out.append(dims_cfg('p', p, 100_000, publish_bench=True))
+    elif sweep == 'pcheck':                          # held-out points of the (p, n_bar) aggregation model
+        out += [dims_cfg('pcheck', 33, 1_000_000, reps=2, publish_bench=True),
+                dims_cfg('pcheck', 65, 500_000, reps=2, publish_bench=True)]
+    elif sweep == 'zk':                              # key proof off/on, interleaved per repetition (see main)
+        for ns in (100_000, 1_000_000):
+            for kp in (False, True):
+                out.append(paper_cfg('zk', ns, key_proof=kp))
+    elif sweep == 'wan':
+        out.append(paper_cfg('wan', 100_000, transport='tcp'))
+        for r, rtt in WAN_106K:
+            out.append(paper_cfg('wan', 100_000, transport='wan', wan=dict(rate_mbit=r, rtt_ms=rtt),
+                                 id_sfx=f'_r{r}_rtt{rtt}'))
+        for r, rtt in WAN_ZK:
+            out.append(paper_cfg('wan', 100_000, transport='wan', wan=dict(rate_mbit=r, rtt_ms=rtt), key_proof=True,
+                                 reps=2, id_sfx=f'_r{r}_rtt{rtt}'))
+        out.append(paper_cfg('wan', 1_000_000, transport='tcp', reps=2))
+        for r, rtt in WAN_1M:
+            out.append(paper_cfg('wan', 1_000_000, transport='wan', wan=dict(rate_mbit=r, rtt_ms=rtt), reps=2,
+                                 id_sfx=f'_r{r}_rtt{rtt}'))
+    else:
+        raise ValueError(sweep)
+    for c in out:
+        c['id'] += c.pop('id_sfx', '') + ('_' + c['transport'] if c.get('transport') else '')
+    return out
+
+
+def done_reps(path, cid):
+    return {r['rep'] for r in cc.load_jsonl(path) if r['cfg'] == cid and not r.get('contended')
+            and 'refused_run' not in r and not r.get('error')}
+
+
+def attempts(path, cid, rep):
+    return sum(1 for r in cc.load_jsonl(path) if r['cfg'] == cid and r['rep'] == rep)
+
+
+def run_cfgs(sweep, cfgs, interleave=False):
+    path = os.path.join(cc.RAW, f'{sweep}.jsonl')
+    # interleave: repetition-major order (rep 0 of every config, then rep 1, ...), for paired comparisons
+    order = []
+    if interleave:
+        for rep in range(max(c['reps'] for c in cfgs)):
+            order += [(c, rep) for c in cfgs if rep < c['reps']]
+    else:
+        order = [(c, rep) for c in cfgs for rep in range(c['reps'])]
+    built_key, built = None, None
+    for c, rep in order:
+        if rep in done_reps(path, c['id']):
+            continue
+        if c.get('mem_guard'):                       # the largest e2e size: only if the previous size left room
+            prev = [r for r in cc.load_jsonl(path) if r['cfg'] == c['mem_guard'] and 'mem_available_min_GB' in r]
+            if not prev or min(r['mem_available_min_GB'] for r in prev) < MEM_GUARD_GB:
+                print(f"[{c['id']}] skipped: memory guard ({[r.get('mem_available_min_GB') for r in prev]})", flush=True)
+                continue
+        key = (c['data'], c['n_scope'], c['n_R_max'], c.get('d_R'), c.get('d_O'))
+        if key == built_key:
+            built = dict(built, ag=cc.agreement(c, built['bounds']))      # same data, this config's agreement
+        else:
+            built = None
+            gc.collect()
+            t0 = time.time()
+            built = cc.build(c)
+            built_key = key
+            print(f'[{sweep}] built {c["id"]} in {time.time() - t0:.0f}s', flush=True)
+        while rep not in done_reps(path, c['id']) and attempts(path, c['id'], rep) <= MAX_RETRY:
+            try:
+                rec = cc.one_run(c, built, rep, transport=c.get('transport', 'socketpair'), wan=c.get('wan'),
+                                 publish_bench=c.get('publish_bench', False))
+            except Exception as exc:  # noqa: BLE001  (recorded, not retried silently)
+                rec = dict(cfg=c['id'], sweep=sweep, rep=rep, error=repr(exc)[:4000],
+                           stamp=time.strftime('%Y-%m-%d %H:%M:%S'))
+                cc.append_jsonl(path, rec)
+                print(f'[{c["id"]}] rep {rep}: ERROR {exc!r}'[:2000], flush=True)
+                break
+            cc.append_jsonl(path, rec)
+            print(f"[{c['id']}] rep {rep}: wall {rec['wall']:.1f}s O {rec.get('O_total', 0):.1f}s "
+                  f"R {rec.get('R_total', 0):.1f}s comm {rec.get('comm_bytes', 0) / cc.MB:.1f}MiB "
+                  f"peak O/R {rec.get('peak_rss_MB', {}).get('O', 0):.0f}/{rec.get('peak_rss_MB', {}).get('R', 0):.0f}MB "
+                  f"load {rec['load_before']:.2f} ext {rec['ext_load']:.2f} contended={rec['contended']} "
+                  f"psi_exact={rec.get('psi_exact')} {rec.get('refused_run', '')}", flush=True)
+            if 'refused_run' in rec:
+                break
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--sweep', required=True)
+    ap.add_argument('--only', nargs='*')
+    ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+    sweeps = ['nbar', 'zk', 'p', 'pcheck', 'nR', 'wan'] if a.sweep == 'all' else [a.sweep]
+    for sw in sweeps:
+        cfgs = [c for c in configs(sw) if not a.only or c['id'] in a.only]
+        if a.dry:
+            for c in cfgs:
+                print(sw, c['id'], c['reps'], c.get('transport', 'socketpair'), c.get('wan'))
+            continue
+        print(f'[{sw}] start {time.strftime("%H:%M:%S")} {cc.meminfo()}', flush=True)
+        run_cfgs(sw, cfgs, interleave=(sw == 'zk'))
+        print(f'[{sw}] end {time.strftime("%H:%M:%S")}', flush=True)
+
+
+if __name__ == '__main__':
+    main()
