@@ -62,6 +62,8 @@ def main():
     ap.add_argument('--setting', default='I', choices=sorted(dp.SETTINGS),
                     help='named evaluation setting of the statistical parameters (vfr/dp.py SETTINGS)')
     ap.add_argument('--f1', type=float, default=None, help='stage-1 share of rho_run (overrides the setting)')
+    ap.add_argument('--releases', default='two', choices=['two', 'one'],
+                    help="release schedule: 'two' (stage 1 + stage 2, the protocol v3.1) or 'one' (ONE_RELEASE.md)")
     ap.add_argument('--theta_star', type=float, default=None)
     ap.add_argument('--kappa_Psi', type=float, default=None)
     ap.add_argument('--alpha_L', type=float, default=None)
@@ -87,6 +89,7 @@ def main():
     if a.sigma_bar2 is not None:
         stat['sigma_bar2'] = a.sigma_bar2
     priv.update(stat)
+    priv['releases'] = a.releases
     if a.dataset == 'toy':
         dR_, dO_, b = data.toy()
         ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, **priv, **b)
@@ -107,7 +110,8 @@ def main():
           + '; '.join(f"sigma_{s} = {v['sigma_slot']:.1f}" for s, v in cal['releases'].items()))
     s1 = R['stage1']
     print(f"setting {a.setting}: " + ', '.join(f'{k} = {v}' for k, v in stat.items()))
-    print(f"stage 1: r_1 = {s1['r1']:.4g} ({s1['r1_mode']}), lambda = {s1['lam']:.4g}, Psi = {s1['kind']}")
+    print(f"{'ridge rule on the one release' if a.releases == 'one' else 'stage 1'}: r_1 = {s1['r1']:.4g} "
+          f"({s1['r1_mode']}), lambda = {s1['lam']:.4g}, Psi = {s1['kind']}")
     res = R['result']
     if res is None:
         print('n <= p: no estimate')

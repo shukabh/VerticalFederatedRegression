@@ -45,7 +45,7 @@ class Pipeline:
             U.append(row)
         self.joint = self.cal['joint']
         self.ents = C.entries(ag.d_R, ag.d_O, self.joint)
-        self.stages = [1, 2] if self.joint else [1, 2, 'y']
+        self.stages = C.release_stages(self.joint, ag.releases)
         self.Ms, _ = AG.aggregate(ck, self.km, U, XO, yt, self.ents, self.stages, ag.variant,
                                   self.cal['Omega_V'], self.cal['Omega_u'], ag.n_bar_O)
         Omf = Fraction(self.cal['Omega_U']) * Fraction(self.cal['Omega_V']) * Fraction(self.cal['Omega_u']) / (qs[2] * qs[3])

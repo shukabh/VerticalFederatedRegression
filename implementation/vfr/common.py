@@ -79,6 +79,21 @@ def entries(d_R: int, d_O: int, joint: bool):
     return out
 
 
+RELEASE_SCHEDULES = ('two', 'one')
+
+
+def release_stages(joint: bool, releases: str = 'two'):
+    """The releases of a run, in the order R requests them.  'two' (the protocol v3.1): stage 1 (triu B, C), stage 2
+    (every O-dependent entry) and, in separate mode, y'y on its own ('y').  'one' (Agreement.releases = 'one'): no
+    stage 1; the single release carries every O-dependent entry and is packed, bounded (btot) and keyed exactly as
+    stage 2's M2 (key 2), plus the separate y'y release when y'y is not free."""
+    if releases == 'two':
+        return [1, 2] if joint else [1, 2, 'y']
+    if releases == 'one':
+        return [2] if joint else [2, 'y']
+    raise ValueError(f'releases must be one of {RELEASE_SCHEDULES}, not {releases!r}')
+
+
 def release_entries(ents, stage):
     return [e for e in ents if stage in e['rel']]
 

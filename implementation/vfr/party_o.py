@@ -159,7 +159,7 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         return dict(refused=f'Ledger: {exc}', transcript=tr.records)
     # admission charges the run's full planned cost (every release) atomically; nothing is refunded on an abort
     ok, why = ledger.admit_run(cal['ledger_cost'], ag.researcher, ag.project,
-                               meta=dict(kappa=cal['kappa'], n_rel=cal['n_rel'], eps_run=ag.eps_run,
+                               meta=dict(kappa=cal['kappa'], n_rel=cal['n_rel'], releases=ag.releases, eps_run=ag.eps_run,
                                          delta_run=ag.delta_run))
     if not ok:
         ch.send('refuse', meta=dict(reason=why))
@@ -281,7 +281,7 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     yt[pos] = yall
     ents = C.entries(ag.d_R, ag.d_O, joint)
 
-    stages = [1, 2] if joint else [1, 2, 'y']
+    stages = C.release_stages(joint, ag.releases)      # 'one': M2 (and M_y) only, no stage-1 ciphertext
     Ms, tm = AG.aggregate(ck, km, U, XO, yt, ents, stages, ag.variant, Omega_V, cal['Omega_u'], ag.n_bar_O,
                           workers=int(opts.get('entry_workers', 1)))
     T['aggregate'] = time.time() - t0
