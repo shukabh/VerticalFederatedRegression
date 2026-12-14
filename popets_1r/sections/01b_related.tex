@@ -3,7 +3,37 @@
 \label{sec:related}
 % ==============================================================
 
-Our setting needs four things at once: linkage without a third party, a DP regression on columns split between two parties, intervals, and a budget the data holder enforces itself. Table~\ref{tab:litcompare} (Appendix~\ref{app:experiments}) compares the closest systems; none provides all four.
+Our setting needs four things at once: linkage without a third party, a DP regression on columns split between two parties, intervals, and a budget the data holder enforces itself. Table~\ref{tab:litsummary} summarizes the closest systems (details in Table~\ref{tab:litcompare}, Appendix~\ref{app:experiments}); none provides all four.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{The closest prior work against the four requirements of our setting. ``Aligned'': rows assumed already linked; ``split columns'': the analysis runs on variables held by different parties; ``DP output'': the released result is differentially private (in parentheses: DP protects only part of the computation, as noted); ``holder's budget'': the protected data holder itself enforces a privacy budget across analyses. Classification at the level of each paper's stated model.}
+\label{tab:litsummary}
+\setlength{\tabcolsep}{4pt}
+\newcommand{\y}{\checkmark}
+\newcommand{\n}{--}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.2cm}ccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Work & Linkage & Split columns & DP output & Holder's budget & Output \\
+\midrule
+\textbf{This paper} & OPRF + labeled PSI, no third party & \y & \y & \y & ridge estimate, Wald and bias-aware intervals \\
+Karr et al.~\cite{karr2009privacy} & aligned & \y & \n & \n & exact OLS \\
+Hall et al.~\cite{hall2011secure} & aligned & \y & \n & \n & exact coefficients, standard errors \\
+Gasc\'on et al.~\cite{gascon2017privacy} & aligned & \y & \n & \n & exact ridge \\
+Hardy et al.~\cite{hardy2017private} & Bloom filters via a coordinator & \y & \n & \n & logistic model \\
+Xu et al.~\cite{xu2019achieving} & aligned & \y & \y & \n & model (functional mechanism) \\
+Wu et al.~\cite{wu2022differentially} & aligned & \y & \y & \n & linear model (per-party DP release) \\
+Jin et al.~\cite{jin2026secure} & aligned & \y & \y & \n & VFL model (MPC servers) \\
+Krichene et al.~\cite{krichene2024private} & single curator & \n & (\y) & \n & model (noise on private features or labels) \\
+Lin et al.~\cite{lin2024differentially} & done by a curator & \n & \y & \n & regression \\
+Ion et al.~\cite{ion2020deploying} & PSI-sum & \n & \n & \n & sum over the intersection \\
+Kacsmar et al.~\cite{kacsmar2020differentially} & circuit-PSI & \n & (\y) & \n & DP set or cardinality \\
+He et al.~\cite{he2017composing} & DP blocking + 2PC & \n & (\y) & \n & linkage only \\
+Bogdanov et al.~\cite{bogdanov2016students} & MPC join (three servers) & \y & \n & \n & exact statistics \\
+Drynx~\cite{froelicher2020drynx} & horizontal data & \n & \y & \n & statistics \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \paragraph{Linking without a third party.} Privacy-preserving record linkage encodes identifiers, e.g.\ as Bloom filters~\cite{schnell2009privacy}, for a linkage unit~\cite{vatsalan2013taxonomy,christen2020linking}, and is open to graph-matching attacks~\cite{vidanage2020graph}; MPC linkage~\cite{stammler2022mainsel} and fuzzy PSI~\cite{uzun2021fuzzy,vanbaarsen2024fuzzy} remove the linkage unit. Circuit-PSI~\cite{pinkas2019efficient,rindal2021vole}, PSI-sum~\cite{ion2020deploying}, private join-and-compute~\cite{buddhavarapu2020private,lepoint2021private} and secure Poisson regression~\cite{kelkar2022secure} compute on a hidden intersection without DP output; Groce et al.~\cite{groce2019cheaper}, Kacsmar et al.~\cite{kacsmar2020differentially} and He et al.~\cite{he2017composing} protect who matches, not the analysis. Agencies have linked by MPC~\cite{bogdanov2016students}, PSI~\cite{un2023pet,verslype2025labeled} or separated identifiers~\cite{abs2025keeping}; verification servers~\cite{reiter2009verification} and DP regression on tax or linked data~\cite{barrientos2024feasibility,lin2024differentially} assume a trusted curator. None gives a DP release, under the agency's control, on a cohort the researcher brings. We take linkage from this line: labeled PSI~\cite{chen2017fast,chen2018labeled,cong2021labeled,freedman2004efficient} on 2HashDH OPRF values~\cite{jarecki2014round,rfc9497}, and protect the analysis separately.
 
