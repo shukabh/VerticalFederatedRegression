@@ -1,0 +1,8 @@
+[2026-12-14T19:10:24] real_coverage_1r.py run: SEEDS=new (base 20261299) STREAM=0 SMOKE=True VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> smoke_files
+5 cells
+[19:10:41] housing N=455 p=14 eps=8 R=100: I: Wald 0.9650 ridge on 1.00 refused 0.000 P: Wald 0.9636 ridge on 1.00 refused 0.000 failed 0 identified True [18s]
+[19:10:50] concreteslump N=93 p=8 eps=1 R=100: I: Wald 0.9575 ridge on 1.00 refused 0.000 P: Wald 0.9613 ridge on 1.00 refused 0.000 failed 0 identified True [8s]
+[19:11:05] kin40k N=36000 p=9 eps=8 R=100: I: Wald 0.9733 ridge on 0.00 refused 0.000 P: Wald 0.9744 ridge on 0.00 refused 0.000 failed 0 identified True [16s]
+[19:11:11] tamielectric N=41203 p=4 eps=1 R=100: I: Wald 0.9775 ridge on 0.00 refused 0.000 P: Wald 0.9775 ridge on 0.00 refused 0.000 failed 0 identified True [6s]
+[19:11:29] gas N=2309 p=129 eps=1 R=4: I: Wald 0.9419 ridge on 1.00 refused 0.000 P: Wald 0.9438 ridge on 1.00 refused 0.000 failed 0 identified True [65s]
+[19:11:29] done

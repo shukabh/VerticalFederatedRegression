@@ -1,0 +1,15 @@
+[2026-12-14T19:11:33] synthetic_1r.py recheck: SEEDS=new (base 20261299) STREAM=0 SMOKE=True VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> smoke_files
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-a1231be6f62796c35/reports/onerelease_stats/smoke_synthetic_1r.json
+n=  1000 eps=  1 R=150 noff_I=19973 SSP1_I:9.91/1.878 SSP1_P:9.76/1.855 Full1_I:10.03/1.898 Full1_P:9.95/1.885 XuFM:10.85/2.105 XuFM_trim:10.42/1.978 XuFM_adj:10.69/2.070 AdaSSP:10.08/1.939
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9576+-0.0047 theta0 0.2352 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9624+-0.0045 theta0 0.3582
+n=  5000 eps=  8 R=150 noff_I=2856 SSP1_I:2.18/1.007 SSP1_P:2.18/1.007 Full1_I:2.36/1.009 Full1_P:2.36/1.009 XuFM:6.08/1.068 XuFM_trim:5.29/1.052 XuFM_adj:5.28/1.051 AdaSSP:2.58/1.011
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9630+-0.0051 theta0 0.9630 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9570
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9612+-0.0052 theta0 0.9612
+n= 50000 eps=  8 R=100 noff_I=2856 SSP1_I:1.11/1.000 SSP1_P:1.11/1.000 Full1_I:1.17/1.000 Full1_P:1.17/1.000 XuFM:2.63/1.002 XuFM_trim:1.79/1.000 XuFM_adj:2.24/1.001 AdaSSP:1.24/1.000
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9600+-0.0061 theta0 0.9600 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9655
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9591+-0.0060 theta0 0.9591
+Wald outside 95% band: 0 of 6 (expected 0.3; below 0); Bonferroni 0
+refused: estimate 0, inference 0; failed inferences 0 of 800
+INCOMPLETE: missing [{'n': 1000, 'eps': 0.5}, {'n': 1000, 'eps': 2.0}, {'n': 1000, 'eps': 4.0}, {'n': 1000, 'eps': 8.0}, {'n': 2000, 'eps': 0.5}, {'n': 2000, 'eps': 1.0}, {'n': 2000, 'eps': 2.0}, {'n': 2000, 'eps': 4.0}, {'n': 2000, 'eps': 8.0}, {'n': 3000, 'eps': 0.5}, {'n': 3000, 'eps': 1.0}, {'n': 3000, 'eps': 2.0}, {'n': 3000, 'eps': 4.0}, {'n': 3000, 'eps': 8.0}, {'n': 5000, 'eps': 0.5}, {'n': 5000, 'eps': 1.0}, {'n': 5000, 'eps': 2.0}, {'n': 5000, 'eps': 4.0}, {'n': 10000, 'eps': 0.5}, {'n': 10000, 'eps': 1.0}, {'n': 10000, 'eps': 2.0}, {'n': 10000, 'eps': 4.0}, {'n': 10000, 'eps': 8.0}, {'n': 20000, 'eps': 0.5}, {'n': 20000, 'eps': 1.0}, {'n': 20000, 'eps': 2.0}, {'n': 20000, 'eps': 4.0}, {'n': 20000, 'eps': 8.0}, {'n': 50000, 'eps': 0.5}, {'n': 50000, 'eps': 1.0}, {'n': 50000, 'eps': 2.0}, {'n': 50000, 'eps': 4.0}] stale []
+0 cells to recheck: []

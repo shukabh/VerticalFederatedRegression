@@ -1,0 +1,150 @@
+[2026-12-14T19:13:15+00:00] start synthetic
+[2026-12-14T19:13:16] synthetic_1r.py run: SEEDS=new (base 20261215) STREAM=0 SMOKE=False VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> COUNTED files
+35 cells
+[19:14:38] n=50000 eps=1 R=500: 82s, failures 0
+[19:14:39] n=50000 eps=0.5 R=500: 83s, failures 0
+[19:14:39] n=50000 eps=2 R=500: 83s, failures 0
+[19:15:56] n=20000 eps=0.5 R=500: 77s, failures 0
+[19:15:59] n=50000 eps=4 R=500: 81s, failures 0
+[19:15:59] n=50000 eps=8 R=500: 81s, failures 0
+[19:17:12] n=20000 eps=1 R=500: 76s, failures 0
+[19:17:16] n=20000 eps=4 R=500: 77s, failures 0
+[19:17:17] n=20000 eps=2 R=500: 78s, failures 0
+[19:18:54] n=20000 eps=8 R=500: 102s, failures 0
+[19:19:26] n=5000 eps=0.5 R=1000: 130s, failures 0
+[19:19:27] n=5000 eps=1 R=1000: 130s, failures 0
+[19:22:25] n=5000 eps=2 R=1000: 211s, failures 0
+[19:22:44] n=5000 eps=4 R=1000: 198s, failures 0
+[19:22:45] n=5000 eps=8 R=1000: 198s, failures 0
+[19:23:33] n=10000 eps=0.5 R=500: 68s, failures 0
+[19:24:28] n=10000 eps=2 R=500: 102s, failures 0
+[19:24:33] n=10000 eps=1 R=500: 109s, failures 0
+[19:25:10] n=10000 eps=4 R=500: 96s, failures 0
+[19:25:54] n=10000 eps=8 R=500: 87s, failures 0
+[19:26:16] n=3000 eps=0.5 R=1000: 103s, failures 0
+[19:26:44] n=3000 eps=1 R=1000: 94s, failures 0
+[19:27:39] n=3000 eps=2 R=1000: 104s, failures 0
+[19:28:43] n=3000 eps=4 R=1000: 147s, failures 0
+[19:29:04] n=3000 eps=8 R=1000: 140s, failures 0
+[19:29:07] n=2000 eps=0.5 R=1000: 88s, failures 0
+[19:30:15] n=2000 eps=1 R=1000: 92s, failures 0
+[19:30:37] n=2000 eps=2 R=1000: 93s, failures 0
+[19:31:14] n=2000 eps=4 R=1000: 127s, failures 0
+[19:32:07] n=1000 eps=0.5 R=1000: 90s, failures 0
+[19:32:41] n=2000 eps=8 R=1000: 146s, failures 0
+[19:32:43] n=1000 eps=1 R=1000: 89s, failures 0
+[19:33:35] n=1000 eps=2 R=1000: 89s, failures 0
+[19:34:08] n=1000 eps=4 R=1000: 87s, failures 0
+[19:34:37] n=1000 eps=8 R=1000: 114s, failures 0
+[19:34:37] done
+[2026-12-14T19:34:37+00:00] end (status 0)
+[2026-12-14T19:34:37+00:00] start synthetic-s
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-a1231be6f62796c35/reports/onerelease_stats/synthetic_1r.json
+n=  1000 eps=0.5 R=1000 noff_I=38869 SSP1_I:10.01/1.927 SSP1_P:9.98/1.927 Full1_I:10.06/1.934 Full1_P:10.05/1.937 XuFM:11.30/2.256 XuFM_trim:10.27/1.977 XuFM_adj:11.24/2.244 AdaSSP:10.61/2.085
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9605+-0.0018 theta0 0.2265 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9675+-0.0017 theta0 0.3518
+n=  1000 eps=  1 R=1000 noff_I=19973 SSP1_I:9.76/1.873 SSP1_P:9.61/1.848 Full1_I:9.83/1.888 Full1_P:9.71/1.870 XuFM:10.97/2.169 XuFM_trim:10.29/1.980 XuFM_adj:10.81/2.135 AdaSSP:9.90/1.928
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9625+-0.0018 theta0 0.2370 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9691+-0.0017 theta0 0.3625
+n=  1000 eps=  2 R=1000 noff_I=10318 SSP1_I:9.26/1.778 SSP1_P:8.86/1.713 Full1_I:9.34/1.792 Full1_P:8.99/1.734 XuFM:10.05/1.978 XuFM_trim:10.23/1.972 XuFM_adj:9.75/1.916 AdaSSP:8.87/1.730
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9620+-0.0019 theta0 0.2458 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9684+-0.0016 theta0 0.3820
+n=  1000 eps=  4 R=1000 noff_I=5380 SSP1_I:8.28/1.611 SSP1_P:7.43/1.491 Full1_I:8.46/1.639 Full1_P:7.72/1.530 XuFM:8.82/1.739 XuFM_trim:10.01/1.921 XuFM_adj:8.37/1.659 AdaSSP:7.36/1.487
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9593+-0.0019 theta0 0.2766 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9652+-0.0018 theta0 0.4459
+n=  1000 eps=  8 R=1000 noff_I=2856 SSP1_I:6.61/1.380 SSP1_P:5.10/1.226 Full1_I:6.91/1.417 Full1_P:5.55/1.268 XuFM:6.93/1.448 XuFM_trim:9.17/1.756 XuFM_adj:6.37/1.372 AdaSSP:5.59/1.275
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9602+-0.0019 theta0 0.3354 BA fin 0.015 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9675+-0.0018 theta0 0.6211
+n=  2000 eps=0.5 R=1000 noff_I=38869 SSP1_I:13.89/1.887 SSP1_P:13.69/1.863 Full1_I:13.90/1.890 Full1_P:13.70/1.867 XuFM:15.49/2.178 XuFM_trim:14.62/1.994 XuFM_adj:15.28/2.144 AdaSSP:14.00/1.930
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9593+-0.0020 theta0 0.2335 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9655+-0.0018 theta0 0.3674
+n=  2000 eps=  1 R=1000 noff_I=19973 SSP1_I:13.01/1.769 SSP1_P:12.38/1.696 Full1_I:13.17/1.792 Full1_P:12.63/1.728 XuFM:14.32/1.997 XuFM_trim:14.54/1.984 XuFM_adj:13.91/1.935 AdaSSP:12.42/1.718
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9622+-0.0018 theta0 0.2565 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9674+-0.0017 theta0 0.3948
+n=  2000 eps=  2 R=1000 noff_I=10318 SSP1_I:11.61/1.603 SSP1_P:10.34/1.478 Full1_I:11.89/1.633 Full1_P:10.76/1.518 XuFM:12.52/1.749 XuFM_trim:14.27/1.939 XuFM_adj:11.86/1.667 AdaSSP:10.40/1.490
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9591+-0.0019 theta0 0.2811 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9673+-0.0017 theta0 0.4578
+n=  2000 eps=  4 R=1000 noff_I=5380 SSP1_I:8.98/1.352 SSP1_P:6.69/1.197 Full1_I:9.50/1.395 Full1_P:7.44/1.244 XuFM:10.00/1.468 XuFM_trim:13.15/1.781 XuFM_adj:9.16/1.388 AdaSSP:7.46/1.248
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9578+-0.0020 theta0 0.3424 BA fin 0.132 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9647+-0.0018 theta0 0.6665
+n=  2000 eps=  8 R=1000 noff_I=2856 SSP1_I:4.89/1.102 SSP1_P:3.37/1.049 Full1_I:5.62/1.135 Full1_P:3.55/1.057 XuFM:7.01/1.223 XuFM_trim:9.47/1.400 XuFM_adj:6.28/1.177 AdaSSP:3.85/1.067
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9573+-0.0021 theta0 0.5815 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 0.353 refused 0.000 Wald 0.9657+-0.0019 theta0 0.9645
+n=  3000 eps=0.5 R=1000 noff_I=38869 SSP1_I:16.33/1.831 SSP1_P:15.82/1.781 Full1_I:16.46/1.844 Full1_P:16.01/1.800 XuFM:18.28/2.108 XuFM_trim:17.71/1.993 XuFM_adj:17.88/2.056 AdaSSP:15.91/1.804
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9588+-0.0019 theta0 0.2421 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9655+-0.0018 theta0 0.3746
+n=  3000 eps=  1 R=1000 noff_I=19973 SSP1_I:14.92/1.682 SSP1_P:13.74/1.578 Full1_I:15.18/1.708 Full1_P:14.14/1.614 XuFM:16.29/1.869 XuFM_trim:17.58/1.974 XuFM_adj:15.60/1.791 AdaSSP:13.59/1.577
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9623+-0.0018 theta0 0.2698 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9677+-0.0017 theta0 0.4259
+n=  3000 eps=  2 R=1000 noff_I=10318 SSP1_I:12.30/1.455 SSP1_P:10.00/1.302 Full1_I:12.78/1.492 Full1_P:10.72/1.347 XuFM:13.42/1.582 XuFM_trim:16.58/1.850 XuFM_adj:12.47/1.497 AdaSSP:10.56/1.340
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9590+-0.0019 theta0 0.3191 BA fin 0.001 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9664+-0.0017 theta0 0.5573
+n=  3000 eps=  4 R=1000 noff_I=5380 SSP1_I:7.93/1.185 SSP1_P:4.79/1.072 Full1_I:8.72/1.225 Full1_P:5.59/1.097 XuFM:9.90/1.308 XuFM_trim:13.86/1.587 XuFM_adj:8.93/1.247 AdaSSP:6.02/1.112
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9598+-0.0019 theta0 0.4447 BA fin 0.999 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9688+-0.0017 theta0 0.9142
+n=  3000 eps=  8 R=1000 noff_I=2856 SSP1_I:2.66/1.020 SSP1_P:2.72/1.021 Full1_I:3.08/1.028 Full1_P:3.05/1.027 XuFM:6.69/1.136 XuFM_trim:7.32/1.167 XuFM_adj:5.87/1.104 AdaSSP:3.30/1.032
+    SSP1_I: ridge on 0.687 refused 0.000 Wald 0.9638+-0.0019 theta0 0.9595 BA fin 1.000 BAg(clip) 0.9998 BAm(clip) 0.9773
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9640+-0.0019 theta0 0.9640
+n=  5000 eps=0.5 R=1000 noff_I=38869 SSP1_I:19.77/1.726 SSP1_P:18.49/1.635 Full1_I:20.04/1.748 Full1_P:18.90/1.665 XuFM:21.95/1.954 XuFM_trim:22.68/1.978 XuFM_adj:21.16/1.881 AdaSSP:18.36/1.637
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9621+-0.0018 theta0 0.2617 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9684+-0.0016 theta0 0.4105
+n=  5000 eps=  1 R=1000 noff_I=19973 SSP1_I:16.75/1.511 SSP1_P:14.12/1.363 Full1_I:17.34/1.549 Full1_P:15.02/1.412 XuFM:18.38/1.660 XuFM_trim:21.87/1.898 XuFM_adj:17.23/1.573 AdaSSP:14.72/1.401
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9606+-0.0019 theta0 0.3040 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9675+-0.0017 theta0 0.5163
+n=  5000 eps=  2 R=1000 noff_I=10318 SSP1_I:11.63/1.243 SSP1_P:7.48/1.105 Full1_I:12.62/1.285 Full1_P:8.68/1.139 XuFM:13.97/1.373 XuFM_trim:19.31/1.694 XuFM_adj:12.74/1.307 AdaSSP:9.04/1.153
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9585+-0.0019 theta0 0.3979 BA fin 0.973 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9663+-0.0018 theta0 0.8381
+n=  5000 eps=  4 R=1000 noff_I=5380 SSP1_I:4.05/1.030 SSP1_P:3.85/1.027 Full1_I:5.19/1.049 Full1_P:4.35/1.035 XuFM:9.54/1.171 XuFM_trim:11.85/1.259 XuFM_adj:8.48/1.133 AdaSSP:4.70/1.041
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9615+-0.0019 theta0 0.8991 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9996
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9625+-0.0020 theta0 0.9625
+n=  5000 eps=  8 R=1000 noff_I=2856 SSP1_I:2.19/1.007 SSP1_P:2.19/1.007 Full1_I:2.46/1.010 Full1_P:2.46/1.010 XuFM:5.99/1.066 XuFM_trim:5.12/1.049 XuFM_adj:5.20/1.049 AdaSSP:2.59/1.011
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9529+-0.0022 theta0 0.9529 BA fin 1.000 BAg(clip) 0.9998 BAm(clip) 0.9559
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9535+-0.0022 theta0 0.9535
+n= 10000 eps=0.5 R=500 noff_I=38869 SSP1_I:23.21/1.505 SSP1_P:19.50/1.358 Full1_I:23.99/1.541 Full1_P:20.68/1.402 XuFM:25.73/1.664 XuFM_trim:30.74/1.915 XuFM_adj:24.13/1.579 AdaSSP:20.05/1.384
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9627+-0.0026 theta0 0.3038 BA fin 0.000 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9676+-0.0025 theta0 0.5213
+n= 10000 eps=  1 R=500 noff_I=19973 SSP1_I:15.88/1.232 SSP1_P:10.03/1.098 Full1_I:17.16/1.273 Full1_P:11.59/1.130 XuFM:19.29/1.370 XuFM_trim:27.14/1.701 XuFM_adj:17.56/1.302 AdaSSP:12.05/1.140
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9582+-0.0030 theta0 0.4029 BA fin 0.996 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9664+-0.0026 theta0 0.8567
+n= 10000 eps=  2 R=500 noff_I=10318 SSP1_I:5.06/1.025 SSP1_P:5.08/1.025 Full1_I:6.25/1.038 Full1_P:5.77/1.032 XuFM:13.65/1.181 XuFM_trim:15.98/1.246 XuFM_adj:12.02/1.139 AdaSSP:6.11/1.036
+    SSP1_I: ridge on 0.986 refused 0.000 Wald 0.9587+-0.0028 theta0 0.9313 BA fin 1.000 BAg(clip) 0.9989 BAm(clip) 0.9942
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9604+-0.0028 theta0 0.9604
+n= 10000 eps=  4 R=500 noff_I=5380 SSP1_I:2.77/1.007 SSP1_P:2.77/1.007 Full1_I:3.11/1.009 Full1_P:3.11/1.009 XuFM:8.33/1.066 XuFM_trim:7.03/1.048 XuFM_adj:7.21/1.049 AdaSSP:3.28/1.010
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9567+-0.0031 theta0 0.9567 BA fin 1.000 BAg(clip) 0.9993 BAm(clip) 0.9576
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9565+-0.0031 theta0 0.9565
+n= 10000 eps=  8 R=500 noff_I=2856 SSP1_I:1.67/1.002 SSP1_P:1.67/1.002 Full1_I:1.84/1.002 Full1_P:1.84/1.002 XuFM:4.97/1.023 XuFM_trim:3.60/1.012 XuFM_adj:4.21/1.017 AdaSSP:1.96/1.003
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9562+-0.0029 theta0 0.9562 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9549
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9575+-0.0028 theta0 0.9575
+n= 20000 eps=0.5 R=500 noff_I=38869 SSP1_I:21.93/1.219 SSP1_P:13.58/1.089 Full1_I:23.70/1.258 Full1_P:15.61/1.118 XuFM:28.32/1.388 XuFM_trim:38.82/1.711 XuFM_adj:25.84/1.319 AdaSSP:16.78/1.135
+    SSP1_I: ridge on 1.000 refused 0.000 Wald 0.9607+-0.0026 theta0 0.4227 BA fin 0.994 BAg(clip) 1.0000 BAm(clip) 1.0000
+    SSP1_P: ridge on 1.000 refused 0.000 Wald 0.9685+-0.0023 theta0 0.8765
+n= 20000 eps=  1 R=500 noff_I=19973 SSP1_I:6.74/1.023 SSP1_P:6.94/1.023 Full1_I:8.26/1.034 Full1_P:7.76/1.029 XuFM:18.93/1.172 XuFM_trim:23.03/1.252 XuFM_adj:16.70/1.132 AdaSSP:8.44/1.035
+    SSP1_I: ridge on 0.920 refused 0.000 Wald 0.9565+-0.0029 theta0 0.9453 BA fin 1.000 BAg(clip) 0.9947 BAm(clip) 0.9884
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9567+-0.0029 theta0 0.9567
+n= 20000 eps=  2 R=500 noff_I=10318 SSP1_I:3.67/1.006 SSP1_P:3.67/1.006 Full1_I:4.03/1.008 Full1_P:4.03/1.008 XuFM:11.75/1.066 XuFM_trim:10.37/1.052 XuFM_adj:10.10/1.048 AdaSSP:4.42/1.009
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9571+-0.0030 theta0 0.9571 BA fin 1.000 BAg(clip) 0.9958 BAm(clip) 0.9562
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9573+-0.0030 theta0 0.9573
+n= 20000 eps=  4 R=500 noff_I=5380 SSP1_I:2.10/1.002 SSP1_P:2.10/1.002 Full1_I:2.27/1.002 Full1_P:2.27/1.002 XuFM:6.96/1.023 XuFM_trim:4.97/1.012 XuFM_adj:5.87/1.016 AdaSSP:2.37/1.002
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9575+-0.0029 theta0 0.9575 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9522
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9573+-0.0029 theta0 0.9573
+n= 20000 eps=  8 R=500 noff_I=2856 SSP1_I:1.38/1.000 SSP1_P:1.38/1.000 Full1_I:1.45/1.001 Full1_P:1.45/1.001 XuFM:3.85/1.007 XuFM_trim:2.62/1.003 XuFM_adj:3.25/1.005 AdaSSP:1.52/1.001
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9544+-0.0031 theta0 0.9544 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9544
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9545+-0.0030 theta0 0.9545
+n= 50000 eps=0.5 R=500 noff_I=38869 SSP1_I:8.18/1.014 SSP1_P:8.18/1.014 Full1_I:9.12/1.018 Full1_P:9.12/1.018 XuFM:25.03/1.132 XuFM_trim:26.08/1.148 XuFM_adj:21.98/1.101 AdaSSP:9.80/1.021
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9562+-0.0031 theta0 0.9562 BA fin 1.000 BAg(clip) 0.9731 BAm(clip) 0.9562
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9565+-0.0030 theta0 0.9565
+n= 50000 eps=  1 R=500 noff_I=19973 SSP1_I:4.17/1.004 SSP1_P:4.17/1.004 Full1_I:4.71/1.005 Full1_P:4.71/1.005 XuFM:15.20/1.049 XuFM_trim:12.17/1.032 XuFM_adj:13.07/1.036 AdaSSP:5.00/1.005
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9547+-0.0030 theta0 0.9547 BA fin 1.000 BAg(clip) 0.9942 BAm(clip) 0.9553
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9560+-0.0030 theta0 0.9560
+n= 50000 eps=  2 R=500 noff_I=10318 SSP1_I:2.36/1.001 SSP1_P:2.36/1.001 Full1_I:2.58/1.001 Full1_P:2.58/1.001 XuFM:8.50/1.016 XuFM_trim:5.88/1.007 XuFM_adj:7.20/1.011 AdaSSP:2.78/1.001
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9507+-0.0031 theta0 0.9507 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9524
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9505+-0.0031 theta0 0.9505
+n= 50000 eps=  4 R=500 noff_I=5380 SSP1_I:1.48/1.000 SSP1_P:1.48/1.000 Full1_I:1.59/1.000 Full1_P:1.59/1.000 XuFM:4.65/1.005 XuFM_trim:3.04/1.002 XuFM_adj:3.92/1.003 AdaSSP:1.65/1.000
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9544+-0.0030 theta0 0.9544 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9535
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9540+-0.0030 theta0 0.9540
+n= 50000 eps=  8 R=500 noff_I=2856 SSP1_I:1.15/1.000 SSP1_P:1.15/1.000 Full1_I:1.20/1.000 Full1_P:1.20/1.000 XuFM:2.60/1.002 XuFM_trim:1.76/1.000 XuFM_adj:2.20/1.001 AdaSSP:1.22/1.000
+    SSP1_I: ridge on 0.000 refused 0.000 Wald 0.9565+-0.0029 theta0 0.9565 BA fin 1.000 BAg(clip) 1.0000 BAm(clip) 0.9551
+    SSP1_P: ridge on 0.000 refused 0.000 Wald 0.9567+-0.0028 theta0 0.9567
+Wald outside 95% band: 39 of 70 (expected 3.5; below 0); Bonferroni 28
+refused: estimate 0, inference 0; failed inferences 0 of 55000
+[2026-12-14T19:34:53+00:00] end (status 0)

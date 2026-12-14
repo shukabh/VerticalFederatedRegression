@@ -1,0 +1,96 @@
+[2026-12-14T19:06:32] baselines_1r.py run: SEEDS=v2 (base 20261213) STREAM=0 SMOKE=True VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> smoke_repro_files
+4 datasets
+[19:06:37] servo: 4s, failures 0
+[19:06:38] housing: 6s, failures 0
+[19:06:41] yacht: 4s, failures 0
+[19:06:43] airfoil: 4s, failures 0
+[19:06:43] done
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-a1231be6f62796c35/reports/onerelease_stats/smoke_repro_baselines_1r.json
+eps=0.5: median ratio to non-private (mean over draws) SSP1_I 2.532, SSP1_P 2.458, Full1_I 2.535, Full1_P 2.465, XuFM 2.512, XuFM_trim 2.694, XuFM_adj 2.408, AdaSSP 2.392
+        (trimmed) SSP1_I 2.529, SSP1_P 2.452, Full1_I 2.533, Full1_P 2.460, XuFM 2.493, XuFM_trim 2.698, XuFM_adj 2.392, AdaSSP 2.382
+        refused (max over datasets): {'SSP1_I': 0.0, 'SSP1_P': 0.0, 'Full1_I': 0.0, 'Full1_P': 0.0}
+   SSP1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.049  [trimmed: 4/0, -0.050]
+   Full1_I vs SSP1_I: lower 0 / higher 0 of 4, median gap +0.001  [trimmed: 0/0, +0.002]
+   Full1_P vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.037  [trimmed: 4/0, -0.037]
+   XuFM vs SSP1_I: lower 1 / higher 0 of 4, median gap -0.015  [trimmed: 1/0, -0.024]
+   XuFM_trim vs SSP1_I: lower 0 / higher 4 of 4, median gap +0.098  [trimmed: 0/4, +0.102]
+   XuFM_adj vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.071  [trimmed: 3/0, -0.078]
+   AdaSSP vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.097  [trimmed: 3/0, -0.098]
+   SSP1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.051  [trimmed: 0/4, +0.052]
+   Full1_I vs SSP1_P: lower 0 / higher 3 of 4, median gap +0.058  [trimmed: 0/3, +0.060]
+   Full1_P vs SSP1_P: lower 0 / higher 0 of 4, median gap +0.003  [trimmed: 0/1, +0.003]
+   XuFM vs SSP1_P: lower 0 / higher 0 of 4, median gap +0.022  [trimmed: 0/0, +0.016]
+   XuFM_trim vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.154  [trimmed: 0/4, +0.160]
+   XuFM_adj vs SSP1_P: lower 1 / higher 0 of 4, median gap -0.024  [trimmed: 1/0, -0.033]
+   AdaSSP vs SSP1_P: lower 3 / higher 0 of 4, median gap -0.042  [trimmed: 3/0, -0.042]
+eps=1.0: median ratio to non-private (mean over draws) SSP1_I 2.392, SSP1_P 2.263, Full1_I 2.398, Full1_P 2.276, XuFM 2.262, XuFM_trim 2.637, XuFM_adj 2.113, AdaSSP 2.144
+        (trimmed) SSP1_I 2.392, SSP1_P 2.263, Full1_I 2.396, Full1_P 2.272, XuFM 2.238, XuFM_trim 2.651, XuFM_adj 2.095, AdaSSP 2.139
+        refused (max over datasets): {'SSP1_I': 0.0, 'SSP1_P': 0.0, 'Full1_I': 0.0, 'Full1_P': 0.0}
+   SSP1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.086  [trimmed: 4/0, -0.086]
+   Full1_I vs SSP1_I: lower 0 / higher 0 of 4, median gap +0.003  [trimmed: 0/0, +0.003]
+   Full1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.072  [trimmed: 4/0, -0.073]
+   XuFM vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.084  [trimmed: 3/0, -0.096]
+   XuFM_trim vs SSP1_I: lower 0 / higher 4 of 4, median gap +0.103  [trimmed: 0/4, +0.107]
+   XuFM_adj vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.154  [trimmed: 3/0, -0.161]
+   AdaSSP vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.127  [trimmed: 4/0, -0.128]
+   SSP1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.095  [trimmed: 0/4, +0.096]
+   Full1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.104  [trimmed: 0/4, +0.103]
+   Full1_P vs SSP1_P: lower 0 / higher 1 of 4, median gap +0.007  [trimmed: 0/1, +0.005]
+   XuFM vs SSP1_P: lower 0 / higher 0 of 4, median gap +0.001  [trimmed: 0/0, -0.003]
+   XuFM_trim vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.211  [trimmed: 0/4, +0.215]
+   XuFM_adj vs SSP1_P: lower 3 / higher 0 of 4, median gap -0.071  [trimmed: 3/0, -0.078]
+   AdaSSP vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.052  [trimmed: 2/0, -0.054]
+eps=2.0: median ratio to non-private (mean over draws) SSP1_I 2.175, SSP1_P 1.981, Full1_I 2.187, Full1_P 2.004, XuFM 1.955, XuFM_trim 2.345, XuFM_adj 1.791, AdaSSP 1.869
+        (trimmed) SSP1_I 2.174, SSP1_P 1.979, Full1_I 2.188, Full1_P 2.005, XuFM 1.942, XuFM_trim 2.337, XuFM_adj 1.783, AdaSSP 1.866
+        refused (max over datasets): {'SSP1_I': 0.0, 'SSP1_P': 0.0, 'Full1_I': 0.0, 'Full1_P': 0.0}
+   SSP1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.111  [trimmed: 4/0, -0.112]
+   Full1_I vs SSP1_I: lower 0 / higher 1 of 4, median gap +0.006  [trimmed: 0/1, +0.006]
+   Full1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.102  [trimmed: 4/0, -0.102]
+   XuFM vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.106  [trimmed: 3/0, -0.112]
+   XuFM_trim vs SSP1_I: lower 1 / higher 2 of 4, median gap +0.077  [trimmed: 1/2, +0.074]
+   XuFM_adj vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.177  [trimmed: 4/0, -0.181]
+   AdaSSP vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.140  [trimmed: 4/0, -0.141]
+   SSP1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.125  [trimmed: 0/4, +0.126]
+   Full1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.128  [trimmed: 0/4, +0.131]
+   Full1_P vs SSP1_P: lower 0 / higher 2 of 4, median gap +0.011  [trimmed: 0/2, +0.013]
+   XuFM vs SSP1_P: lower 0 / higher 0 of 4, median gap -0.013  [trimmed: 0/0, -0.019]
+   XuFM_trim vs SSP1_P: lower 0 / higher 3 of 4, median gap +0.183  [trimmed: 0/3, +0.180]
+   XuFM_adj vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.097  [trimmed: 3/0, -0.100]
+   AdaSSP vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.053  [trimmed: 2/0, -0.054]
+eps=4.0: median ratio to non-private (mean over draws) SSP1_I 1.906, SSP1_P 1.666, Full1_I 1.921, Full1_P 1.689, XuFM 1.627, XuFM_trim 2.016, XuFM_adj 1.493, AdaSSP 1.571
+        (trimmed) SSP1_I 1.906, SSP1_P 1.665, Full1_I 1.920, Full1_P 1.688, XuFM 1.618, XuFM_trim 2.015, XuFM_adj 1.483, AdaSSP 1.571
+        refused (max over datasets): {'SSP1_I': 0.0, 'SSP1_P': 0.0, 'Full1_I': 0.0, 'Full1_P': 0.0}
+   SSP1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.127  [trimmed: 4/0, -0.127]
+   Full1_I vs SSP1_I: lower 0 / higher 2 of 4, median gap +0.008  [trimmed: 0/1, +0.008]
+   Full1_P vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.114  [trimmed: 4/0, -0.115]
+   XuFM vs SSP1_I: lower 2 / higher 0 of 4, median gap -0.147  [trimmed: 2/0, -0.152]
+   XuFM_trim vs SSP1_I: lower 0 / higher 0 of 4, median gap -0.004  [trimmed: 0/0, -0.005]
+   XuFM_adj vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.217  [trimmed: 4/0, -0.220]
+   AdaSSP vs SSP1_I: lower 4 / higher 0 of 4, median gap -0.175  [trimmed: 4/0, -0.176]
+   SSP1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.147  [trimmed: 0/4, +0.147]
+   Full1_I vs SSP1_P: lower 0 / higher 4 of 4, median gap +0.156  [trimmed: 0/4, +0.156]
+   Full1_P vs SSP1_P: lower 0 / higher 2 of 4, median gap +0.015  [trimmed: 0/1, +0.014]
+   XuFM vs SSP1_P: lower 1 / higher 0 of 4, median gap -0.023  [trimmed: 1/0, -0.028]
+   XuFM_trim vs SSP1_P: lower 0 / higher 2 of 4, median gap +0.207  [trimmed: 0/1, +0.178]
+   XuFM_adj vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.104  [trimmed: 2/0, -0.106]
+   AdaSSP vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.035  [trimmed: 2/0, -0.035]
+eps=8.0: median ratio to non-private (mean over draws) SSP1_I 1.598, SSP1_P 1.316, Full1_I 1.613, Full1_P 1.346, XuFM 1.336, XuFM_trim 1.452, XuFM_adj 1.218, AdaSSP 1.305
+        (trimmed) SSP1_I 1.597, SSP1_P 1.313, Full1_I 1.613, Full1_P 1.343, XuFM 1.323, XuFM_trim 1.407, XuFM_adj 1.209, AdaSSP 1.304
+        refused (max over datasets): {'SSP1_I': 0.0, 'SSP1_P': 0.0, 'Full1_I': 0.0, 'Full1_P': 0.0}
+   SSP1_P vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.155  [trimmed: 3/0, -0.157]
+   Full1_I vs SSP1_I: lower 0 / higher 2 of 4, median gap +0.009  [trimmed: 0/2, +0.010]
+   Full1_P vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.140  [trimmed: 3/0, -0.140]
+   XuFM vs SSP1_I: lower 2 / higher 0 of 4, median gap -0.152  [trimmed: 2/0, -0.156]
+   XuFM_trim vs SSP1_I: lower 1 / higher 0 of 4, median gap -0.012  [trimmed: 1/0, -0.014]
+   XuFM_adj vs SSP1_I: lower 2 / higher 0 of 4, median gap -0.210  [trimmed: 3/0, -0.212]
+   AdaSSP vs SSP1_I: lower 3 / higher 0 of 4, median gap -0.184  [trimmed: 3/0, -0.184]
+   SSP1_I vs SSP1_P: lower 0 / higher 3 of 4, median gap +0.188  [trimmed: 0/3, +0.190]
+   Full1_I vs SSP1_P: lower 0 / higher 3 of 4, median gap +0.200  [trimmed: 0/3, +0.203]
+   Full1_P vs SSP1_P: lower 0 / higher 2 of 4, median gap +0.015  [trimmed: 0/2, +0.015]
+   XuFM vs SSP1_P: lower 1 / higher 0 of 4, median gap -0.007  [trimmed: 1/0, -0.012]
+   XuFM_trim vs SSP1_P: lower 0 / higher 0 of 4, median gap +0.051  [trimmed: 0/0, +0.049]
+   XuFM_adj vs SSP1_P: lower 2 / higher 0 of 4, median gap -0.061  [trimmed: 2/0, -0.063]
+   AdaSSP vs SSP1_P: lower 1 / higher 0 of 4, median gap -0.009  [trimmed: 1/0, -0.010]
+code check, reproduction vs v2_stats: 124 values, max rel diff 0.0
+failures 0, refused 0
+INCOMPLETE: missing ['3droad', 'autompg', 'autos', 'bike', 'breastcancer', 'concrete', 'concreteslump', 'elevators', 'energy', 'fertility', 'forest', 'gas', 'kin40k', 'machine', 'parkinsons', 'pendulum', 'pol', 'protein', 'pumadyn32nm', 'skillcraft', 'sml', 'solar', 'stock', 'tamielectric', 'wine'] stale []
