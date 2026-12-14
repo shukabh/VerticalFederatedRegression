@@ -1,8 +1,8 @@
 """Task B (PLAN.md): accuracy of the ONE-RELEASE protocol against the baselines on Wang's 29 datasets.
 
-Design exactly as experiments/v2_stats/baselines_real.py (whose per-draw results were not kept, so the arms are
-recomputed here with the SAME seeds; SSP1_*, XuFM*, AdaSSP and the non-private fit reproduce reports/v2_stats/
-baselines_real.json, checked by `summarize`): 10-fold cross-validation on the earlier folds, 10% public reference rows
+Design as experiments/v2_stats/baselines_real.py (whose per-draw results were not kept), with its seed TAGS on the
+counted base seed common1.NEW_BASE_SEED; with ONEREL_SEEDS=v2 the v2 base seed, under which SSP1_*, XuFM*, AdaSSP
+and the non-private fit reproduce reports/v2_stats/baselines_real.json exactly (a code check; repro_* files): 10-fold cross-validation on the earlier folds, 10% public reference rows
 per fold, every other training row matched, per-party block normalization (B_R^2 = 2 with R's intercept, B_O = 1, B_y
 from the reference rows), delta = 1e-6 (Wang's evaluation), eps in {0.5, 1, 2, 4, 8}, 50 noise draws per fold, test MSE
 on the held-out fold on Wang's common y scale.  Arms:
@@ -48,6 +48,7 @@ ARMS = ['SSP1_I', 'SSP1_P', 'Full1_I', 'Full1_P', 'XuFM', 'XuFM_trim', 'XuFM_adj
 REFS = ['SSP1_I', 'SSP1_P']
 WORKDIR = c1.work_dir('baselines')
 OUT = c1.report_path('baselines_1r.json')
+assert not c1.STREAM, 'the baselines have no recheck streams'
 V2_JSON = os.path.join(c1.ROOT, 'reports', 'v2_stats', 'baselines_real.json')
 
 
@@ -129,35 +130,30 @@ def _job(args):
 
 
 def cmd_run(a):
+    c1.banner(__file__, 'run')
+    c1.precheck_radii(c1.real_dims().values())
     names = [n for n in (a.datasets or NAMES) if a.force or not c2.cell_ok(ds_path(n), chash(n, a.draws))]
     names.sort(key=lambda n: n != 'gas')
     jobs = [(n, a.draws) for n in names]
     print(f'{len(jobs)} datasets', flush=True)
-    if a.workers <= 1:
-        for j in jobs:
-            print(_job(j), flush=True)
-    else:
-        from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(max_workers=a.workers) as ex:
-            for msg in ex.map(_job, jobs):
-                print(msg, flush=True)
-    print('done', flush=True)
+    c1.run_jobs(_job, jobs, a.workers)
+    print(f'[{c1.stamp()}] done', flush=True)
 
 
 def summarize():
-    try:
+    v2 = {}
+    if c1.REPRO:                                   # code check only
         v2 = {r['dataset']: r for r in c2.load_json(V2_JSON)['per_dataset']}
-    except Exception:
-        v2 = {}
-    per, repro = [], []
+    per, repro, missing, stale = [], [], [], []
     for nm in NAMES:
         f = ds_path(nm)
         if not os.path.exists(f):
+            missing.append(nm)
             continue
         d = dict(np.load(f))
         R_ = int(d['R'])
         if str(d['cfg_hash']) != chash(nm, R_):
-            print(f'skipping stale {f}')
+            stale.append(nm)
             continue
         nt, ntr = d['n_test'], d['n_train']
         FV = {(a, st_): br.fold_values(d[f'draws_{a}'], st_) for a in ARMS for st_ in ('mean', 'median', 'tmean')}
@@ -205,9 +201,14 @@ def summarize():
         agg[k] = A
     out = dict(design=__doc__.split('\n\n')[1:3], delta=DELTA_B, eps=c1.EPS, folds=K, draws=R, arms=ARMS, refs=REFS,
                test='Nadeau-Bengio corrected resampled paired t-test over folds (variance factor 1/K + n_test/n_train)',
+               seeds=c1.SEEDS, base_seed=c1.BASE_SEED, missing=missing, stale=stale,
+               complete=not missing and not stale and all(r['draws'] == R for r in per),
                per_dataset=per, aggregate=agg, total_failures=sum(r['failures'] for r in per),
-               reproduction_vs_v2=dict(compared=len(repro), max_rel=max([r['rel'] for r in repro], default=None),
-                                       rows=repro))
+               total_refused=sum(int(round((r['eps'][str(e)][a]['refused'] or 0.0) * K * r['draws']))
+                                 for r in per for e in c1.EPS for a in ('SSP1_I', 'SSP1_P', 'Full1_I', 'Full1_P')))
+    if c1.REPRO:
+        out['reproduction_vs_v2'] = dict(compared=len(repro), max_rel=max([r['rel'] for r in repro], default=None),
+                                         rows=repro)
     c1.save_json(out, OUT)
     print('wrote', OUT)
     for k, A in agg.items():
@@ -222,7 +223,12 @@ def summarize():
                 v, w = A[f'{a}_vs_{ref}_mean'], A[f'{a}_vs_{ref}_tmean']
                 print(f"   {a} vs {ref}: lower {v['lower']} / higher {v['higher']} of {v['datasets']}, "
                       f"median gap {v['median_gap']:+.3f}  [trimmed: {w['lower']}/{w['higher']}, {w['median_gap']:+.3f}]")
-    print(f"reproduction vs v2_stats: {len(repro)} values, max rel diff {out['reproduction_vs_v2']['max_rel']}")
+    if c1.REPRO:
+        print(f"code check, reproduction vs v2_stats: {len(repro)} values, max rel diff {out['reproduction_vs_v2']['max_rel']}")
+    print(f"failures {out['total_failures']}, refused {out['total_refused']}")
+    if not out['complete']:
+        print(f'INCOMPLETE: missing {missing} stale {stale}')
+    return out
 
 
 def main():
@@ -235,7 +241,10 @@ def main():
     r.add_argument('--force', action='store_true')
     sub.add_parser('summarize')
     a = ap.parse_args()
-    cmd_run(a) if a.cmd == 'run' else summarize()
+    if a.cmd == 'run':
+        cmd_run(a)
+    elif not summarize()['complete']:
+        sys.exit(2)
 
 
 if __name__ == '__main__':

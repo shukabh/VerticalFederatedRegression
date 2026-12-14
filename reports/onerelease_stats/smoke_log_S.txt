@@ -1,0 +1,6 @@
+[2026-12-14T19:10:24] synthetic_1r.py run: SEEDS=new (base 20261299) STREAM=0 SMOKE=True VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> smoke_files
+3 cells
+[19:10:24] n=50000 eps=8 R=100: 20s, failures 0
+[19:10:44] n=5000 eps=8 R=150: 32s, failures 0
+[19:11:16] n=1000 eps=1 R=150: 15s, failures 0
+[19:11:31] done

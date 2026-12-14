@@ -16,7 +16,7 @@ import common1 as c1  # noqa: E402
 import report as rp  # noqa: E402  (experiments/v2_stats/report.py: style, EPS_RAMP, INK, GRID)
 plt = rp.plt
 
-FIGDIR = os.path.join(c1.REPORT, ('smoke_' if c1.SMOKE else '') + 'figures')
+FIGDIR = os.path.join(c1.REPORT, c1.prefix() + 'figures')
 os.makedirs(FIGDIR, exist_ok=True)
 
 
@@ -41,13 +41,15 @@ def fig_cohorts(sy):
                                 color=rp.EPS_RAMP[k])
         fin = np.array([c['arms']['SSP1_I']['ba_finite_share'] for c in cc])
         axes[1, 1].errorbar(n, fin[:, 0], yerr=1.96 * fin[:, 1], marker='o', ms=4, lw=2, color=rp.EPS_RAMP[k])
-        b = np.array([(c['arms']['SSP1_I']['ba_m_clip']['coverage'], c['arms']['SSP1_I']['ba_m_clip']['se']) for c in cc])
-        axes[1, 2].errorbar(n, b[:, 0], yerr=1.96 * b[:, 1], marker='o', ms=4, lw=2, color=rp.EPS_RAMP[k])
+        for key, ls in (('ba_g_clip', '-'), ('ba_m_clip', '--')):
+            b = np.array([(c['arms']['SSP1_I'][key]['coverage'], c['arms']['SSP1_I'][key]['se']) for c in cc])
+            axes[1, 2].errorbar(n, b[:, 0], yerr=1.96 * np.nan_to_num(b[:, 1]), marker='o', ms=4, ls=ls,
+                                lw=2 if ls == '-' else 1, color=rp.EPS_RAMP[k])
     axes[0, 0].set_yscale('log')
     titles = ['slope RMSE / OLS (solid I rule, dashed P rule)', 'prediction MSE / OLS (solid I, dashed P)',
               'share of releases with lambda-hat = 0', 'Wald coverage of theta_lambda-hat (I solid; P diagnostic dashed)',
               'I: share with a finite bias-aware interval',
-              'I: bias-aware coverage of clipped-population beta\n(working model; unbounded = covers)']
+              'I: bias-aware coverage of clipped-population beta\n(solid guaranteed, dashed working model; unbounded = covers)']
     for ax, t in zip(axes.ravel(), titles):
         ax.set_title(t, fontsize=9)
         ax.set_xscale('log')

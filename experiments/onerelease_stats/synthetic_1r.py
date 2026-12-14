@@ -1,29 +1,27 @@
 """Task S (PLAN.md): one release on the synthetic population: coverage and accuracy, rules I and P.
 
-Population, cohorts and budget exactly as experiments/v2_stats/synthetic.py: sim_core.Population(r2 = 0.5, seed = 0)
+Population, cohorts and budget as experiments/v2_stats/synthetic.py: sim_core.Population(r2 = 0.5, seed = 0)
 (p = 11, d_R = 4 plus R's intercept, d_O = 6, per-party standardization with public constants, 99.5% bounds),
-delta = 1e-9, eps in {0.5, 1, 2, 4, 8}, fully matched cohorts n = n_R; per n the same cohorts as synthetic.py (seed
-[BASE_SEED, 2, n]), shared by every eps and arm.  n in {1k, 2k, 3k, 5k} with 1,000 cohorts, n in {10k, 20k, 50k}
-with 500 cohorts; INFERENCE ON EVERY n (synthetic.py inferred only at n <= 5k; one release switches the ridge off
-sooner, so the ridge-off regime with finite bias-aware intervals lies mostly at n >= 5k).
+delta = 1e-9, eps in {0.5, 1, 2, 4, 8}, fully matched cohorts n = n_R, per n shared by every eps and arm.
+n in {1k, 2k, 3k, 5k} with 1,000 cohorts, n in {10k, 20k, 50k} with 500 cohorts; INFERENCE ON EVERY n.
 
-Arms (estimates; the same seeds as synthetic.py, so SSP1_*, XuFM*, AdaSSP and OLS reproduce reports/v2_stats/
-synthetic.json exactly at the full replicate counts, checked by `summarize`):
-  SSP1_I, SSP1_P      the one-release protocol, rule I / rule P on the SAME release (seed [BASE_SEED, 4, n, k]);
-  Full1_I, Full1_P    full-record SSP in one release (common1.fullrecord_1r; whole-record adjacency; new seed 8);
-  XuFM, XuFM_trim, XuFM_adj, AdaSSP (idealized), OLS   as synthetic.py.
-Inference (solve.stage2_infer on the one release, bootstrap at sigma_o, lambda-hat fixed; common1.infer_1r) for
-SSP1_I (Wald interval for theta_lambda-hat, bias-aware interval for beta: guaranteed sigma_bar^2 = B_y^2 and working
-model, against the true and the clipped-population beta) and SSP1_P (diagnostic Wald only); per release also the
-coverage of theta_0 (the cohort's OLS) by the same Wald interval (= theta_lambda-hat coverage where lambda-hat = 0).
+Seeds (common1.seed): the seed TAGS of synthetic.py (cohorts 2, release 4, FM 5, AdaSSP 6) and new tags (full-record
+8, inference 21) on the COUNTED base seed common1.NEW_BASE_SEED; with ONEREL_SEEDS=v2 the v2 base seed, under which
+SSP1_*, XuFM*, AdaSSP and OLS must reproduce reports/v2_stats/synthetic.json exactly (a code check, repro_* files).
+Arms: SSP1_I, SSP1_P (the one-release protocol, both rules on the SAME release); Full1_I, Full1_P (full-record SSP in
+one release); XuFM, XuFM_trim, XuFM_adj; AdaSSP (idealized); OLS.  Inference (common1.infer_1r) for SSP1_I (Wald for
+theta_lambda-hat; bias-aware for beta, guaranteed and working model, true and clipped beta) and SSP1_P (diagnostic
+Wald); per release also the coverage of theta_0 (the cohort's OLS) by the Wald interval.
 
-    python experiments/onerelease_stats/synthetic_1r.py run [--workers 3] [--reps-small 1000] [--reps-large 500]
+    python experiments/onerelease_stats/synthetic_1r.py run [--workers 3] [--cells N:EPS ...] [--reps-small R] [--reps-large R]
     python experiments/onerelease_stats/synthetic_1r.py summarize
+    python experiments/onerelease_stats/synthetic_1r.py recheck [--workers 3]    # PLAN.md rule 4: stream 2, 1,500 cohorts
 """
 from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 import time
 
@@ -42,32 +40,33 @@ import sim_accuracy as sa  # noqa: E402
 SMALL = [1000, 2000, 3000, 5000]
 LARGE = [10000, 20000, 50000]
 R_SMALL, R_LARGE = 1000, 500
+R_RECHECK = 1500
 P_, DA = 11, 5
 R2 = 0.5
-STREAM = int(os.environ.get('ONEREL_STREAM', '0'))   # 0: the canonical run; s > 0: a fresh-seed recheck (PLAN.md)
-WORKDIR = c1.work_dir('synthetic' + (f'_recheck{STREAM}' if STREAM else ''))
-OUT = c1.report_path('synthetic_1r' + (f'_recheck{STREAM}' if STREAM else '') + '.json')
 EST_ARMS = ['SSP1_I', 'SSP1_P', 'Full1_I', 'Full1_P', 'XuFM', 'XuFM_trim', 'XuFM_adj', 'AdaSSP']
 INF_ARMS = {'SSP1_I': 'I', 'SSP1_P': 'P'}
 V2_JSON = os.path.join(c1.ROOT, 'reports', 'v2_stats', 'synthetic.json')
 
 
-def cell_path(n, eps):
-    return os.path.join(WORKDIR, f'n_{n}_eps_{eps:g}.npz')
+def out_path(stream=None):
+    return c1.report_path('synthetic_1r.json', stream)
+
+
+def cell_path(n, eps, stream=None):
+    return os.path.join(c1.work_dir('synthetic', stream), f'n_{n}_eps_{eps:g}.npz')
 
 
 def chash(n, eps, R):
     return c1.cfg_hash(dict(task='synthetic_1r', n=int(n), eps=float(eps), R=int(R), delta=c1.DELTA, r2=R2,
-                            arms=EST_ARMS, inf=INF_ARMS, Bboot=c1.BBOOT, stream=STREAM), os.path.abspath(__file__))
+                            arms=EST_ARMS, inf=INF_ARMS, Bboot=c1.BBOOT), os.path.abspath(__file__))
 
 
 def seed(*tail):
-    """Seeds of synthetic.py for the canonical run; a recheck prefixes 100 + STREAM (fresh cohorts and noise)."""
-    return [c1.BASE_SEED, *tail] if not STREAM else [c1.BASE_SEED, 100 + STREAM, *tail]
+    return c1.seed(*tail)
 
 
 def cohorts(pop, n, R):
-    """As synthetic.py (same seed, same draws)."""
+    """As synthetic.py (same seed tag, same draws)."""
     rng = np.random.default_rng(seed(2, n))
     Gs = np.empty((R, P_, P_)); cv = np.empty((R, P_)); yy = np.empty(R)
     for r in range(R):
@@ -160,7 +159,8 @@ def run_cell(n, eps, R):
                 out[f'{a}_cov_beta_{key}'] = v
             out[f'{a}_finite'] = fin
             out[f'{a}_half_beta_g'] = hb
-    c2.save_cell(cell_path(n, eps), chash(n, eps, R), **out, **fails.arrays(), meta=np.array([meta], dtype=object))
+    c2.save_cell(cell_path(n, eps), chash(n, eps, R), **out, **fails.arrays(), n_inferences=np.array(2 * R),
+                 seed_entropy=np.array(str(c1.seed('*', n, k))), meta=np.array([meta], dtype=object))
     return f'n={n} eps={eps:g} R={R}: {time.time() - t0:.0f}s, failures {fails.n}'
 
 
@@ -173,21 +173,19 @@ def _job(args):
 
 
 def cmd_run(a):
+    c1.banner(__file__, 'run')
+    c1.precheck_radii([(P_, DA)])
     sa.pop_moments(R2)                                      # cache before the workers start
-    ns = a.n or (SMALL + LARGE)
-    jobs = [(n, e, a.reps_small if n in SMALL else a.reps_large) for n in ns for e in (a.eps or c1.EPS)]
+    if a.cells:
+        cells = [(int(x.split(':')[0]), float(x.split(':')[1])) for x in a.cells]
+    else:
+        cells = [(n, e) for n in SMALL + LARGE for e in c1.EPS]
+    jobs = [(n, e, a.reps_small if n in SMALL else a.reps_large) for n, e in cells]
     jobs = [j for j in jobs if a.force or not c2.cell_ok(cell_path(j[0], j[1]), chash(*j))]
     jobs.sort(key=lambda j: -j[0] * j[2])                   # the long cells first
     print(f'{len(jobs)} cells', flush=True)
-    if a.workers <= 1:
-        for j in jobs:
-            print(_job(j), flush=True)
-    else:
-        from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(max_workers=a.workers) as ex:
-            for msg in ex.map(_job, jobs):
-                print(msg, flush=True)
-    print('done', flush=True)
+    c1.run_jobs(_job, jobs, a.workers)
+    print(f'[{c1.stamp()}] done', flush=True)
 
 
 def _v2_cells():
@@ -198,87 +196,106 @@ def _v2_cells():
     return {(c['n'], c['eps']): c for c in d['cells']}
 
 
-def summarize():
-    v2 = _v2_cells()
-    cells, repro = [], []
-    for n in SMALL + LARGE:
-        for eps in c1.EPS:
-            f = cell_path(n, eps)
-            if not os.path.exists(f):
-                continue
-            d = dict(np.load(f, allow_pickle=True))
-            if str(d['cfg_hash']) != chash(n, eps, int(d['R'])):
-                print(f'skipping stale cell {f}')
-                continue
-            meta = d['meta'][0]
-            rec = dict(n=n, eps=eps, R=int(d['R']), **{k: (float(v) if not isinstance(v, bool) else v) for k, v in meta.items()})
-            rec['ols_slope_rmse'] = float(np.sqrt(d['se2_ols'].mean()))
-            rec['ols_pred_mse'] = c2.mean_se(d['mse_ols'])
-            rec['failed_replicates'] = int(d['n_fail'])
-            rec['fail_types'] = str(d['fail_types'])
-            arms = {}
-            for a in EST_ARMS:
-                A = dict(slope_rmse=float(np.sqrt(d[f'{a}_se2'].mean())),
-                         slope_rmse_ratio_vs_ols=c2.rmse_ratio_se(d[f'{a}_se2'], d['se2_ols']),
-                         pred_mse_ratio_vs_ols=c2.ratio_se(d[f'{a}_mse'], d['mse_ols']),
-                         slope_se2_robust=c2.robust_ratio(d[f'{a}_se2'], d['se2_ols']),
-                         pred_mse_robust=c2.robust_ratio(d[f'{a}_mse'], d['mse_ols']))
-                if f'{a}_refused' in d:
-                    A['refused'] = c2.prop_se(d[f'{a}_refused'].astype(float))
-                if f'{a}_lam' in d:
-                    A['ridge_on'] = c2.prop_se((d[f'{a}_lam'] > 0).astype(float))
-                    A['lam_median'] = float(np.median(d[f'{a}_lam']))
-                if f'{a}_kindO' in d:
-                    A['psiO'] = float(np.mean(d[f'{a}_kindO']))
-                    A['L_hat_pos'] = c2.prop_se(d[f'{a}_Lpos'].astype(float))
-                if f'{a}_cov_theta' in d:
-                    lam = d[f'{a}_lam']
-                    off, on = lam == 0, lam > 0
-                    A['refused_inference'] = int(d[f'{a}_refused_inf'].sum())
-                    A['wald'] = c2.coverage(d[f'{a}_cov_theta'])
-                    A['wald_slopes'] = c2.coverage(d[f'{a}_cov_theta'][:, 1:])
-                    A['wald_ridge_on'] = c2.coverage(d[f'{a}_cov_theta'][on]) if on.sum() > 1 else None
-                    A['wald_ridge_off'] = c2.coverage(d[f'{a}_cov_theta'][off]) if off.sum() > 1 else None
-                    A['wald_theta0'] = c2.coverage(d[f'{a}_cov_theta0'])
-                    A['half_theta_median'] = float(np.nanmedian(d[f'{a}_half_theta'][:, 1:]))
-                if f'{a}_finite' in d:
-                    fin = d[f'{a}_finite']
-                    A['ba_finite_share'] = c2.prop_se(fin)
-                    for key in ('g_true', 'g_clip', 'm_true', 'm_clip'):
-                        C = d[f'{a}_cov_beta_{key}']
-                        A[f'ba_{key}'] = c2.coverage(C)
-                        A[f'ba_{key}_finite'] = c2.coverage(C[fin == 1]) if np.nansum(fin) > 1 else None
-                    hb = d[f'{a}_half_beta_g'][:, 1:]
-                    A['half_beta_g_median_finite'] = (float(np.nanmedian(hb[np.isfinite(hb).all(1)]))
-                                                      if np.isfinite(hb).all(1).any() else None)
-                arms[a] = A
-            rec['arms'] = arms
-            # reproduction of reports/v2_stats/synthetic.json (same seeds; only at the same replicate count)
-            old = v2.get((n, eps))
-            if old is not None and old['R'] == rec['R']:
-                for a in ('SSP1_I', 'SSP1_P', 'XuFM', 'XuFM_trim', 'XuFM_adj', 'AdaSSP'):
-                    for key in ('slope_rmse',):
-                        x, y = arms[a][key], old['arms'][a][key]
-                        repro.append(dict(n=n, eps=eps, arm=a, key=key, new=x, old=y, rel=abs(x / y - 1)))
-                o = old['arms']['SSP1_I'].get('wald')
-                if o:
-                    w = arms['SSP1_I']['wald']
-                    rec['SSP1_I_wald_v2'] = dict(old=o['coverage'], old_se=o['se'], new=w['coverage'], new_se=w['se'],
-                                                 z=(w['coverage'] - o['coverage']) / np.hypot(o['se'], w['se']))
-            cells.append(rec)
-    sub = [dict(dataset=None, n=c['n'], eps=c['eps'], rule=r, wald=c['arms'][a]['wald']) for c in cells
-           for a, r in INF_ARMS.items()]
+def summarize(stream=None, expected=None):
+    """Summary JSON of the cells of `stream` (default: this process's).  Missing and stale cells are listed and make
+    complete = false.  The canonical summary merges the recheck (stream 2) of every cell flagged below its band."""
+    stream = c1.STREAM if stream is None else stream
+    v2 = _v2_cells() if c1.REPRO else {}
+    cells, repro, missing, stale = [], [], [], []
+    grid = expected or [(n, e) for n in SMALL + LARGE for e in c1.EPS]
+    for n, eps in grid:
+        f = cell_path(n, eps, stream)
+        if not os.path.exists(f):
+            missing.append(dict(n=n, eps=eps))
+            continue
+        d = dict(np.load(f, allow_pickle=True))
+        if str(d['cfg_hash']) != chash(n, eps, int(d['R'])):
+            stale.append(dict(n=n, eps=eps))
+            continue
+        meta = d['meta'][0]
+        rec = dict(n=n, eps=eps, R=int(d['R']), seed_entropy=str(d['seed_entropy']),
+                   **{k: (float(v) if not isinstance(v, bool) else v) for k, v in meta.items()})
+        rec['ols_slope_rmse'] = float(np.sqrt(d['se2_ols'].mean()))
+        rec['ols_pred_mse'] = c2.mean_se(d['mse_ols'])
+        rec['failed_inferences'] = int(d['n_fail'])
+        rec['inferences'] = int(d['n_inferences'])
+        rec['fail_types'] = str(d['fail_types'])
+        arms = {}
+        for a in EST_ARMS:
+            A = dict(slope_rmse=float(np.sqrt(d[f'{a}_se2'].mean())),
+                     slope_rmse_ratio_vs_ols=c2.rmse_ratio_se(d[f'{a}_se2'], d['se2_ols']),
+                     pred_mse_ratio_vs_ols=c2.ratio_se(d[f'{a}_mse'], d['mse_ols']),
+                     slope_se2_robust=c2.robust_ratio(d[f'{a}_se2'], d['se2_ols']),
+                     pred_mse_robust=c2.robust_ratio(d[f'{a}_mse'], d['mse_ols']))
+            if f'{a}_refused' in d:
+                A['refused'] = c2.prop_se(d[f'{a}_refused'].astype(float))
+                A['refused_count'] = int(d[f'{a}_refused'].sum())
+            if f'{a}_lam' in d:
+                A['ridge_on'] = c2.prop_se((d[f'{a}_lam'] > 0).astype(float))
+                A['lam_median'] = float(np.median(d[f'{a}_lam']))
+            if f'{a}_kindO' in d:
+                A['psiO'] = float(np.mean(d[f'{a}_kindO']))
+                A['L_hat_pos'] = c2.prop_se(d[f'{a}_Lpos'].astype(float))
+            if f'{a}_cov_theta' in d:
+                lam = d[f'{a}_lam']
+                off, on = lam == 0, lam > 0
+                A['refused_inference'] = int(d[f'{a}_refused_inf'].sum())
+                A['wald'] = c2.coverage(d[f'{a}_cov_theta'])
+                A['wald_slopes'] = c2.coverage(d[f'{a}_cov_theta'][:, 1:])
+                A['wald_ridge_on'] = c2.coverage(d[f'{a}_cov_theta'][on]) if on.sum() > 1 else None
+                A['wald_ridge_off'] = c2.coverage(d[f'{a}_cov_theta'][off]) if off.sum() > 1 else None
+                A['wald_theta0'] = c2.coverage(d[f'{a}_cov_theta0'])
+                A['half_theta_median'] = float(np.nanmedian(d[f'{a}_half_theta'][:, 1:]))
+            if f'{a}_finite' in d:
+                fin = d[f'{a}_finite']
+                A['ba_finite_share'] = c2.prop_se(fin)
+                for key in ('g_true', 'g_clip', 'm_true', 'm_clip'):
+                    C = d[f'{a}_cov_beta_{key}']
+                    A[f'ba_{key}'] = c2.coverage(C)
+                    A[f'ba_{key}_finite'] = c2.coverage(C[fin == 1]) if np.nansum(fin) > 1 else None
+                hb = d[f'{a}_half_beta_g'][:, 1:]
+                A['half_beta_g_median_finite'] = (float(np.nanmedian(hb[np.isfinite(hb).all(1)]))
+                                                  if np.isfinite(hb).all(1).any() else None)
+            arms[a] = A
+        rec['arms'] = arms
+        old = v2.get((n, eps))
+        if old is not None and old['R'] == rec['R']:            # code check (ONEREL_SEEDS=v2 only)
+            for a in ('SSP1_I', 'SSP1_P', 'XuFM', 'XuFM_trim', 'XuFM_adj', 'AdaSSP'):
+                for key in ('slope_rmse', 'pred_mse_ratio_vs_ols', 'ridge_on'):
+                    if key not in old['arms'][a]:
+                        continue
+                    x, y = arms[a][key], old['arms'][a][key]
+                    x, y = (x[0], y[0]) if isinstance(x, (list, tuple)) else (x, y)
+                    repro.append(dict(n=n, eps=eps, arm=a, key=key, new=x, old=y,
+                                      rel=abs(x - y) / max(abs(y), 1e-300)))
+            x, y = rec['ols_slope_rmse'], old['ols_slope_rmse']
+            repro.append(dict(n=n, eps=eps, arm='OLS', key='slope_rmse', new=x, old=y, rel=abs(x / y - 1)))
+            o = old['arms']['SSP1_I'].get('wald')
+            if o:   # SAME releases as v2, only the bootstrap stream differs: a code check, not evidence
+                rec['code_check_SSP1_I_wald_same_releases_as_v2'] = dict(old=o['coverage'], new=arms['SSP1_I']['wald']['coverage'])
+        cells.append(rec)
+    sub = [dict(n=c['n'], eps=c['eps'], rule=r, wald=c['arms'][a]['wald']) for c in cells for a, r in INF_ARMS.items()]
     nc, zb, flags = c1.bands(sub)
-    out = dict(design=__doc__.split('\n\n')[1:3], delta=c1.DELTA, eps=c1.EPS, target=c1.TARGET, Bboot=c1.BBOOT,
+    out = dict(design=__doc__.split('\n\n')[1:3], seeds=c1.SEEDS, base_seed=c1.BASE_SEED, stream=stream,
+               delta=c1.DELTA, eps=c1.EPS, target=c1.TARGET, Bboot=c1.BBOOT,
                settings=c1.settings(), small=SMALL, large=LARGE, cells=cells, wald_cells=nc, z_bonferroni=zb,
+               bonferroni_family='all Wald cells of this task, both rules (descriptive; cells share cohorts/releases)',
                wald_flags_outside95=flags, n_outside95=len(flags), n_outside95_expected=0.05 * nc,
+               n_outside95_below=sum(f['side'] == 'below' for f in flags),
                n_outside_bonferroni=sum(f['outside_bonferroni'] for f in flags),
-               reproduction_vs_v2=dict(compared=len(repro), max_rel=max([r['rel'] for r in repro], default=None),
-                                       rows=repro),
-               total_refused=sum(int(c['arms'][a]['refused'][0] * c['R'] + 0.5) for c in cells for a in INF_ARMS),
-               total_failed=sum(c['failed_replicates'] for c in cells))
-    c1.save_json(out, OUT)
-    print('wrote', OUT)
+               missing=missing, stale=stale, complete=not missing and not stale,
+               total_refused_estimate=sum(c['arms'][a]['refused_count'] for c in cells for a in EST_ARMS
+                                          if 'refused_count' in c['arms'][a]),
+               total_refused_inference=sum(c['arms'][a]['refused_inference'] for c in cells for a in INF_ARMS),
+               total_failed_inferences=sum(c['failed_inferences'] for c in cells),
+               total_inferences=sum(c['inferences'] for c in cells))
+    if c1.REPRO:
+        out['reproduction_vs_v2'] = dict(compared=len(repro), max_rel=max([r['rel'] for r in repro], default=None),
+                                         rows=repro)
+    if not stream:
+        merge_rechecks(out)
+    c1.save_json(out, out_path(stream))
+    print('wrote', out_path(stream))
     for r in cells:
         A = r['arms']
         print(f"n={r['n']:6d} eps={r['eps']:3g} R={r['R']} noff_I={r['n_off_o_I']:.0f} "
@@ -289,11 +306,72 @@ def summarize():
             line = (f"    {a}: ridge on {A[a]['ridge_on'][0]:.3f} refused {A[a]['refused'][0]:.3f} "
                     f"Wald {w['coverage']:.4f}+-{w['se']:.4f} theta0 {A[a]['wald_theta0']['coverage']:.4f}")
             if 'ba_finite_share' in A[a]:
-                line += (f" BA fin {A[a]['ba_finite_share'][0]:.3f} BAg(true) {A[a]['ba_g_true']['coverage']:.4f}"
+                line += (f" BA fin {A[a]['ba_finite_share'][0]:.3f} BAg(clip) {A[a]['ba_g_clip']['coverage']:.4f}"
                          f" BAm(clip) {A[a]['ba_m_clip']['coverage']:.4f}")
             print(line)
-    print(f"Wald outside 95% band: {len(flags)} of {nc} (expected {0.05 * nc:.1f}); Bonferroni {out['n_outside_bonferroni']}")
-    print(f"reproduction vs v2_stats: {len(repro)} values, max rel diff {out['reproduction_vs_v2']['max_rel']}")
+    print(f"Wald outside 95% band: {len(flags)} of {nc} (expected {0.05 * nc:.1f}; below {out['n_outside95_below']}); "
+          f"Bonferroni {out['n_outside_bonferroni']}")
+    print(f"refused: estimate {out['total_refused_estimate']}, inference {out['total_refused_inference']}; "
+          f"failed inferences {out['total_failed_inferences']} of {out['total_inferences']}")
+    if 'reproduction_vs_v2' in out:
+        print(f"code check, reproduction vs v2_stats: {len(repro)} values, max rel diff {out['reproduction_vs_v2']['max_rel']}")
+    if 'rechecks' in out:
+        for rc_ in out['rechecks']:
+            print('recheck', rc_)
+    if not out['complete']:
+        print(f'INCOMPLETE: missing {missing} stale {stale}')
+    return out
+
+
+def below_cells(out):
+    """Cells (n, eps) with a Wald cell of either rule below its 95% band (PLAN.md rule 4)."""
+    return sorted({(f['cell']['n'], f['cell']['eps']) for f in out['wald_flags_outside95'] if c1.needs_recheck(f)})
+
+
+def merge_rechecks(out):
+    """Attach the stream-2 recheck of every flagged-below (cell, rule): verdict on the fresh replicates alone,
+    pooled value descriptive only.  The rule of the recheck that was not flagged is recorded but not used."""
+    path = out_path(c1.RECHECK_STREAM)
+    flagged = [f for f in out['wald_flags_outside95'] if c1.needs_recheck(f)]
+    out['rechecks_needed'] = [dict(n=f['cell']['n'], eps=f['cell']['eps'], rule=f['cell']['rule']) for f in flagged]
+    if not flagged or not os.path.exists(path):
+        return
+    rc_ = {(c['n'], c['eps']): c for c in c2.load_json(path)['cells']}
+    res = []
+    m = len(flagged)
+    for f in flagged:
+        n, eps, rule = f['cell']['n'], f['cell']['eps'], f['cell']['rule']
+        arm = 'SSP1_' + rule
+        orig = [c for c in out['cells'] if c['n'] == n and c['eps'] == eps][0]['arms'][arm]['wald']
+        fresh = rc_.get((n, eps))
+        if fresh is None:
+            res.append(dict(n=n, eps=eps, rule=rule, status='recheck missing'))
+            continue
+        fw = fresh['arms'][arm]['wald']
+        res.append(dict(n=n, eps=eps, rule=rule, original=orig['coverage'], original_se=orig['se'],
+                        fresh=fw['coverage'], fresh_se=fw['se'], fresh_releases=fw['releases'],
+                        pooled_descriptive=c1.pooled(orig, fw), **c1.recheck_verdict(fw, m)))
+    out['rechecks'] = res
+
+
+def cmd_recheck(a):
+    """Rerun every flagged-below cell on stream 2 with 1,500 cohorts, summarize it, merge into the canonical JSON."""
+    c1.banner(__file__, 'recheck')
+    if c1.STREAM:
+        raise SystemExit('run recheck from the canonical environment (ONEREL_STREAM unset)')
+    out = summarize()
+    cells = below_cells(out)
+    print(f'{len(cells)} cells to recheck: {cells}', flush=True)
+    if cells:
+        env = dict(os.environ, ONEREL_STREAM=str(c1.RECHECK_STREAM))
+        cmd = [sys.executable, os.path.abspath(__file__), 'run', '--workers', str(a.workers),
+               '--reps-small', str(50 if c1.TEST_RECHECK else R_RECHECK),
+               '--reps-large', str(50 if c1.TEST_RECHECK else R_RECHECK), '--cells'] + [f'{n}:{e:g}' for n, e in cells]
+        print(' '.join(cmd), flush=True)
+        subprocess.run(cmd, env=env, check=True)
+        subprocess.run([sys.executable, os.path.abspath(__file__), 'summarize', '--cells']
+                       + [f'{n}:{e:g}' for n, e in cells], env=env, check=True)
+        summarize()
 
 
 def main():
@@ -302,13 +380,23 @@ def main():
     r = sub.add_parser('run')
     r.add_argument('--reps-small', type=int, default=R_SMALL)
     r.add_argument('--reps-large', type=int, default=R_LARGE)
-    r.add_argument('--n', type=int, nargs='+')
-    r.add_argument('--eps', type=float, nargs='+')
+    r.add_argument('--cells', nargs='+', help='N:EPS pairs (default: the whole grid)')
     r.add_argument('--workers', type=int, default=1)
     r.add_argument('--force', action='store_true')
-    sub.add_parser('summarize')
+    s = sub.add_parser('summarize')
+    s.add_argument('--cells', nargs='+')
+    rr = sub.add_parser('recheck')
+    rr.add_argument('--workers', type=int, default=3)
     a = ap.parse_args()
-    cmd_run(a) if a.cmd == 'run' else summarize()
+    if a.cmd == 'run':
+        cmd_run(a)
+    elif a.cmd == 'recheck':
+        cmd_recheck(a)
+    else:
+        exp = [(int(x.split(':')[0]), float(x.split(':')[1])) for x in a.cells] if a.cells else None
+        out = summarize(expected=exp)
+        if not out['complete']:
+            sys.exit(2)
 
 
 if __name__ == '__main__':

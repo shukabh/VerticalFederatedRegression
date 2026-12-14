@@ -1,5 +1,8 @@
 # One-release plaintext evidence: plan (for review before the long run)
 
+**Amended 2026-12-14 after the independent review, before any counted run: see Amendment A1 at the end. Where A1
+and the text above it differ, A1 governs. Superseded statements are marked [A1].**
+
 Purpose: the plaintext evidence for a standalone paper on the **one-release** protocol. The paper does not mention
 the two-stage protocol. Everything is a plaintext simulation of the released output: Gaussian noise at the calibrated
 s.d., as in `reports/v2_stats`. Nothing here runs the encrypted protocol.
@@ -25,20 +28,26 @@ s.d., as in `reports/v2_stats`. Nothing here runs the encrypted protocol.
   accountant of `bcommon.cal_full`, then puts the whole budget on one release exactly as `ssp1_sigmas` does. The rule
   radius is the exact-mode quantile of the full noise matrix, read only from `reports/baselines/r1_full_quantiles.json`
   (all needed keys exist). Note: under block normalization the stage-2 full-record sensitivity equals the protocol's
-  (`reports/baselines_v2`; only Δ_G differs), so σ∘ is the same. The difference is the noise on A and the larger
-  radius.
+  when B_y is large enough (`reports/baselines_v2`; only Δ_G differs). [A1] So σ∘ is **about** equal, not equal:
+  within 2% on the smoke datasets (wine 45.12 vs 45.83, gas 47.87 vs 48.34), and 7.5% larger on the synthetic
+  population, which is not block-normalized. Both values are stored per cell (`sigma_o`, `sigma_full_o`). The other
+  differences are the noise on A and the larger radius.
+* [A1] Calibration slack: σ∘ rescales the two-stage Calibrate output, whose slack γ counts n_rel = 2 or 3 releases. A
+  one-release Calibrate would count 1 or 2. The difference is of order 2^-50 in δ and immaterial.
 
 ## Tasks, cells, replicates, seeds
 
 | task | script | cells | replicates | seeds |
 |---|---|---|---|---|
-| S: synthetic coverage and accuracy | `synthetic_1r.py` | n ∈ {1k,2k,3k,5k} × 5 ε (1,000 cohorts); n ∈ {10k,20k,50k} × 5 ε (500 cohorts); δ = 1e-9; inference for both rules at **every** n | 35 cells; 55,000 inferences | cohorts `[BASE,2,n]`, release `[BASE,4,n,k]`, FM `[BASE,5,n,k]`, AdaSSP `[BASE,6,n,k]` (all as `v2_stats/synthetic.py`); full-record `[BASE,8,n,k]`; inference `[BASE,21,n,k,rule]` |
-| R: real-data coverage | `real_coverage_1r.py` | 29 datasets × 5 ε, δ = 1e-9, rules I and P on the same release | 400 cohorts per cell (100 on gas); 290 Wald cells | cohorts: the data stream of `v2_stats/real_coverage.py` (`SeedSequence([BASE,1,idx,k]).spawn(3)[0]`), so the cohorts are **the same** as the two-stage run; noise and inference `SeedSequence([BASE,31,idx,k]).spawn(3)` |
+| S: synthetic coverage and accuracy | `synthetic_1r.py` | n ∈ {1k,2k,3k,5k} × 5 ε (1,000 cohorts); n ∈ {10k,20k,50k} × 5 ε (500 cohorts); δ = 1e-9; inference for both rules at **every** n | 35 cells; 55,000 inferences | cohorts `[BASE,2,n]`, release `[BASE,4,n,k]`, FM `[BASE,5,n,k]`, AdaSSP `[BASE,6,n,k]` (the tags of `v2_stats/synthetic.py`); full-record `[BASE,8,n,k]`; inference `[BASE,21,n,k,rule]` |
+| R: real-data coverage | `real_coverage_1r.py` | 29 datasets × 5 ε, δ = 1e-9, rules I and P on the same release | 400 cohorts per cell (100 on gas); 290 Wald cells | cohorts: the data stream of `v2_stats/real_coverage.py` (`SeedSequence([BASE,1,idx,k]).spawn(3)[0]`), so the cohorts are **the same** as the two-stage run [A1: only under the v2 base of the code check; the counted run draws new cohorts]; noise and inference `SeedSequence([BASE,31,idx,k]).spawn(3)` |
 | B: accuracy baselines | `baselines_1r.py` | 29 datasets × 10 folds × 5 ε, δ = 1e-6 | 50 draws per fold | as `v2_stats/baselines_real.py` (`[BASE,9,idx,f,e]+[2]` SSP1, `+[3]` FM, `+[4]` AdaSSP); `+[5]` full-record |
 | Fig | `figures_1r.py` | cohort figure (task 4; all n, not only 1k–5k) and real-coverage figure | | |
 
-BASE = 20261213; k = int(10ε). Per-replicate raw arrays go to `experiments/_work/onerelease_stats/` (git-ignored).
-They are written atomically with a hash of the configuration and the code (`common2.py`, `common1.py`, the script).
+[A1] BASE = 20261215 for the counted run (20261213, the v2 base, only for the code check; 20261299 for smoke
+tests); k = int(10ε). Per-replicate raw arrays go to `experiments/_work/onerelease_stats/` (git-ignored).
+They are written atomically with a hash of the configuration and the code (`common2.py`, `common1.py`, the script;
+[A1] and every dependency, see A1).
 Every replicate runs inside an exception guard. Summaries go to `reports/onerelease_stats/{synthetic_1r,
 real_coverage_1r,baselines_1r}.json`. Per-draw test MSEs are now stored, so the pairwise tests can be recomputed
 later without a rerun.
@@ -72,14 +81,7 @@ autos, bike, elevators, energy, sml and solar, so they get no β coverage.
 Commands, run from the repo root. `VFR_NATIVE_DIR` is needed only where `implementation/vfr/vfr_native*.so` is not
 built; the worktree uses the main checkout's build, read-only.
 
-```bash
-export VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr
-cd experiments/onerelease_stats
-nice -n 19 python synthetic_1r.py run --workers 3 && python synthetic_1r.py summarize
-nice -n 19 python baselines_1r.py run --workers 3 && python baselines_1r.py summarize
-nice -n 19 python real_coverage_1r.py run --workers 3 && python real_coverage_1r.py summarize
-python figures_1r.py
-```
+[A1: superseded by `run_all.sh`, see A1]
 
 ## What is reused, and why it is valid
 
@@ -88,14 +90,16 @@ python figures_1r.py
   summaries only, so the SSP1 tests against SSP1 as reference cannot be recomputed without a rerun. Task B is cheap
   (0.3 CPU-h), so it is rerun.
 * `synthetic.json` has SSP1_I Wald and bias-aware coverage only for n ≤ 5k, and SSP1_P has no inference at all.
-  Rather than splice old and new runs, S reruns every cell (1.2 CPU-h) with the **same seeds**.
-* **Reused as checks only** (`summarize` does this automatically):
+  Rather than splice old and new runs, S reruns every cell (1.2 CPU-h). [A1] It uses **new** seeds; the v2 seeds
+  are used only for the code check.
+* **Reused as checks only** ([A1] only in the code-check mode `ONEREL_SEEDS=v2`, never in the counted run):
   * S's SSP1_I/P, XuFM\*, AdaSSP and OLS must reproduce `reports/v2_stats/synthetic.json` exactly at the full
     replicate counts.
   * B's SSP1_I/P, XuFM\*, AdaSSP and non-private fit must reproduce `reports/v2_stats/baselines_real.json` exactly.
-  * The new SSP1_I Wald coverage in S is compared with the stored one; a different bootstrap stream is used, so the
-    agreement is statistical, not exact.
-  * R uses the same cohorts as the two-stage run and prints its stored two-stage I coverage next to each cell.
+  * [A1] The SSP1_I Wald coverage in code-check mode uses the SAME releases as v2 (only the bootstrap differs). It is
+    recorded as a code check, not as evidence, and no z is computed.
+  * [A1] R prints the stored two-stage I coverage next to each cell for context only. The counted run uses new
+    cohorts.
 * **Reused code, imported unchanged:**
   * `common2` (estimators, MC SEs, coverage summaries, cell files);
   * `real_coverage.population/diagnostics`;
@@ -108,19 +112,20 @@ python figures_1r.py
 ## Acceptance and reporting rules (fixed before the run)
 
 1. **Refusals must be 0 in every cell, for both rules** (Lemma S11a(b)). Any refusal means a bug: stop and report.
-2. **Reproduction:** the values above must match the v2 JSONs to a relative 1e-9. On a mismatch, stop. The smoke tests
-   got exactly 0.0 on 6 synthetic values and 209 baseline values.
-3. **Failures:** 0 expected. Every failure is reported by exception type. A cell with more than 1% failed replicates
-   is investigated and rerun, and the result is reported as such.
+2. **Reproduction (code check, before the counted run):** the values above must match the v2 JSONs to a relative
+   1e-9. On a mismatch, stop. The first smoke round got exactly 0.0 on 6 synthetic values and 209 baseline values;
+   the second round (A1) got 1.4e-15 on 38 and 0.0 on 124.
+3. **Failures:** 0 expected. Every failure is reported by exception type. [A1] Denominators: S has 2R inferences per
+   cell, R has R replicates per rule per cell. If any cell has more than 1% failures, the cause is fixed and the whole
+   task is rerun (a code change changes the hash). The failures are reported as such.
 4. **Coverage verdicts.** Target 0.955. Each cell has a 95% band of 0.955 ± 1.96·SE_at_target (binomial, inflated by
    the cell's release-clustered design effect), plus a Bonferroni band over the cells of the task: S has 70 Wald cells
    (35 per rule), R has 290 (145 per rule). The count outside the 95% band is reported against its expectation
    (5% of the cells), split into above and below.
    * **Recheck.** Every cell **below** its 95% band gets one fresh-seed recheck with fresh cohorts and noise:
-     `ONEREL_STREAM=1`, 1,500 replicates (300 on gas; S: 1,500 cohorts). The original, the recheck and the pooled
-     estimate are all reported.
-   * **Shortfall.** A cell is called a shortfall if the pooled estimate stays below the band (z < −1.96 at the
-     target).
+     [A1] `ONEREL_STREAM=2` (stream 1 is spent), via the `recheck` subcommand. It uses 1,500 replicates (300 on gas;
+     S: 1,500 cohorts). The original, the recheck and the pooled estimate are all reported.
+   * **Shortfall.** [A1] The verdict uses the fresh replicates alone. See A1.
    * No cell is dropped or re-seeded beyond this one recheck.
    * Cells above the band are reported as conservative. No recheck.
 5. **Bias-aware interval (rule I).** Reported for identified datasets only (the six above are excluded, as in v2):
@@ -138,9 +143,8 @@ python figures_1r.py
    * XuFM is pure ε-DP under whole-record adjacency, Full1 is (ε, δ) under whole-record adjacency, and AdaSSP is
      idealized. These are stated with every comparison.
 
-## Smoke tests (done; `ONEREL_SMOKE=1` writes `smoke_*` files)
+## Smoke tests, first round (before the review; v2 seeds; these files were replaced in the second round, A1)
 
-Outputs: `reports/onerelease_stats/smoke_*.json`, `smoke_figures/`, and `smoke_log_*.txt`.
 
 **S.** (1k, ε=8, 1,000 cohorts) reproduces `synthetic.json` exactly. SSP1_I Wald coverage is 0.9613 ± 0.0018,
 against the stored 0.9617 ± 0.0018 (z = −0.17). Other cells:
@@ -162,3 +166,81 @@ out at 0.961–0.968, conservative as in the two-stage run.
 
 **B.** All 29 datasets run (5 draws; the full 50 on housing, yacht, servo, airfoil, 3droad and gas). Reproduction
 is exact: 209 values, max relative difference 0.0. 0 refusals, 0 failures.
+
+## Amendment A1 (2026-12-14, written after the independent review and BEFORE any counted run)
+
+Review: `/tmp/claude-0/s/738663870738/scratchpad/review_onerelease_stats.md`. No blocker, 4 should-fixes (S1–S4) and
+12 minor findings (M1–M12). Changes:
+
+1. **New seeds for the counted run (S4).**
+   * The counted run uses `NEW_BASE_SEED = 20261215`, so none of its draws were seen in v2_stats or in any smoke test.
+     The seed tags are unchanged.
+   * `ONEREL_SEEDS=v2` switches to the v2 base 20261213. That mode is a **code check only**: SSP1_*, XuFM\*, AdaSSP
+     and OLS (or the non-private fit) must reproduce `reports/v2_stats/{synthetic,baselines_real}.json` (rule 2). It
+     writes `repro_*` files.
+   * Smoke tests use their own base, 20261299.
+   * The v2-vs-new Wald "z" is dropped. In code-check mode the same-release value is recorded as
+     `code_check_SSP1_I_wald_same_releases_as_v2`.
+2. **Streams (S1).** Stream 1 was used by the first-round smoke tests and is declared **spent**; the code refuses it
+   outside smoke mode. Rechecks use stream 2 (`RECHECK_STREAM`), with seeds `[BASE, 102, ...]` on the counted base.
+   The smoke tests of round 2 used stream 2 on the smoke base 20261299 only.
+3. **Recheck rule, mechanical (S2).**
+   * `synthetic_1r.py recheck` and `real_coverage_1r.py recheck` read the canonical summary and select every Wald
+     cell below its 95% band, **for either rule**. They launch the stream-2 run (1,500 replicates; gas 300) and
+     summarize it. Then the canonical summary is rewritten with `rechecks`: original, fresh, and pooled (descriptive
+     only).
+   * **Verdict on the fresh replicates alone:** a shortfall if z_fresh = (fresh − 0.955)/SE_at_target(fresh) < −1.96
+     (primary). The Bonferroni threshold over the number of rechecked (cell, rule) pairs is also reported.
+   * P cells are rechecked as well, but they stay diagnostic (rule 6). A recheck of a cell also gives a value for the
+     other rule, which is recorded in the recheck JSON but not used.
+   * The headline "outside band" counts are on the originals only.
+4. **Incomplete runs are visible (S3).** Every `summarize` lists `missing` and `stale` cells, sets `complete`, and
+   exits with status 2 when incomplete. Refusals are counted: S reports estimator and inference refusals, and R and B
+   report refusals.
+5. **Cache keys (M1).** The hash also covers:
+   * `scommon.py`, `mcommon.py`, `v31_eval/common.py`, `sim_accuracy.py`, `real_data.py`, `datasets.py`;
+   * `bcommon.py`, `sens_full.py`, `sim_core.py`, `vfr/solve.py`, `vfr/dp.py`, `real_coverage.py`,
+     `baselines_real.py`;
+   * both radius caches, and the native build;
+   * the seed mode and the stream.
+
+   At the start of `run`, every radius (masked and full, I and P, every p) is pre-checked against the caches, and
+   nothing is computed or written (M10).
+6. **Long-run hygiene (M2).**
+   * Each command prints a timestamped banner with SEEDS, base, STREAM, SMOKE and VFR_NATIVE_DIR.
+   * Smoke, code-check and recheck outputs go to differently named files (`smoke_`, `repro_`, `_recheck2`), so a
+     leftover variable cannot overwrite counted results.
+   * Progress is printed per completed cell (`as_completed`), with timestamps.
+   * The runs are launched by `run_all.sh` under `setsid nohup nice -n 19`, with 3 workers (never 4 on gas: 2.2 GB
+     per p = 129 bootstrap). Logs go to `reports/onerelease_stats/log_*.txt`.
+   * Summary JSONs are written atomically (M11), and the actual SeedSequence entropy is recorded per cell.
+7. **Reproduction check widened (M3):** slope RMSE, prediction-MSE ratio and ridge-on share of each arm, plus the OLS
+   slope RMSE.
+8. **Full-record σ∘ (M4):** "about equal (within 2%) under block normalization", corrected in the text above.
+9. **Bonferroni family (M5).** One family per task over all Wald cells of both rules: S has 70, R has 290. The cells
+   are not independent (I and P share releases; S cells share cohorts across ε), so the count outside the 95% band
+   is compared with 5% **descriptively**, not as a binomial test.
+10. **R failures (M6).** There is one exception guard per rule, so a failure in P no longer erases I. The per-rule
+    `failed` count is reported. Note that `wald.refused` from `c2.coverage` counts NaN rows (refused **or** failed).
+11. **Figures (M8):** the S panel shows the guaranteed bias-aware coverage (solid, primary) and the working model
+    (dashed).
+12. **Slack (M9):** stated in the estimator section.
+
+**Smoke tests, second round (on the final code):**
+
+* **Code check, v2 seeds.**
+  * S cells (1k, 8) and (2k, 4) at 1,000 cohorts: 38 values, max relative difference 1.4e-15.
+  * B on housing, servo, yacht and airfoil at 50 draws: 124 values, 0.0.
+* **Smoke seeds.**
+  * S (1k, 1), (5k, 8), (50k, 8) at 150/100 cohorts: Wald 0.958–0.963 (I). 0 refusals, 0 failed inferences of 800.
+  * R on gas, housing, concreteslump, kin40k and tamielectric at 100 replicates (gas 4): 0.942–0.978. 0 refusals,
+    0 failures.
+  * B on gas, housing and fertility at 5 draws: 0 failures.
+* **Recheck path**, smoke-only `ONEREL_TEST_RECHECK=1`, which treats any flagged cell as a candidate:
+  * R selected kin40k ε = 8, launched stream 2, merged, and reported a fresh-only verdict.
+  * The S merge was checked with a fabricated flag.
+
+Logs: `reports/onerelease_stats/smoke_log_*.txt`.
+
+**Commands of the counted run:** `experiments/onerelease_stats/run_all.sh`. It runs synthetic, then baselines, then
+real coverage, then the rechecks, then the figures, each step logged to `reports/onerelease_stats/log_*.txt`.

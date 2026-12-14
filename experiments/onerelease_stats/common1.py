@@ -68,24 +68,143 @@ WORK = os.path.join(ROOT, 'experiments', '_work', 'onerelease_stats')
 for _d in (REPORT, WORK):
     os.makedirs(_d, exist_ok=True)
 
-EPS, DELTA, TARGET, BBOOT, BASE_SEED = c2.EPS, c2.DELTA, c2.TARGET, c2.BBOOT, c2.BASE_SEED
+EPS, DELTA, TARGET, BBOOT = c2.EPS, c2.DELTA, c2.TARGET, c2.BBOOT
 RULES = ('I', 'P')
-SMOKE = os.environ.get('ONEREL_SMOKE') == '1'      # smoke runs write to a separate work/report subdirectory
+
+# ------------------------------------------------------------------------------------------- seeds, modes, streams
+# Amendment 2026-12-14 (PLAN.md): the COUNTED run uses a NEW base seed, so its draws are fresh confirmatory evidence
+# (none of them seen in v2_stats or in the smoke tests).  ONEREL_SEEDS=v2 switches to the v2_stats base seed: a code
+# check only (the estimates must reproduce reports/v2_stats exactly), written to repro_* files, never counted.
+V2_BASE_SEED = c2.BASE_SEED                # 20261213 (v2_stats)
+NEW_BASE_SEED = 20261215                   # the counted one-release run
+SEEDS = os.environ.get('ONEREL_SEEDS', 'new')
+if SEEDS not in ('new', 'v2'):
+    raise SystemExit(f'ONEREL_SEEDS must be new or v2, not {SEEDS!r}')
+REPRO = SEEDS == 'v2'
+SMOKE = os.environ.get('ONEREL_SMOKE') == '1'      # smoke runs write to smoke_* files
+SMOKE_BASE_SEED = 20261299                 # smoke tests never draw the counted seeds
+BASE_SEED = V2_BASE_SEED if REPRO else (SMOKE_BASE_SEED if SMOKE else NEW_BASE_SEED)
+# Recheck streams: s > 0 prefixes 100 + s to every seed (fresh cohorts and noise).  Stream 1 was used by the smoke tests
+# (with the v2 base) and is declared SPENT; the counted rechecks use RECHECK_STREAM = 2.
+SPENT_STREAMS = (1,)
+RECHECK_STREAM = 2
+STREAM = int(os.environ.get('ONEREL_STREAM', '0'))
+if STREAM in SPENT_STREAMS and not SMOKE:
+    raise SystemExit(f'stream {STREAM} is spent (PLAN.md); rechecks use stream {RECHECK_STREAM}')
 
 
-def work_dir(task):
-    d = os.path.join(WORK, ('smoke_' if SMOKE else '') + task)
+# smoke only: ONEREL_TEST_RECHECK=1 treats every flagged cell (either side) as a recheck candidate, to exercise the
+# recheck launch and merge code; refused outside smoke mode.
+TEST_RECHECK = os.environ.get('ONEREL_TEST_RECHECK') == '1'
+if TEST_RECHECK and not SMOKE:
+    raise SystemExit('ONEREL_TEST_RECHECK is for smoke tests only')
+
+
+def needs_recheck(flag):
+    return flag['side'] == 'below' or TEST_RECHECK
+
+
+def seed(*tail, stream=None):
+    """Seed list of a canonical draw ([BASE, *tail]) or of a recheck ([BASE, 100 + stream, *tail])."""
+    s = STREAM if stream is None else stream
+    return [BASE_SEED, *tail] if not s else [BASE_SEED, 100 + s, *tail]
+
+
+def prefix():
+    return ('smoke_' if SMOKE else '') + ('repro_' if REPRO else '')
+
+
+def suffix(stream=None):
+    s = STREAM if stream is None else stream
+    return f'_recheck{s}' if s else ''
+
+
+def work_dir(task, stream=None):
+    d = os.path.join(WORK, prefix() + task + suffix(stream))
     os.makedirs(d, exist_ok=True)
     return d
 
 
-def report_path(name):
-    return os.path.join(REPORT, ('smoke_' if SMOKE else '') + name)
+def report_path(name, stream=None):
+    stem, ext = os.path.splitext(name)
+    return os.path.join(REPORT, prefix() + stem + suffix(stream) + ext)
+
+
+def banner(script, cmd):
+    import datetime
+    print(f"[{datetime.datetime.now().isoformat(timespec='seconds')}] {os.path.basename(script)} {cmd}: "
+          f"SEEDS={SEEDS} (base {BASE_SEED}) STREAM={STREAM} SMOKE={SMOKE} "
+          f"VFR_NATIVE_DIR={os.environ.get('VFR_NATIVE_DIR')} -> {prefix() or 'COUNTED '}files", flush=True)
+
+
+def stamp():
+    import datetime
+    return datetime.datetime.now().strftime('%H:%M:%S')
+
+
+# ------------------------------------------------------------------------------------------- cache keys
+DEPS = [os.path.join(ROOT, *p.split('/')) for p in (
+    'experiments/v2_stats/common2.py', 'experiments/v2_stats/real_coverage.py', 'experiments/v2_stats/baselines_real.py',
+    'experiments/v31_settings/scommon.py', 'experiments/v31_more/mcommon.py', 'experiments/v31_eval/common.py',
+    'experiments/v31_eval/sim_accuracy.py', 'experiments/v31_eval/real_data.py', 'experiments/adassp/datasets.py',
+    'experiments/baselines/bcommon.py', 'experiments/baselines/sens_full.py', 'experiments/sim_core.py',
+    'implementation/vfr/solve.py', 'implementation/vfr/dp.py', 'implementation/vfr/r1_quantiles.json',
+    'reports/baselines/r1_full_quantiles.json')]
+_DEP_HASH = None
+
+
+def deps_hash():
+    """sha256 over every file the cells depend on (code, radius caches, the native build)."""
+    global _DEP_HASH
+    if _DEP_HASH is None:
+        import hashlib
+        h = hashlib.sha256()
+        paths = list(DEPS)
+        try:
+            from vfr import vfr_native
+            paths.append(vfr_native.__file__)
+        except Exception:
+            pass
+        for pth in paths:
+            if os.path.exists(pth):
+                with open(pth, 'rb') as fh:
+                    h.update(pth.encode() + b'\0' + fh.read())
+            else:
+                h.update(b'missing:' + pth.encode())
+        _DEP_HASH = h.hexdigest()[:16]
+    return _DEP_HASH
 
 
 def cfg_hash(cfg, *paths):
-    """common2.cfg_hash over common2.py, this module and the given scripts."""
+    """common2.cfg_hash over common2.py, this module, the given scripts and every dependency (deps_hash)."""
+    cfg = dict(cfg, deps=deps_hash(), seeds=SEEDS, base_seed=BASE_SEED, stream=STREAM)
     return c2.cfg_hash(cfg, os.path.abspath(__file__), *paths)
+
+
+def precheck_radii(ps):
+    """Every exact-mode radius the run needs must already be cached (masked: implementation/vfr/r1_quantiles.json,
+    full: reports/baselines/r1_full_quantiles.json); nothing is computed or written.  ps: iterable of (p, dA)."""
+    _bc()                                    # disables solve._write_cache: a missing masked radius raises
+    st = settings()
+    missing = []
+    for p, dA in sorted(set(ps)):
+        for r in RULES:
+            try:
+                solve.r1_unit(p, dA, st[r]['alpha_L'], st[r]['r1_mode'])
+            except Exception as exc:
+                missing.append(f'masked p={p} dA={dA} {r}: {exc!r}')
+            try:
+                r1_full_cached(p, True, st[r]['alpha_L'])
+            except KeyError as exc:
+                missing.append(str(exc))
+    if missing:
+        raise SystemExit('radii missing from the caches:\n' + '\n'.join(missing))
+
+
+def real_dims():
+    """(p, dA) of the 29 datasets (block normalization: R's intercept in A) from the earlier benchmark summary."""
+    prev = ev.load_json(os.path.join(cs.REPORT_EVAL, 'adassp_benchmark.json'))
+    return {s['name']: (s['d'] + 1, s['d_R'] + 1) for s in prev['summary']}
 
 
 def settings():
@@ -215,4 +334,38 @@ def bands(cells, key='wald'):
 
 
 def save_json(obj, path):
-    c2.save_json(obj, path)
+    """Atomic: temp file in the same directory, then os.replace."""
+    tmp = path + f'.tmp{os.getpid()}'
+    c2.save_json(obj, tmp)
+    os.replace(tmp, path)
+
+
+def run_jobs(fn, jobs, workers):
+    """Run jobs (tuples of arguments of fn) with timely, timestamped progress lines (as_completed)."""
+    if workers <= 1:
+        for j in jobs:
+            print(f'[{stamp()}] ' + fn(j), flush=True)
+        return
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        futs = [ex.submit(fn, j) for j in jobs]
+        for fu in as_completed(futs):
+            print(f'[{stamp()}] ' + fu.result(), flush=True)
+
+
+def pooled(a, b):
+    """Descriptive pooling of two coverage summaries (weights = releases)."""
+    ra, rb = a['releases'], b['releases']
+    cov = (a['coverage'] * ra + b['coverage'] * rb) / (ra + rb)
+    se = math.sqrt((a['se'] * ra) ** 2 + (b['se'] * rb) ** 2) / (ra + rb)
+    return dict(coverage=cov, se=se, releases=ra + rb)
+
+
+def recheck_verdict(fresh, m):
+    """Verdict on the FRESH replicates alone: z1 = (coverage - target) / SE_at_target of the recheck; shortfall if
+    z1 < -1.96 (primary), and also reported against the Bonferroni threshold over the m rechecked cells."""
+    from scipy import stats
+    z1 = (fresh['coverage'] - TARGET) / fresh['se_at_target']
+    zb = float(stats.norm.ppf(1 - 0.025 / max(m, 1)))
+    return dict(z_fresh=z1, shortfall=bool(z1 < -1.96), shortfall_bonferroni=bool(z1 < -zb), z_bonferroni=zb,
+                rechecked=m)
