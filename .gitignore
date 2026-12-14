@@ -24,3 +24,5 @@ docs/**/*.blg
 docs/**/*.fls
 docs/**/*.fdb_latexmk
 docs/**/*.synctex.gz
+paper/*.bbl
+paper/*.blg
