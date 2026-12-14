@@ -7,30 +7,30 @@ Our setting needs four things at once: linkage without a third party, a DP regre
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{The closest prior work against the four requirements of our setting. ``Aligned'': rows assumed already linked; ``split columns'': the analysis runs on variables held by different parties; ``DP output'': the released result is differentially private (in parentheses: DP protects only part of the computation, as noted); ``holder's budget'': the protected data holder itself enforces a privacy budget across analyses. Classification at the level of each paper's stated model.}
+\caption{The closest prior work against the four requirements of our setting. ``Aligned'': rows assumed already linked; ``split columns'': the analysis runs on variables held by different parties; ``DP output'': the released result is differentially private (in parentheses: DP protects only part of the computation, as noted); ``repeated runs'': what bounds the privacy loss when the analysis is run many times on the same data (\emph{ledger}: a total over all researchers and runs, enforced by the protected data holder; \emph{composition}: each run is DP and losses compose, with tracking left to the deployment as far as the paper states; \emph{none}: each run discloses an exact result, so repeated runs are unprotected). Classification at the level of each paper's stated model.}
 \label{tab:litsummary}
 \setlength{\tabcolsep}{4pt}
 \newcommand{\y}{\checkmark}
 \newcommand{\n}{--}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.2cm}ccc>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.2cm}ccl>{\raggedright\arraybackslash}X@{}}
 \toprule
-Work & Linkage & Split columns & DP output & Holder's budget & Output \\
+Work & Linkage & Split columns & DP output & Repeated runs & Output \\
 \midrule
-\textbf{This paper} & OPRF + labeled PSI, no third party & \y & \y & \y & ridge estimate, Wald and bias-aware intervals \\
-Karr et al.~\cite{karr2009privacy} & aligned & \y & \n & \n & exact OLS \\
-Hall et al.~\cite{hall2011secure} & aligned & \y & \n & \n & exact coefficients, standard errors \\
-Gasc\'on et al.~\cite{gascon2017privacy} & aligned & \y & \n & \n & exact ridge \\
-Hardy et al.~\cite{hardy2017private} & Bloom filters via a coordinator & \y & \n & \n & logistic model \\
-Xu et al.~\cite{xu2019achieving} & aligned & \y & \y & \n & model (functional mechanism) \\
-Wu et al.~\cite{wu2022differentially} & aligned & \y & \y & \n & linear model (per-party DP release) \\
-Jin et al.~\cite{jin2026secure} & aligned & \y & \y & \n & VFL model (MPC servers) \\
-Krichene et al.~\cite{krichene2024private} & single curator & \n & (\y) & \n & model (noise on private features or labels) \\
-Lin et al.~\cite{lin2024differentially} & done by a curator & \n & \y & \n & regression \\
-Ion et al.~\cite{ion2020deploying} & PSI-sum & \n & \n & \n & sum over the intersection \\
-Kacsmar et al.~\cite{kacsmar2020differentially} & circuit-PSI & \n & (\y) & \n & DP set or cardinality \\
-He et al.~\cite{he2017composing} & DP blocking + 2PC & \n & (\y) & \n & linkage only \\
-Bogdanov et al.~\cite{bogdanov2016students} & MPC join (three servers) & \y & \n & \n & exact statistics \\
-Drynx~\cite{froelicher2020drynx} & horizontal data & \n & \y & \n & statistics \\
+\textbf{This paper} & OPRF + labeled PSI, no third party & \y & \y & ledger & ridge estimate, Wald and bias-aware intervals \\
+Karr et al.~\cite{karr2009privacy} & aligned & \y & \n & none & exact OLS \\
+Hall et al.~\cite{hall2011secure} & aligned & \y & \n & none & exact coefficients, standard errors \\
+Gasc\'on et al.~\cite{gascon2017privacy} & aligned & \y & \n & none & exact ridge \\
+Hardy et al.~\cite{hardy2017private} & Bloom filters via a coordinator & \y & \n & none & logistic model \\
+Xu et al.~\cite{xu2019achieving} & aligned & \y & \y & composition & model (functional mechanism) \\
+Wu et al.~\cite{wu2022differentially} & aligned & \y & \y & composition & linear model (per-party DP release) \\
+Jin et al.~\cite{jin2026secure} & aligned & \y & \y & composition & VFL model (MPC servers) \\
+Krichene et al.~\cite{krichene2024private} & single curator & \n & (\y) & composition & model (noise on private features or labels) \\
+Lin et al.~\cite{lin2024differentially} & done by a curator & \n & \y & composition & regression \\
+Ion et al.~\cite{ion2020deploying} & PSI-sum & \n & \n & none & sum over the intersection \\
+Kacsmar et al.~\cite{kacsmar2020differentially} & circuit-PSI & \n & (\y) & composition & DP set or cardinality \\
+He et al.~\cite{he2017composing} & DP blocking + 2PC & \n & (\y) & composition & linkage only \\
+Bogdanov et al.~\cite{bogdanov2016students} & MPC join (three servers) & \y & \n & none & exact statistics \\
+Drynx~\cite{froelicher2020drynx} & horizontal data & \n & \y & composition & statistics \\
 \bottomrule
 \end{tabularx}
 \end{table*}
