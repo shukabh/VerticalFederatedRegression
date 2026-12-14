@@ -276,7 +276,7 @@ with $\Dcd(v)=\tau(v)/\Omf$, and, in the coefficient domain, $\nrm{\Zh_s(D)-\Omf
 Every slot of $\Tr(\sum_hm_{U_e,h}m_{V_e,h})$ is $\Omega_U\Omega_V\mathbf z_e+\bar r_e$, with $\bar r_e$ the bilinear rounding cross sums, $\nrm{(\bar r_e)}\le\bar r_s$ by Cauchy--Schwarz and Lemma~\ref{A:lem:data}; the masks spill at most $N/(2\sqrt2)$ per slot vector, $\nrm{\mathbf z}\le n_{\max}\zeta_{\mathcal E}$, and the rounding of the centre adds $N/(2\sqrt2\Omf)$.
 \end{proof}
 
-At the evaluation setting $B_{\mathrm{tot}}=2^{26.10}$ for the release of $M$ and $\log_2\Omf=62.25$ (a threshold key $s_R + s_O$, with a secret of proxy $\frac43$ and two parties' key errors, gave $2^{26.59}$ and $62.75$), $\Delta_{x}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, and $\bar d\le4.8\cdot10^{-6}$, negligible against the release s.d.\ (\path{experiments/proofs_check/check_btot_offset.py}).
+At the evaluation setting $B_{\mathrm{tot}}=2^{26.10}$ for the release of $M$ and $\log_2\Omf=62.25$, $\Delta_{x}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, and $\bar d\le4.8\cdot10^{-6}$, negligible against the release s.d.\ (\path{experiments/proofs_check/check_btot_offset.py}).
 
 \subsubsection{OpenFHE's error sampler satisfies (M5)}\label{A:sec:ofhedgg}
 The implementation draws every error coefficient with OpenFHE~1.5.1's inversion-table sampler \texttt{GenerateInt} at the binary32 constant $\tilde\sigma=3.19\mathrm{f}$. It builds a table $T_x=\mathrm{fl}(c_xa)$, $c_x=\mathrm{fl}(c_{x-1}+E_x)$ with $E_x$ the returned $\exp(-\mathrm{fl}(x^2/V))$, $x\le39$, draws $U$ from $64$ random bits, and returns $\sgn(\vartheta)\min\{x:T_x\ge\tau\}$ with $\vartheta=\mathrm{fl}(U-\frac12)$, $\tau=\mathrm{fl}(|\vartheta|-a/2)$ ($0$ if $\tau\le0$; an exception if $\tau>T_{39}$).
@@ -322,11 +322,11 @@ $\Ex_Q[(P/Q-e^\varepsilon)_+]\le c_\alpha\Ex_Q[(P/Q)^\alpha]\le c_\alpha e^{(\al
 Let $\lambda$ be the security parameter; $\view_{\RpM}(D)$ is $\RpM$'s input, random tape and every message it receives in one run on $D$.
 
 \begin{definition}[SIM-CDP for $\RpM$, after~\cite{mironov2009computational}]\label{A:def:simcdp}
-The protocol is \emph{$(\varepsilon,\delta)$-SIM-CDP for $\RpM$ with statistical slack $\gamma$} if there are a mechanism $\mathcal M$ that is $(\varepsilon,\delta)$-DP with respect to $\sim$ and a PPT simulator $\mathcal S$ such that for every $D$ and every PPT $\mathcal A$, $|\Pr[\mathcal A(\view_{\RpM}(D))=1]-\Pr[\mathcal A(\mathcal S(\mathcal M(D)))=1]|\le\gamma+\negl(\lambda)$. With $\gamma=0$ this is the notion of~\cite{mironov2009computational}, stated there for pure $\varepsilon$ \unsure{whether MPRV09 also define the $(\varepsilon,\delta)$ variant}; the extension to $(\varepsilon,\delta)$ is standard.
+The protocol is \emph{$(\varepsilon,\delta)$-SIM-CDP for $\RpM$ with statistical error $\gamma$} if there are a mechanism $\mathcal M$ that is $(\varepsilon,\delta)$-DP with respect to $\sim$ and a PPT simulator $\mathcal S$ such that for every $D$ and every PPT $\mathcal A$, $|\Pr[\mathcal A(\view_{\RpM}(D))=1]-\Pr[\mathcal A(\mathcal S(\mathcal M(D)))=1]|\le\gamma+\negl(\lambda)$. With $\gamma=0$ this is the notion of~\cite{mironov2009computational}, stated there for pure $\varepsilon$ \unsure{whether MPRV09 also define the $(\varepsilon,\delta)$ variant}; the extension to $(\varepsilon,\delta)$ is standard.
 \end{definition}
 
 \begin{lemma}[From SIM-CDP to indistinguishability]\label{A:lem:sim2ind}
-Suppose the protocol is $(\varepsilon,\delta)$-SIM-CDP with slack $\gamma$. Then for all $D\sim D'$ and every PPT $\mathcal A$,
+Suppose the protocol is $(\varepsilon,\delta)$-SIM-CDP with statistical error $\gamma$. Then for all $D\sim D'$ and every PPT $\mathcal A$,
 \begin{multline*}
   \Pr[\mathcal A(\view(D))=1]\le e^\varepsilon\Pr[\mathcal A(\view(D'))=1]\\
   +\delta+(1+e^\varepsilon)\gamma+\negl(\lambda),
@@ -338,7 +338,7 @@ $\view(D)\approx\mathcal S(\mathcal M(D))$, DP of the post-processing $\mathcal 
 \end{proof}
 
 \begin{lemma}[Post-processing and composition of SIM-CDP]\label{A:lem:simcomp}
-(a) If the protocol is $(\varepsilon,\delta)$-SIM-CDP with slack $\gamma$, so is $g(\view_{\RpM}(D))$ for every PPT $g$, with simulator $g\circ\mathcal S$. (b) For $K$ runs on the same dataset with independent keys and randomness and $\RpM$'s inputs fixed, if run $k$ is simulated by $\mathcal S_k$ from a $\rho_k$-zCDP $\mathcal M_k$ with slack $\gamma_k$, the joint view is simulated by $(\mathcal S_k)_k$ from $(\mathcal M_k)_k$, which is $\sum_k\rho_k$-zCDP, with slack $\sum_k\gamma_k$.
+(a) If the protocol is $(\varepsilon,\delta)$-SIM-CDP with statistical error $\gamma$, so is $g(\view_{\RpM}(D))$ for every PPT $g$, with simulator $g\circ\mathcal S$. (b) For $K$ runs on the same dataset with independent keys and randomness and $\RpM$'s inputs fixed, if run $k$ is simulated by $\mathcal S_k$ from a $\rho_k$-zCDP $\mathcal M_k$ with statistical error $\gamma_k$, the joint view is simulated by $(\mathcal S_k)_k$ from $(\mathcal M_k)_k$, which is $\sum_k\rho_k$-zCDP, with slack $\sum_k\gamma_k$.
 \end{lemma}
 \begin{proof}
 (b) A hybrid over runs, each simulated by the reduction itself, then Lemma~\ref{A:lem:zcomp}. Adaptive inputs and parameters are treated in Appendix~\ref{app:composition} (Theorem~\ref{C:thm:main}).
@@ -360,7 +360,7 @@ Assume (M1)--(M5), Assumptions~\ref{A:as:rlweu} and~\ref{A:as:rlweO}, and that f
   \item $\rho_s=\widehat\Delta_{\mathrm{enc},s}^2/(2\sigma_{c,s}^2)$, with $\widehat\Delta_{\mathrm{enc},s}$ from Corollary~\ref{A:cor:sensZ} (equal scales) or Lemma~\ref{A:lem:sensZdec} (decoupled scales, as in the evaluation);
   \item $\sum_s\rho_s\le\rho_{\mathrm{run}}$, with $\rho_{\mathrm{run}}$ from Proposition~\ref{A:prop:conv} at $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$.
 \end{itemize}
-Then $\RpM$'s view of one run is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP for $\sim$, with statistical slack
+Then $\RpM$'s view of one run is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP for $\sim$, with statistical error
 \[
   \gamma=n_{\mathrm{rel}}\bigl(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}\bigr)
 \]
@@ -382,7 +382,7 @@ $\RpM$ can record the arrival times $\tau_s$ of the releases, and with the plain
 Under the cost assumption \textbf{(W)}\label{A:as:W}---$\OpM$'s execution time is a function $\Phi(\varpi,Z)$ of the trace $\varpi$ of operations with their public shapes (not the operand values) and of machine noise $Z$ independent of every secret and of $D$---and since by inspection of the code the trace of a non-failing call depends only on public parameters and the number of accepted trials\label{A:lem:sampletrace}, the arrival time equals, outside $\mathsf F$, a variable $\tau^*_s$ independent of the view with exact noise\label{A:lem:releasetiming}.
 
 \begin{corollary}[Output privacy with release timing]\label{A:cor:timing}
-Under the hypotheses of Theorem~\ref{A:thm:output} and (W), with every release drawn by \textsc{SampleDGBudget} at failure bound $\xi_T$, $\RpM$'s view including the arrival times is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP with statistical slack $\gamma=n_{\mathrm{rel}}(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}+\xi_T)$, for the mechanism of Theorem~\ref{A:thm:output} extended by the data-independent $(\tau^*_s)_s$; in the hockey-stick ledger the run's additive slack becomes $n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$.
+Under the hypotheses of Theorem~\ref{A:thm:output} and (W), with every release drawn by \textsc{SampleDGBudget} at failure bound $\xi_T$, $\RpM$'s view including the arrival times is $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{DP}})$-SIM-CDP with statistical error $\gamma=n_{\mathrm{rel}}(\delta_B+2^{-\kappa}(1+2^{-80})+2^{-97}+\xi_T)$, for the mechanism of Theorem~\ref{A:thm:output} extended by the data-independent $(\tau^*_s)_s$; in the hockey-stick ledger the run's statistical error becomes $n_{\mathrm{rel}}(\delta_B+\delta'+\xi_T)$.
 \end{corollary}
 \begin{proof}
 A hybrid before H1 replaces each $(\eta_s,\tau_s)$ by $(\eta^*_s,\tau^*_s)$ at cost $\xi_T$.
@@ -453,7 +453,7 @@ $\mathcal S_\Lambda$ runs $\RpM$'s code, answers with its own key $k^*$, creates
 
 Without OPRF keying, the semi-honest receiver security of an FHE-based labeled PSI~\cite{chen2017fast,chen2018labeled} would require circuit privacy of $\OpM$'s replies. The second layer, \textsc{SanitizeBFV}, makes the reply noise independent of $\OpM$'s data up to a statistical distance, given a worst-case bound $B_\psi$ on the reply error (Proposition~\ref{A:cor:bpsi-ofhe}).
 
-\begin{lemma}[The cuckoo-hashing slack]\label{A:lem:cuckoo}
+\begin{lemma}[The statistical error of cuckoo hashing]\label{A:lem:cuckoo}
 Let $n$ items each have $h$ candidate bins drawn independently and uniformly from $m$ bins (random-oracle model; with $m=2^{14}$ dividing $2^{256}$ the reduction of a uniform hash is exactly uniform). The probability that no assignment of the items to distinct candidate bins exists is at most
 \[
   p_{\mathrm{noassign}}(n,m,h)\le\sum_{s=2}^{n}\binom ns\binom m{s-1}\Bigl(\frac{s-1}m\Bigr)^{hs}.
@@ -501,5 +501,5 @@ If \textsc{Calibrate} does not refuse and evaluates $B_{\mathrm{tot},s}$ and $\D
 No step reads data, keys, errors or coins; the scale loop stops only where flooding holds; $\Omf S_{\max}$ exceeds the first term of (Q) by more than $d_{\max}+\frac12$; $\gamma(\kappa)$ and $\varepsilon'(\kappa)$ decrease in $\kappa$.
 \end{proof}
 
-\paragraph{Secure computation and $\OpM$'s work.}\label{A:cor:secureDP}\label{A:prop:lower} Since $\RpM$'s output is a deterministic function of its view and the simulator of Theorem~\ref{A:thm:output} is output-consistent when the mechanism outputs the centred residues $[\fs_s+\eta_s]_{q_0}$, the pair ($\RpM$'s view, $\RpM$'s output) is within $\gamma$ plus $n_{\mathrm{rel}}\mathrm{Adv}_1$ of $(\mathcal S(\mathcal M(D)),\mathcal M(D))$: the run computes the DP functionality against a semi-honest $\RpM$ in the standard sense. And if the protocol is $(\tau_{\mathrm{dec}},p_{\mathrm{err}})$-correct with $B_O^2>2\tau_{\mathrm{dec}}$ and $\OpM$'s views for two cohorts of equal size are distinguishable with advantage at most $\mathrm{adv}$, then $\OpM$ reads at least $(1-2p_{\mathrm{err}}-\mathrm{adv})n_{\mathrm{Sc}}$ of its $n_{\mathrm{Sc}}$ non-dummy rows in expectation (a row never read cannot influence the output, and an unmatched row cannot be skipped without revealing the cohort); with $\mathrm{adv}$ the slack of G2, $\OpM$'s work is $\Omega(n_{\mathrm{Sc}})$. Both proofs are in the extended version.
+\paragraph{Secure computation and $\OpM$'s work.}\label{A:cor:secureDP}\label{A:prop:lower} Since $\RpM$'s output is a deterministic function of its view and the simulator of Theorem~\ref{A:thm:output} is output-consistent when the mechanism outputs the centred residues $[\fs_s+\eta_s]_{q_0}$, the pair ($\RpM$'s view, $\RpM$'s output) is within $\gamma$ plus $n_{\mathrm{rel}}\mathrm{Adv}_1$ of $(\mathcal S(\mathcal M(D)),\mathcal M(D))$: the run computes the DP functionality against a semi-honest $\RpM$ in the standard sense. And if the protocol is $(\tau_{\mathrm{dec}},p_{\mathrm{err}})$-correct with $B_O^2>2\tau_{\mathrm{dec}}$ and $\OpM$'s views for two cohorts of equal size are distinguishable with advantage at most $\mathrm{adv}$, then $\OpM$ reads at least $(1-2p_{\mathrm{err}}-\mathrm{adv})n_{\mathrm{Sc}}$ of its $n_{\mathrm{Sc}}$ non-dummy rows in expectation (a row never read cannot influence the output, and an unmatched row cannot be skipped without revealing the cohort); with $\mathrm{adv}$ the statistical error of G2, $\OpM$'s work is $\Omega(n_{\mathrm{Sc}})$. Both proofs are in the extended version.
 \par\endgroup

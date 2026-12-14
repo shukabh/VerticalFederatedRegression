@@ -26,16 +26,16 @@ Because $\Rp$ sees ciphertexts, its view is protected only against computational
 \label{def:simcdp}
 The protocol is \emph{$(\varepsilon, \delta)$-IND-CDP} if for all $D \sim D'$ and all $\mathcal A$,
 \[
-  \Pr[\mathcal A(\mathrm{view}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}(D')) = 1] + \delta + \mathrm{negl}.
+  \Pr[\mathcal A(\mathrm{view}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}(D')) = 1] + \delta.
 \]
-It is \emph{$(\varepsilon, \delta)$-SIM-CDP with slack $\gamma$} if $\mathrm{view}(D)$ can be simulated from the output of an ordinary $(\varepsilon, \delta)$-DP mechanism $\mathcal M$: there is an efficient $\mathcal S$ such that for all $D$ and all $\mathcal A$,
+It is \emph{$(\varepsilon, \delta)$-SIM-CDP with statistical error $\gamma$} if $\mathrm{view}(D)$ can be simulated from the output of an ordinary $(\varepsilon, \delta)$-DP mechanism $\mathcal M$: there is an efficient $\mathcal S$ such that for all $D$ and all $\mathcal A$,
 \[
-  \bigl|\Pr[\mathcal A(\mathrm{view}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]\bigr| \le \gamma + \mathrm{negl}.
+  \bigl|\Pr[\mathcal A(\mathrm{view}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]\bigr| \le \gamma.
 \]
-Here $\mathrm{negl}$ is negligible in the security parameter $\lambda_{\mathrm{sec}}$.
+Both inequalities are up to an additive term negligible in the security parameter $\lambda_{\mathrm{sec}}$, which we leave implicit.
 \end{definition}
 
-IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: everything $\Rp$ sees is, up to $\gamma$, a function of a DP output. The slack $\gamma$ collects the statistical terms (encryption-error bound, smudging, sampler failure) that are small but not negligible at concrete parameters. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}).
+IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: everything $\Rp$ sees is, up to $\gamma$, a function of a DP output. The statistical error $\gamma$ collects the statistical terms (encryption-error bound, smudging, sampler failure) that are small but not negligible at concrete parameters. SIM-CDP with statistical error $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}). Mironov et al.\ allow only a negligible term; we separate out $\gamma$ because at concrete parameters it is small but not negligible, and charge it to $\delta$ through this conversion. The implicit negligible term is different in kind: it is the advantage of an efficient adversary against RLWE (and, for the linkage, CDH), which has no fixed value without a concrete-security assumption, so it cannot be folded into $\delta$ as a number. At $128$-bit security it is of order $t \cdot 2^{-128}$ for an adversary of running time $t$, far below $\gamma$, which is at least $\delta_B = 2^{-50}$ per release; the appendices state it explicitly.
 
 \paragraph{Goals.} Table~\ref{tab:guarantees} states the four guarantees.
 
@@ -47,7 +47,7 @@ IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: e
 \toprule
 G1 & \textbf{$\Rp$-input privacy.} $\Op$'s view of the protocol can be simulated from $(n_R^{\max}, \bar n_O)$ and the public parameters (Section~\ref{sec:privacy:input}). \\
 G2 & \textbf{Cohort privacy.} From its view, $\Op$ learns nothing about $\Rp$'s cohort beyond $n_R^{\max}$. \\
-G3 & \textbf{Output privacy.} $\Rp$'s view of a run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP; the joint view of all researchers over all runs on a register is $(\varepsilon_L, \delta_L)$-IND-CDP for base-register adjacency (Theorem~\ref{thm:output}, Proposition~\ref{prop:compose}). \\
+G3 & \textbf{Output privacy.} $\Rp$'s view of a run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with statistical error $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP; the joint view of all researchers over all runs on a register is $(\varepsilon_L, \delta_L)$-IND-CDP for base-register adjacency (Theorem~\ref{thm:output}, Proposition~\ref{prop:compose}). \\
 G4 & \textbf{Disclosure.} $\Rp$ learns $I$ and uniformly random positions of its matches in $\Op$'s register, and nothing else about the register (Section~\ref{sec:privacy:input}). \\
 \bottomrule
 \end{tabularx}

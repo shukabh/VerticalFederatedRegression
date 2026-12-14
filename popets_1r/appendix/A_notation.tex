@@ -21,8 +21,8 @@ $B_R$, $B_O$, $B_y$; $r, o, w$ & clipping bounds on $\|\bxd\|$, $\|\bx_O\|$, $|y
 $\Delta$, $\Delta_{\neg yy}$ & replace-one sensitivity of the release with and without $\by^\top\by$ \\
 $\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$, $\rho_s$ & budget of a run; its zCDP cost and that of release $s$ \\
 $n_{\mathrm{rel}}$, $f_y$, $\zeta$ & releases per run ($1$, or $2$ with a separate $\by^\top\by$ release); share of $\rho_{\mathrm{run}}$ on that release; largest share of $\delta_{\mathrm{run}}$ for the slack \\
-$\gamma$, $\delta_{\mathrm{DP}}$ & statistical slack of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
-$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\xi_L$, $\delta'$ & ledger cap; its shares for slack and smudging; per-release hockey-stick slack \\
+$\gamma$, $\delta_{\mathrm{DP}}$ & statistical error of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
+$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\xi_L$, $\delta'$ & ledger cap; its shares for statistical error and smudging; per-release hockey-stick $\delta$ of smudging \\
 $s$; $\varsigma_O$, $\varsigma_R$; $\eta$ & $\Rp$'s CKKS secret, fresh per run; seeds of its keys' uniform parts; $\Op$'s release noise \\
 $N$, $q_0$, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\Omega_f$ & ring dimension; last modulus; scales of $\Rp$'s vectors, $\Op$'s data, masks; exact final scale \\
 $\sigma_{c,s}$, $\sigma_s$; $\sigma$, $\sigma_y$ & lattice noise parameter of release $s$; slot-domain s.d.\ $\sigma_s = \sigma_{c,s}\sqrt{N/2}/\Omega_f$; $\sigma_s$ of the release of $M$ and of $M_y$ \\

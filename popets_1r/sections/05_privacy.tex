@@ -84,7 +84,7 @@ For $e \in \Z^N$ and $\eta \sim \DG(0, \sigma_c^2)^N$ with $\sigma_c \ge \max\{2
 
 Here $\kappa$, the \emph{flooding parameter}, sets how well the error is hidden. The point of the design is that one draw $\eta_s$ serves both purposes: its s.d.\ is fixed by the privacy budget, and $\Op$ meets the flooding condition by choosing the CKKS scale, not by adding a second noise (Section~\ref{sec:privacy:calib}).
 
-\paragraph{The guarantee for one run.} The total failure probability of the argument per release is the slack: the error may exceed its bound ($\delta_B$), smudging is not perfect ($2^{-\kappa}(1 + 2^{-80}) + 2^{-97}$), and the fixed-work sampler may fail ($\xi_T$).
+\paragraph{The guarantee for one run.} The total failure probability of the argument per release is its statistical error: the error may exceed its bound ($\delta_B$), smudging is not perfect ($2^{-\kappa}(1 + 2^{-80}) + 2^{-97}$), and the fixed-work sampler may fail ($\xi_T$).
 
 \begin{theorem}[Output privacy]
 \label{thm:output}
@@ -98,10 +98,10 @@ where $\rho_{\mathrm{run}}$ is the largest $\rho$ that the tight conversion maps
   \gamma &= n_{\mathrm{rel}}\bigl(\delta_B + 2^{-\kappa}(1 + 2^{-80}) + 2^{-97} + \xi_T\bigr),\\
   \delta_{\mathrm{DP}} &= \delta_{\mathrm{run}} - (1 + e^{\varepsilon_{\mathrm{run}}})\gamma > 0,
 \end{align*}
-and every release draws its noise with \textsc{SampleDGBudget} at failure bound $\xi_T$. Assume RLWE for the re-randomizer (one sample per release), honest key generation by $\Rp$ ($\Op$ holds no key material), and that $\Rp$ samples its errors honestly. Then the view of an honest-but-curious $\Rp$ in one run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP. The ideal mechanism $(f_s(D) + \eta_s)_s$ is $\rho_{\mathrm{run}}$-zCDP. Under the cost assumption (W) of Section~\ref{sec:privacy:timing}, the same holds for the view together with the arrival times of releases and refusals. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:output}).
+and every release draws its noise with \textsc{SampleDGBudget} at failure bound $\xi_T$. Assume RLWE for the re-randomizer (one sample per release), honest key generation by $\Rp$ ($\Op$ holds no key material), and that $\Rp$ samples its errors honestly. Then the view of an honest-but-curious $\Rp$ in one run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with statistical error $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP. The ideal mechanism $(f_s(D) + \eta_s)_s$ is $\rho_{\mathrm{run}}$-zCDP. Under the cost assumption (W) of Section~\ref{sec:privacy:timing}, the same holds for the view together with the arrival times of releases and refusals. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:output}).
 \end{theorem}
 
-In words: the run spends $\rho_{\mathrm{run}}$ in zCDP, and the cryptographic and sampling slack $\gamma$ is paid for out of $\delta_{\mathrm{run}}$, inflated by $1 + e^{\varepsilon_{\mathrm{run}}}$ when the simulation-based guarantee is converted to the indistinguishability-based one (Section~\ref{sec:setting}).
+In words: the run spends $\rho_{\mathrm{run}}$ in zCDP, and the statistical error $\gamma$ is paid for out of $\delta_{\mathrm{run}}$, inflated by $1 + e^{\varepsilon_{\mathrm{run}}}$ when the simulation-based guarantee is converted to the indistinguishability-based one (Section~\ref{sec:setting}).
 
 \emph{Proof idea.} A sequence of hybrids, each changing $\Rp$'s view a little.
 (1)~Replace each noise vector by the output of the unbudgeted sampler on the same coins (cost $\xi_T$ per release).
@@ -119,7 +119,7 @@ No hybrid on key material is needed, since $\Op$ has none. The resulting simulat
 Theorem~\ref{thm:output} has two conditions, flooding and budget. \textsc{Calibrate} chooses the parameters so that both hold, from public values only, and refuses when a step has no solution. It proceeds in five steps.
 \begin{enumerate}[leftmargin=*,noitemsep,topsep=2pt]
   \item \emph{Mode.} $\by^\top\by$ joins the release of $M$ if it is free (Section~\ref{sec:privacy:sens}); otherwise it gets its own release, so $n_{\mathrm{rel}} \in \{1, 2\}$.
-  \item \emph{Flooding parameter and slack.} $\kappa$, and with it $\gamma$, as described below.
+  \item \emph{Flooding parameter and statistical error.} $\kappa$, and with it $\gamma$, as described below.
   \item \emph{Budget.} $\rho_{\mathrm{run}}$ by the tight conversion. In joint mode all of it goes to the release of $M$; in separate mode a public share $\rho_y = f_y\rho_{\mathrm{run}}$ goes to the release of $\by^\top\by$ and the rest to $M$.
   \item \emph{Scale and noise.} The smallest final scale $\Omega_f$ at which every release floods, with $\sigma_{c,s}^2 = \lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$, an integer as the exact sampler needs.
   \item \emph{Modulus.} A last-level modulus $q_0$ large enough that honest inputs never wrap around, with the modulus chain below the 128-bit security bound for $N$~\cite{albrecht2018he}.
@@ -134,9 +134,9 @@ When \textsc{Calibrate} does not refuse, its outputs satisfy the hypotheses of T
 \end{gathered}
   \label{eq:sigmas}
 \end{equation}
-the Gaussian mechanism on the plaintext statistics. The encryption thus costs almost no accuracy: the noise is what a trusted curator would add for the same $\varepsilon_{\mathrm{run}}$ and a $\delta$ reduced by the slack, at most a share $\zeta$ of $\delta_{\mathrm{run}}$. The share $f_y$ is a public parameter ($0.1$ in the implementation). For example, for the synthetic population of Section~\ref{sec:evaluation} (joint mode) at $\varepsilon = 1$ and $\delta = 10^{-9}$, $\rho_{\mathrm{run}} = 0.01497$ and $\sigma = 498$.
+the Gaussian mechanism on the plaintext statistics. The encryption thus costs almost no accuracy: the noise is what a trusted curator would add for the same $\varepsilon_{\mathrm{run}}$ and a $\delta$ reduced by the statistical error, at most a share $\zeta$ of $\delta_{\mathrm{run}}$. The share $f_y$ is a public parameter ($0.1$ in the implementation). For example, for the synthetic population of Section~\ref{sec:evaluation} (joint mode) at $\varepsilon = 1$ and $\delta = 10^{-9}$, $\rho_{\mathrm{run}} = 0.01497$ and $\sigma = 498$.
 
-\paragraph{Choosing the flooding parameter.} Because $\sigma_s$ is fixed by the budget, flooding is met by raising the scale $\Omega_f$, which widens $\sigma_{c,s}$ relative to $B_{\mathrm{tot},s}$ at no cost in accuracy; the price is a longer modulus chain. Flooding enters the guarantee only through the slack $\gamma$, which Theorem~\ref{thm:output} charges to $\delta_{\mathrm{run}}$ multiplied by $1 + e^{\varepsilon_{\mathrm{run}}}$. So $\kappa$ is chosen as a function of the budget:
+\paragraph{Choosing the flooding parameter.} Because $\sigma_s$ is fixed by the budget, flooding is met by raising the scale $\Omega_f$, which widens $\sigma_{c,s}$ relative to $B_{\mathrm{tot},s}$ at no cost in accuracy; the price is a longer modulus chain. Flooding enters the guarantee only through the statistical error $\gamma$, which Theorem~\ref{thm:output} charges to $\delta_{\mathrm{run}}$ multiplied by $1 + e^{\varepsilon_{\mathrm{run}}}$. So $\kappa$ is chosen as a function of the budget:
 \[
   \kappa = \max\{\kappa_{\min}, \kappa_{\mathrm{run}}, \kappa_L\},
 \]
@@ -146,7 +146,7 @@ where
   \item $\kappa_L$ makes the ledger run out of zCDP budget before it runs out of smudging budget (Section~\ref{sec:privacy:compose});
   \item $\kappa_{\min} = 40$ is a statistical security floor, since $\gamma$ also bounds what $\Rp$, the key holder, can learn beyond $\mathcal M(D)$ through error terms that depend on $\Op$'s data.
 \end{itemize}
-At $\delta = 10^{-9}$ and $\zeta = 0.1$, the floor $\kappa = \kappa_{\min}$ binds for $\varepsilon \le 2$; at larger $\varepsilon$, where $e^{\varepsilon}$ inflates the slack, $\kappa$ grows. The resulting chain has $\log_2(QP) = 357$ against a limit of $438$ for $N = 2^{14}$.
+At $\delta = 10^{-9}$ and $\zeta = 0.1$, the floor $\kappa = \kappa_{\min}$ binds for $\varepsilon \le 2$; at larger $\varepsilon$, where $e^{\varepsilon}$ inflates the statistical error, $\kappa$ grows. The resulting chain has $\log_2(QP) = 357$ against a limit of $438$ for $N = 2^{14}$.
 
 % --------------------------------------------------------------
 \subsection{Release timing}
@@ -166,14 +166,14 @@ A register is used by many researchers over time, and $\Op$ must bound what all 
 \begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
   \item Its zCDP cost $\rho_{\mathrm{run}}$.
   \item A smudging cost $n_{\mathrm{rel}}\varepsilon'(\kappa)$. Here $\eta + e$ and $\eta$ are $(\varepsilon'(\kappa), \delta')$-indistinguishable with $\varepsilon'(\kappa) \le 2\sqrt{\pi\ln(1/\delta')}\,2^{-\kappa} + \pi 4^{-\kappa}$ (Appendix~\ref{app:composition}), which is $2.7 \cdot 10^{-11}$ at $\kappa = 40$, $\delta' = 2^{-100}$. Measuring smudging in hockey-stick divergence, rather than in statistical distance as in Lemma~\ref{lem:smudge}, keeps its $2^{-\kappa}$ part out of the factor $e^{\varepsilon_L}$.
-  \item A slack $n_{\mathrm{rel}}(\delta_B + \delta' + \xi_T)$.
+  \item A statistical error $n_{\mathrm{rel}}(\delta_B + \delta' + \xi_T)$.
 \end{itemize}
 The ledger of a register with cap $(\varepsilon_L, \delta_L)$ keeps the three running sums $(\rho_\Sigma, E_\Sigma, \Gamma_\Sigma)$ over admitted runs, charges a run's full cost when it is admitted, and supports two admission rules.
 \begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
   \item \emph{Committed plan.} When the ledger is created, $\Op$ commits to totals $(\rho^*, E^*, \Gamma^*)$ with
   \[ e^{E^*}\delta(\rho^*, \varepsilon_L - 2E^*) + (1 + e^{\varepsilon_L - E^*})\Gamma^* \le \delta_L, \]
   where $\delta(\rho, \varepsilon)$ is the tight conversion, and admits a run iff all three sums stay below the totals.
-  \item \emph{Filter.} $\Op$ fixes shares $\zeta_L$ of $\delta_L$ for slack and $\xi_L$ of $\varepsilon_L$ for smudging, which determine capacities $(\rho_L, E'_L, \Gamma_L)$, and admits a run iff all three sums stay below them. This is a privacy filter in the sense of Rogers et al.~\cite{rogers2016odometers}.
+  \item \emph{Filter.} $\Op$ fixes shares $\zeta_L$ of $\delta_L$ for statistical error and $\xi_L$ of $\varepsilon_L$ for smudging, which determine capacities $(\rho_L, E'_L, \Gamma_L)$, and admits a run iff all three sums stay below them. This is a privacy filter in the sense of Rogers et al.~\cite{rogers2016odometers}.
 \end{itemize}
 The totals must be committed in advance. Composition rules proved for parameters fixed in advance can fail when the parameters are chosen adaptively~\cite{rogers2016odometers}, and that happens here: checking the plan's inequality on the running sums instead is not a filter. An adaptive coalition satisfies it on every trajectory and still reaches $1.52\,\delta_L$ at $(\varepsilon_L, \delta_L) = (1, 10^{-6})$ (Appendix~\ref{app:composition}).
 
@@ -208,7 +208,7 @@ The two guarantees are symmetric: each rests on noise that the \emph{other} part
 \subsection{Input privacy, cohort privacy and disclosure}
 \label{sec:privacy:input}
 
-\paragraph{G1 and G2: what $\Op$ learns.} $\Op$ sees three things: $\Rp$'s seeded uploads, public key and rotation keys, which are pseudorandom under RLWE in $\Rp$'s key $s$ (with circular security for the rotation keys and the PRG modelled as a random oracle); BFV ciphertexts under $\Rp$'s BFV key; and exactly $n_R^{\max}$ blinded OPRF elements. $\Op$ holds no CKKS key and never receives a decryption. Its view is therefore simulated from $(n_R^{\max}, \bar n_O)$ alone, up to a slack for two events: cuckoo-hashing failure (at most $2^{-40}$ up to a load of $0.64$; $2^{-43.4}$ at $20{,}000$ queries split into two tables), and false matches, which $\Rp$ detects and answers with an abort that $\Op$ observes (Appendix~\ref{app:crypto}).
+\paragraph{G1 and G2: what $\Op$ learns.} $\Op$ sees three things: $\Rp$'s seeded uploads, public key and rotation keys, which are pseudorandom under RLWE in $\Rp$'s key $s$ (with circular security for the rotation keys and the PRG modelled as a random oracle); BFV ciphertexts under $\Rp$'s BFV key; and exactly $n_R^{\max}$ blinded OPRF elements. $\Op$ holds no CKKS key and never receives a decryption. Its view is therefore simulated from $(n_R^{\max}, \bar n_O)$ alone, up to a statistical error from two events: cuckoo-hashing failure (at most $2^{-40}$ up to a load of $0.64$; $2^{-43.4}$ at $20{,}000$ queries split into two tables), and false matches, which $\Rp$ detects and answers with an abort that $\Op$ observes (Appendix~\ref{app:crypto}).
 
 \paragraph{G4: what $\Rp$ learns from the linkage.} $\Rp$ learns $I$ and $\pi|_I$ by design. That it learns nothing else about the register rests on two independent layers.
 \begin{enumerate}[label=(\alph*),leftmargin=*,noitemsep,topsep=2pt]

@@ -220,7 +220,7 @@ Let $\eta\sim D_{\Z^N,\sigma}$ and $\mathbf e\in\Z^N$ with $\nrm{\mathbf e}_2\le
 
 For an admitted run $k$ let $\delta'_k$ be a public constant, $\varepsilon'_k=n_{\mathrm{rel},k}\,\varepsilon'(\kappa_k,\delta'_k)$ and $\hat\gamma_k=n_{\mathrm{rel},k}(\delta_{B,k}+\delta'_k)$.
 
-\begin{theorem}[Composition with the hockey-stick slack]\label{C:thm:hs}
+\begin{theorem}[Composition with smudging in hockey-stick divergence]\label{C:thm:hs}
 Assume Assumption~\ref{C:as:all}; the floor $2^{42}$ in (A5) is not needed here. Let $\mathcal A$ be a PPT coalition, and suppose that in every execution the admitted runs satisfy $\sum_k\rho_k\le\rho^*$, $\sum_k\varepsilon'_k\le E^*$ and $\sum_k\hat\gamma_k\le\Gamma^*$. Then for every $\varepsilon\ge0$ and $\bDC\simb\bDC'$,
 \begin{multline*}
   \Pr[\Real_{\mathcal A}(\bDC)=1]\le e^{\varepsilon+2E^*}\Pr[\Real_{\mathcal A}(\bDC')=1]\\
@@ -249,7 +249,7 @@ Theorem~\ref{C:thm:hs} with $\varepsilon=(1-\xi_L)\varepsilon_L$ and $(\rho^*,E^
 \end{proof}
 
 \begin{proposition}[The new $\kappa_L$ rule]\label{C:prop:kappaL}
-Let $\tilde\rho_{\mathrm{run}}$ be the run budget at $\delta_{\mathrm{DP}}=(1-\zeta)\delta_{\mathrm{run}}$, a lower bound on $\rho_{\mathrm{run}}$ once $\kappa\ge\kappa_{\mathrm{run}}$, and $\rho_L,E'_L$ as in Definition~\ref{C:def:ledgerhs}. Define $\kappa_L=\min\{\kappa\in\Z:\nrel\,\varepsilon'(\kappa,\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)E'_L\}$. If every run on the register uses $\kappa_k\ge\kappa_L$, then $E_\Sigma+\varepsilon'_k\le E'_L$ holds whenever $\rho_\Sigma+\rho_k\le\rho_L$. The slack condition of rule~(F$'$) holds whenever the zCDP condition does, provided $\delta_B$ satisfies the admissibility constraint $\nrel(\delta_B+\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)\Gamma'_L$, which involves $\delta_B$ alone and not $\kappa$.
+Let $\tilde\rho_{\mathrm{run}}$ be the run budget at $\delta_{\mathrm{DP}}=(1-\zeta)\delta_{\mathrm{run}}$, a lower bound on $\rho_{\mathrm{run}}$ once $\kappa\ge\kappa_{\mathrm{run}}$, and $\rho_L,E'_L$ as in Definition~\ref{C:def:ledgerhs}. Define $\kappa_L=\min\{\kappa\in\Z:\nrel\,\varepsilon'(\kappa,\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)E'_L\}$. If every run on the register uses $\kappa_k\ge\kappa_L$, then $E_\Sigma+\varepsilon'_k\le E'_L$ holds whenever $\rho_\Sigma+\rho_k\le\rho_L$. The statistical-error condition of rule~(F$'$) holds whenever the zCDP condition does, provided $\delta_B$ satisfies the admissibility constraint $\nrel(\delta_B+\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)\Gamma'_L$, which involves $\delta_B$ alone and not $\kappa$.
 \end{proposition}
 \begin{proof}
 $\varepsilon'_k\le(\rho_k/\rho_L)E'_L$, so $\sum_k\varepsilon'_k\le E'_L$; likewise for $\hat\gamma_k$.
@@ -257,7 +257,7 @@ $\varepsilon'_k\le(\rho_k/\rho_L)E'_L$, so $\sum_k\varepsilon'_k\le E'_L$; likew
 At $(\varepsilon_L,\delta_L,\zeta_L)=(10,10^{-6},0.1)$ with $\xi_L=10^{-3}$ and $\delta'=2^{-100}$, $\kappa_L$ falls from $48,46,44,42,40$ (statistical-distance rule) to $22,21,19,17,15$ for $\varepsilon_{\mathrm{run}}=0.5,1,2,4,8$, (\path{scripts/kappa_numbers.py}).
 
 \begin{remark}[The budgeted sampler's failure bound]\label{C:rem:xiT}
-Each release draws its noise with the sampler of Section~\ref{A:sec:timing}, whose failure probability is at most $\xi_T$ (Lemma~\ref{A:lem:budgetfail}); outside the failure event the noise is exact and its timing independent of the noise and the data (Lemma~\ref{A:lem:releasetiming}, under (W)). Replacing every planned release of every admitted run by its ideal counterpart is a statistical hybrid made before any other, so $\xi_T$ enters the slack exactly as $\delta_B$ does: $\hat\gamma_k=\nrel(\delta_B+\delta'+\xi_T)$ in rule~(F$'$).
+Each release draws its noise with the sampler of Section~\ref{A:sec:timing}, whose failure probability is at most $\xi_T$ (Lemma~\ref{A:lem:budgetfail}); outside the failure event the noise is exact and its timing independent of the noise and the data (Lemma~\ref{A:lem:releasetiming}, under (W)). Replacing every planned release of every admitted run by its ideal counterpart is a statistical hybrid made before any other, so $\xi_T$ enters the statistical error exactly as $\delta_B$ does: $\hat\gamma_k=\nrel(\delta_B+\delta'+\xi_T)$ in rule~(F$'$).
 \end{remark}
 
 \begin{proposition}[Committed split]\label{C:prop:committed}\label{C:sec:committed}
@@ -272,10 +272,10 @@ Rule~(C) admits a run iff $\rho_\Sigma+\rho_k\le\rho^*$, $E_\Sigma+\varepsilon'_
 \end{proof}
 
 \begin{proposition}[Rule (N) is not a filter]\label{C:prop:Ncounter}
-Let rule~(N$_G$) be rule~(N) with the exact Gaussian privacy profile $\delta_G$ in place of $\delta$; it is valid for runs fixed in advance. There is a two-run adaptive coalition, with a Gaussian first run, and then either a second Gaussian run (if the first output exceeds a threshold) or a slack run within statistical distance $\gamma_B$ of a data-independent step, whose costs satisfy rule~(N$_G$) with equality on every trajectory and whose joint view has $\HSd_{\varepsilon_L}=1.5195\,\delta_L$ at $(\varepsilon_L,\delta_L)=(1,10^{-6})$.
+Let rule~(N$_G$) be rule~(N) with the exact Gaussian privacy profile $\delta_G$ in place of $\delta$; it is valid for runs fixed in advance. There is a two-run adaptive coalition, with a Gaussian first run, and then either a second Gaussian run (if the first output exceeds a threshold) or a run within statistical distance $\gamma_B$ of a data-independent step, whose costs satisfy rule~(N$_G$) with equality on every trajectory and whose joint view has $\HSd_{\varepsilon_L}=1.5195\,\delta_L$ at $(\varepsilon_L,\delta_L)=(1,10^{-6})$.
 \end{proposition}
 \begin{proof}
-For fixed runs, sufficiency reduces Gaussian steps to one; adaptively, continuing with the Gaussian run only where the first loss is already high keeps $0.9945\,\delta_L$ of divergence and the slack branch adds $0.5251\,\delta_L$, by numerical quadrature (\path{experiments/proofs_check/rule_n_adaptive.py}); the construction, with all parameters, is in the extended version.
+For fixed runs, sufficiency reduces Gaussian steps to one; adaptively, continuing with the Gaussian run only where the first loss is already high keeps $0.9945\,\delta_L$ of divergence and the other branch adds $0.5251\,\delta_L$, by numerical quadrature (\path{experiments/proofs_check/rule_n_adaptive.py}); the construction, with all parameters, is in the extended version.
 \end{proof}
 The proposition illustrates, for our three-cost rule, the known failure of composition bounds for fixed parameters under adaptive parameter choice~\cite{rogers2016odometers}. With the conversion $\delta(\rho,\varepsilon)$ itself the question is open.
 
