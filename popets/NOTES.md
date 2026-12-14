@@ -110,7 +110,7 @@ superscript CV2. All are threshold-era or one-off single-key numbers (reports/la
   checked step by step and in part by computer. Confirm or correct the wording and the extent.
 - **Open Science**: replace `[repository URL]` with the public link (the pre-registration commit
   366b05d... and the run commit 9afdd06 cited in Appendix H.1 must be reachable there).
-- **Author block / affiliation** in `main.tex` (not changed by the body agents).
+- **Author block**: set to Simon Oya (University of British Columbia, simon.oya@ubc.ca) and Abhishek Shukla (Statistics Canada), at the authors' instruction. Confirm whether the second author's email should be listed, and the city of each affiliation.
 - **Unverified citations**: the entries listed under "Entries whose details paper/main.tex marks as unverified"
   and "New bibliography entries ... that need completion" below, and the hidden `\unsure` markers.
 - **`yang2021quicksilver`** (QuickSilver, CCS 2021): no pages or DOI in refs.bib.
