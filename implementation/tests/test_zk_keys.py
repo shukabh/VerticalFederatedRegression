@@ -349,10 +349,22 @@ def test_protocol_hooks_refuse_malformed_share():
     ck = vn.CKKSCore(SMALL['logN'], SMALL['depth'], SMALL['scaling_mod_size'], SMALL['first_mod_size'], SMALL['dnum'],
                      SMALL['sec128'])
     crs = os.urandom(32)
-    sR = ck.sample_secret()
-    p0, rk = ck.pk_gen(sR, crs), ck.rotkey_gen(sR, crs)
     from zk import vfr_adapter as VA
+    from zk import keys_zk as KZ
     ctx = VA.coeff_context(ck, SMALL)
+    # honest keys must meet the proof's bounds, as R ensures outside tests by regenerating them; at N = 2^10 a
+    # uniform ternary secret exceeds HW(s) <= 0.7 N about 1% of the time, so draw until the witness is valid
+    zp = KZ.ZKParams()
+    for _ in range(50):
+        sR = ck.sample_secret()
+        p0, rk = ck.pk_gen(sR, crs), ck.rotkey_gen(sR, crs)
+        keys = VA.publics_from_vfr(ck, crs, p0, rk, ctx)
+        s_c = np.asarray(ck._test_secret_coeffs(sR), dtype=np.int8)
+        e_c, _ = KZ.recover_errors(keys, s_c, zp)
+        if KZ.witness_ok(zp, KZ.build_statement(zp, keys), s_c, e_c):
+            break
+    else:
+        raise AssertionError('no valid honest key set in 50 draws')
     # corrupt p0 in EVALUATION form: add the constant K (= K X^0) to every tower
     p0_bad = np.array(p0, dtype=np.uint64)
     K = 1 << 35
