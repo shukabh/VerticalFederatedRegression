@@ -99,7 +99,7 @@ If $w\le r+2o$ this is $>0$ for $t>-b$; if also $r-w\le2o$, the relaxed maximize
 
 \emph{(v)}--\emph{(vii)} Lemmas~\ref{B:lem:red} and~\ref{B:lem:triu}; for (vii), $\bD$ has eigenvalues $\pm o\sqrt{1-c^2}$ and the stated pair diagonalizes it. \emph{(viii)} Without the quartic term the objective is convex in $(y,y')$, so $t=\pm b$; maximizing $F^{\neg yy}(s,\pm b)$ over $|s|\le o$ and comparing gives $\Delta_{\neg yy}$; $\Delta_G$ is the case $w=0$.
 
-\emph{(ix)} In regimes 1--2, $y'=-y$. In regime 3, $\Delta^2_{\neg yy}=G(-b)$; with $w=b=1$, $s=o-\varsigma$, $t=u-1$, $S=r+o$, $\delta=1-r-2o>0$ one has (verified in exact rational arithmetic, \path{s1_symbolic.py})
+\emph{(ix)} In regimes 1--2, $y'=-y$. In regime 3, $\Delta^2_{\neg yy}=G(-b)$; with $w=b=1$, $s=o-\varsigma$, $t=u-1$, $S=r+o$, $\delta=1-r-2o>0$ one has, by expanding both sides,
 \begin{equation}
   F(s,t)-4S=2\varsigma(u-\delta)-2\varsigma^2-S\,u(4-u)+u^2(2-u)^2 ,
   \label{B:eq:freeid}
@@ -123,7 +123,7 @@ Let $d_O=1$ and $\Phi_1(x,x',y,y')=(x^2-x'^2)^2+r(x-x')^2+r(y-y')^2+(xy-x'y')^2+
 
 For $d_O=1$ there is no closed form for $\Delta^{(1)}$ in regimes 1 and 3; (b) is an exact two-variable maximization, and the $d_O\ge2$ formula is a valid upper bound ($\Delta^{(1)}/\Delta=0.912$ at the indicative bounds).
 
-\emph{Numerical verification.} For 14 bound settings covering all regimes, the exact value, the protocol's routine, a brute-force maximization of $\Phi_{\triu}$ for $d_O=2,3$ and the configuration of (vii) agree to $10^{-6}$ (scripts in \path{v31/proofs/scratch_stats/}).
+\emph{Numerical checks.} The repository's tests (\path{implementation/tests/test_primitives.py}) check the protocol's routine against the closed forms in regimes 1--2, against a multistart brute-force maximization for $d_O=2$ in regime 3, and against a random search over rows within the bounds, of which it must be an upper bound.
 
 \subsection{Full-record sensitivity (S10c--S10e)}\label{B:sec:fullrecord}
 
