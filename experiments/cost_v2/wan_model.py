@@ -138,7 +138,9 @@ def replay(rec, rate_mbit=math.inf, rtt_ms=0.0, zk_rounds=0, P=None):
 
 
 def replay_identity(rec):
-    """Replay at infinite rate and zero RTT against the measured party walls (should agree to well under 1%)."""
+    """Consistency check only (not a validation of the model): the replay at infinite rate and zero RTT against the
+    measured party walls of the same run.  The model is validated against the emulated WAN runs; zk_rounds is fitted
+    from the emulated runs with the key proof (the emp-ot setup alone is a few hundred round trips)."""
     r = replay(rec)
     meas = max(rec['t0'][x] + rec['party_wall'][x] for x in ('R', 'O')) - min(rec['t0'].values())
     return dict(replayed=r['wall'], measured=meas, ratio=r['wall'] / meas)
@@ -149,3 +151,20 @@ def simple_bound(rec, rate_mbit, rtt_ms):
     overlap of transfers with the other party's compute)."""
     b = rec.get('comm_bytes_incl_zk', rec['comm_bytes'])
     return rec['wall'] + 8.0 * b / (rate_mbit * 1e6) + rec['rounds_framed'] * rtt_ms / 2000.0
+
+
+def fit_zk_rounds(pairs, grid=range(0, 1001)):
+    """zk_rounds that minimizes the squared relative error of the replayed end-to-end time over pairs
+    (lan_record, emulated_record) with the key proof on; returns (best, [(rounds, rel. errors)]) on the grid."""
+    best, curve = None, []
+    for z in grid:
+        errs = []
+        for lan, emu in pairs:
+            meas = max(emu['t0'][x] + emu['party_wall'][x] for x in ('R', 'O')) - min(emu['t0'].values())
+            pred = replay(lan, emu['wan']['rate_mbit'], emu['wan']['rtt_ms'], zk_rounds=z)['wall']
+            errs.append(pred / meas - 1)
+        sse = sum(e * e for e in errs)
+        curve.append((z, errs))
+        if best is None or sse < best[1]:
+            best = (z, sse)
+    return best[0], curve

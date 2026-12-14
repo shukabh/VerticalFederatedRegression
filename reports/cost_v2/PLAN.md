@@ -134,3 +134,49 @@ tables (markdown + LaTeX snippets for the papers; old threshold-era rows from `r
 `reports/singlekey` next to the new single-key rows where the configuration is the same: 106k / 303k / 1M,
 n_R^max 20k and 100k), figures (phases vs n_bar with extrapolation, vs p, vs n_R^max, bytes per message, WAN
 emulated vs modelled, modelled WAN grid). Then the full test suite (`cd implementation && python -m pytest -q`).
+
+## Amendment 2026-12-14 (after the independent review of d241c4f; before any counted data)
+
+All fixes below were made before any run counted in the results; `reports/cost_v2/raw/` starts empty. Every
+configuration id now begins with a code-version hash (`ccommon.code_version()`: the measurement scripts plus the
+git tree of `implementation/`), and every record carries it.
+
+1. **Peak RSS (blocker).** A spawned child's `ru_maxrss` starts at the parent's lifetime peak, so the parties' peak
+   memory was floored at the harness's. The parties' phase marks (`vfr.common.mark`, wrapped in the child) and
+   `rusage` now use the process's own VmHWM from `/proc/self/status`; `comp_bench` too. The key proof's forked
+   children are reported as `children_maxrss_MB_upper` (includes pages shared at fork).
+2. **Key-proof time** is inside `keygen_R` / O's keygen phase and is no longer added again to R's / O's totals;
+   it is reported separately (`zk_time`).
+3. **Phases without waiting.** `phases` are now derived from the message timestamps: `O.oprf_requests` = oprf_response
+   send call - oprf_request recv return (wall; was CPU time of a 4-thread call); `O.keygen` = O's keygen mark -
+   keygen_R recv return (was including the wait for R and the transfer); `R.oprf` = blinding + finalizing wall time
+   (was CPU time); new `R.psi_link` = R's link phase after the OPRF minus the time blocked in psi_response receives
+   (R's total uses `R.psi_link`, which contains `R.psi_bfv`). The other phases are the parties' own timers, which
+   contain no waiting. The old table's definitions are kept as `phases_old_def` for old-vs-new rows.
+4. **Contention:** external load threshold 0.5 (idle baseline <= 0.08); load average before the run still <= 1.5.
+5. **Robustness:** publication benchmark failures are recorded in the run's record without losing it; refused runs
+   are retried like contended ones; data building is inside the per-point error handling; party inputs are passed
+   by pickled file (a child dying during bootstrap cannot block `Process.start()`); runs are aborted (both parties
+   terminated, error recorded) if MemAvailable falls below 0.6 GB; truncated JSONL lines are skipped by every reader;
+   O's matched `tau` entries only are returned.
+6. **Memory guards:** 2.5M runs only if every 2M run left >= 7.2 GB available (i.e. used <= 8.5 GB of 15.7 GB);
+   3M only if every 2.5M run left >= 6.0 GB; p = 145 only if every p = 129 run left >= 3.0 GB and >= 13 GB are
+   available right before the run. `comp_bench` frees the generated data after O's setup and the register ids after
+   O's OPRF. `run_all.sh` does not retry a component run that crashed without writing a record.
+7. **pcheck:** 3 repetitions per held-out point (was 2). Component runs: 2 repetitions at 1M/2M, 3 at 4M and 10^7.
+8. **Launch:** `setsid nohup experiments/cost_v2/run_all.sh > experiments/_work/cost_v2/run_all.out 2>&1 &`;
+   before any resume leftover party processes are killed. Order: offline (first, so that the p = 11 publication
+   quantiles are measured like the others), nbar, zk, p, pcheck, nR, wan, comp.
+9. **precompute_quantiles:** BLAS/OpenMP thread variables set before numpy is imported, spawn workers, one failing
+   item recorded without stopping the others.
+10. **Bytes:** `comm_bytes` = framed message bytes (without the 8-byte length prefix); `comm_bytes_wire` adds 8 bytes
+    per message; `comm_bytes_incl_zk` = `comm_bytes_wire` + the key proof's own traffic.
+11. **WAN model:** `zk_rounds` is fitted from the emulated key-proof runs (`wan_model.fit_zk_rounds`) and the fit is
+    then checked on the other key-proof condition; `replay_identity` is a consistency check of the replay, not a
+    validation (the validation is against the emulated runs).
+12. **comp_bench:** R's release phase is decrypt + decode, as in `party_r`. In both the end-to-end and the component
+    runs O's aggregation uses 4 parallel entry workers x 4 OpenMP threads.
+
+Smoke tests after the fixes (scratch output, not counted): paper configuration at 16,384 rows with and without the
+key proof, p = 21, the key proof over the emulated link (100 Mbit/s, 20 ms); component run at 100k rows (PSI exact).
+Estimated total machine time with the extra repetitions: about 9.5 h.

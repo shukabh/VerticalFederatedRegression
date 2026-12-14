@@ -11,6 +11,8 @@ memory of an end-to-end run (two processes holding their own copies; see the end
 model).  Bytes on the wire are computed from the sizes of the objects that would be sent (they equal the end-to-end
 transcripts at 1M and 2M, checked in the report).
 
+O's aggregation runs 4 parallel entry workers x 4 OpenMP threads here, as in the end-to-end runs.
+
 This is a measurement of the protocol's computation at these sizes, not an end-to-end run, and is labelled as such.
 
     python experiments/cost_v2/comp_bench.py --n_scope 10000000 --rep 0
@@ -34,7 +36,7 @@ os.environ.setdefault('OMP_NUM_THREADS', str(cc.THREADS))
 
 
 def rss_MB():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    return cc.vm_hwm_kb() / 1024.0          # own peak (VmHWM), as the end-to-end runs
 
 
 def cur_rss_MB():
@@ -74,7 +76,8 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     vn.set_threads(cc.THREADS)
     T = Phases()
     out = dict(n_scope=n_scope, n_bar_O=cc.n_bar(n_scope), n_R_max=n_R_max, n_cohort=n_cohort, n=n, rep=rep,
-               stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=cc.git_head())
+               stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=cc.git_head(),
+               code_version=cc.code_version())
     load_before, waited = cc.cooldown()
     out.update(load_before=load_before, cooldown_s=waited)
     busy0, cpu0, t_all = cc.proc_stat_busy(), cc.self_cpu(), time.time()
@@ -110,6 +113,13 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     W = pp.windows(D)
     n_tables = psi_check['tables']
     T.stop('O.setup', D=D, alpha=alpha, W=W, tables=n_tables)
+    truth = built['truth']['matched']                  # positions of the matched rows, for the correctness check
+    pos_true = {i: tau[j] for j, i in enumerate(ids) if i in truth}
+    rids = [str(i) for i in dR['ids']]
+    XR = np.asarray(dR['X'], float).reshape(len(rids), ag.d_R)
+    del built, dO, dR, X, y                            # free the generated data after O's setup (amendment)
+    gc.collect()
+    T.start()                                          # (not timed)
     # ---------------------------------------------------------------- keys
     sk = ck.sample_secret()
     seed_O, seed_R = os.urandom(32), os.urandom(32)
@@ -124,14 +134,14 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     # ---------------------------------------------------------------- O: OPRF over the register, PSI preprocessing
     k = oprf.keygen()
     outs_O = oprf.evaluate_batch(k, [i.encode() for i in all_ids], cc.THREADS)
+    del all_ids, ids
+    gc.collect()
     T.stop('O.oprf_self')
     tables = psi.sender_tables(outs_O, tau, pp, ag.n_bar_O)
     del outs_O
     gc.collect()
     T.stop('O.psi_preprocess', t_bin=tables['t_bin'], t_polys=tables['t_polys'], max_load=tables['max_load'])
     # ---------------------------------------------------------------- R: OPRF queries; O answers
-    rids = [str(i) for i in dR['ids']]
-    XR = np.asarray(dR['X'], float).reshape(len(rids), ag.d_R)
     padded = rids + ['rdummy:' + os.urandom(16).hex() for _ in range(ag.n_R_max - len(rids))]
     blinds, alphas = zip(*(oprf.blind(i.encode()) for i in padded))
     blinded = b''.join(alphas)
@@ -197,9 +207,8 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     psi.check_injective(found)
     I = sorted(i for i in found if i < len(rids))
     T.stop('R.link_finish')
-    truth = built['truth']['matched']                  # correctness check, not timed
-    out['psi_exact'] = bool({rids[i] for i in I} == truth and
-                            all(tau[ids.index(rids[i])] == found[i] for i in I[:20]))
+    out['psi_exact'] = bool({rids[i] for i in I} == truth and                 # correctness check, not timed
+                            all(pos_true[rids[i]] == found[i] for i in I))
     del tables
     gc.collect()
     T.start()
@@ -242,7 +251,7 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     yt = np.zeros(ag.n_bar_O)
     XO[pos] = Xall
     yt[pos] = yall
-    del Xall, yall, all_ids, tau, pos
+    del Xall, yall, tau, pos
     gc.collect()
     joint = cal['joint']
     ents = C.entries(ag.d_R, ag.d_O, joint)
@@ -254,6 +263,8 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     gc.collect()
     # ---------------------------------------------------------------- releases (no padding hold here) and R's decryption
     q0_towers = [qs[0], qs[1]]
+    from fractions import Fraction
+    Omf_dd = C.dd(Fraction(cal['Omega_U']) * Fraction(cal['Omega_V']) * Fraction(cal['Omega_u']) / (q1 * q2))
     rel_bytes = 0
     for s in stages:
         rel = cal['releases'][str(s)]
@@ -262,6 +273,7 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
         T.stop('O.release')
         rel_bytes += np.asarray(c0).nbytes + np.asarray(c1).nbytes
         hi, lo = ck.decrypt(c0, c1, sk)
+        ck.decode_i128(hi, lo, Omf_dd)                 # decrypt + decode, as party_r
         T.stop('R.release')
     out['phases'] = T.rec
     out['bytes'] = dict(keys=key_bytes, oprf=oprf_bytes, psi=psi_bytes, upload=up_bytes, releases=rel_bytes,
@@ -274,7 +286,7 @@ def run(n_scope, n_R_max, n_cohort, n, seed, rep):
     out['wall_total'] = wall
     out['ext_load'] = max(0.0, (cc.proc_stat_busy() - busy0) - (cc.self_cpu() - cpu0)) / wall
     out['load_after'] = list(os.getloadavg())
-    out['contended'] = bool(load_before > cc.LOAD_MAX or out['ext_load'] > cc.LOAD_MAX)
+    out['contended'] = bool(load_before > cc.LOAD_MAX or out['ext_load'] > cc.EXT_MAX)
     return out
 
 

@@ -13,7 +13,7 @@ exact discrete-Gaussian noise, single-run ledger in a fresh file, 4 OpenMP threa
   * machine state: 1-min load average right before the run (after waiting until it is <= LOAD_MAX, up to
     COOLDOWN_MAX s) and right after, and the 'external load' during the run: busy CPU-seconds of the whole machine
     (/proc/stat, incl. steal) minus the CPU-seconds of this harness and both parties (and their children), divided by
-    the wall time.  A run is flagged `contended` if either the load before or the external load exceeds LOAD_MAX;
+    the wall time.  A run is flagged `contended` if the load before exceeds LOAD_MAX or the external load EXT_MAX;
     run_sweep.py re-runs flagged points.
 
 Transport: 'socketpair' (AF_UNIX, as vfr.protocol.run: the LAN numbers), 'tcp' (one TCP connection over loopback,
@@ -50,13 +50,40 @@ WORK = os.path.join(ROOT, 'experiments', '_work', 'cost_v2')
 THREADS = 4
 SLOTS = 8192
 DELTA = 1e-9
-LOAD_MAX = 1.5
+LOAD_MAX = 1.5          # 1-min load average before a run (after the cool-down)
+EXT_MAX = 0.5           # external load during a run (idle baseline <= 0.08); amendment 2026-12-14
 COOLDOWN_MAX = 900.0
+MEM_ABORT_GB = 0.6      # abort a run (terminate both parties) if MemAvailable falls below this
 MB = 2 ** 20
 
 
 def n_bar(n_scope):
     return int(math.ceil(n_scope / SLOTS) * SLOTS)
+
+
+def code_version():
+    """Short hash of the measurement code: the cost_v2 measurement scripts and the git tree of implementation/
+    (vfr, zk, native).  Part of every configuration id (amendment 2026-12-14)."""
+    import hashlib
+    h = hashlib.sha256()
+    for fn in ('ccommon.py', 'shaper.py', 'run_sweep.py', 'comp_bench.py', 'precompute_quantiles.py'):
+        with open(os.path.join(HERE, fn), 'rb') as fh:
+            h.update(fh.read())
+    try:
+        h.update(subprocess.check_output(['git', '-C', ROOT, 'rev-parse', 'HEAD:implementation'], text=True).encode())
+    except Exception:  # noqa: BLE001
+        h.update(b'nogit')
+    return h.hexdigest()[:8]
+
+
+def vm_hwm_kb():
+    """This process's own peak RSS (VmHWM, KB).  ru_maxrss of a spawned child starts at the parent's lifetime peak
+    (it survives exec), so it is not used for the parties (amendment 2026-12-14)."""
+    with open('/proc/self/status') as fh:
+        for line in fh:
+            if line.startswith('VmHWM:'):
+                return int(line.split()[1])
+    return 0
 
 
 def git_head():
@@ -190,7 +217,11 @@ def build(cfg):
 def _instrument(role, rec):
     """Wrap wire.Channel.send/recv (call and return times, type, bytes, field names summary) and the zk hooks
     (full proof statistics) in this party process.  Pure observation: arguments and results pass through."""
-    from vfr import wire
+    from vfr import common as VC, wire
+
+    def mark(marks, name):                   # vfr.common.mark with this process's own VmHWM instead of ru_maxrss
+        marks.append((name, time.time(), time.process_time(), vm_hwm_kb()))
+    VC.mark = mark
     o_send, o_recv = wire.Channel.send, wire.Channel.recv
 
     def send(self, mtype, meta=None, blobs=None):
@@ -249,9 +280,13 @@ def _field_summary(fields: dict):
     return out
 
 
-def _target(role, sock, args, q):
+def _target(role, sock, args_path, q):
     try:
+        import pickle
         sys.setrecursionlimit(10000)
+        with open(args_path, 'rb') as fh:            # data by file, not through the spawn pipe (amendment)
+            payload = pickle.load(fh)
+        args, tau_keep = payload['args'], payload.get('tau_keep')
         opts = args[-1]
         if opts.get('omp_threads'):
             os.environ['OMP_NUM_THREADS'] = str(opts['omp_threads'])
@@ -269,9 +304,12 @@ def _target(role, sock, args, q):
         res['t_end'] = time.time()
         ch = resource.getrusage(resource.RUSAGE_CHILDREN)
         sf = resource.getrusage(resource.RUSAGE_SELF)
-        res['rusage'] = dict(self_maxrss_MB=sf.ru_maxrss / 1024.0, children_maxrss_MB=ch.ru_maxrss / 1024.0,
+        # children: the key proof's forked processes; their ru_maxrss includes pages shared with the party at fork
+        res['rusage'] = dict(self_vmhwm_MB=vm_hwm_kb() / 1024.0, children_maxrss_MB_upper=ch.ru_maxrss / 1024.0,
                              self_cpu=sf.ru_utime + sf.ru_stime, children_cpu=ch.ru_utime + ch.ru_stime)
         res.pop('raw', None)
+        if 'tau' in res and tau_keep is not None:     # only the matched entries go back (amendment)
+            res['tau'] = {i: res['tau'][i] for i in tau_keep if i in res['tau']}
         q.put((role, 'ok', res))
     except BaseException:  # noqa: BLE001
         q.put((role, 'error', traceback.format_exc()))
@@ -294,9 +332,19 @@ def _tcp_pair():
     return a, b
 
 
-def run_parties(ag, data_R, data_O, opts_R, opts_O, transport='socketpair', wan=None, timeout=7200):
-    """vfr.protocol.run with a choice of transport and the instrumented targets.  wan = dict(rate_mbit, rtt_ms)."""
+def run_parties(ag, data_R, data_O, opts_R, opts_O, transport='socketpair', wan=None, timeout=7200, workdir=None,
+                tau_keep=None, abort=None):
+    """vfr.protocol.run with a choice of transport and the instrumented targets.  wan = dict(rate_mbit, rtt_ms).
+    Each party's inputs are pickled to a file in `workdir` and loaded by the child, so a child that dies during
+    bootstrap cannot block Process.start() on a full pipe.  abort: a threading.Event; when set (memory guard), both
+    parties are terminated and the run fails."""
+    import pickle
     ctx = mp.get_context('spawn')
+    paths = {}
+    for role, args in (('R', (ag, _cp(), data_R, opts_R)), ('O', (ag, _cp(), data_O, opts_O))):
+        paths[role] = os.path.join(workdir, f'args_{role}.pkl')
+        with open(paths[role], 'wb') as fh:
+            pickle.dump(dict(args=args, tau_keep=tau_keep if role == 'O' else None), fh, protocol=4)
     shaper_proc = None
     if transport == 'socketpair':
         sR, sO = socket.socketpair()
@@ -315,8 +363,8 @@ def run_parties(ag, data_R, data_O, opts_R, opts_O, transport='socketpair', wan=
     else:
         raise ValueError(transport)
     q = ctx.Queue()
-    pR = ctx.Process(target=_target, args=('R', sR, (ag, _cp(), data_R, opts_R), q))
-    pO = ctx.Process(target=_target, args=('O', sO, (ag, _cp(), data_O, opts_O), q))
+    pR = ctx.Process(target=_target, args=('R', sR, paths['R'], q))
+    pO = ctx.Process(target=_target, args=('O', sO, paths['O'], q))
     pR.start()
     pO.start()
     sR.close()
@@ -327,6 +375,12 @@ def run_parties(ag, data_R, data_O, opts_R, opts_O, transport='socketpair', wan=
         try:
             role, status, res = q.get(timeout=2.0)
         except _queue.Empty:
+            if abort is not None and abort.is_set():
+                errs['memory'] = f'aborted: MemAvailable below {MEM_ABORT_GB} GB'
+                for p in (pR, pO):
+                    if p.is_alive():
+                        p.terminate()
+                break
             dead = [r for r, p in (('R', pR), ('O', pO)) if not p.is_alive() and r not in out]
             if dead or time.time() > t_end:
                 try:
@@ -372,6 +426,58 @@ def marks_table(marks):
     return out
 
 
+def _ev(events, ev, mtype, k=0):
+    xs = [e for e in events if e['ev'] == ev and e.get('type') == mtype]
+    return xs[k]
+
+
+def _mark_t(marks, name):
+    for m in marks:
+        if m[0] == name:
+            return m[1]
+    raise KeyError(name)
+
+
+def phases_from_events(R, O):
+    """Per-phase wall seconds with every wait for the other party removed (amendment 2026-12-14).  Same keys as
+    lcommon.measured_phases_from (the old cost table's phases); changed definitions:
+      O.oprf_requests  oprf_response send call - oprf_request recv return (wall; the old value was CPU time of a
+                       4-thread call);
+      O.keygen         O's 'keygen' mark - keygen_R recv return (loading R's keys, and the key proof's verification
+                       when on; the old value included waiting for R's key generation and the transfer);
+      R.oprf           (oprf_request send call - R's 'keygen' mark) + (R's 'oprf' mark - oprf_response recv return)
+                       (blinding + finalizing, wall; the old value was CPU time);
+      R.psi_link       R's whole link phase after the OPRF ('oprf' mark to 'psi' mark) minus the time blocked in the
+                       psi_response receives (BFV keygen, cuckoo hashing, queries, decoding) - new key.
+    The others (the parties' own timers) contain no waiting and are unchanged."""
+    TO, TR = O['timings'], R['timings']
+    eO, eR = O['events'], R['events']
+    rel = TO.get('release', {})
+    o_req = _ev(eO, 'recv', 'oprf_request')
+    o_resp = _ev(eO, 'send', 'oprf_response')
+    o_key = _ev(eO, 'recv', 'keygen_R')
+    r_req = _ev(eR, 'send', 'oprf_request')
+    r_resp = _ev(eR, 'recv', 'oprf_response')
+    waits = sum(e['t_done'] - e['t_call'] for e in eR if e['ev'] == 'recv' and e['type'] == 'psi_response')
+    return {
+        'O.oprf_self': TO['psi_oprf_self'],
+        'O.psi_preprocess': TO['psi_preprocess'],
+        'O.oprf_requests': o_resp['t_call'] - o_req['t_done'],
+        'O.psi_eval': TO['psi_eval'],
+        'O.psi_sanitize': TO['psi_sanitize'],
+        'O.upload_convert': TO['upload_load'],
+        'O.aggregate': TO['aggregate'],
+        'O.release': sum(v['sample'] + v['rerandomize'] for v in rel.values()),
+        'O.keygen': _mark_t(O['marks'], 'keygen') - o_key['t_done'],
+        'R.oprf': (r_req['t_call'] - _mark_t(R['marks'], 'keygen')) + (_mark_t(R['marks'], 'oprf') - r_resp['t_done']),
+        'R.psi_bfv': TR['psi_query'] + TR['psi_decode'],
+        'R.psi_link': _mark_t(R['marks'], 'psi') - _mark_t(R['marks'], 'oprf') - waits,
+        'R.upload_encrypt': TR['upload_encrypt'],
+        'R.keygen': TR['keygen_R'],
+        'R.release': sum(TR.get('release_R', {}).values()),
+    }
+
+
 def ciphertext_counts(events_R):
     """Ciphertexts and other key/ciphertext objects per message type, from R's view of every message (field names)."""
     out = {}
@@ -399,39 +505,45 @@ def rounds(events_R):
 def one_run(cfg, built, rep, transport='socketpair', wan=None, publish_bench=False):
     """One run of a configuration.  Returns a JSON-able record (no ciphertexts, no data)."""
     import lcommon as lc
+    import threading
     ag = built['ag']
     opts = dict(omp_threads=THREADS, threads=THREADS)
     load_before, waited = cooldown()
     mem_before = meminfo()
     os.makedirs(WORK, exist_ok=True)
-    import threading
     mem_min = [meminfo()['mem_available_GB']]
-    stop = threading.Event()
+    stop, abort = threading.Event(), threading.Event()
 
     def _mem_watch():                        # machine-wide: both parties + harness (+ anything else)
         while not stop.wait(0.5):
             mem_min[0] = min(mem_min[0], meminfo()['mem_available_GB'])
+            if mem_min[0] < MEM_ABORT_GB:
+                abort.set()
     mw = threading.Thread(target=_mem_watch, daemon=True)
     mw.start()
     with tempfile.TemporaryDirectory(dir=WORK) as td:
         busy0, cpu0, t0 = proc_stat_busy(), self_cpu(), time.time()
-        R, O, sh = run_parties(ag, built['data_R'], built['data_O'], dict(opts, solve_seed=1000 + rep),
-                               dict(opts, entry_workers=THREADS, ledger_path=os.path.join(td, 'ledger.json')),
-                               transport=transport, wan=wan)
+        try:
+            R, O, sh = run_parties(ag, built['data_R'], built['data_O'], dict(opts, solve_seed=1000 + rep),
+                                   dict(opts, entry_workers=THREADS, ledger_path=os.path.join(td, 'ledger.json')),
+                                   transport=transport, wan=wan, workdir=td,
+                                   tau_keep=sorted(built['truth']['matched']), abort=abort)
+        finally:
+            stop.set()
+            mw.join()
         wall = time.time() - t0
         busy1, cpu1 = proc_stat_busy(), self_cpu()
-    stop.set()
-    mw.join()
     load_after = os.getloadavg()
     ours = cpu1 - cpu0                       # this process + its children (both parties, the shaper) during the run
     ext_load = max(0.0, (busy1 - busy0) - ours) / wall
     rec = dict(cfg=cfg['id'], sweep=cfg.get('sweep'), rep=rep, transport=transport, wan=wan,
-               stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=git_head(), threads=THREADS, workers=THREADS,
+               stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=git_head(), code_version=code_version(),
+               threads=THREADS, workers=THREADS,
                n_bar_O=ag.n_bar_O, n_R_max=ag.n_R_max, d_R=ag.d_R, d_O=ag.d_O, p=ag.d_R + ag.d_O + 1,
                key_proof=ag.key_proof, setting=cfg.get('setting', 'I'), eps=ag.eps_run,
                wall=wall, load_before=load_before, cooldown_s=waited, load_after=list(load_after),
                ext_load=ext_load, cpu_ours=ours, mem_before=mem_before, mem_available_min_GB=mem_min[0])
-    rec['contended'] = bool(load_before > LOAD_MAX or ext_load > LOAD_MAX)
+    rec['contended'] = bool(load_before > LOAD_MAX or ext_load > EXT_MAX)
     if 'refused' in R or 'refused' in O:
         rec['refused_run'] = R.get('refused') or O.get('refused')
         return rec
@@ -445,18 +557,22 @@ def one_run(cfg, built, rep, transport='socketpair', wan=None, publish_bench=Fal
     rec['timings_R'] = R['timings']
     rec['marks_O'] = marks_table(O['marks'])
     rec['marks_R'] = marks_table(R['marks'])
-    rec['phases'] = lc.measured_phases_from(R, O)
-    if 'zk_keys_O' in O['timings'] or 'zk_keys_R' in R['timings']:
-        rec['phases']['O.zk_verify'] = O['timings'].get('zk_keys_O') or 0.0
-        rec['phases']['R.zk_prove'] = R['timings'].get('zk_keys_R') or 0.0
+    rec['phases'] = phases_from_events(R, O)
+    rec['phases_old_def'] = lc.measured_phases_from(R, O)      # the old table's definitions, for old-vs-new rows
+    # the key proof is inside keygen_R / O.keygen; reported separately but never added again
+    rec['zk_time'] = dict(R=R['timings'].get('zk_keys_R'), O=O['timings'].get('zk_keys_O'))
     rec['O_total'] = sum(v for k, v in rec['phases'].items() if k.startswith('O.'))
-    rec['R_total'] = sum(v for k, v in rec['phases'].items() if k.startswith('R.'))
+    rec['R_total'] = sum(v for k, v in rec['phases'].items() if k.startswith('R.') and k != 'R.psi_bfv')
+    rec['O_total_old_def'] = sum(v for k, v in rec['phases_old_def'].items() if k.startswith('O.'))
     rec['party_wall'] = dict(O=O['t_end'] - O['t_start'], R=R['t_end'] - R['t_start'])
     rec['peak_rss_MB'] = dict(O=max(m[3] for m in O['marks']) / 1024.0, R=max(m[3] for m in R['marks']) / 1024.0)
     rec['rusage'] = dict(O=O['rusage'], R=R['rusage'])
     rec['cpu_total'] = dict(O=O['marks'][-1][2] - O['marks'][0][2], R=R['marks'][-1][2] - R['marks'][0][2])
     rec['messages'] = R['summary']
-    rec['comm_bytes'] = int(sum(v['bytes'] for v in R['summary'].values()))
+    rec['comm_bytes'] = int(sum(v['bytes'] for v in R['summary'].values()))   # frames, without the length prefix
+    n_msg = int(sum(v['count'] for v in R['summary'].values()))
+    rec['n_messages'] = n_msg
+    rec['comm_bytes_wire'] = rec['comm_bytes'] + 8 * n_msg                  # + the 8-byte length prefix per frame
     zk = [e for e in R['events'] + O['events'] if e['ev'] == 'zk']
     if zk:
         rec['zk'] = zk
@@ -464,7 +580,7 @@ def one_run(cfg, built, rep, transport='socketpair', wan=None, publish_bench=Fal
         if zr:
             st = zr[0]['stats']
             rec['zk_bytes'] = int(st.get('bytes_sent', 0)) + int(st.get('bytes_recv', 0))
-            rec['comm_bytes_incl_zk'] = rec['comm_bytes'] + rec['zk_bytes']
+            rec['comm_bytes_incl_zk'] = rec['comm_bytes_wire'] + rec['zk_bytes']
     rec['ciphertexts'] = ciphertext_counts(R['events'])
     rec['rounds_framed'] = rounds(R['events'])
     rec['events_R'] = [{k: v for k, v in e.items() if k != 'fields'} for e in R['events']]
@@ -474,7 +590,10 @@ def one_run(cfg, built, rep, transport='socketpair', wan=None, publish_bench=Fal
     rec['psi_O'] = O['debug'].get('psi')
     rec['shaper'] = sh
     if publish_bench:
-        rec['publish'] = publish_cost(ag, R)
+        try:                                 # a failure here must not lose the run's record
+            rec['publish'] = publish_cost(ag, R)
+        except Exception as exc:  # noqa: BLE001
+            rec['publish'] = dict(error=repr(exc)[:2000])
     return rec
 
 
@@ -509,5 +628,13 @@ def append_jsonl(path, rec):
 def load_jsonl(path):
     if not os.path.exists(path):
         return []
+    out = []
     with open(path) as fh:
-        return [json.loads(l) for l in fh if l.strip()]
+        for line in fh:
+            if not line.strip():
+                continue
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:         # a line truncated by a crash
+                continue
+    return out

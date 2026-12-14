@@ -20,7 +20,11 @@ import ccommon as cc  # noqa: E402
 MAX_RETRY = 3
 N_R_A, COH_A, N_A = 20_000, 15_000, 12_000          # the paper's cost configuration (old cost table)
 NBAR_SCOPES = [16_000, 100_000, 300_000, 1_000_000, 2_000_000, 2_500_000, 3_000_000]
-MEM_GUARD_GB = 6.0      # run 3M only if every 2.5M run left at least this much memory available
+# memory guards (amendment 2026-12-14): (config run before, minimum MemAvailable it must have left in every run, GB)
+#   2.5M: the 2M runs used at most 8.5 GB of the machine (15.7 GB total)  ->  >= 7.2 GB left
+#   3M:   >= 6.0 GB left by every 2.5M run
+#   p=145 at 106k: >= 3.0 GB left by every p=129 run (p=145 adds ~2 GB), and >= 13 GB available right before the run
+CODE = cc.code_version()
 P_GRID = [11, 21, 33, 65, 97, 129, 145]             # p = d_R + d_O + 1, d_R = floor((p - 1) / 2)
 NR_GRID = [2_000, 10_000, 50_000, 100_000, 200_000]  # plus 20,000 from the nbar sweep
 WAN_106K = [(10, 20), (10, 50), (10, 100), (100, 20), (100, 50), (100, 100)]
@@ -29,7 +33,7 @@ WAN_ZK = [(10, 100), (100, 20)]
 
 
 def paper_cfg(sweep, ns, n_R_max=N_R_A, coh=COH_A, n=N_A, reps=3, **kw):
-    cid = f'{sweep}_paper_ns{ns}_nR{n_R_max}' + ''.join(f'_{k}{v}' for k, v in sorted(kw.items())
+    cid = f'{CODE}_{sweep}_paper_ns{ns}_nR{n_R_max}' + ''.join(f'_{k}{v}' for k, v in sorted(kw.items())
                                                        if k not in ('transport', 'wan', 'publish_bench', 'id_sfx', 'mem_guard'))
     return dict(id=cid, sweep=sweep, data='paper', n_scope=ns, n_R_max=n_R_max, n_cohort=coh, n=n,
                 seed=10_000 + ns // 1000, setting='I', eps=1.0, reps=reps, **kw)
@@ -38,7 +42,7 @@ def paper_cfg(sweep, ns, n_R_max=N_R_A, coh=COH_A, n=N_A, reps=3, **kw):
 def dims_cfg(sweep, p, ns, reps=3, **kw):
     dR = (p - 1) // 2
     dO = p - 1 - dR
-    return dict(id=f'{sweep}_p{p}_ns{ns}', sweep=sweep, data='dims', d_R=dR, d_O=dO, n_scope=ns, n_R_max=N_R_A,
+    return dict(id=f'{CODE}_{sweep}_p{p}_ns{ns}', sweep=sweep, data='dims', d_R=dR, d_O=dO, n_scope=ns, n_R_max=N_R_A,
                 n_cohort=COH_A, n=N_A, seed=20_000 + p, setting='I', eps=1.0, reps=reps, **kw)
 
 
@@ -48,16 +52,18 @@ def configs(sweep):
         for ns in NBAR_SCOPES:
             out.append(paper_cfg('nbar', ns, reps=5 if ns <= 16_000 else 3,
                                  publish_bench=ns in (100_000, 1_000_000)))
-        out[-1]['mem_guard'] = out[-2]['id']
+        out[-2]['mem_guard'] = (out[-3]['id'], 7.2, None)
+        out[-1]['mem_guard'] = (out[-2]['id'], 6.0, None)
     elif sweep == 'nR':
         for nR in NR_GRID:
             out.append(paper_cfg('nR', 1_000_000, n_R_max=nR, coh=int(0.75 * nR), n=int(0.6 * nR)))
     elif sweep == 'p':
         for p in P_GRID:
             out.append(dims_cfg('p', p, 100_000, publish_bench=True))
+        out[-1]['mem_guard'] = (out[-2]['id'], 3.0, 13.0)
     elif sweep == 'pcheck':                          # held-out points of the (p, n_bar) aggregation model
-        out += [dims_cfg('pcheck', 33, 1_000_000, reps=2, publish_bench=True),
-                dims_cfg('pcheck', 65, 500_000, reps=2, publish_bench=True)]
+        out += [dims_cfg('pcheck', 33, 1_000_000, reps=3, publish_bench=True),
+                dims_cfg('pcheck', 65, 500_000, reps=3, publish_bench=True)]
     elif sweep == 'zk':                              # key proof off/on, interleaved per repetition (see main)
         for ns in (100_000, 1_000_000):
             for kp in (False, True):
@@ -103,23 +109,30 @@ def run_cfgs(sweep, cfgs, interleave=False):
     for c, rep in order:
         if rep in done_reps(path, c['id']):
             continue
-        if c.get('mem_guard'):                       # the largest e2e size: only if the previous size left room
-            prev = [r for r in cc.load_jsonl(path) if r['cfg'] == c['mem_guard'] and 'mem_available_min_GB' in r]
-            if not prev or min(r['mem_available_min_GB'] for r in prev) < MEM_GUARD_GB:
+        if c.get('mem_guard'):                       # only if the previous configuration left room (see above)
+            prev_id, min_left, min_now = c['mem_guard']
+            prev = [r for r in cc.load_jsonl(path) if r['cfg'] == prev_id and 'mem_available_min_GB' in r]
+            if not prev or min(r['mem_available_min_GB'] for r in prev) < min_left:
                 print(f"[{c['id']}] skipped: memory guard ({[r.get('mem_available_min_GB') for r in prev]})", flush=True)
                 continue
-        key = (c['data'], c['n_scope'], c['n_R_max'], c.get('d_R'), c.get('d_O'))
-        if key == built_key:
-            built = dict(built, ag=cc.agreement(c, built['bounds']))      # same data, this config's agreement
-        else:
-            built = None
-            gc.collect()
-            t0 = time.time()
-            built = cc.build(c)
-            built_key = key
-            print(f'[{sweep}] built {c["id"]} in {time.time() - t0:.0f}s', flush=True)
         while rep not in done_reps(path, c['id']) and attempts(path, c['id'], rep) <= MAX_RETRY:
             try:
+                key = (c['data'], c['n_scope'], c['n_R_max'], c.get('d_R'), c.get('d_O'))
+                if key == built_key:
+                    built = dict(built, ag=cc.agreement(c, built['bounds']))   # same data, this config's agreement
+                else:
+                    built, built_key = None, None
+                    gc.collect()
+                    t0 = time.time()
+                    built = cc.build(c)
+                    built_key = key
+                    print(f'[{sweep}] built {c["id"]} in {time.time() - t0:.0f}s', flush=True)
+                if c.get('mem_guard') and c['mem_guard'][2] is not None:
+                    gc.collect()
+                    now = cc.meminfo()['mem_available_GB']
+                    if now < c['mem_guard'][2]:
+                        print(f"[{c['id']}] skipped: only {now:.1f} GB available before the run", flush=True)
+                        break
                 rec = cc.one_run(c, built, rep, transport=c.get('transport', 'socketpair'), wan=c.get('wan'),
                                  publish_bench=c.get('publish_bench', False))
             except Exception as exc:  # noqa: BLE001  (recorded, not retried silently)
@@ -134,8 +147,7 @@ def run_cfgs(sweep, cfgs, interleave=False):
                   f"peak O/R {rec.get('peak_rss_MB', {}).get('O', 0):.0f}/{rec.get('peak_rss_MB', {}).get('R', 0):.0f}MB "
                   f"load {rec['load_before']:.2f} ext {rec['ext_load']:.2f} contended={rec['contended']} "
                   f"psi_exact={rec.get('psi_exact')} {rec.get('refused_run', '')}", flush=True)
-            if 'refused_run' in rec:
-                break
+            # a refused run is retried like a contended one (it does not count as done)
 
 
 def main():

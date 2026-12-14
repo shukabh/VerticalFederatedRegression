@@ -14,10 +14,15 @@ this script writes them one at a time from the parent).
 """
 from __future__ import annotations
 
+import os
+
+# single-threaded BLAS/OpenMP in this process and (inherited at spawn) in every worker, set before numpy is imported
+for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+    os.environ[_v] = '1'
+
 import argparse
 import dataclasses
 import json
-import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -95,16 +100,20 @@ def main():
         print('todo', t, flush=True)
     if a.dry:
         return
+    import multiprocessing as mp
     from vfr import solve
-    os.environ['OMP_NUM_THREADS'] = '1'
-    os.environ['OPENBLAS_NUM_THREADS'] = '1'
-    os.environ['MKL_NUM_THREADS'] = '1'
     # largest p first, so the long items start early
     todo.sort(key=lambda t: -(t[1] + t[2]))
-    with ProcessPoolExecutor(max_workers=a.jobs) as ex:
-        futs = [ex.submit(_mc, *t) for t in todo]
-        for f in futs:
-            r = f.result()
+    with ProcessPoolExecutor(max_workers=a.jobs, mp_context=mp.get_context('spawn')) as ex:
+        futs = [(t, ex.submit(_mc, *t)) for t in todo]
+        for t, f in futs:
+            try:
+                r = f.result()
+            except Exception as exc:  # noqa: BLE001  (one failing item does not stop the others)
+                cc.append_jsonl(os.path.join(cc.RAW, 'offline.jsonl'),
+                                dict(item=list(t), error=repr(exc)[:2000], stamp=time.strftime('%Y-%m-%d %H:%M:%S')))
+                print('FAILED', t, repr(exc)[:500], flush=True)
+                continue
             path = solve.R1_CACHE if r['kind'] == 'protocol' else solve.R1_PUB_CACHE
             solve._write_cache(path, r['key'], r['entry'])
             rec = {k: v for k, v in r.items() if k != 'entry'}
