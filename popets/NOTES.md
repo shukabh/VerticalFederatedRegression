@@ -80,10 +80,10 @@ Every number below is copied from the key_numbers.md / README.md of the report n
 All \costv/\costn marks are gone (the macros stay in macros_body.tex, unused). Abstract: 1.5 minutes at 10^6
 rows (92.3 s). Introduction: 92 s, 474 MiB. Section 7.6 and Table 5 (tab:cost): columns 106,496 / 1,007,616 /
 3,006,464 / 10^7; O 21.6 / 72.6 / 183.4 / 593 (10^7: component measurement, both parties in one process); run
-27.2 / 92.3 / 233.1 / 650-750 (10^7 extrapolated); peak memory O, R 0.78, 0.37 / 2.42, 1.74 / 6.18, 4.77 /
-19.3, 15.4 GB (10^7 extrapolated); traffic 132 / 474 / 1,235 / 3,889 MiB. Text: per-phase times at 1M, R's key
+27.2 / 92.3 / 233.1 / 650-750 (10^7 extrapolated); peak memory O, R 0.76, 0.36 / 2.37, 1.69 / 6.03, 4.66 /
+18.9, 15.0 GiB (10^7 extrapolated; cost_v2's "MB" are MiB, VmHWM KiB / 1024); traffic 132 / 474 / 1,235 / 3,889 MiB. Text: per-phase times at 1M, R's key
 generation 0.3 s (R.keygen median 0.29 s; the earlier 0.4 s was a one-off run) and 20 MiB, upload 369 MiB,
-100,000 queries 164 s and 756 MiB, p = 129 9.2 min and 7.6 GB at O, emulated WAN (100 Mbit/s 137 s, 10 Mbit/s
+100,000 queries 164 s and 756 MiB, p = 129 9.2 min and 7.4 GiB at O, emulated WAN (100 Mbit/s 137 s, 10 Mbit/s
 495 s at 1M; RTT 20-100 ms adds <= 2 s), key proof +40 MiB and ~1 s per party, publication noise <= 7.5 s,
 cost models 130 of 138 held-out checks. Traffic is now in MiB (cost_v2 reports MiB). The threshold-era cost-model
 failure (25-52%) and the large-run statistical checks are dropped from the PoPETs text; the single-key mechanism is
