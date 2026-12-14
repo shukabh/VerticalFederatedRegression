@@ -15,7 +15,7 @@ Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} 
   r2o/.style={-{Latex[length=1.8mm]},blue!60!black,semithick},
   o2r/.style={-{Latex[length=1.8mm]},orange!70!black,semithick},
   lab/.style={font=\scriptsize,inner sep=1pt,above}]
-\def\xr{4.2}\def\xo{14.1}\def\ax{6.85}\def\bx{11.5}
+\def\xr{4.2}\def\xo{14.1}\def\ax{6.85}\def\bx{11.05}
 \node[ph] at (0,0.55) {Phase};
 \node[font=\footnotesize\bfseries] at (\xr,0.45) {Researcher $\Rp$ (cohort, $\bXR$; key $s$)};
 \node[font=\footnotesize\bfseries] at (\xo,0.45) {Organization $\Op$ (register, $\bXO$, $\by$; no key; ledger)};
@@ -32,22 +32,22 @@ Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} 
 \draw[r2o] (\ax,-1.55) -- node[lab]{blinded identifiers; BFV powers} (\bx,-1.55);
 \draw[o2r] (\bx,-2.1) -- node[lab]{OPRF outputs; sanitized replies} (\ax,-2.1);
 % Upload
-\node[ph] at (0,-2.65) {2 Upload};
-\node[rbox] (r2) at (\xr,-2.65) {$\bb$ and $\dXR$ over all $\bar n_O$ positions in $\tau$-order, zero off the match; $c_0 = -a s + e + \Ecd(\mathbf v)$, $a = \mathrm{PRG}(\varsigma)$};
-\node[obox] (o2) at (\xo,-2.65) {$a \gets \mathrm{PRG}(\varsigma)$: $(c_0, a)$ encrypts $\mathbf v$ under $s$};
-\draw[r2o] (\ax,-3.0) -- node[lab]{$(c_0, \varsigma)$ per vector and chunk} (\bx,-3.0);
+\node[ph] at (0,-2.75) {2 Upload};
+\node[rbox] (r2) at (\xr,-2.75) {$\bb$ and $\dXR$ over all $\bar n_O$ positions in $\tau$-order, zero off the match; $c_0 = -a s + e + \Ecd(\mathbf v)$, $a = \mathrm{PRG}(\varsigma)$};
+\node[obox] (o2) at (\xo,-2.75) {$a \gets \mathrm{PRG}(\varsigma)$: $(c_0, a)$ encrypts $\mathbf v$ under $s$};
+\draw[r2o] (\ax,-3.1) -- node[lab]{$(c_0, \varsigma)$ per vector and chunk} (\bx,-3.1);
 % Aggregate
-\node[ph] at (0,-3.7) {3 Aggregate};
-\node[obox] (o3) at (\xo,-3.7) {$\Enc{B_{jk}}$, $\Enc{C_{jk}}$, $\Enc{c_{R,j}}$, $\Enc{c_{O,k}}$, $\Enc{\by^\top\by}$ by ciphertext--plaintext products and slot sums; pack $M_1 = (\triu\bB, \bC)$ and $M_2$ (all entries)};
+\node[ph] at (0,-3.8) {\mbox{3 Aggregate}};
+\node[obox] (o3) at (\xo,-3.8) {encryptions of all entries of $\bB$, $\bC$, $\bc$ and $\by^\top\by$ by ciphertext--plaintext products and slot sums; pack $M_1 = (\triu\bB, \bC)$ and $M_2$};
 % Release
-\node[ph] at (0,-4.85) {4 Release\\ $s = 1, 2$};
-\node[rbox] (r4) at (\xr,-4.85) {$v_s = c_0'' + c_1' s = f_s(D) + e_{\mathrm{tot},s} + \eta$; decode; $v_s$ never leaves $\Rp$};
-\node[obox] (o4) at (\xo,-4.85) {re-randomize $M_s$ under $\Rp$'s $\pk$ to $(c_0', c_1')$; $\eta \sim \DG(0, \sigma_{c,s}^2)^N$ by the budgeted sampler; $c_0'' = c_0' + \eta$; hold until the deadline};
-\draw[o2r] (\bx,-5.45) -- node[lab]{$(c_0'', c_1')$, never $c_0'$ without $\eta$} (\ax,-5.45);
+\node[ph] at (0,-4.95) {4 Release\\ $s = 1, 2$};
+\node[rbox] (r4) at (\xr,-4.95) {$v_s = c_0'' + c_1' s = f_s(D) + e_{\mathrm{tot},s} + \eta$; decode; $v_s$ never leaves $\Rp$};
+\node[obox] (o4) at (\xo,-4.95) {re-randomize $M_s$ under $\Rp$'s $\pk$ to $(c_0', c_1')$; $\eta \sim \DG(0, \sigma_{c,s}^2)^N$ by the budgeted sampler; $c_0'' = c_0' + \eta$; hold until the deadline};
+\draw[o2r] (\bx,-5.55) -- node[lab]{$(c_0'', c_1')$, never $c_0'$ without $\eta$} (\ax,-5.55);
 % Solve
-\node[ph] at (0,-6.05) {5 Solve};
-\node[rbox] (r5) at (\xr,-6.05) {stage 1 and $\bA$ $\to$ ridge $(\lambda, \Psi)$; stage 2 $\to$ gate $\hat\vartheta \ge 1$, estimate $\tilde\btheta$, Wald and bias-aware intervals};
-\node[obox] (o5) at (\xo,-6.05) {nothing: $\Op$ receives no output and never decrypts};
+\node[ph] at (0,-6.15) {5 Solve};
+\node[rbox] (r5) at (\xr,-6.15) {stage 1 and $\bA$ $\to$ ridge $(\lambda, \Psi)$; stage 2 $\to$ gate $\hat\vartheta \ge 1$, estimate $\tilde\btheta$, Wald and bias-aware intervals};
+\node[obox] (o5) at (\xo,-6.15) {nothing: $\Op$ receives no output and never decrypts};
 \end{tikzpicture}
 \caption{Message flow of one run. Blue arrows go from $\Rp$ to $\Op$, orange arrows from $\Op$ to $\Rp$. $\Op$ holds no key and never sees a decryption; $\Rp$ never receives an aggregated ciphertext or $c_0'$ without $\eta$. Stage~1 ($s = 1$) releases $(\triu\bB, \bC)$; stage~2 ($s = 2$) releases every $\Op$-dependent entry, with independent noise.}
 \label{fig:protocol}
@@ -79,4 +79,4 @@ with $\eta \sim \DG(0, \sigma_{c,s}^2)^N$ fresh, and sends $(c_0'', c_1')$. $\Rp
 \subsection{Per-party preprocessing}
 \label{sec:protocol:preproc}
 
-The noise is sized to the clipping bounds, so records far inside them waste budget, and standardized real features are often heavy-tailed (on protein the $99.5\%$ quantile of the squared norm of $\Op$'s block is $19$ times its median). In Setup each party therefore transforms its own columns with public constants: standardization, optionally a tail transform (winsorizing, rank-Gaussian, log), and optionally \emph{block normalization}, which scales each party's block of every row to unit norm, so that $B_R^2 = 2$ (with the intercept) and $B_O = 1$ exactly. Since each transform maps one record to one record, the guarantees hold for replace-one adjacency on the raw data. Block normalization changes the meaning of the coefficients, so it suits prediction more than interpretation. Joint row normalization, as in Wang's preprocessing for AdaSSP, needs both parties' columns of a row and would make $\bA$ depend on $\Op$'s data; per-party transforms close most of the gap it would close (Section~\ref{sec:eval:real}).
+The noise is sized to the clipping bounds, so records far inside them waste budget, and standardized real features are often heavy-tailed (on protein the $99.5\%$ quantile of the squared norm of $\Op$'s block is $19$ times its median). In Setup each party therefore transforms its own columns with public constants: standardization, optionally a tail transform (winsorizing, rank-Gaussian, log), and optionally \emph{block normalization}, which scales each party's block of every row to unit norm, so that $B_R^2 = 2$ (with the intercept) and $B_O = 1$ exactly. Since each transform maps one record to one record, the guarantees hold for replace-one adjacency on the raw data. Block normalization changes the meaning of the coefficients, so it suits prediction more than interpretation. Joint row normalization, as in Wang's preprocessing for AdaSSP, needs both parties' columns of a row and would make $\bA$ depend on $\Op$'s data; per-party transforms close most of the gap it would close (Appendix~\ref{app:exp:encrypted}).

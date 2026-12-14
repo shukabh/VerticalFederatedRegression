@@ -14,32 +14,110 @@ were condensed; dropped from the body: the (1,1,5) example of a separate y'y rel
 f1 = 0.1 reference setting, the block-normalized P numbers of Section 7.4, the low first 100-run draw (0.943), the
 protein bike/elevators/pol refusal remark, the sampler timing per call (0.24 s, T = 2.39N), the coins-forced timing check.
 
-### Open / unverified after this update
-- Evidence still from the threshold-key implementation: the 450 + 78 encrypted runs (Section 7.2, flagged in the text),
-  the protein end-to-end runs (Section 7.6, not flagged), the 24-release error measurement (Section 5.2, flagged),
-  and the single-threaded-OPRF rows and the 303k column of Table tab:cost (flagged in the caption). Only the 50-run
-  validation (reports/singlekey/encrypted_validation.json) and the parallel-OPRF cost rows are single-key.
+### Open / unverified after the single-key text update (status after the evidence update below)
+- Evidence from the threshold-key implementation: REPLACED (see "Evidence update" below), except the cost numbers,
+  which carry COST-V2 markers until reports/cost_v2/ exists.
 - Key proof scale: the coordinator's correction is used (+5.3 bits of scale relative to the honest single key,
   Omega_f 67.53 vs 62.25 in reports/zk_keys, model with f1 = 0.1). docs/protocol_v31.tex (Section ext) and
   DEVIATIONS A28 still say "4.8 bits", which is relative to the old threshold bound.
 - log2 Omega_f range in Section 5.3 (61.3-71.4 at f1 = 0.1) is taken from the spec's single-key values
   (61.28-71.44), not recomputed here.
-- Publication theorem now carries + n_rel delta_B (as in paper/main.tex at c910406); the implementation neither adds
-  n_rel delta_B to delta_pub nor bounds its floating-point decoding error (stated in Appendix I).
+- Publication: the implementation now adds n_rel delta_B to delta_pub (delta_pub_eff, reports/v2_stats/README.md
+  Task 0) and bounds the floating-point decoding error with clipping (DEVIATIONS A29); Appendix I says so.
 - Membership advantages without publication noise: 0.20 / 0.065 / 0.021 at n = 100 / 1,000 / 10^4, averaged over
   records (reports/publication/key_numbers.md); the brief's "about 0.21" was not used.
-- New bib entry yang2021quicksilver (QuickSilver, CCS 2021): no pages or DOI.
-- Fig. 1 boxes and arrow labels overlap in this build environment (libertine/newtx fonts missing, so text is wider);
-  the same overlaps exist in the pre-update PDF. Check with the official fonts.
+- Fig. 1: the arrows used to end inside the O boxes (x = 11.5 cm inside a box starting at 11.11 cm) and the
+  Aggregate box ran into the Release box. Fixed (arrows end at the box edge, rows moved down 0.1 cm, Aggregate
+  text shortened); checked by rendering page 4 with pdftoppm. Fonts in this build environment are the fallback
+  (libertine/newtx missing), so check again with the official fonts.
 
+## Evidence update (2026-12-14; reports/encrypted_v2, reports/v2_stats, DEVIATIONS A29)
+Every number below is copied from the key_numbers.md / README.md of the report named.
+- Section 7.2: the 450 + 78 threshold-key runs and the 50-run single-key validation are replaced by the 500
+  pre-registered single-key runs (encrypted_v2: H1-H4 pass, 52/52 criteria; coverage 0.9614 (0.0046) and
+  0.9568 (0.0049); noise s.d. 1.0083 / 1.0044 pooled; 16.3 M other slots 0.9993-1.0001; replay within tolerance,
+  gate agrees 500/500). H2 is called uninformative (sigma_bar^2 = 8.34 vs <= 0.5). Protein reruns (30/30 inside
+  the simulated range) are summarized there; details in Appendix H.1.
+- Section 7.3 / Table 3: real-data rows are now the 29 datasets of v2_stats (ridge off 0.939-0.962, 15 cells;
+  ridge on 0.948-0.967, 130 cells; 66 cells above the band, 2 below, 7.2 expected); small cohorts 0.9535-0.9628;
+  encrypted rows from encrypted_v2; bias-aware on real data finite in 27 of 115 identified cells (>= 0.990
+  guaranteed, >= 0.9425 working model); six unidentified datasets excluded (autos, bike, elevators, energy, sml,
+  solar). The old fixed-cohort five-dataset row was dropped.
+- Section 7.5 / Table 4: new baselines (one-release SSP with I/P rule, Xu FM full record and protocol adjacency,
+  idealized AdaSSP), 29 datasets, delta 1e-6, medians at eps 0.5, 1, 8 and verdicts at eps 1, 8. Unfavourable
+  results stated: one-release SSP more accurate on synthetic data and tied on real data with nominal coverage
+  (0.9575-0.9636); idealized AdaSSP most accurate (5-10% below I, 1-3% below P), infeasible (needs lambda_min of
+  the joint Gram matrix); Xu FM is pure eps-DP, implemented from Zhang et al. and our description (paper not read).
+  Kept from the earlier comparison (plaintext, not threshold-era): sigma_2 16.5 vs 17.6, ridge 2.8x AdaSSP's.
+- Abstract and introduction: the old "20 of 29 datasets, +14%" (AdaSSP as published, Wang's joint
+  normalization) was replaced by "17 of 29 at eps = 1, median gap -3.3%" (idealized AdaSSP vs P, v2_stats).
+- Section 5.2: e_tot over 24 single-key releases (7.80-8.60 bits below B_tot, mean 8.15, MC s.e. 0.05);
+  deterministic part 2^24.8 on our bounds data, 2^29.6 in the earlier (threshold-key) measurement.
+- Section 5.6 and Appendix I: delta_pub_eff implemented; e_dec at the evaluation parameters is 1e-5 to 2.3e-5
+  (was "about 1e-4"); floating-point decoding bound with clipping at a public X (E_dd + uX/(1-u), 2.1e-7 against
+  2.3e-5 at 1M rows, eps 1).
+- Appendix H: new H.1 (pre-registration history with the full commit hash 366b05d7799a1f9c30a714e7c0a013aacc422763,
+  amendments 1-2, commit 9afdd06, timing caveat, per-configuration results, protein, whole error), H.2 (real-data
+  and small-cohort details), H.3 (baseline definitions and deviations), H.4 (literature table, now scriptsize).
+- One number is derived, not copied: the real-data cell s.e. range 0.0015-0.0081 (min/max of
+  real_coverage.json cells[i].wald.se). The synthetic per-cell s.e. "about 0.004" is the binomial s.e. at 0.955
+  with 2,200 coefficients (the v31_settings report gives none).
+
+### Dropped to stay within 12 body pages / 40 pages total (restore if space allows)
+- Body: the noise-off 1e-11 check and the 78 large runs (threshold era); "AdaSSP needs 2.2-3.6 times fewer" and
+  P within 10% at 5.0k / 2.5k on protein; the protein feature-removal remark (sevenfold); "prediction within 0.5%
+  from 1e5" and RMSE 1.45 / 1.15 at 1e6; full-record SSP and published-AdaSSP comparisons (old Table 4);
+  TukeyEM and Ferrando moved to / dropped from Appendix H.
+- Appendix: Figure fig:pred (prediction curves; figures/sim_pred_vs_n_v31p2.png removed) and Table tab:sim_rmse;
+  the Ferrando interval remark; the empirical membership attack sentence and the (eps, delta) worst-case values
+  (0.462 / 0.964) in Appendix I.
+- To fit, Algorithms 1-3 are \footnotesize (were \small), the notation table and Table tab:litcompare \scriptsize.
+- Figure 2's PNG carries an internal title ("... of Section 9.5"); it is cropped with trim in the includegraphics.
+- Bib: the internal note "Page range from an institutional (imec) record" was removed from cong2021labeled
+  (the page range itself is still unverified).
+
+### COST-V2 markers (replace from reports/cost_v2/, then delete the markers)
+Macros in macros_body.tex: \costv{...} = red "[COST-V2: ...]" around a phrase, \costn{...} = red number with
+superscript CV2. All are threshold-era or one-off single-key numbers (reports/large/key_numbers.md):
+- Abstract: "At 10^6 register rows and 20,000 padded queries a run takes 1.8 minutes on a 4-core machine with
+  474 MB of traffic."
+- Introduction (Results in brief): "a run at 10^6 register rows takes 105 s with 474 MB of traffic".
+- Section 7.6 text: 105 s end to end; 85 s at O; OPRF 20.6 s; PSI preprocessing 19.9 s; aggregation 17.7 s;
+  R's key generation 0.4 s and 20 MB; upload 369 of 474 MB; 756 MB with 100,000 queries; cost model 25-52% over,
+  0.95-1.12 after re-measurement; plus "[COST-V2: ... large runs to be redone]" (linkage exact, ridge in range and
+  slot-noise law at 1e5-1e6 rows, formerly in Section 7.2).
+- Table 5 (tab:cost), every entry: O single-threaded OPRF 34.5 / 56.6 / 151.9; end to end 42 / 67 / 179;
+  O parallel OPRF 25.2 / -- / 84.6; end to end parallel 31.5 / -- / 105; peak memory O, R 0.79, 0.37 / -- / 2.42,
+  1.73 GB; traffic 132 / -- / 474 MB; the 303,104 column has no parallel-OPRF entries.
+- Not marked (already single-key measurements): key-proof cost (Section 4: about 1 s and 40 MB; Appendix D.7:
+  0.6-1.05 s, 38.9 MiB, reports/zk_keys); encrypted_v2 wall times (26.1-26.7 s per run, descriptive, Appendix H.1).
+
+### Inconsistencies seen in the sources (not resolved here)
+- reports/v2_stats/README.md: "the empirical s.d. ... is 0.947-0.998 of the bootstrap s.e. ... (21 of 22 datasets
+  below 1, concrete 1.043)": the range excludes concrete. The paper says "0.947-0.998 for 21 of 22 datasets".
+- reports/v2_stats/README.md says the plaintext simulation is validated by "the encrypted runs of reports/v31_more"
+  (threshold era); encrypted_v2 is now the single-key validation.
+- README ridge-off list "3droad, kin40k, tamielectric, pumadyn32nm at eps = 8" is ambiguous; the 15 cells are
+  3droad and kin40k (all eps), tamielectric (eps 1-8; at 0.5 the ridge is on in 63.5% of releases) and
+  pumadyn32nm at eps 8.
+- Old Table 4 (AdaSSP "matched") gave P losing on 19 datasets by +6.3% at eps = 1; v2_stats idealized AdaSSP vs P
+  gives 17 / 1, -3.3%. Different implementations (lambda_min sensitivity, draws); only the new one is in the paper.
 
 ## Needs the author's confirmation
 - **Use of Generative AI** (`sections/11_mandatory.tex`): the disclosure is a draft written by an AI
   agent. It says that Claude (Anthropic) was used extensively to draft text, specification and proofs,
   to write and review code, to run experiments and tabulate results, and to draft proofs that were then
   checked step by step and in part by computer. Confirm or correct the wording and the extent.
-- **Open Science**: replace `[repository URL]` with the public link.
-- **Author block / affiliation** in `main.tex` (not changed by the body agent).
+- **Open Science**: replace `[repository URL]` with the public link (the pre-registration commit
+  366b05d... and the run commit 9afdd06 cited in Appendix H.1 must be reachable there).
+- **Author block / affiliation** in `main.tex` (not changed by the body agents).
+- **Unverified citations**: the entries listed under "Entries whose details paper/main.tex marks as unverified"
+  and "New bibliography entries ... that need completion" below, and the hidden `\unsure` markers.
+- **`yang2021quicksilver`** (QuickSilver, CCS 2021): no pages or DOI in refs.bib.
+- **`cong2021labeled`**: page range 1135-1150 still from an institutional record only.
+- **Xu et al. (`xu2019achieving`)**: the paper could not be read; the baseline follows Zhang et al. and our own
+  description (Section 7.5, Appendix H.3). Check the description against the paper.
+- **COST-V2 markers**: replace from reports/cost_v2/ (list above) before submission.
 
 ## Bibliography (`refs.bib`)
 All 88 entries of the `thebibliography` of `paper/main.tex` were converted with the SAME keys and the
@@ -84,12 +162,10 @@ Everything else points to the appendix sections `app:sensitivity`, `app:crypto`,
 ## Scope decisions in the body
 - The body uses settings I and P; the "previous setting" (f1 = 0.1, comparison-bound radius) appears only
   as a reference point (35% lower n_off; protein end-to-end runs).
-- Numbers come from paper/main.tex (and reports/large/key_numbers.md for cost); none is new.
+- Numbers come from paper/main.tex (and reports/large/key_numbers.md for cost); since the evidence update also from reports/encrypted_v2, reports/v2_stats and reports/publication (see "Evidence update").
 - The protocol figure is a TikZ redraw (`sections/04_protocol.tex`), since paper/figures/protocol_v31.pdf
-  needs a full page. Figures used: `figures/sim_rmse_vs_n_v31s.png` (body), `figures/sim_pred_vs_n_v31p2.png`
-  (Appendix H). Six other figure copies made earlier were removed as unused.
-- `appendix/H_experiments.tex` ends with `\clearpage`: without it its last float was lost at the end
-  of the document.
+  needs a full page. Figure used: `figures/sim_rmse_vs_n_v31s.png` (body). Other figure copies were removed as unused.
+- `appendix/I_publication.tex` ends with `\clearpage` so that no float is lost at the end of the document.
 
 ## Citation details to verify in the proof appendix (hidden `\unsure` markers in appendix/D_crypto.tex)
 - Mironov et al. 2009 (computational DP): whether they also define the (ε, δ) variant of SIM-CDP.
