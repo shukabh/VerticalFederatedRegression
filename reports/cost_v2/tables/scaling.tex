@@ -1,0 +1,41 @@
+\begin{table}[ht]
+\centering\small
+\caption{Single-key cost against the register size ($p = 11$, $n_R^{\max} = 20{,}000$).}
+\label{tab:cost_v2_nbar}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$\bar n\_O$ & O (s) & R (s) & run (s) & peak O / R (GB) & traffic (MiB) & source \\
+\midrule
+16,384 & 9.1 & 4.5 & 13.7 & 0.55 / 0.27 & 88.3 & measured \\
+106,496 & 21.6 & 5.6 & 27.2 & 0.76 / 0.36 & 132.3 & measured \\
+303,104 & 30.1 & 7.1 & 38.0 & 1.04 / 0.65 & 204.3 & measured \\
+1,007,616 & 72.6 & 14.0 & 92.3 & 2.37 / 1.69 & 474.4 & measured \\
+2,007,040 & 134.7 & 23.5 & 169.3 & 4.24 / 3.18 & 856.6 & measured \\
+2,506,752 & 166.9 & 27.5 & 209.6 & 5.17 / 3.92 & 1,048 & measured \\
+3,006,464 & 183.4 & 30.4 & 233.1 & 6.03 / 4.66 & 1,235 & measured \\
+4,005,888 & 245.0 & 41.2 & -- & 4.01 (1 process) & 1,617 & component \\
+10,002,432 & 592.7 & 95.8 & -- & 9.42 (1 process) & 3,889 & component \\
+4,005,888 & 228.1 & 39.3 & 276.0 & 7.87 / 6.14 & -- & extrapolated \\
+10,002,432 & 541.1 & 90.6 & 652.4 & 18.87 / 15.00 & -- & extrapolated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Single-key cost against the number of features ($\bar n_O = 106{,}496$).}
+\label{tab:cost_v2_p}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$p$ & $|\mathcal E|$ & O aggregate (s) & O (s) & run (s) & peak O / R (GB) & traffic (MiB) \\
+\midrule
+11 & 57 & 4.4 & 22.6 & 29.5 & 0.76 / 0.38 & 139.3 \\
+21 & 187 & 14.5 & 31.2 & 38.3 & 0.95 / 0.52 & 171.8 \\
+33 & 442 & 34.6 & 53.7 & 62.6 & 1.24 / 0.68 & 210.8 \\
+65 & 1650 & 129.0 & 147.2 & 159.3 & 2.63 / 1.10 & 314.9 \\
+97 & 3626 & 289.4 & 309.1 & 326.5 & 4.68 / 1.73 & 418.9 \\
+129 & 6370 & 509.2 & 529.9 & 551.1 & 7.39 / 2.72 & 522.9 \\
+145 & 8030 & 569.4 & 588.9 & 612.4 & 9.00 / 3.30 & 574.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
