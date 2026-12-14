@@ -15,8 +15,8 @@ f1 = 0.1 reference setting, the block-normalized P numbers of Section 7.4, the l
 protein bike/elevators/pol refusal remark, the sampler timing per call (0.24 s, T = 2.39N), the coins-forced timing check.
 
 ### Open / unverified after the single-key text update (status after the evidence update below)
-- Evidence from the threshold-key implementation: REPLACED (see "Evidence update" below), except the cost numbers,
-  which carry COST-V2 markers until reports/cost_v2/ exists.
+- Evidence from the threshold-key implementation: REPLACED (see "Evidence update" below); the cost numbers
+  were replaced from reports/cost_v2/ on 2026-12-14 (see "COST-V2 markers").
 - Key proof scale: the coordinator's correction is used (+5.3 bits of scale relative to the honest single key,
   Omega_f 67.53 vs 62.25 in reports/zk_keys, model with f1 = 0.1). docs/protocol_v31.tex (Section ext) and
   DEVIATIONS A28 still say "4.8 bits", which is relative to the old threshold bound.
@@ -76,19 +76,18 @@ Every number below is copied from the key_numbers.md / README.md of the report n
 - Bib: the internal note "Page range from an institutional (imec) record" was removed from cong2021labeled
   (the page range itself is still unverified).
 
-### COST-V2 markers (replace from reports/cost_v2/, then delete the markers)
-Macros in macros_body.tex: \costv{...} = red "[COST-V2: ...]" around a phrase, \costn{...} = red number with
-superscript CV2. All are threshold-era or one-off single-key numbers (reports/large/key_numbers.md):
-- Abstract: "At 10^6 register rows and 20,000 padded queries a run takes 1.8 minutes on a 4-core machine with
-  474 MB of traffic."
-- Introduction (Results in brief): "a run at 10^6 register rows takes 105 s with 474 MB of traffic".
-- Section 7.6 text: 105 s end to end; 85 s at O; OPRF 20.6 s; PSI preprocessing 19.9 s; aggregation 17.7 s;
-  R's key generation 0.4 s and 20 MB; upload 369 of 474 MB; 756 MB with 100,000 queries; cost model 25-52% over,
-  0.95-1.12 after re-measurement; plus "[COST-V2: ... large runs to be redone]" (linkage exact, ridge in range and
-  slot-noise law at 1e5-1e6 rows, formerly in Section 7.2).
-- Table 5 (tab:cost), every entry: O single-threaded OPRF 34.5 / 56.6 / 151.9; end to end 42 / 67 / 179;
-  O parallel OPRF 25.2 / -- / 84.6; end to end parallel 31.5 / -- / 105; peak memory O, R 0.79, 0.37 / -- / 2.42,
-  1.73 GB; traffic 132 / -- / 474 MB; the 303,104 column has no parallel-OPRF entries.
+### COST-V2 markers: RESOLVED 2026-12-14 from reports/cost_v2/ (single key, median of 3 runs)
+All \costv/\costn marks are gone (the macros stay in macros_body.tex, unused). Abstract: 1.5 minutes at 10^6
+rows (92.3 s). Introduction: 92 s, 474 MiB. Section 7.6 and Table 5 (tab:cost): columns 106,496 / 1,007,616 /
+3,006,464 / 10^7; O 21.6 / 72.6 / 183.4 / 593 (10^7: component measurement, both parties in one process); run
+27.2 / 92.3 / 233.1 / 650-750 (10^7 extrapolated); peak memory O, R 0.78, 0.37 / 2.42, 1.74 / 6.18, 4.77 /
+19.3, 15.4 GB (10^7 extrapolated); traffic 132 / 474 / 1,235 / 3,889 MiB. Text: per-phase times at 1M, R's key
+generation 0.3 s (R.keygen median 0.29 s; the earlier 0.4 s was a one-off run) and 20 MiB, upload 369 MiB,
+100,000 queries 164 s and 756 MiB, p = 129 9.2 min and 7.6 GB at O, emulated WAN (100 Mbit/s 137 s, 10 Mbit/s
+495 s at 1M; RTT 20-100 ms adds <= 2 s), key proof +40 MiB and ~1 s per party, publication noise <= 7.5 s,
+cost models 130 of 138 held-out checks. Traffic is now in MiB (cost_v2 reports MiB). The threshold-era cost-model
+failure (25-52%) and the large-run statistical checks are dropped from the PoPETs text; the single-key mechanism is
+validated by encrypted_v2 (Section 7.2), and all 108 cost runs linked exactly.
 - Not marked (already single-key measurements): key-proof cost (Section 4: about 1 s and 40 MB; Appendix D.7:
   0.6-1.05 s, 38.9 MiB, reports/zk_keys); encrypted_v2 wall times (26.1-26.7 s per run, descriptive, Appendix H.1).
 
@@ -117,7 +116,6 @@ superscript CV2. All are threshold-era or one-off single-key numbers (reports/la
 - **`cong2021labeled`**: page range 1135-1150 still from an institutional record only.
 - **Xu et al. (`xu2019achieving`)**: the paper could not be read; the baseline follows Zhang et al. and our own
   description (Section 7.5, Appendix H.3). Check the description against the paper.
-- **COST-V2 markers**: replace from reports/cost_v2/ (list above) before submission.
 
 ## Bibliography (`refs.bib`)
 All 88 entries of the `thebibliography` of `paper/main.tex` were converted with the SAME keys and the

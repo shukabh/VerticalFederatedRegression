@@ -97,23 +97,21 @@ P vs I & 21\,/\,1, $-5.1\%$ & 23\,/\,0, $-4.2\%$ \\
 \subsection{Cost}
 \label{sec:eval:cost}
 
-\costv{CV2: earlier measurements, to be replaced; large runs to be redone.} Table~\ref{tab:cost} gives the measured cost of one run on a 4-core $2.8$\,GHz Xeon with $15$\,GB of memory, four threads per party, $p = 11$ and $n_R^{\max} = 20{,}000$ padded queries. With $\Op$'s OPRF evaluation of its register parallelized, a run at $10^6$ rows takes \costn{$105$\,s} end to end, of which \costn{$85$\,s} at $\Op$; the OPRF \costn{$20.6$\,s}, the PSI preprocessing \costn{$19.9$\,s} and the aggregation \costn{$17.7$\,s} then cost about the same. $\Rp$'s key generation takes \costn{$0.4$\,s} and sends \costn{$20$\,MB}; its upload is \costn{$369$} of the \costn{$474$\,MB} of traffic, and the communication equals the cost model's exact count. With $100{,}000$ queries the PSI evaluation and sanitization grow with the ten cuckoo tables, and the traffic to \costn{$756$\,MB}. $\Op$'s work is linear in the scope, which is inherent (Section~\ref{sec:privacy:input}). Our cost model overestimated $\Op$'s total by \costn{$25$--$52\%$} with the inputs published before the runs, failing the agreement we had required; with re-measured inputs and two corrected terms it is within a factor \costn{$0.95$--$1.12$}.
+Table~\ref{tab:cost} gives the measured cost of one run (median of three) on a 4-core $2.8$\,GHz Xeon with $15.7$\,GB of memory, four threads per party, $p = 11$ and $n_R^{\max} = 20{,}000$ padded queries. All $108$ runs linked exactly. At $10^6$ rows a run takes $92$\,s end to end, $73$\,s of it at $\Op$: the OPRF over its register $16.5$\,s, the PSI preprocessing $14.9$\,s, the PSI evaluation $15.2$\,s and the aggregation $16.3$\,s. $\Rp$'s key generation takes $0.3$\,s and sends $20$\,MiB; its upload is $369$ of the $474$\,MiB of traffic. $\Op$'s work is linear in the register from about $3 \times 10^5$ rows on, which is inherent (Section~\ref{sec:privacy:input}). At $10^7$ rows, too large for this machine, $\Op$'s computation takes $593$\,s and a run an extrapolated $11$--$12.5$ minutes. With $100{,}000$ queries the PSI grows with the ten cuckoo tables ($164$\,s, $756$\,MiB). $\Op$'s aggregation grows as $p^2$: at $p = 129$, our widest dataset, a run at $10^5$ rows takes $9.2$ minutes and $7.6$\,GB at $\Op$. Runs are bandwidth-bound: over an emulated $100$\,Mbit/s link a run at $10^6$ rows takes $137$\,s ($495$\,s at $10$\,Mbit/s), and a round-trip time of $20$ to $100$\,ms adds at most $2$\,s. The key proof adds $40$\,MiB and about $1$\,s per party, the publication noise at most $7.5$\,s at $\Rp$. Pre-specified cost models predicted $130$ of $138$ held-out measurements within tolerance.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Measured cost of one run (setting I, $\varepsilon = 1$, wall time in seconds). \costv{all entries; single-threaded rows: threshold-key variant; other rows: one single-key run, parallel OPRF.}}
+\caption{Measured cost of one run (setting I, $\varepsilon = 1$, $p = 11$, $n_R^{\max} = 20{,}000$; median of three; LAN). $^*$Both parties in one process. $^\dagger$Extrapolated.}
 \label{tab:cost}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-register rows $\bar n_O$ & $106{,}496$ & $303{,}104$ & $1{,}007{,}616$ \\
+register rows $\bar n_O$ & $106{,}496$ & $1{,}007{,}616$ & $3{,}006{,}464$ & $10^7$ \\
 \midrule
-$\Op$, single-threaded OPRF & \costn{$34.5$} & \costn{$56.6$} & \costn{$151.9$} \\
-run end to end, same & \costn{$42$} & \costn{$67$} & \costn{$179$} \\
-$\Op$, parallel OPRF & \costn{$25.2$} & -- & \costn{$84.6$} \\
-run end to end, parallel & \costn{$31.5$} & -- & \costn{$105$} \\
-peak memory $\Op$, $\Rp$ (GB) & \costn{$0.79$}, \costn{$0.37$} & -- & \costn{$2.42$}, \costn{$1.73$} \\
-traffic (MB) & \costn{$132$} & -- & \costn{$474$} \\
+$\Op$ (s) & $21.6$ & $72.6$ & $183.4$ & $593^*$ \\
+run end to end (s) & $27.2$ & $92.3$ & $233.1$ & $650$--$750^\dagger$ \\
+peak memory $\Op$, $\Rp$ (GB) & $0.78$, $0.37$ & $2.42$, $1.74$ & $6.18$, $4.77$ & $19.3$, $15.4^\dagger$ \\
+traffic (MiB) & $132$ & $474$ & $1{,}235$ & $3{,}889^*$ \\
 \bottomrule
 \end{tabular}
 \end{table}
