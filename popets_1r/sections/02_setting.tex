@@ -20,12 +20,22 @@ A dataset is $\Op$'s padded scope register $D = \{(\mathrm{id}_j, \bx_{O,j}, y_j
 
 The guarantee protects the values of $\Op$'s records. It does not protect membership: $\Rp$'s identifiers are fixed under $\sim$. For several runs on one register we use the analogous adjacency on the \emph{base} register, which holds all of $\Op$'s columns: two base registers are adjacent if they differ in the features and response of one row. Because scopes use public attributes only and preprocessing acts row by row, every run's padded scope registers are then equal or adjacent, whatever the scope, model and cohort (Appendix~\ref{app:composition}).
 
-\begin{definition}[SIM-CDP and IND-CDP, after~\cite{mironov2009computational}]
+Because $\Rp$ sees ciphertexts, its view is protected only against computationally bounded adversaries, so we use the computational analogue of DP~\cite{mironov2009computational}. Write $\mathrm{view}(D)$ for $\Rp$'s view of a run on $D$, and let $\mathcal A$ range over efficient (PPT) distinguishers.
+
+\begin{definition}[Computational DP]
 \label{def:simcdp}
-A protocol is \emph{$(\varepsilon, \delta)$-SIM-CDP for $\Rp$ with statistical slack $\gamma$} if there are a mechanism $\mathcal M$ that is $(\varepsilon, \delta)$-DP for $\sim$ and a PPT simulator $\mathcal S$ such that $|\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]| \le \gamma + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for every $D$ and PPT $\mathcal A$. It is \emph{$(\varepsilon, \delta)$-IND-CDP} if $\Pr[\mathcal A(\mathrm{view}_{\Rp}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}_{\Rp}(D')) = 1] + \delta + \mathrm{negl}(\lambda_{\mathrm{sec}})$ for all $D \sim D'$ and PPT $\mathcal A$.
+The protocol is \emph{$(\varepsilon, \delta)$-IND-CDP} if for all $D \sim D'$ and all $\mathcal A$,
+\[
+  \Pr[\mathcal A(\mathrm{view}(D)) = 1] \le e^{\varepsilon}\Pr[\mathcal A(\mathrm{view}(D')) = 1] + \delta + \mathrm{negl}.
+\]
+It is \emph{$(\varepsilon, \delta)$-SIM-CDP with slack $\gamma$} if $\mathrm{view}(D)$ can be simulated from the output of an ordinary $(\varepsilon, \delta)$-DP mechanism $\mathcal M$: there is an efficient $\mathcal S$ such that for all $D$ and all $\mathcal A$,
+\[
+  \bigl|\Pr[\mathcal A(\mathrm{view}(D)) = 1] - \Pr[\mathcal A(\mathcal S(\mathcal M(D))) = 1]\bigr| \le \gamma + \mathrm{negl}.
+\]
+Here $\mathrm{negl}$ is negligible in the security parameter $\lambda_{\mathrm{sec}}$.
 \end{definition}
 
-The slack $\gamma$ makes explicit the statistical terms that are not negligible in $\lambda_{\mathrm{sec}}$ at a concrete flooding parameter. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}).
+IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: everything $\Rp$ sees is, up to $\gamma$, a function of a DP output. The slack $\gamma$ collects the statistical terms (encryption-error bound, smudging, sampler failure) that are small but not negligible at concrete parameters. SIM-CDP with slack $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}).
 
 \paragraph{Goals.} Table~\ref{tab:guarantees} states the four guarantees.
 
