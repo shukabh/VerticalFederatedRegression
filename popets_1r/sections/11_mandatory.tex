@@ -1,0 +1,15 @@
+% ==============================================================
+% Mandatory sections (PoPETs); not counted towards the page limit.
+% ==============================================================
+
+\section*{Ethical Considerations}
+
+The work involves no human subjects and no personal data. The synthetic population is generated from published distributions, and the real datasets are public benchmark datasets from the UCI repository that are used in the evaluation of earlier DP regression methods. No agency register was accessed. The protocol is meant to reduce the exposure of personal data when researchers and agencies link records; its limits (membership disclosure to the researcher, the honest-but-curious model, results that are noiseless to the agency unless the researcher adds publication noise) are stated in Sections~\ref{sec:setting} and~\ref{sec:discussion} so that data stewards can judge whether it fits a given register.
+
+\section*{Open Science}
+
+The implementation of the protocol (OpenFHE-based, with both parties as separate processes), the plaintext simulations, the experiment scripts that produce every number in this paper, the reports with the raw results, the specification and the companion proofs are in the project repository, which will be released publicly at [repository URL]. The real datasets are public. The evaluation's Monte Carlo quantiles and calibration outputs are reproducible from public parameters with the scripts provided.
+
+\section*{Use of Generative AI}
+
+AI assistants (Claude, by Anthropic) were used extensively in this work: to draft and revise the text of the paper, the specification and the companion proofs; to write and review code of the implementation and of the experiments; to run the experiments and tabulate their results; and to draft proofs, which were then checked step by step and in part by computer. The authors directed the work, made the design decisions and are responsible for the content.

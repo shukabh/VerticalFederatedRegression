@@ -1,0 +1,283 @@
+%% Appendix F. Ported from docs/proofs/composition/composition_proof.tex (Part C) by
+%% appendix/port.py, then condensed by hand (see appendix/PORTING.md).
+\section{Composition across runs}\label{app:composition}
+\begingroup\sloppy\setlength{\emergencystretch}{3em}%
+
+We model all researchers as one adaptive coalition that chooses each run's parameters and inputs from the joint view of earlier runs, follows the protocol inside each run, may interleave and abort runs, and faces $\OpM$'s ledger, and prove that the joint view is $(\varepsilon_L,\delta_L)$-IND-CDP for adjacency on the base register. Notation follows Appendix~\ref{app:crypto}. An extended version with all intermediate steps, the corner cases and the numerical tables is in the repository (\path{docs/proofs/composition/composition_proof.tex}).
+
+\subsection{Setting}\label{C:sec:setting}
+
+\begin{definition}[Base register; base adjacency]\label{C:def:base}
+A \emph{base register} is $\bDC=(\mathrm{id}_j,\mathbf a_j,\bx_j,y_j)_{j\le n_{\mathrm b}}$, with identifiers $\mathrm{id}_j$, public attributes $\mathbf a_j$ that scopes may use, all of $\OpM$'s feature columns $\bx_j$ and the response $y_j$. Its \emph{fixed part} is $\fix(\bDC)=(n_{\mathrm b},(\mathrm{id}_j,\mathbf a_j)_j)$. Two base registers are adjacent, $\bDC\simb\bDC'$, if $\fix(\bDC)=\fix(\bDC')$ and $(\bx_j,y_j)\ne(\bx'_j,y'_j)$ for exactly one $j$.
+\end{definition}
+
+\begin{definition}[Dataset of a run]\label{C:def:rundata}
+A run's public parameters $P$ fix a scope predicate $\Phi$ on public attributes, a row map $g_P$ from $(\bx,y)$ to $\OpM$'s preprocessed and clipped columns (public constants), a padded size $\bar n_O\ge|\{j:\Phi(\mathbf a_j)\}|$ and the number of dummy rows. Given dummy identifiers $\mathbf d$, the run's dataset $D_P(\bDC;\mathbf d)$ consists of the rows $(\mathrm{id}_j,g_P(\bx_j,y_j))$ with $\Phi(\mathbf a_j)$, padded with rows $(\mathrm d_i,\mathbf 0,0)$ to $\bar n_O$ rows.
+\end{definition}
+
+\begin{lemma}[Base adjacency induces scope adjacency]\label{C:lem:scopeadj}
+Let $\bDC\simb\bDC'$. Then for every $P$ and every $\mathbf d$, the datasets $D_P(\bDC;\mathbf d)$ and $D_P(\bDC';\mathbf d)$ either coincide or are adjacent in the sense of the protocol's replace-one adjacency: they have the same identifiers and the same scope, and differ in $(\bx_O,y)$ of exactly one row.
+\end{lemma}
+\begin{proof}
+The selected rows depend on the equal public attributes, $g_P$ acts row by row with public constants, and the dummy rows are equal.
+\end{proof}
+
+
+\begin{definition}[Run request; costs]\label{C:def:request}
+A \emph{run request} is $(P,\chi)$: $P\in\mathcal P_\lambda$ is a public parameter vector (scope, model and preprocessing, bounds, run budget $(\varepsilon_{\mathrm{run}},\delta_{\mathrm{run}})$, splits, $\zeta$, the policy for $\kappa$, $\delta_B$, and an HE parameter set $p\in\Pi_\lambda$), and $\chi$ is the researcher's private input (at most $n_R^{\max}$ cohort identifiers with features $\bX_R$). \Cal$(P)$ is deterministic; it refuses or returns $\kappa$, $\nrel$ and $(\sigma_{c,s},\rho_s,B_{\mathrm{tot},s})_{s\le\nrel}$. The run's public \emph{costs} are $\rho(P)=\sum_{s\le\nrel}\rho_s$ and $\gamma(P)=\sum_{s\le\nrel}\gamma_s$, with $\gamma_s=\delta_B+\gamma'(\kappa)$, $\gamma'(\kappa)=2^{-\kappa}(1+2^{-80})+2^{-97}$.
+\end{definition}
+
+Throughout, $\delta(\rho,\varepsilon)$ is the conversion of Lemma~\ref{C:lem:conv} (Proposition~\ref{A:prop:conv}).
+
+\begin{definition}[Ledger]\label{C:def:ledger}
+The ledger of a base register has public parameters $(\varepsilon_L,\delta_L,\zeta_L)$ and derives $\rho_L=\max\{\rho\ge0:\delta(\rho,\varepsilon_L)\le(1-\zeta_L)\delta_L\}$ and $\Gamma_L=\zeta_L\delta_L/(1+e^{\varepsilon_L})$. Its state $(\rho_\Sigma,\Gamma_\Sigma)$ starts at $(0,0)$. A request with costs $(\rho_k,\gamma_k)$ that \Cal{} does not refuse is admitted under one of two rules, fixed at creation:
+\begin{itemize}[nosep,leftmargin=*]
+  \item[\textbf{(F)}] \emph{filter:} iff $\rho_\Sigma+\rho_k\le\rho_L$ and $\Gamma_\Sigma+\gamma_k\le\Gamma_L$;
+  \item[\textbf{(N)}] \emph{non-adaptive:} iff $\delta(\rho_\Sigma+\rho_k,\varepsilon_L)+(1+e^{\varepsilon_L})(\Gamma_\Sigma+\gamma_k)\le\delta_L$ (proved only for requests fixed in advance, Theorem~\ref{C:thm:main}(e); for adaptive requests the ledger uses the committed split of Proposition~\ref{C:prop:committed}).
+\end{itemize}
+On admission the full planned cost is charged at once, atomically, before any message of the run that depends on a secret, and it is not refunded if the run is aborted.
+\end{definition}
+
+\begin{definition}[The real experiment $\Real_{\mathcal A}(\bDC)$]\label{C:def:exp}
+The \emph{coalition} $\mathcal A$, an interactive PPT machine with tape $\omega_{\mathcal A}$, repeatedly, as a function of its view: (a) \emph{requests} $(P_k,\chi_k)$, answered by $\bot_{\mathrm{cal}}$ or $\bot_{\mathrm{led}}$ on refusal, and otherwise admitted and charged, with fresh coins $\omega_{O,k}$ for $\OpM$ (common random strings, OPRF key, shuffle $\tau_k$, dummies, sanitization coins, and per release $(u,e_0,e_1)$ and $\eta\sim D_{\Z^N,\sigma_{c,s}}$) and fresh coins $\omega_{R,k}$, given to $\mathcal A$, for the honest machine $\RpM_k=\RpM(P_k,\chi_k;\omega_{R,k})$, including its fresh CKKS key and errors; (b) \emph{steps} an open run, receiving every message $\RpM_k$ sends or receives; (c) \emph{aborts} an open run (not requesting a release is an abort); (d) \emph{halts} with an output bit. $\view_{\mathcal A}(\bDC)$ is $\omega_{\mathcal A}$ and everything $\mathcal A$ received.
+\end{definition}
+
+One machine stands for all researchers, so arbitrary collusion is covered.
+
+\begin{definition}[IND-CDP of the multi-run protocol]\label{C:def:indmulti}
+The protocol is \emph{$(\varepsilon,\delta)$-IND-CDP for $\simb$} if for every PPT coalition $\mathcal A$ there is a negligible $\nu$ such that for all $\bDC\simb\bDC'$, $\Pr[\Real_{\mathcal A}(\bDC)=1]\le e^\varepsilon\Pr[\Real_{\mathcal A}(\bDC')=1]+\delta+\nu(\lambda)$. This is the IND-CDP of Lemma~\ref{A:lem:sim2ind} applied to the joint view.
+\end{definition}
+
+\begin{assumption}\label{C:as:all}
+\begin{enumerate}[nosep,label=(A\arabic*),leftmargin=*]
+  \item \emph{Honest $\OpM$, honest atomic ledger:} $\OpM$ follows the protocol with one ledger rule, releases only within admitted runs and sends no aggregated ciphertext (so $\RpM$ receives nothing decryptable except releases), refuses only as a function of $P_k$ and the ledger state, and aborts only on events determined by $\fix(\bDC)$, $P_k$, its coins other than $(u,e_0,e_1,\eta)$ and the messages received.
+  \item \emph{Semi-honest researchers with arbitrary collusion} (Definition~\ref{C:def:exp}), who clip their features and use uniform coins.
+  \item \emph{Fresh coins:} each admitted run draws fresh, independent coins with the protocol's distributions, $(u,e_0,e_1,\eta)$ is fresh in every release, and $\eta$ is \emph{exactly} $D_{\Z^N,\sigma_{c,s}}$ (for the budgeted sampler of Section~\ref{A:sec:timing}, after the hybrid of Remark~\ref{C:rem:xiT}).
+  \item \emph{Static register, public scopes, row-wise public preprocessing}, so Lemma~\ref{C:lem:scopeadj} holds.
+  \item \emph{Per-run hypotheses:} every $P$ that \Cal{} does not refuse satisfies the hypotheses of Theorem~\ref{A:thm:output} for every release, with $\widehat\Delta_{\mathrm{enc},s}$ valid for every arrangement and researcher input (Corollary~\ref{A:cor:sensZ}, or Lemma~\ref{A:lem:sensZdec} under $\epsilon_x\le1$) and $\Pr[\nrm{e_{\mathrm{tot},s}}_2>B_{\mathrm{tot},s}]\le\delta_B$ for every dataset, researcher input and public randomness (Theorem~\ref{A:thm:O1}, or Lemma~\ref{A:lem:gadget}).
+  \item \emph{RLWE on a finite menu:} Assumption~\ref{A:as:rlweu} holds for every $p\in\Pi_\lambda$, $|\Pi_\lambda|\le\mathrm{poly}(\lambda)$, against non-uniform adversaries: the advantage $\Adv_{1,p}(\lambda,t(\lambda))$ of size-$t$ circuits is negligible for every polynomial $t$; and $\RpM$'s keys are generated honestly, fresh in every run (Assumption~\ref{A:as:rlweO}, $\Adv_{2,p}=0$).
+  \item \emph{Efficiency:} \Cal, the ledger tests and $\fs_s(D;\pi)$ run in deterministic polynomial time.
+  \item \emph{PPT coalition:} $\mathcal A$ runs in time $t_{\mathcal A}(\lambda)\le\mathrm{poly}(\lambda)$.
+\end{enumerate}
+\end{assumption}
+
+\subsection{Divergences and adaptive processes}\label{C:sec:div}\label{C:sec:adaptive}
+
+All objects are pmfs on countable sets, which covers every transcript of the protocol.
+
+\begin{definition}[Divergences]\label{C:def:div}
+For pmfs $P,Q$ on $\mathcal Y$ and $\phi_a(p,q)=p^aq^{1-a}$ (with $\phi_a(0,0)=0$, $\phi_a(p,0)=\infty$ for $p>0$): for $a>1$, $\Ma_a(P\Vert Q)=\sum_y\phi_a(P(y),Q(y))$ and $D_a=\frac1{a-1}\ln\Ma_a$; for $\varepsilon\ge0$, $\HSd_\varepsilon(P\Vert Q)=\sum_y(P(y)-e^\varepsilon Q(y))_+=\sup_{\varphi:\mathcal Y\to[0,1]}(\Ex_P\varphi-e^\varepsilon\Ex_Q\varphi)$; $\SD=\HSd_0$. $P,Q$ are \emph{$(\varepsilon,\delta)$-indistinguishable} if $\HSd_\varepsilon$ is at most $\delta$ in both directions.
+\end{definition}
+
+\begin{lemma}[Post-processing; mixtures with common weights]\label{C:lem:post}
+For a Markov kernel $K$, $\Ma_a(PK\Vert QK)\le\Ma_a(P\Vert Q)$ and $\HSd_\varepsilon(PK\Vert QK)\le\HSd_\varepsilon(P\Vert Q)$. In particular $\Ma_a(\sum_r\mu_rP_r\Vert\sum_r\mu_rQ_r)\le\sum_r\mu_r\Ma_a(P_r\Vert Q_r)$, and likewise for $\HSd_\varepsilon$.
+\end{lemma}
+\begin{proof}
+$\phi_a$ and $(p,q)\mapsto(p-e^\varepsilon q)_+$ are convex, lower semicontinuous and positively homogeneous, hence countably subadditive. For mixtures, project the joint pmf of $(r,y)$.
+\end{proof}
+
+\begin{lemma}[Conversion; \cite{canonne2020discrete}, Proposition~\ref{A:prop:conv}]\label{C:lem:conv}
+Suppose $D_a(P\Vert Q)\le a\rho$ for every $a>1$. Then for every $\varepsilon\ge0$,
+\[
+  \HSd_\varepsilon(P\Vert Q)\le\delta(\rho,\varepsilon)=\inf_{a>1}e^{(a-1)(a\rho-\varepsilon)}\,\frac{(a-1)^{a-1}}{a^a}.
+\]
+Moreover $\delta(\rho,\varepsilon)\le e^{-(\varepsilon-\rho)^2/(4\rho)}$ for $\varepsilon\ge\rho$; hence $\HSd_\varepsilon(P\Vert Q)\le\delta'$ whenever $\varepsilon\ge\rho+2\sqrt{\rho\ln(1/\delta')}$. The function $\delta(\cdot,\varepsilon)$ is continuous, and strictly increasing on the set where it is below $1$; for $\varepsilon>0$, $\delta(0,\varepsilon)=0$.
+\end{lemma}
+\begin{proof}
+$(x-e^\varepsilon)_+\le c_ax^a$ with $c_a=e^{-(a-1)\varepsilon}(a-1)^{a-1}/a^a$; for the simple form take $a=(\varepsilon+\rho)/(2\rho)$. For strict monotonicity, the infimum below $1$ is attained at some $a^*$, where the objective is strictly increasing in $\rho$.
+\end{proof}
+
+\begin{lemma}[Integer shifts of the lattice Gaussian]\label{C:lem:shift}
+Let $\eta\sim D_{\Z^n,\sigma}$ and $\mathbf e\in\Z^n$. Then $D_a(\mathbf e+\eta\Vert\eta)\le a\nrm{\mathbf e}_2^2/(2\sigma^2)$ and $D_a(\eta\Vert\mathbf e+\eta)\le a\nrm{\mathbf e}_2^2/(2\sigma^2)$ for every $a>1$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{A:lem:renyi}; for the reverse direction shift both laws by $-\mathbf e$.
+\end{proof}
+
+\begin{lemma}[Smudging in statistical distance]\label{C:lem:sdsmudge}
+Let $\eta\sim D_{\Z^N,\sigma}$ with $N\le2^{20}$, let $\mathbf e\in\Z^N$ with $\nrm{\mathbf e}_2\le B$, and let $\sigma\ge\max\{2^\kappa B/\sqrt{2\pi},2^{42}\}$. Then $\SD(\mathbf e+\eta,\eta)\le\gamma'(\kappa)=2^{-\kappa}(1+2^{-80})+2^{-97}$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{A:lem:smudge}(b) with $\epsilon=2^{-100}$ and $\sigma_b=2.1$, admissible for $N\le2^{20}$ since $\eta_\epsilon(\Z^N)/\sqrt{2\pi}\le2.07$~\cite[Lemma~3.3]{micciancio2007worst}; and $\sigma/\sigma_a<1+2^{-81}$.
+\end{proof}
+
+With the floor $2^{20}$ instead of $2^{42}$ the factor $\sigma/\sigma_a$ would be $1+2^{-38.9}$, not $1+2^{-80}$ (Remark~\ref{A:rem:floor42}).\label{C:rem:floor}
+
+\begin{definition}[Adaptive process]\label{C:def:process}
+An \emph{adaptive process} $P$ of horizon $M$ on a countable $\mathcal Y$ is a family of kernels $P_t(\cdot\mid h)$, $h\in\mathcal Y^{t-1}$, with law $P(y)=\prod_{t\le M}P_t(y_t\mid y_{<t})$ (a stopped process outputs a fixed $\bot$). A family $c=(c_t)$, $c_t:\mathcal Y^{t-1}\to[0,\infty)$, is \emph{predictable}.
+\end{definition}
+
+\begin{theorem}[R\'enyi filter for zCDP]\label{C:thm:filter}
+Let $P,Q$ be adaptive processes of horizon $M$ on $\mathcal Y$ and $c$ predictable, with (i) $D_a(P_t(\cdot\mid h)\Vert Q_t(\cdot\mid h))\le a\,c_t(h)$ for all $t$, $h$ and $a>1$, and (ii) $\sum_{t\le M}c_t(y_{<t})\le\rho^*$ for every $y\in\mathcal Y^M$. Then $D_a(P\Vert Q)\le a\rho^*$ for every $a>1$.
+\end{theorem}
+\begin{proof}
+Let $S_t=\sum_{y_{\le t}}\prod_{j\le t}\phi_a(P_j,Q_j)e^{-a(a-1)c_j}$, $S_0=1$. Summing first over $y_t$, and since $c_t$ depends only on $y_{<t}$, (i) gives $S_t\le S_{t-1}$ (the $Q$-supermartingale property). By multiplicativity of $\phi_a$ and (ii), $\Ma_a(P\Vert Q)\le e^{a(a-1)\rho^*}S_M\le e^{a(a-1)\rho^*}$.
+\end{proof}
+The horizon is finite by (A8), so no optional stopping is needed. Privacy filters are due to~\cite{rogers2016odometers}, R\'enyi filters to~\cite{feldman2021individual}, and fully adaptive filters for approximate DP to~\cite{whitehouse2023fully}; the proof above is self-contained, and no step depends on their exact statements.\label{C:rem:filterattr}
+
+\begin{corollary}[Steps of the protocol]\label{C:cor:steps}
+Condition~(i) of Theorem~\ref{C:thm:filter} holds for (a) a \emph{public step}, whose kernel is the same under $\bDC$ and $\bDC'$, with $c_t=0$; and (b) a \emph{lattice Gaussian step} $P_t(\cdot\mid h)=\mathrm{law}(F(h)+\eta)$, $Q_t(\cdot\mid h)=\mathrm{law}(F'(h)+\eta)$, $\eta\sim D_{\Z^{n(h)},\sigma(h)}$, $F(h)-F'(h)\in\Z^{n(h)}$, $\nrm{F(h)-F'(h)}_2\le\Delta(h)$, with $c_t(h)=\Delta(h)^2/(2\sigma(h)^2)$; dimension, centre, bound and $\sigma$ may depend on the history.
+\end{corollary}
+\begin{proof}
+(b) Lemma~\ref{C:lem:shift} after the bijection $y\mapsto y-F'(h)$.
+\end{proof}
+
+\begin{lemma}[Statistical hybrid lemma with predictable distances]\label{C:lem:sdhyb}
+If $\SD(P_t(\cdot\mid h),Q_t(\cdot\mid h))\le\beta_t(h)$ with $\beta$ predictable, then $\SD(P,Q)\le\Ex_{Y\sim P}[\sum_{t\le M}\beta_t(Y_{<t})]$.
+\end{lemma}
+\begin{proof}
+The hybrid $H^{(t)}$ with kernels $P_j$ for $j\le t$ and $Q_j$ for $j>t$ has $P$'s law on the prefix; consecutive hybrids differ by at most $\Ex_P[\beta_t]$ (Lemma~\ref{C:lem:post}).
+\end{proof}
+
+\begin{lemma}[Adaptive composition of hockey-stick closeness]\label{C:lem:hscomp}
+Let $\varepsilon_t,\delta_t\ge0$ be predictable with $\HSd_{\varepsilon_t(h)}(P_t(\cdot\mid h)\Vert Q_t(\cdot\mid h))\le\delta_t(h)$ and $\sum_t\varepsilon_t(y_{<t})\le E$ for every $y$. Then $\HSd_E(P\Vert Q)\le\Ex_{Y\sim P}[\sum_{t\le M}\delta_t(Y_{<t})]$.
+\end{lemma}
+\begin{proof}
+With $P'_t=\min\{P_t,e^{\varepsilon_t}Q_t\}$ and $P'=\prod_tP'_t\le e^EQ$, telescoping gives $\sum_y(P-P')(y)\le\Ex_P[\sum_t\delta_t]$.
+\end{proof}
+
+\begin{lemma}[Adaptively chosen parameter sets]\label{C:lem:adaptpar}
+For each $p$ in a finite $\Pi$ let $G_p$ be a decision problem with challenge $X^b_p$. If $\mathcal B$ chooses $p$ before seeing the challenge, and $\mathcal B_p$ runs $\mathcal B$, outputs $0$ unless it chooses $p$, and otherwise forwards its challenge, then $\Adv(\mathcal B)\le\sum_{p\in\Pi}\Adv_p(\mathcal B_p)$, and each $\mathcal B_p$ runs in the time of $\mathcal B$.
+\end{lemma}
+\begin{proof}
+The choice is independent of $b$, so $\Pr[\mathcal B=1\mid b]=\sum_p\Pr[\mathcal B_p=1\mid b]$.
+\end{proof}
+
+\subsection{Composition across runs}\label{C:sec:main}
+
+\begin{definition}[The ideal experiment $\Ideal_{\mathcal A}(\bDC)$]\label{C:def:ideal}
+$\Ideal_{\mathcal A}(\bDC)$ is $\Real_{\mathcal A}(\bDC)$ in which, in every admitted run $k$, $\OpM$ is replaced by $\tilde\OpM_k$, which sends its messages at the same points: (I1) the public parameters; (I2) no key material (as $\OpM$ sends none); (I3) $\OpM$'s honest Link phase on the identifiers of $D_{P_k}(\bDC;\mathbf d_k)$ with fresh coins (it uses only $\fix(\bDC)$ and $P_k$); (I4) it ignores $\RpM_k$'s uploads and aggregates nothing; (I5) at each requested release $s$ it draws $c^*\gets\mathrm U(\Rr_{q_0})$ and $\eta\sim D_{\Z^N,\sigma_{c,s}}$, sets $w_{k,s}=\fs_{k,s}(\bDC)+\eta$ with $\fs_{k,s}(\bDC)=\fs_s(D_{P_k}(\bDC;\mathbf d_k);\pi_k,\chi_k)$ (Definition~\ref{A:def:centre}), and sends $(w_{k,s}-c^*s\bmod q_0,\ c^*)$, reading $s$ from $\omega_{R,k}$.
+\end{definition}
+Run by run, $\tilde\OpM_k$ is the simulator of Theorem~\ref{A:thm:output}.
+
+\begin{theorem}[Composition across runs]\label{C:thm:main}
+Assume Assumption~\ref{C:as:all}, let $\mathcal A$ be a PPT coalition, $\nrel\le n_{\max}$ for every $P\in\mathcal P_\lambda$, and $t_{\mathcal B}(\lambda)$ the polynomial running time of the reductions in Step~3. Put
+\begin{multline*}
+  \nu_{\mathcal A}(\lambda)=t_{\mathcal A}(\lambda)\,n_{\max}\sum_{p\in\Pi_\lambda}\Adv_{1,p}(\lambda,t_{\mathcal B}(\lambda))\\
+  +2n_{\max}\,t_{\mathcal A}(\lambda)^2\,2^{-\lambda},
+\end{multline*}
+which is negligible (the last term is the cut-off of the reductions' sampler, Lemma~\ref{C:lem:cutoff}).
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+  \item \emph{Simulation.} For every $\bDC$, $|\Pr[\Real_{\mathcal A}(\bDC)=1]-\Pr[\Ideal_{\mathcal A}(\bDC)=1]|\le\Gamma_{\mathcal A}(\bDC)+\nu_{\mathcal A}(\lambda)$, where $\Gamma_{\mathcal A}(\bDC)=\Ex_{\Real_{\mathcal A}(\bDC)}[\sum_{k\ \mathrm{admitted}}\gamma_k]$.
+  \item \emph{Ideal composition.} Suppose that in every execution the admitted runs satisfy $\sum_k\rho_k\le\rho^*$, for a constant $\rho^*$. Then $D_a(\view^{\Ideal}_{\mathcal A}(\bDC)\Vert\view^{\Ideal}_{\mathcal A}(\bDC'))\le a\rho^*$ for all $a>1$ and $\bDC\simb\bDC'$. Hence, for every $\varepsilon\ge0$, $\Pr[\Ideal_{\mathcal A}(\bDC)=1]\le e^\varepsilon\Pr[\Ideal_{\mathcal A}(\bDC')=1]+\delta(\rho^*,\varepsilon)$.
+  \item \emph{Accounting.} Suppose in addition that $\sum_k\gamma_k\le\Gamma^*$ over the admitted runs in every execution. Then for every $\varepsilon\ge0$ and $\bDC\simb\bDC'$,
+  \begin{multline*}
+    \Pr[\Real_{\mathcal A}(\bDC)=1]\le e^\varepsilon\Pr[\Real_{\mathcal A}(\bDC')=1]+\delta(\rho^*,\varepsilon)\\
+    +(1+e^\varepsilon)\Gamma^*+(1+e^\varepsilon)\nu_{\mathcal A}(\lambda).
+  \end{multline*}
+  \item \emph{Rule (F), any adaptive coalition.} Under the filter rule, (b) and (c) hold with $(\rho^*,\Gamma^*)=(\rho_L,\Gamma_L)$, and the protocol is $(\varepsilon_L,\delta_L)$-IND-CDP for $\simb$. The $\delta$ budget is used exactly: $\delta(\rho_L,\varepsilon_L)+(1+e^{\varepsilon_L})\Gamma_L=\delta_L$.
+  \item \emph{Rule (N), requests fixed in advance.} Suppose the ledger uses the non-adaptive rule and $\mathcal A$'s requests are a fixed list $(P_k,\chi_k)_{k\le K}$, submitted in this order and chosen independently of $\omega_{\mathcal A}$ and of every message ($\mathcal A$ may still schedule, abort and stop adaptively). Let $(\rho^{\mathrm{fin}},\Gamma^{\mathrm{fin}})$ be the ledger's final state when the whole list is submitted. Then (b) and (c) hold with $(\rho^*,\Gamma^*)=(\rho^{\mathrm{fin}},\Gamma^{\mathrm{fin}})$, $\delta(\rho^{\mathrm{fin}},\varepsilon_L)+(1+e^{\varepsilon_L})\Gamma^{\mathrm{fin}}\le\delta_L$, and the protocol is $(\varepsilon_L,\delta_L)$-IND-CDP for $\simb$ against such coalitions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 0.} Draw a run's coins at admission (except each $\eta$, drawn at its release). Rewrite $\OpM$'s $c_0''$ as $v-c_1's$ with $v\equiv\fs_{k,s}(\bDC)+e_{k,s}+\eta\pmod{q_0}$ (Proposition~\ref{A:prop:decomp}, or Lemma~\ref{A:lem:gadget} under (M3$'$)). Let $e_{k,s}$ be the error of release $s$ in the run's \emph{honest completion}, which is a function of $(\bDC,P_k,\chi_k,\omega_{O,k},\omega_{R,k})$ and involves no $\eta$. By (A5) and (A3), for every history up to the admission of run $k$,
+\begin{equation}\label{C:eq:badev}
+  \Pr\bigl[\nrm{e_{k,s}}_2>B_{\mathrm{tot},k,s}\bigm|\text{history up to admission of }k\bigr]\le\delta_{B,k}.
+\end{equation}
+Every experiment is an adaptive process of polynomial horizon (A8), with the ledger state and refusals deterministic functions of the history.
+
+\emph{Step 1: one statistical hybrid for all runs.} $\Hyb^{\mathrm{st}}_{\mathcal A}(\bDC)$ replaces $v$ by $\fs_{k,s}(\bDC)+\eta$ in every release made. At a release step the two kernels differ by the shift $e_{k,s}$, so by Lemmas~\ref{C:lem:post} and~\ref{C:lem:sdsmudge} their distance is at most $\mathbf 1\{\nrm{e_{k,s}}>B_{\mathrm{tot},k,s}\}+\gamma'(\kappa_k)$. By Lemma~\ref{C:lem:sdhyb} with the real experiment as $P$, $\{(k,s)\text{ made}\}\subseteq\{k\text{ admitted}\}$ and~\eqref{C:eq:badev} (conditioning on the history up to admission),
+\begin{multline*}
+  \SD(\Real_{\mathcal A}(\bDC),\Hyb^{\mathrm{st}}_{\mathcal A}(\bDC))\\
+  \le\Ex\Bigl[\sum_{k\ \adm}n_{\mathrm{rel},k}\bigl(\delta_{B,k}+\gamma'(\kappa_k)\bigr)\Bigr]=\Gamma_{\mathcal A}(\bDC).
+\end{multline*}
+The $\delta_B$ part must be charged for every planned release of an admitted run, made or not: $\mathcal A$'s decision to request a release may depend on $\RpM$'s key $s$ and its errors, which enter $e_{k,s}$.
+
+\emph{Step 2: order of hybrids.} Order the admitted runs by admission time. $\Hyb_{k,j}$ plays runs $k'<k$ by $\tilde\OpM_{k'}$, runs $k'>k$ as in $\Hyb^{\mathrm{st}}$, and run $k$ as in $\Hyb^{\mathrm{st}}$ except that $c'_{1,k,s}$ is uniform for $s\le\min(j,n_{\mathrm{rel},k})$. Then $\Hyb_{1,0}=\Hyb^{\mathrm{st}}$, $\Hyb_{k,n_{\max}}=\Hyb_{k+1,0}$ (the ciphertexts $M_s$ no longer enter the view, and $\OpM$ sends no key material), and $\Hyb_{t_{\mathcal A},n_{\max}}=\Ideal_{\mathcal A}(\bDC)$.
+
+\emph{Step 3: computational steps.} For $1\le j\le n_{\max}$ the reduction $\mathcal B_{k,j}$ (with $\bDC$ as non-uniform advice) plays the game of Lemma~\ref{C:lem:adaptpar} for Assumption~\ref{A:as:rlweu} with the parameter set $p_k$ of run $k$, lifts $a$ from the challenge $(a^*,b^*)$, sets $c'_{1,k,j}=c_{1,k,j}+b^*$ (Lemma~\ref{A:lem:c1indep}), and plays all other runs, the ledger and \Cal{} itself, obtaining the adaptive requests by running $\mathcal A$; it draws exact Gaussians with the budgeted sampler at failure bound $2^{-\lambda}$ (Lemma~\ref{C:lem:cutoff}), in strict polynomial time and at cost $t_{\mathcal A}2^{-\lambda}$ per challenge value. A real challenge gives $\Hyb_{k,j-1}$, a uniform one $\Hyb_{k,j}$. There is no step on key material: a threshold key $s_R + s_O$ would need one, on $\OpM$'s key shares. Summing over at most $t_{\mathcal A}n_{\max}$ steps gives $|\Pr[\Hyb^{\mathrm{st}}=1]-\Pr[\Ideal=1]|\le\nu_{\mathcal A}$, which with Step~1 proves (a).
+
+\emph{Step 4: the ideal experiment is $\rho^*$-zCDP.} Write $\Ideal_{\mathcal A}(\bDC)$ as a process whose random steps are the draw of $\omega_{\mathcal A}$, one draw per admitted run of its data-independent coins (public steps, cost $0$), and one step per requested release outputting $w_{k,s}$, a lattice Gaussian step (Corollary~\ref{C:cor:steps}(b)) with $F(h)=\fs_{k,s}(\bDC)$, $F'(h)=\fs_{k,s}(\bDC')$; by Lemma~\ref{C:lem:scopeadj} and (A5) its cost is at most $\rho_{k,s}$ for every arrangement and researcher input. For every history $\sum_tc_t\le\sum_{k\ \adm}\rho_k\le\rho^*$, because the ledger state is a function of the history. Theorem~\ref{C:thm:filter}, Lemma~\ref{C:lem:post} and Lemma~\ref{C:lem:conv} prove (b). Refusals are coordinates of the view; we never condition on them.
+
+\emph{Step 5.} (a) for $\bDC$, (b), and (a) for $\bDC'$ chain to (c) (the factor $1+e^\varepsilon$ is that of Lemma~\ref{A:lem:sim2ind}). (d) Rule (F) keeps both sums within their caps in every execution, and $\delta(\rho_L,\varepsilon_L)=(1-\zeta_L)\delta_L$ by continuity and strict monotonicity (Lemma~\ref{C:lem:conv}); at $(10,10^{-6},0.1)$ the sum evaluates to $9.99999999999\cdot10^{-7}$ (\path{scripts/kappa_numbers.py}). (e) The costs are fixed and charged at admission, so the admitted set is contained in the deterministic set $\mathcal K$ admitted for the whole list, whose last admission test is the stated inequality.
+\end{proof}
+
+The theorem does not cover a changing register, researchers who deviate within a run, a dishonest or non-atomic ledger, or side channels such as the time $\OpM$ takes to refuse; the ledger must be shared across all scopes and models of a base register.\label{C:sec:corner}
+
+\label{C:rem:refunds}\label{C:rem:Nadaptive}Refunding the $\rho$ and $\gamma'$ parts of unmade releases is sound, refunding their $\delta_B$ part is not covered; with adaptive requests rule~(N) is not a filter (Proposition~\ref{C:prop:Ncounter}), and the ledger replaces it by the committed split of Proposition~\ref{C:prop:committed}.
+
+\begin{lemma}[Strict-polynomial-time exact noise for the reductions]\label{C:lem:cutoff}\label{C:sec:cutoff}
+Let $S\ge1$ be an integer variance, $n\ge1$ and $\xi\in(0,1)$. \textsc{SampleDGBudget}$(S,n)$ (Section~\ref{A:sec:timing}) with $b$ the integer nearest to $\tfrac12\log_2S$, its parameters chosen for $\xi_T=\xi$, enough bits per coin, and output $\mathbf 0$ on failure, satisfies: (a) outside the failure event its output is exactly $D_{\Z,\sqrt S}^{\,n}$, and the failure probability is at most $\xi$; (b) $p_{\mathrm{lo}}>0.2$, and $T,J_v,k_{\max},r$ can be chosen $O(n+\lambda)$, $O(\lambda+\log n)$; (c) at $\xi=2^{-\lambda}$ the call takes time polynomial in $(\lambda,n,\log_2S)$ on every execution; (d) replacing each of at most $m$ exact discrete-Gaussian draws of a process (with history-dependent variances and dimensions) by such a call changes its law by at most $m2^{-\lambda}$ in statistical distance.
+\end{lemma}
+\begin{proof}
+(a) Section~\ref{A:sec:timing}. (b) $t^2\in[S/2,2S]$ gives $\sqrt{2\pi S}/(2t)\ge\sqrt\pi/2$, and $\mathrm{KL}(a\Vert p)\ge(p-a)^2/(2p)$. (c) Fixed loop lengths on integers of polynomial size. (d) Lemma~\ref{C:lem:sdhyb}.
+\end{proof}
+
+\subsection{The smudging step in hockey-stick divergence}\label{C:sec:hs}
+
+\begin{lemma}[Hockey-stick smudging, explicit constants]\label{C:lem:hssmudge}
+Let $\eta\sim D_{\Z^N,\sigma}$ and $\mathbf e\in\Z^N$ with $\nrm{\mathbf e}_2\le B$ and $\sigma\ge2^\kappa B/\sqrt{2\pi}$. For $\delta'\in(0,1)$ let
+\begin{multline*}
+  \varepsilon'(\kappa,\delta')=\min\{\varepsilon\ge0:\delta(\pi4^{-\kappa},\varepsilon)\le\delta'\}\\
+  \le\pi4^{-\kappa}+2\sqrt{\pi\ln(1/\delta')}\,2^{-\kappa}.
+\end{multline*}
+(a) $\mathbf e+\eta$ and $\eta$ are $(\varepsilon'(\kappa,\delta'),\delta')$-indistinguishable. (b) \emph{Side information.} If $(Z,\mathbf e)$ has any joint law with $\mathbf e\in\Z^N$ and $\eta$ is independent of $(Z,\mathbf e)$, both $\HSd_{\varepsilon'}((Z,\mathbf e+\eta)\Vert(Z,\eta))$ and $\HSd_{\varepsilon'}((Z,\eta)\Vert(Z,\mathbf e+\eta))$ are at most $\delta'+\Pr[\nrm{\mathbf e}>B]$. No smoothing condition and no floor on $\sigma$ are needed, and $N$ is arbitrary. For $\delta'=2^{-100}$, $\varepsilon'\le29.52\cdot2^{-\kappa}+\pi4^{-\kappa}$; at $\kappa=40$ this is $2.7\cdot10^{-11}$, and the tight value is $2.0\cdot10^{-11}$.
+\end{lemma}
+\begin{proof}
+(a) $\nrm{\mathbf e}^2/(2\sigma^2)\le\pi4^{-\kappa}$; Lemmas~\ref{C:lem:shift} and~\ref{C:lem:conv}. (b) Lemma~\ref{C:lem:post} over the common weights of $(z,\mathbf e)$. An exact one-dimensional computation confirms the bound (\path{scripts/kappa_numbers.py}).
+\end{proof}
+
+For an admitted run $k$ let $\delta'_k$ be a public constant, $\varepsilon'_k=n_{\mathrm{rel},k}\,\varepsilon'(\kappa_k,\delta'_k)$ and $\hat\gamma_k=n_{\mathrm{rel},k}(\delta_{B,k}+\delta'_k)$.
+
+\begin{theorem}[Composition with the hockey-stick slack]\label{C:thm:hs}
+Assume Assumption~\ref{C:as:all}; the floor $2^{42}$ in (A5) is not needed here. Let $\mathcal A$ be a PPT coalition, and suppose that in every execution the admitted runs satisfy $\sum_k\rho_k\le\rho^*$, $\sum_k\varepsilon'_k\le E^*$ and $\sum_k\hat\gamma_k\le\Gamma^*$. Then for every $\varepsilon\ge0$ and $\bDC\simb\bDC'$,
+\begin{multline*}
+  \Pr[\Real_{\mathcal A}(\bDC)=1]\le e^{\varepsilon+2E^*}\Pr[\Real_{\mathcal A}(\bDC')=1]\\
+  +e^{E^*}\delta(\rho^*,\varepsilon)
+  +\bigl(1+e^{\varepsilon+E^*}\bigr)\Gamma^*+\negl(\lambda).
+\end{multline*}
+\end{theorem}
+\begin{proof}
+Replace Step~1 by Lemma~\ref{C:lem:hscomp}, applied to $(\Real,\Hyb^{\mathrm{st}})$ and $(\Hyb^{\mathrm{st}},\Real)$ with $\varepsilon_t=\varepsilon'(\kappa_k,\delta'_k)$ and $\delta_t=\delta'_k+\mathbf 1\{\nrm{e_{k,s}}>B_{\mathrm{tot},k,s}\}$ at release steps (Lemma~\ref{C:lem:hssmudge}(a)): $\Ex_{\Real}\varphi\le e^{E^*}\Ex_{\Hyb^{\mathrm{st}}}\varphi+\Gamma^*$ and conversely, since~\eqref{C:eq:badev} holds under both. Steps~2--4 are unchanged; chain $\Real(\bDC)\to\Hyb^{\mathrm{st}}(\bDC)\to\Ideal(\bDC)\to\Ideal(\bDC')\to\Hyb^{\mathrm{st}}(\bDC')\to\Real(\bDC')$. The hockey-stick step is information-theoretic and is never applied across a computational step; the factors $e^{E^*},e^\varepsilon$ multiply only the negligible $\nu$.
+\end{proof}
+
+\begin{definition}[Ledger with an $\varepsilon$-share for smudging]\label{C:def:ledgerhs}
+The parameters are $(\varepsilon_L,\delta_L,\zeta_L)$, a share $\xi_L\in(0,1)$ of $\varepsilon_L$ reserved for smudging, and a per-release $\delta'$ (e.g.\ $2^{-100}$). Put $E'_L=\xi_L\varepsilon_L/2$,
+\begin{gather*}
+  \rho_L=\max\bigl\{\rho:\delta\bigl(\rho,(1-\xi_L)\varepsilon_L\bigr)\le e^{-E'_L}(1-\zeta_L)\delta_L\bigr\},\\
+  \Gamma'_L=\frac{\zeta_L\delta_L}{1+e^{\varepsilon_L-E'_L}} .
+\end{gather*}
+Rule~(F$'$) admits a run iff $\rho_\Sigma+\rho_k\le\rho_L$, $E_\Sigma+\varepsilon'_k\le E'_L$ and $\Gamma_\Sigma+\hat\gamma_k\le\Gamma'_L$, and charges all three in full at admission.
+\end{definition}
+
+\begin{corollary}\label{C:cor:ledgerhs}
+Under rule~(F$'$) the protocol is $(\varepsilon_L,\delta_L)$-IND-CDP for $\simb$, against every PPT coalition.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{C:thm:hs} with $\varepsilon=(1-\xi_L)\varepsilon_L$ and $(\rho^*,E^*,\Gamma^*)=(\rho_L,E'_L,\Gamma'_L)$: $\varepsilon+2E'_L=\varepsilon_L$, $e^{E'_L}\delta(\rho_L,\varepsilon)\le(1-\zeta_L)\delta_L$ and $(1+e^{\varepsilon+E'_L})\Gamma'_L=\zeta_L\delta_L$.
+\end{proof}
+
+\begin{proposition}[The new $\kappa_L$ rule]\label{C:prop:kappaL}
+Let $\tilde\rho_{\mathrm{run}}$ be the run budget at $\delta_{\mathrm{DP}}=(1-\zeta)\delta_{\mathrm{run}}$, a lower bound on $\rho_{\mathrm{run}}$ once $\kappa\ge\kappa_{\mathrm{run}}$, and $\rho_L,E'_L$ as in Definition~\ref{C:def:ledgerhs}. Define $\kappa_L=\min\{\kappa\in\Z:\nrel\,\varepsilon'(\kappa,\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)E'_L\}$. If every run on the register uses $\kappa_k\ge\kappa_L$, then $E_\Sigma+\varepsilon'_k\le E'_L$ holds whenever $\rho_\Sigma+\rho_k\le\rho_L$. The slack condition of rule~(F$'$) holds whenever the zCDP condition does, provided $\delta_B$ satisfies the admissibility constraint $\nrel(\delta_B+\delta')\le(\tilde\rho_{\mathrm{run}}/\rho_L)\Gamma'_L$, which involves $\delta_B$ alone and not $\kappa$.
+\end{proposition}
+\begin{proof}
+$\varepsilon'_k\le(\rho_k/\rho_L)E'_L$, so $\sum_k\varepsilon'_k\le E'_L$; likewise for $\hat\gamma_k$.
+\end{proof}
+At $(\varepsilon_L,\delta_L,\zeta_L)=(10,10^{-6},0.1)$ with $\xi_L=10^{-3}$ and $\delta'=2^{-100}$, $\kappa_L$ falls from $48,46,44,42,40$ (statistical-distance rule) to $22,21,19,17,15$ for $\varepsilon_{\mathrm{run}}=0.5,1,2,4,8$, (\path{scripts/kappa_numbers.py}).
+
+\begin{remark}[The budgeted sampler's failure bound]\label{C:rem:xiT}
+Each release draws its noise with the sampler of Section~\ref{A:sec:timing}, whose failure probability is at most $\xi_T$ (Lemma~\ref{A:lem:budgetfail}); outside the failure event the noise is exact and its timing independent of the noise and the data (Lemma~\ref{A:lem:releasetiming}, under (W)). Replacing every planned release of every admitted run by its ideal counterpart is a statistical hybrid made before any other, so $\xi_T$ enters the slack exactly as $\delta_B$ does: $\hat\gamma_k=\nrel(\delta_B+\delta'+\xi_T)$ in rule~(F$'$).
+\end{remark}
+
+\begin{proposition}[Committed split]\label{C:prop:committed}\label{C:sec:committed}
+Let $(\rho^*,E^*,\Gamma^*)$ be constants fixed when the ledger is created, with $2E^*<\varepsilon_L$ and
+\begin{equation}\label{C:eq:committed}
+  e^{E^*}\delta(\rho^*,\varepsilon_L-2E^*)+\bigl(1+e^{\varepsilon_L-E^*}\bigr)\Gamma^*\le\delta_L .
+\end{equation}
+Rule~(C) admits a run iff $\rho_\Sigma+\rho_k\le\rho^*$, $E_\Sigma+\varepsilon'_k\le E^*$ and $\Gamma_\Sigma+\hat\gamma_k\le\Gamma^*$, and charges all three in full at admission. Then: (a) under rule~(C) the protocol is $(\varepsilon_L,\delta_L)$-IND-CDP for $\simb$, against every PPT coalition, with adaptive requests, interleaving and aborts; (b) the same holds for the statistical-distance accounting, with costs $(\rho_k,\gamma_k)$, $E^*=0$ and the condition $\delta(\rho^*,\varepsilon_L)+(1+e^{\varepsilon_L})\Gamma^*\le\delta_L$; (c) \emph{planned runs:} if a plan is a finite list of costs whose totals are $(\rho^*,E^*,\Gamma^*)$ and satisfy~\eqref{C:eq:committed}, rule~(C) admits every sub-multiset of the plan, submitted in any order, whatever the requests' scopes, models and cohorts, which may be chosen after seeing earlier outputs. Rule~(F$'$) is the case $(\rho^*,E^*,\Gamma^*)=(\rho_L,E'_L,\Gamma'_L)$. For a list of requests fixed in advance whose ledger's final state under rule~(N) is $(\rho^{\mathrm{fin}},E^{\mathrm{fin}},\Gamma^{\mathrm{fin}})$, committing to that state admits the same list.
+\end{proposition}
+\begin{proof}
+(a) The sums stay within the constants in every execution; apply Theorem~\ref{C:thm:hs} with $\varepsilon=\varepsilon_L-2E^*$. (b) Theorem~\ref{C:thm:main}(c) with $\varepsilon=\varepsilon_L$. (c) All costs are nonnegative.
+\end{proof}
+
+\begin{proposition}[Rule (N) is not a filter]\label{C:prop:Ncounter}
+Let rule~(N$_G$) be rule~(N) with the exact Gaussian privacy profile $\delta_G$ in place of $\delta$; it is valid for runs fixed in advance. There is a two-run adaptive coalition, with a Gaussian first run, and then either a second Gaussian run (if the first output exceeds a threshold) or a slack run within statistical distance $\gamma_B$ of a data-independent step, whose costs satisfy rule~(N$_G$) with equality on every trajectory and whose joint view has $\HSd_{\varepsilon_L}=1.5195\,\delta_L$ at $(\varepsilon_L,\delta_L)=(1,10^{-6})$.
+\end{proposition}
+\begin{proof}
+For fixed runs, sufficiency reduces Gaussian steps to one; adaptively, continuing with the Gaussian run only where the first loss is already high keeps $0.9945\,\delta_L$ of divergence and the slack branch adds $0.5251\,\delta_L$, by numerical quadrature (\path{experiments/proofs_check/rule_n_adaptive.py}); the construction, with all parameters, is in the extended version.
+\end{proof}
+The proposition illustrates, for our three-cost rule, the known failure of composition bounds for fixed parameters under adaptive parameter choice~\cite{rogers2016odometers}. With the conversion $\delta(\rho,\varepsilon)$ itself the question is open.
+
+\paragraph{What is used.}\label{C:sec:used} Everything here is proved except the results of Appendix~\ref{app:crypto} it imports, the bound of~\cite[Lemma~3.3]{micciancio2007worst}, the definitions of zCDP~\cite{bun2016concentrated} and SIM-/IND-CDP~\cite{mironov2009computational}, and RLWE as an assumption; \cite{rogers2016odometers,feldman2021individual,whitehouse2023fully} are cited for attribution only.
+\par\endgroup

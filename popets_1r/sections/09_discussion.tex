@@ -1,0 +1,12 @@
+% ==============================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+% ==============================================================
+
+\paragraph{One release for everything.} Spending the whole budget on one release keeps the noise at the smallest level the budget allows and makes refusals impossible (Lemma~\ref{lem:rule}). The price is in the guarantees: the penalty is a function of the noise in the estimate, so coverage given $\hat\lambda$ is not available, Theorem~\ref{thm:any} carries a selection term, every bound is vacuous at $\vartheta^\star = 2.5$, and the bias-aware interval is guaranteed only with the ridge off. In our simulations the Wald interval covered close to or above nominal in every regime (the one low real-data cell came back nominal in a recheck), and the guaranteed bias-aware interval never fell below $0.973$; while the ridge is on, this is evidence, not proof.
+
+\paragraph{Membership disclosure.} $\Rp$ learns which cohort members are in the scoped register (G4); where membership is sensitive, data stewards must decide. Circuit-PSI~\cite{pinkas2019efficient,rindal2021vole} or PSI-sum~\cite{ion2020deploying} would keep the match encrypted, so $\bA$ would have to be computed under encryption and noised; membership-hiding VFL~\cite{liu2020asymmetrical,sun2021vertical} multiplies the work by the size ratio.
+
+\paragraph{Assumptions.} The guarantees are for honest-but-curious parties. Against a deviating researcher, proofs that every upload row is bounded with short errors, and that OPRF inputs come from a certified cohort, would be needed beyond the optional key proof. Timing privacy rests on (W), the correspondence of OpenFHE's code to the proved algorithms on a reading of its source (Section~\ref{sec:privacy}), and the ledger must be honest and the register static.
+
+\paragraph{Scope and open items.} The protocol fits linear models on exact-identifier linkage and, since every release is charged, suits pre-specified models. The settings were not tuned on this protocol (Section~\ref{sec:stats:settings}); one tuned for it might close part of the gap to AdaSSP. Open items, besides those of Section~\ref{sec:stats:guarantees}: the working-model interval when clipping binds and a finite-sample step from $n\Sigma$ to the sample Gram in the switch-off bound (Theorem~\ref{B:thm:S8b}).

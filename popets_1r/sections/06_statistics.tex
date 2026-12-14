@@ -1,0 +1,103 @@
+% ==============================================================
+\section{Statistical procedure and guarantees}
+\label{sec:statistics}
+% ==============================================================
+
+The release gives $\Rp$ noisy versions of every $\Op$-dependent entry, each with s.d.\ $\sigma$ (Section~\ref{sec:privacy:calib}): $\hat\bG = \bG + \bE$, with $\bA$ exact and $\bE$ symmetric and zero on $\Rp$'s block, $\hat\bc = \bc + \bff$, and $\widehat{yy} = \by^\top\by + g$ with s.d.\ $\sigma_{yy}$ ($\sigma$ in joint mode, $\sigma_y$ in separate mode). Everything below is computed from this one release.
+
+\subsection{The ridge rule}
+\label{sec:stats:rule}
+
+The rule needs a radius $r$ with $\Pr[\lambda_{\max}(\hat\bG - \bG) > r] \le \alpha_L$; then $\hat L = \max\{0, \lambda_{\min}(\hat\bG) - r\} \le \lambda_{\min}(\bG)$ with probability at least $1 - \alpha_L$. Two radii are allowed. The \emph{comparison bound} $r = \sigma(2\sqrt p + 2\sqrt{\ln(1/\alpha_L)})$ holds for sub-Gaussian noise. The \emph{exact quantile} $r = \sigma q_{1-\alpha_L}$ uses the $(1 - \alpha_L)$ quantile of $\lambda_{\max}(\mathbf W)$, where $\mathbf W$ is symmetric, zero on $\Rp$'s block, and standard normal on the released entries. Its law depends only on $(d_R, d_O)$, so $q_{1-\alpha_L}$ is computed offline from $10^6$ Monte Carlo draws as an upper $99\%$ confidence bound, at no privacy cost: at $p = 11$, $q_{0.9975} = 7.42$ against $11.53$ for the comparison bound. A coupling of the lattice noise with a rounded continuous Gaussian transfers the exact level to the protocol at a cost of about $10^{-37}$ in probability and a relative $10^{-8}$ in the radius (Appendix~\ref{app:statistics}). We write $q = r/\sigma$.
+
+With target $g^\star = 2\vartheta^\star\sigma\sqrt p$ and threshold
+\begin{equation}
+  g = g^\star + r = \sigma\bigl(2\vartheta^\star\sqrt p + q\bigr),
+  \label{eq:threshold}
+\end{equation}
+the full ridge is $\lambda_I = \max\{0,\ g - \lambda_{\min}(\hat\bG)\}$. The $\Op$-block ridge $\lambda_O$, the smallest $\lambda \ge 0$ with $\lambda_{\min}(\hat\bG + \lambda\PiO) \ge g$, is finite iff $\lambda_{\min}(\bA) > g$, and then $\lambda_O = \max\{0, g - \lambda_{\min}(\bS_g)\}$ with $\bS_g = \hat\bB - \hat\bC^\top(\bA - g\bI)^{-1}\hat\bC$, by a Schur-complement argument. The rule takes $(\hat\lambda, \hat\Psi) = (\lambda_O, \PiO)$ if $\lambda_O \le \kappa_\Psi\lambda_I$ and $(\lambda_I, \bI)$ otherwise, so $\Rp$'s coefficients are not shrunk when its own block is well conditioned.
+
+\begin{lemma}[Structure of the rule]
+\label{lem:rule}
+(a)~$(\hat\lambda, \hat\Psi, \hat L)$ is a Borel function of $\bA$, the released $(\hat\bB, \hat\bC)$ and public constants; it depends on the noise $\bE$, not on $\bff$ or $g$. (b)~$\hat\lambda = 0$ iff $\lambda_{\min}(\hat\bG) \ge g$. (c)~$\lambda_{\min}(\hat\bG + \hat\lambda\hat\Psi) \ge g$ always. (d)~On $\Omega_L = \{\lambda_{\max}(\bE) \le r\}$, of probability at least $1 - \alpha_L$, $\lambda_{\min}(\bG + \hat\lambda\hat\Psi) \ge g^\star$ and $\hat L \le \lambda_{\min}(\bG)$. Proof in Appendix~\ref{app:statistics} (Lemma~\ref{B:lem:rule}).
+\end{lemma}
+
+By (c), the validity ratio $\hat\vartheta = \lambda_{\min}(\hat\bG + \hat\lambda\hat\Psi)/(2\sigma\sqrt p)$ is at least $\vartheta^\star + q/(2\sqrt p)$, which is $3.62$ under setting I and $2.17$ under setting P (Section~\ref{sec:stats:settings}). A gate that refuses when $\hat\vartheta < 1$ therefore never refuses; $\Rp$ keeps it only as a check, and a run is refused only by \textsc{Calibrate}, the ledger or a sampler failure. By (a), however, the penalty is a function of the same noise $\bE$ that enters the estimate. This is the central difference from a penalty fixed in advance, and Section~\ref{sec:stats:guarantees} accounts for it.
+
+\subsection{Estimate and intervals}
+\label{sec:stats:ci}
+
+$\Rp$ computes $\tilde\btheta = \tilde\bP\hat\bc$ with $\tilde\bP = (\hat\bG + \hat\lambda\hat\Psi)^{-1}$; its target is the ridge target $\btheta_{\hat\lambda} = (\bG + \hat\lambda\hat\Psi)^{-1}\bc$ at the selected penalty, which is $\btheta_0$ when the ridge is off.
+
+\paragraph{Wald interval for $\btheta_{\hat\lambda}$.} $\Rp$ knows the noise law, so it estimates the mechanism covariance $\bV_{\mathrm{mech}}$ of $\tilde\btheta$ by a parametric bootstrap around its own release, after Ferrando et al.~\cite{ferrando2022parametric}, with the penalty held fixed: draws $\btheta^\ast_b = (\hat\bG + \mathbf E^\ast_b + \hat\lambda\hat\Psi)^{-1}(\hat\bc + \mathbf f^\ast_b)$ with noise of s.d.\ $\sigma$ on the $\Op$-dependent entries and zero on $\bA$, kept only if $\|\tilde\bP^{1/2}\mathbf E^\ast\tilde\bP^{1/2}\|_{\mathrm{op}} \le \eta_B$ (without truncation the moments do not exist). The error level splits as $\alpha = \alpha_{\mathrm{CI}} + \alpha_L + \alpha_U$, and the interval is $\tilde\theta_j \pm z_{1-\alpha_{\mathrm{CI}}/2}\sqrt{(\bV_{\mathrm{mech}})_{jj}}$. $\Rp$ reports $\sigma\tr(\tilde\bP)$ as a diagnostic of the neglected relative bias, at most $\sqrt p/(2\vartheta_0)$, $\vartheta_0 = \lambda_{\min}(\bG + \hat\lambda\hat\Psi)/(2\sigma\sqrt p)$.
+
+\paragraph{Bias-aware interval for $\bbeta$.} The total variance adds the sampling term from the public bound, $\bV = \bV_{\mathrm{mech}} + \bar\sigma^2\,\tilde\bP\hat\bG\tilde\bP$. The ridge bias of coordinate $j$ is at most $\bar b_j = \hat\lambda\|\hat\Psi\tilde\bP\mathbf e_j\|_2\hat B_\beta$, where $\hat B_\beta = \min\{B_\beta^{\mathrm{pub}}, \sqrt{U_{yy}/\hat L}\}$ combines a public a-priori bound on $\|\bbeta\|$ with a private one, from $\|\bbeta\|^2 \le \E[\by^\top\by \mid \bX]/\lambda_{\min}(\bG)$, which holds also for the projection coefficient with no model, and $U_{yy}$ bounds $\E[\by^\top\by \mid \bX]$ at level $\alpha_U$ by Hoeffding's inequality and the release noise. Following Armstrong, Koles\'ar and Kwon~\cite{armstrong2020bias}, the interval is
+\[
+  \tilde\theta_j \pm \mathrm{cv}_{\alpha_{\mathrm{CI}}}\bigl(\bar b_j/\sqrt{V_{jj}}\bigr)\sqrt{V_{jj}},
+\]
+with $\mathrm{cv}_\alpha(t)$ the $(1 - \alpha)$ quantile of $|Z + t|$, $Z \sim \mathcal N(0, 1)$. With the ridge off, $\bar b_j = 0$ and the interval is a Wald interval for $\bbeta$ with the sampling variance added. While the ridge is on, $\hat L$ is usually $0$, so without a public bound the interval is unbounded exactly when the ridge is needed. $\Rp$ also reports the same interval with a bias-corrected residual variance $\tilde s^2$ in place of $\bar\sigma^2$; it is narrower where sampling dominates, but valid only under the homoskedastic working model.
+
+\subsection{Coverage guarantees}
+\label{sec:stats:guarantees}
+
+For a penalty fixed in advance, the estimation noise is independent of the penalty and exactly Gaussian given it, and the Wald interval has an exact finite-sample bound (Appendix~\ref{app:statistics}, Theorem~\ref{B:thm:S5a}) and the bias-aware interval a first-order guarantee for $\bbeta$, whether or not clipping binds (Theorem~\ref{B:thm:S5b}, Proposition~\ref{B:prop:S10b}). Our penalty is selected from the same noise, so we bound the effect of the selection. Write $\vartheta_G = \lambda_{\min}(\bG)/(2\sigma\sqrt p)$ for the validity ratio of the unpenalized Gram matrix, $\pi_{\mathrm{on}} = \Pr[\hat\lambda \ne 0]$, $s_j(M)^2$ for the exact mechanism variance of $\tilde\theta_j$ at a fixed penalty $M = \lambda\Psi$, and $F$ for the law of $\lambda_{\max}(\mathbf W)$ above. The \emph{oracle} interval uses $s_j(\hat M)$, $\hat M = \hat\lambda\hat\Psi$, in place of the bootstrap s.e.; the reported interval estimates it to first order (Appendix~\ref{B:sec:S6}).
+
+\begin{theorem}[Ridge off]
+\label{thm:off}
+Let $B_{\mathrm{fix}}(\vartheta_G; \omega^0_j)$ be the finite-sample bound for the penalty fixed at $0$ (Theorem~\ref{B:thm:S5a}(iii)). The oracle Wald interval satisfies
+\begin{gather*}
+  \Pr[\theta_{0,j} \notin \mathrm{CI}_j] \le B_{\mathrm{fix}}(\vartheta_G; \omega^0_j) + \pi_{\mathrm{on}},\\
+  \pi_{\mathrm{on}} \le 1 - F\bigl(2\sqrt p(\vartheta_G - \vartheta^\star) - q\bigr),
+\end{gather*}
+and the same holds with $\btheta_{\hat\lambda}$ in place of $\btheta_0$. Likewise the bias-aware interval misses $\beta_j$ (or the projection coefficient $\beta^\ast_j$, with $\bar\sigma^2$) with at most the fixed-penalty bound at $\lambda = 0$ plus $\pi_{\mathrm{on}}$. As $\vartheta_G \to \infty$ and the bootstrap size grows, the reported Wald interval misses $\theta_{0,j}$ with probability at most $\alpha_{\mathrm{CI}} + \epsilon_j$, $\epsilon_j \to 0$. Proof in Appendix~\ref{app:statistics} (Theorem~\ref{B:thm:off}).
+\end{theorem}
+
+The proof needs no independence: on $\{\hat\lambda = 0\}$ the reported interval equals the one computed with the penalty forced to $0$, which has the fixed-penalty guarantee, and the rest is the event $\{\hat\lambda \ne 0\}$, whose probability decays like $\exp(-\Omega(p\vartheta_G^2))$.
+
+\begin{theorem}[Any regime]
+\label{thm:any}
+Fix $e$ with $\sigma e < g/2$, and let $\Gamma$ be the set of penalties that the rule can return on $\{\|\bE\|_{\mathrm{op}} \le \sigma e\}$, an explicit set known to $\Rp$. For every $\varpi \in (0, z)$, $z = z_{1-\alpha_{\mathrm{CI}}/2}$,
+\begin{multline*}
+  \Pr\bigl[|\tilde\theta_j - \theta_{\hat\lambda,j}| > z\,s_j(\hat M)\bigr] \le \alpha_{\mathrm{CI}} + 2\varpi\phi(z - \varpi)\\ + \frac{2\phi(z - \varpi)}{\sqrt{2\pi}}\,L_j + R_j(e, \varpi),
+\end{multline*}
+where the \emph{selection term} $L_j$ is the arc length of the normalized influence direction of coordinate $j$ along $\Gamma$, and $R_j(e, \varpi)$, explicit, bounds the noise norm exceeding $\sigma e$ and the nonlinear remainder. If $\lambda_{\min}(\bA) \le g$ (then $\hat\Psi = \bI$), the bound tends to $\alpha_{\mathrm{CI}}$ at rate $\vartheta^{\star\,-2/3}$ up to logarithms. Proof in Appendix~\ref{app:statistics} (Theorem~\ref{B:thm:any}).
+\end{theorem}
+
+The selection term comes from Rice's formula~\cite{azais2009level}: the standardized error at a fixed penalty is a unit-variance Gaussian process along $\Gamma$, and the selected penalty is one point of $\Gamma$.
+
+\paragraph{What the bounds give, and what they do not.} At the operating point $\vartheta^\star = 2.5$, $p = 11$, every bound here is vacuous, as is the fixed-penalty bound itself (its minimum is $2.14$ at a validity ratio of $2.5$, and $0.74$, $0.34$, $0.19$ at $5$, $10$, $20$). So at the operating point the coverage rests on the simulations of Section~\ref{sec:evaluation}, and the theorems give the asymptotic regime and the structure of the error. Three things are not proved while the ridge is on: coverage conditional on $\hat\lambda$, the bias-aware interval for $\bbeta$, and an expansion of the mechanism bias, which is of order $\sigma^2$ (relative order $1/\vartheta_0$) at a fixed penalty but gains a selection term at a selected one; the protocol makes no bias correction. Theorem~\ref{thm:any} also needs a short connector between the two branches of $\Gamma$ when both are possible (Appendix~\ref{B:rem:limits}). The implementation labels every interval by its regime and the result that covers it.
+
+\subsection{When can the ridge be dropped?}
+\label{sec:stats:noff}
+
+Let $\Sigma$ be the per-record second-moment matrix of the preprocessed, clipped design and $\ell = \lambda_{\min}(\Sigma)$. With $\bG \approx n\Sigma$ and the noise ignored, $\lambda_I(n) \approx \max\{0, g - n\ell\}$, which vanishes at
+\begin{equation}
+  n_{\mathrm{off}} = \frac{g}{\ell} = \frac{\sigma}{\ell}\bigl(2\vartheta^\star\sqrt p + q\bigr) = \frac{\Delta\,(2\vartheta^\star\sqrt p + q)}{\ell\sqrt{2\rho_{\mathrm{run}}}}
+  \label{eq:noff}
+\end{equation}
+in joint mode, by~\eqref{eq:sigmas}. So $n_{\mathrm{off}}$ scales like the sensitivity divided by $\ell\varepsilon$; $g^\star/\ell$ is the threshold if $\ell$ were known, and $r/\ell$ is the price of learning it from the release. Below $n_{\mathrm{off}}$ the fraction of the least-squares coefficient kept in the weakest direction is about $n/n_{\mathrm{off}}$, while strong directions are barely shrunk; this is why prediction recovers before the coefficients do. The private bound $\hat L$ becomes positive from about $r/\ell$, which is $0.31\,n_{\mathrm{off}}$ under setting I.
+
+The noise biases $\lambda_{\min}(\hat\bG)$ downward, so the rule switches off after $n_{\mathrm{off}}$. A spectral bound controls by how much: conditionally on the data, $\Pr[\hat\lambda > 0] \le 2\Pr[\lambda_{\min}(\diag(\mu_1, \dots, \mu_p) + \sigma\mathbf W') < g]$, with $\mu_k$ the eigenvalues of $\bG$ and $\mathbf W'$ a GOE matrix; with $\bG = m\,n_{\mathrm{off}}\Sigma$ the right side depends only on $m$, the public ratio $g/\sigma = 2\vartheta^\star\sqrt p + q$ and the spectrum of $\Sigma/\ell$, not on $\varepsilon$ (Theorem~\ref{B:thm:S8b}). The step from $n\Sigma$ to a sample Gram matrix is checked by simulation, not proved. In the simulations of Section~\ref{sec:eval:accuracy} the switch happens just above $n_{\mathrm{off}}$: under setting I at $\varepsilon = 1$ ($n_{\mathrm{off}} = 19{,}973$) the ridge is on in $92.0\%$ of releases at $n = 20$k and in none at $50$k; at $\varepsilon = 8$ ($n_{\mathrm{off}} = 2{,}856$) in $68.7\%$ at $3$k and in none at $5$k.
+
+\subsection{Two settings}
+\label{sec:stats:settings}
+
+The evaluation uses two settings of the same protocol, which differ only in statistical parameters and so have the same privacy guarantee (Table~\ref{tab:settings}). Setting I (inference) is the one with intervals; setting P (prediction) is tuned for test error ($\vartheta^\star \le 2$ and $\alpha_L > \alpha$), so the results of this section do not apply to it and its Wald interval is only a diagnostic. Both were fixed in earlier simulation work on synthetic data only, by rules written down before any selection (I minimizes the mean log ratio of slope RMSE to least squares over a grid of $(n, \varepsilon)$ cells, P the mean ratio of test MSE), and before any run reported here. They were not re-tuned for this paper, so they need not be optimal for it.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Evaluation settings. $\sigma$ and $n_{\mathrm{off}}$ for the synthetic population ($p = 11$) at $\varepsilon = 1$, $\delta = 10^{-9}$.}
+\label{tab:settings}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & I (inference) & P (prediction) \\
+\midrule
+radius $q = r/\sigma$ & exact, $7.42$ & exact, $4.44$ \\
+$\vartheta^\star$; $\kappa_\Psi$ & $2.5$; $2$ & $1.5$; $2$ \\
+$\alpha_L$; intervals & $0.0025$; yes & $0.75$; diagnostic \\
+$g/\sigma = 2\vartheta^\star\sqrt p + q$ & $24.0$ & $14.4$ \\
+$\sigma$; $n_{\mathrm{off}}$ & $498$; $20.0$k & $498$; $12.0$k \\
+\bottomrule
+\end{tabular}
+\end{table}

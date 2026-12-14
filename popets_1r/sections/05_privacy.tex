@@ -1,0 +1,131 @@
+% ==============================================================
+\section{Privacy and security analysis}
+\label{sec:privacy}
+% ==============================================================
+
+\subsection{Replace-one sensitivity}
+\label{sec:privacy:sens}
+
+The release holds $\mathbf z(D) = (\triu\bB, \bC, \bcR, \bcO, \by^\top\by)$. An unmatched row contributes nothing. Replacing a matched row's $(\bx, y)$ by $(\bx', y')$, with $\Rp$'s row $\bxd$ fixed, changes $\mathbf z$ by $(\triu(\bx\bx^{\top} - \bx'\bx'^{\top}), \bxd(\bx - \bx')^{\top}, \bxd(y - y'), \bx y - \bx'y', y^{2} - y'^{2})$. Every entry gets noise of the same s.d., so the relevant sensitivity is the $\ell_2$ norm of this change, maximized over the bounds.
+
+\begin{proposition}[Sensitivity]
+\label{prop:sens}
+Let $\Delta_{\mathrm{add}}^2 = (o + r)(o + w) + w^2$, the add/remove bound. Then $\Delta_{\mathrm{add}} \le \Delta \le 2\Delta_{\mathrm{add}}$, and
+\begin{equation*}
+  \Delta^{2} =
+  \begin{cases}
+    \tfrac12(2o + r + w)^{2} + 2rw & \text{if } |r - w| \le 2o,\\
+    4r(o + w) & \text{if } r - w \ge 2o,
+  \end{cases}
+\end{equation*}
+while for $w - r > 2o$ it is the maximum of an explicit piecewise quartic in $y'$, attained at an endpoint, a breakpoint, or a real root of one of three cubics. These are exact suprema for $d_O \ge 2$ and conservative bounds for $d_O = 1$. Proof in Appendix~\ref{app:sensitivity} (Theorem~\ref{B:thm:S1}).
+\end{proposition}
+
+\textsc{DeltaRep} computes the third regime by exact enumeration. Releasing $\by^\top\by$ is free exactly when the sensitivity without it, $\Delta_{\neg yy}$, equals $\Delta$, which holds whenever $w \le 2(r + o)$ and never when $w > 3(r + o)$; otherwise $\by^\top\by$ gets its own release with sensitivity $w$.
+
+\subsection{The release mechanism}
+\label{sec:privacy:mech}
+
+\paragraph{The centre.} For release $s$, let $\mathbf z_s(D) \in \R^{N/2}$ hold the released entries in their slots. Since $\|\tau_{\mathrm{can}}^{-1}(\mathbf z)\|_2 = \sqrt{2/N}\,\|\mathbf z\|_2$ for the canonical embedding, an encoded statistic has coefficient-domain sensitivity about $\sqrt{2/N}\,\Omega\Delta_s$. The decrypted value also contains deterministic, data-dependent terms, chiefly the spill of the one-hot masks. They are part of the query, not hints about secrets, so the mechanism is centred at the noiseless output $f_s(D) \in \Z^N$ of the circuit, rounded to the coefficient lattice so that shifts between adjacent datasets are integral. $f_s(D)$ depends on the data and public parameters only, and
+\begin{equation}
+  \sup_{D \sim D'}\|f_s(D) - f_s(D')\|_2 \le \widehat\Delta_{\mathrm{enc},s},
+  \label{eq:denc}
+\end{equation}
+where $\widehat\Delta_{\mathrm{enc},s} := \sqrt{2/N}\,\Omega_f\Delta_s + \Delta_{x,s} + \sqrt N$ and $\Delta_{x,s}$ is an explicit public bound on the change of the rounding and spill terms (Appendix~\ref{app:crypto}). At the evaluation settings $\Delta_{x} \approx 2^{27.6}$ against $\sqrt{2/N}\,\Omega_f\Delta \approx 2^{62.7}$ for the release of $M$, so centring changes $\rho_s$ by a relative $2^{-34}$.
+
+\paragraph{Error decomposition.} The value $\Rp$ reconstructs is
+\[
+  v_s = c_0'' + c_1' s = c_0' + c_1' s + \eta_s = f_s(D) + e_{\mathrm{tot},s} + \eta_s \pmod{q_0},
+\]
+where $e_{\mathrm{tot},s} \in \Z^N$ collects every term that depends on a key, an error or a coin: $\Rp$'s encryption errors multiplied by $\Op$'s data, rescaling and ModDown roundings, the key-switching error, the mask spill of these errors, the rounding of the centre, and the fresh-encryption error of the re-randomization.
+
+\begin{theorem}[Worst-case error bound]
+\label{thm:btot}
+There is an explicit bound $B_{\mathrm{tot},s}$, a function of public parameters only, such that $\Pr[\|e_{\mathrm{tot},s}\|_2 \le B_{\mathrm{tot},s}] \ge 1 - \delta_B$ for every dataset in the clipped domain, the probability being over $\Rp$'s key, the errors and fresh randomness. It assumes that every secret and error is drawn independently and honestly, the errors with independent coefficients of mean at most $\bar\mu_e$ in absolute value and $\sigma_e^2$-subgaussian about it. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:O1}).
+\end{theorem}
+
+With OpenFHE's key switching and the evaluation settings ($N = 2^{14}$, $\delta_B = 2^{-50}$), $B_{\mathrm{tot}} \approx 2^{26.1}$ for the release of $M$; the dominant terms are the key-switching gadget term and the ModDown roundings. That OpenFHE~1.5.1's key switching realizes the model in which the bound is proved rests on a reading of its source, and the error model holds for its sampler by a computer-assisted proof that assumes properties of the platform (Appendix~\ref{app:crypto}). In $24$ releases of this aggregation circuit with the noise off, $\|e_{\mathrm{tot},s}\|_2$ stayed $7.80$--$8.60$ bits below the bound (mean $8.15$, MC s.e.\ $0.05$), while the deterministic part that centring removes reached $2^{24.8}$ on our data at the bounds ($2^{29.6}$ on more extreme data in an earlier measurement): the mechanism must be centred.
+
+\begin{lemma}[Smudging]
+\label{lem:smudge}
+For $e \in \Z^N$ and $\eta \sim \DG(0, \sigma_c^2)^N$ with $\sigma_c \ge \max\{2^{\kappa}B/\sqrt{2\pi},\ 2^{42}\}$ and $\|e\|_2 \le B$, $\mathrm{SD}(\eta + e, \eta) \le 2^{-\kappa}(1 + 2^{-80}) + 2^{-97}$, also given any side information independent of $\eta$. Proof in Appendix~\ref{app:crypto}.
+\end{lemma}
+
+\begin{theorem}[Output privacy]
+\label{thm:output}
+Let $\mathcal P$ be admissible and let \textup{\textsc{Calibrate}}'s outputs satisfy, for every release $s$,
+\begin{enumerate}[label=(\roman*),leftmargin=*,noitemsep,topsep=1pt]
+  \item $\sigma_{c,s} \ge \max\{2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi},\ 2^{42}\}$, and
+  \item $\rho_s = \widehat\Delta_{\mathrm{enc},s}^2/(2\sigma_{c,s}^2)$ with $\sum_s\rho_s \le \rho_{\mathrm{run}}$,
+\end{enumerate}
+where $\rho_{\mathrm{run}}$ is the largest $\rho$ that the tight conversion maps to $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-DP, with
+\begin{align*}
+  \gamma &= n_{\mathrm{rel}}\bigl(\delta_B + 2^{-\kappa}(1 + 2^{-80}) + 2^{-97} + \xi_T\bigr),\\
+  \delta_{\mathrm{DP}} &= \delta_{\mathrm{run}} - (1 + e^{\varepsilon_{\mathrm{run}}})\gamma > 0,
+\end{align*}
+and every release draws its noise with \textsc{SampleDGBudget} at failure bound $\xi_T$. Assume RLWE for the re-randomizer (one sample per release) and honest key generation by $\Rp$ ($\Op$ holds no key material), and that $\Rp$ samples its errors honestly. Then the view of an honest-but-curious $\Rp$ in one run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with slack $\gamma$, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP. The ideal mechanism $(f_s(D) + \eta_s)_s$ is $\rho_{\mathrm{run}}$-zCDP. Under the cost assumption (W) of Section~\ref{sec:privacy:timing}, the same holds for the view together with the arrival times of releases and refusals. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:output}).
+\end{theorem}
+
+\emph{Proof idea.} A sequence of hybrids. Replace each noise vector by the unbudgeted sampler's output on the same coins (cost $\xi_T$ per release). Rewrite $c_0'' = v_s - c_1' s$. Replace $v_s$ by $f_s(D) + \eta_s$: by Theorem~\ref{thm:btot} and Lemma~\ref{lem:smudge} with $\Rp$'s random tape as side information, this costs $\delta_B + 2^{-\kappa}(1 + 2^{-80}) + 2^{-97}$ per release. Since $c_0'$ is sent only inside $c_0''$, the re-randomizer now appears only in $c_1' = c_1 + au + e_1$, which is pseudorandom under RLWE. No hybrid on key material is needed, since $\Op$ has none. The simulator, given $\mathcal M(D)$ and $s$, samples uniform $c_1^\ast$ and outputs $(\mathcal M(D)_s - c_1^\ast s,\ c_1^\ast)$. The PSI transcript does not depend on $(\bx_O, y)$, so PSI security is not needed for G3.
+
+\paragraph{Who knows the noise.} Hwang et al.~\cite{hwang2025insecurity} show that two-party CKKS protocols in which each party adds its own smudging noise to a shared output meet only a relaxed simulation notion. Here $\Rp$ adds no noise: $\eta$ is the only noise in its output, and $\Rp$'s own coins, its key included, which enter $e_{\mathrm{tot},s}$, are absorbed by Lemma~\ref{lem:smudge}. The simulator needs only $\mathcal M(D)$ and is output-consistent (Appendix~\ref{app:crypto}). The obstruction applies unchanged to $\Op$, which knows $\eta$: what $\Rp$ publishes needs noise of $\Rp$'s own (Section~\ref{sec:publish}).
+
+\subsection{Calibration and noise}
+\label{sec:privacy:calib}
+
+\textsc{Calibrate} derives, from public values only: the mode ($\by^\top\by$ in the release iff free) and the number of releases $n_{\mathrm{rel}} \in \{1, 2\}$; the flooding parameter $\kappa$ and the slack $\gamma$; $\rho_{\mathrm{run}}$ by the tight conversion, all of it on the release of $M$ in joint mode, and $\rho_y = f_y\rho_{\mathrm{run}}$ on the $\by^\top\by$ release and the rest on $M$ in separate mode; the smallest final scale $\Omega_f$ at which every release floods, with $\sigma_{c,s}^2 = \lceil\widehat\Delta_{\mathrm{enc},s}^2/(2\rho_s)\rceil$ an integer as the exact sampler needs; and a last-level modulus $q_0$ large enough that honest inputs never wrap around, with the modulus chain below the 128-bit security bound for $N$~\cite{albrecht2018he}. It refuses when a step has no solution. When it does not refuse, its outputs satisfy the hypotheses of Theorem~\ref{thm:output} and the no-wraparound condition (Appendix~\ref{app:crypto}). The induced slot-domain noise is, up to a relative $10^{-10}$ at the evaluation settings,
+\begin{equation}
+\begin{gathered}
+  \sigma = \frac{\Delta}{\sqrt{2\rho_{\mathrm{run}}}}\quad\text{(joint)},\\
+  \sigma = \frac{\Delta_{\neg yy}}{\sqrt{2(1 - f_y)\rho_{\mathrm{run}}}},\quad \sigma_y = \frac{B_y^2}{\sqrt{2 f_y\rho_{\mathrm{run}}}}\quad\text{(separate)}.
+\end{gathered}
+  \label{eq:sigmas}
+\end{equation}
+The share $f_y$ is a public parameter ($0.1$ in the implementation). For example, for the synthetic population of Section~\ref{sec:evaluation} (joint mode) at $\varepsilon = 1$ and $\delta = 10^{-9}$, $\rho_{\mathrm{run}} = 0.01497$ and $\sigma = 498$.
+
+\paragraph{The flooding parameter.} The same $\eta$ is DP noise and flooding noise, and flooding enters the guarantee only through $\gamma$, which the conversion of Section~\ref{sec:setting} multiplies by $1 + e^{\varepsilon}$. $\kappa$ is therefore a function of the budget: $\kappa = \max\{\kappa_{\min}, \kappa_{\mathrm{run}}, \kappa_L\}$, where $\kappa_{\mathrm{run}}$ is the smallest integer with $(1 + e^{\varepsilon_{\mathrm{run}}})\gamma \le \zeta\delta_{\mathrm{run}}$, $\kappa_L$ makes the ledger run out of zCDP budget before it runs out of smudging budget (Section~\ref{sec:privacy:compose}), and $\kappa_{\min} = 40$ is a statistical security floor, since $\gamma$ also bounds what $\Rp$, the key holder, can learn beyond $\mathcal M(D)$ through error terms that depend on $\Op$'s data. Since $\sigma_{c,s} = \sigma_s\Omega_f\sqrt{2/N}$ with $\sigma_s$ fixed by the budget, $\Op$ meets the flooding condition by raising the scale: at $\delta = 10^{-9}$ and $\zeta = 0.1$, the floor $\kappa = \kappa_{\min}$ binds for $\varepsilon \le 2$, and $\kappa$ grows at large $\varepsilon$, where $e^{\varepsilon}$ inflates the slack; the chain has $\log_2(QP) = 357$ against a limit of $438$ for $N = 2^{14}$.
+
+\subsection{Release timing}
+\label{sec:privacy:timing}
+
+$\Rp$ observes when each release arrives. Outside a failure event, the operations of \textsc{SampleDGBudget} depend only on public parameters and on the number of accepted trials, which is independent of the values returned. We assume (W): \emph{$\Op$'s running time is a function of its sequence of operations with their public shapes and of machine noise independent of the run's secrets, not of operand values.} Under (W) the arrival times are within statistical distance $\xi_T$ per release of times independent of $\eta$ and $D$, so timing adds $n_{\mathrm{rel}}\xi_T$ to $\gamma$ (Appendix~\ref{app:crypto}). (W) is an assumption about the platform, not verified for the implementation's CPython and numpy operations or for OpenFHE's samplers of $(u, e_0, e_1)$. Under (W), a deadline overrun depends on load, not on $\eta$; it costs availability, not privacy.
+
+\subsection{Composition across runs}
+\label{sec:privacy:compose}
+
+A run with $n_{\mathrm{rel}}$ releases at flooding parameter $\kappa$ costs three amounts: its zCDP cost $\rho_{\mathrm{run}}$; a smudging cost $n_{\mathrm{rel}}\varepsilon'(\kappa)$, where $\eta + e$ and $\eta$ are $(\varepsilon'(\kappa), \delta')$-indistinguishable with $\varepsilon'(\kappa) \le 2\sqrt{\pi\ln(1/\delta')}\,2^{-\kappa} + \pi 4^{-\kappa}$ (Appendix~\ref{app:composition}; $2.7 \cdot 10^{-11}$ at $\kappa = 40$, $\delta' = 2^{-100}$); and a slack $n_{\mathrm{rel}}(\delta_B + \delta' + \xi_T)$. Measuring smudging in hockey-stick divergence keeps its $2^{-\kappa}$ part out of the factor $e^{\varepsilon_L}$. The ledger of a register with cap $(\varepsilon_L, \delta_L)$ keeps the three sums $(\rho_\Sigma, E_\Sigma, \Gamma_\Sigma)$ over admitted runs and supports two admission rules.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item \emph{Committed plan.} When the ledger is created, $\Op$ commits to totals $(\rho^*, E^*, \Gamma^*)$ with
+  \[ e^{E^*}\delta(\rho^*, \varepsilon_L - 2E^*) + (1 + e^{\varepsilon_L - E^*})\Gamma^* \le \delta_L, \]
+  where $\delta(\rho, \varepsilon)$ is the tight conversion, and admits a run iff all three sums stay below the totals.
+  \item \emph{Filter.} Fix shares $\zeta_L$ of $\delta_L$ for slack and $\xi_L$ of $\varepsilon_L$ for smudging, which determine capacities $(\rho_L, E'_L, \Gamma_L)$, and admit a run iff all three sums stay below them. This is a privacy filter in the sense of Rogers et al.~\cite{rogers2016odometers}.
+\end{itemize}
+Committed totals matter: composition rules proved for parameters fixed in advance can fail under adaptive choice~\cite{rogers2016odometers}. Here the plan's inequality applied to running sums is not a filter: an adaptive coalition satisfies it on every trajectory and reaches $1.52\,\delta_L$ at $(\varepsilon_L, \delta_L) = (1, 10^{-6})$ (Appendix~\ref{app:composition}).
+
+\begin{proposition}[Composition across runs]
+\label{prop:compose}
+Let all researchers using one base register act as one coalition that chooses each run's parameters (from a fixed finite menu of ring parameters) and cohort as a function of the joint view of earlier runs, follows the protocol within each run, and may interleave and abort runs. Assume that every admitted run uses fresh key material and coins and satisfies the hypotheses of Theorem~\ref{thm:output}, that the register is static, that RLWE holds for every parameter set of the menu, and that the ledger is honest, admits runs one at a time and charges a run's full cost at admission. Then under either rule the joint view of all researchers is $(\varepsilon_L, \delta_L)$-IND-CDP for base-register adjacency, against every PPT coalition. Proof in Appendix~\ref{app:composition} (Theorem~\ref{C:thm:main}).
+\end{proposition}
+
+The proof removes $e_{\mathrm{tot}}$ from all releases in one statistical hybrid, replaces each run's $c_1'$ by uniform elements, and composes the ideal experiment with a R\'enyi filter. The cost is not refunded: $\Rp$'s decision to continue may depend on its own key and errors, which enter $e_{\mathrm{tot}}$. At $(\varepsilon_L, \delta_L, \zeta_L, \xi_L) = (10, 10^{-6}, 0.1, 10^{-3})$, $\kappa_L \le 22 < \kappa_{\min}$, and the reserved smudging share costs $0.2\%$ of $\rho_L$.
+
+\subsection{Publishing the results}
+\label{sec:publish}
+
+Whatever $\Rp$ publishes is, to $\Op$, a function of the noiseless statistics (Section~\ref{sec:setting}, (ii)). As an option, $\Rp$ publishes the released statistics, its exact $\bA$ included ($n$ exactly), as one vector plus a discrete Gaussian that $\Rp$ draws and never discloses, and computes the published ridge, estimate and intervals from this vector alone, with the total noise (Algorithm~\ref{alg:solve}). The ridge must be recomputed from the published vector, because the protocol's ridge is, to $\Op$, an exact function of the noiseless statistics. Nothing computed from $\hat\bG$ may be published, nor may the decision to publish depend on it. The noise is calibrated to the full-record sensitivity of Appendix~\ref{app:sensitivity}: the adjacency replaces one cohort member's $(\bx_R, \bx_O, y)$.
+
+\begin{theorem}[Publication]
+\label{thm:publish}
+Fix any value $v$ of $\Op$'s view of the run (register, coins, noise, transcript). For cohorts $D, D'$ of equal size that differ in one member's full record within the bounds, the published vector and everything computed from it satisfy $\Pr[\mathrm{Pub}(D) \in S \mid v] \le e^{\varepsilon_{\mathrm{pub}}}\Pr[\mathrm{Pub}(D') \in S \mid v] + \delta_{\mathrm{pub}}$ for every event $S$, outside an event of probability at most $n_{\mathrm{rel}}\delta_B$ over keys and coins on which some $\|e_{\mathrm{tot},s}\|_2$ exceeds $B_{\mathrm{tot},s}$; so they are $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}} + n_{\mathrm{rel}}\delta_B)$-DP against third parties. Proof in Appendix~\ref{app:publish}.
+\end{theorem}
+
+$(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$ is $\Rp$'s budget, not charged to $\Op$'s ledger: each guarantee rests on noise the \emph{other} party drew. With $\varepsilon_{\mathrm{pub}} = \varepsilon_{\mathrm{run}} = 1$ on the synthetic population, $\Rp$'s noise has s.d.\ about $536$ against $\sigma = 498$, and the membership advantage against $\Op$ is at most $0.069$ for every record and test ($0.252$ at $\varepsilon_{\mathrm{pub}} = 4$). The implementation reports $\delta_{\mathrm{pub}} + n_{\mathrm{rel}}\delta_B$ and bounds its floating-point decoding error (Appendix~\ref{app:publish}).
+
+\subsection{Input privacy, cohort privacy and disclosure}
+\label{sec:privacy:input}
+
+\paragraph{G1 and G2.} $\Op$ sees $\Rp$'s seeded uploads, public key and rotation keys, which are pseudorandom under RLWE in $\Rp$'s key $s$ (with circular security for the rotation keys and the PRG modelled as a random oracle); BFV ciphertexts under $\Rp$'s BFV key; and exactly $n_R^{\max}$ blinded OPRF elements. $\Op$ holds no CKKS key and never receives a decryption. Its view is therefore simulated from $(n_R^{\max}, \bar n_O)$ up to a slack for cuckoo-hashing failure (at most $2^{-40}$ up to a load of $0.64$; $2^{-43.4}$ at $20{,}000$ queries split into two tables) and for false matches, which $\Rp$ detects and answers with an abort that $\Op$ observes (Appendix~\ref{app:crypto}).
+
+\paragraph{G4.} $\Rp$ learns $I$ and $\pi|_I$ by design. That it learns nothing else rests on two layers. (a)~Every item $\Op$ inserts is $F_k(\mathrm{id}_j)$ under a fresh key, and every label is $\tau(j)$ masked under a key derived from $F'_k(\mathrm{id}_j)$; $\Rp$ learns $F_k$ only at its own queries, so items and labels outside $I$ are pseudorandom to it, in the random-oracle model under CDH in the OPRF group, even without circuit privacy of the PSI (Theorem~\ref{A:thm:G4}). (b)~\textsc{SanitizeBFV} switches each reply and a fresh encryption of zero to a smaller modulus, adds them, and floods the noise with an exact discrete Gaussian at $\kappa_\psi = 40$ against a worst-case bound on the reply's noise, proved for the algorithm OpenFHE~1.5.1's BFVrns runs (Appendix~\ref{app:crypto}). Neither layer is charged to $\delta$: the PSI transcript does not depend on $(\bx_O, y)$.
+
+\paragraph{Correctness.} With $q_0$ from \textsc{Calibrate}, honest inputs never wrap around except with probability $\delta_B + 2Ne^{-t_\eta^2/2}$ per release, a correctness event not charged to $\delta$. Any protocol of this kind, in which $\Op$'s view hides the cohort, must have $\Op$ read essentially every non-dummy row in scope (Appendix~\ref{app:crypto}), so the public scope $\Phi$ is the main lever on $\Op$'s cost.

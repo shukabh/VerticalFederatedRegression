@@ -1,0 +1,38 @@
+% ==============================================================
+\section{Notation}
+\label{app:notation}
+% ==============================================================
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Notation. $\rho$ always denotes a zCDP budget, $\Delta$ a sensitivity, $\Omega$ a CKKS scale.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\Phi$, $\bar n_O$, $n_R^{\max}$ & study scope (public attributes); padded register size; cohort cap \\
+$n$, $I$, $\tau$, $\pi$ & matched records; matched cohort members; $\Op$'s secret shuffle; alignment $\pi(i) = \tau(j)$ \\
+$d_R$, $d_O$, $p$ & features of $\Rp$ and $\Op$; $p = d_R + 1 + d_O$ (with $\Rp$'s intercept) \\
+$\bxd$, $\dXR$, $\bb$ & $\Rp$'s row $(1, \bx_R)$; its rows in $\tau$-order, zero off the match; selection vector \\
+$\bA$, $\bB$, $\bC$, $\bc$ & Gram blocks and moment vector, \eqref{eq:gram}; $\bA$ exact at $\Rp$ \\
+$B_R$, $B_O$, $B_y$; $r, o, w$ & clipping bounds on $\|\bxd\|$, $\|\bx_O\|$, $|y|$; their squares \\
+$\Delta$, $\Delta_{\neg yy}$ & replace-one sensitivity of the release with and without $\by^\top\by$ \\
+$\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$, $\rho_s$ & budget of a run; its zCDP cost and that of release $s$ \\
+$n_{\mathrm{rel}}$, $f_y$, $\zeta$ & releases per run ($1$, or $2$ with a separate $\by^\top\by$ release); share of $\rho_{\mathrm{run}}$ on that release; largest share of $\delta_{\mathrm{run}}$ for the slack \\
+$\gamma$, $\delta_{\mathrm{DP}}$ & statistical slack of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
+$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\xi_L$, $\delta'$ & ledger cap; its shares for slack and smudging; per-release hockey-stick slack \\
+$s$; $\varsigma_O$, $\varsigma_R$; $\eta$ & $\Rp$'s CKKS secret, fresh per run; seeds of its keys' uniform parts; $\Op$'s release noise \\
+$N$, $q_0$, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\Omega_f$ & ring dimension; last modulus; scales of $\Rp$'s vectors, $\Op$'s data, masks; exact final scale \\
+$\sigma_{c,s}$, $\sigma_s$; $\sigma$, $\sigma_y$ & lattice noise parameter of release $s$; slot-domain s.d.\ $\sigma_s = \sigma_{c,s}\sqrt{N/2}/\Omega_f$; $\sigma_s$ of the release of $M$ and of $M_y$ \\
+$f_s(D)$, $e_{\mathrm{tot},s}$, $B_{\mathrm{tot},s}$ & centre of release $s$; its error; worst-case bound on $\|e_{\mathrm{tot},s}\|_2$ w.p.\ $\ge 1 - \delta_B$ \\
+$\kappa$, $\xi_T$ & flooding parameter; failure bound of the budgeted sampler \\
+$\hat\lambda$, $\hat\Psi$, $r$, $q$, $\hat L$ & selected ridge and its penalty matrix ($\bI$ or $\PiO$); radius and $q = r/\sigma$; private bound on $\lambda_{\min}(\bG)$ \\
+$\vartheta^\star$, $g^\star$, $g$, $\hat\vartheta$ & validity target; $g^\star = 2\vartheta^\star\sigma\sqrt p$; threshold $g = \sigma(2\vartheta^\star\sqrt p + q)$; validity ratio \\
+$\btheta_\lambda$, $\bbeta$, $\tilde\btheta$ & ridge target ($\btheta_0$: least squares); regression coefficient; estimate \\
+$\bar\sigma^2$, $B_\beta^{\mathrm{pub}}$ & public bound on $\operatorname{Var}(\tilde y_i \mid \bX)$; public bound on $\|\bbeta\|$ \\
+$\ell$, $n_{\mathrm{off}}$ & $\lambda_{\min}$ of the per-record second moment; ridge threshold~\eqref{eq:noff} \\
+\bottomrule
+\end{tabularx}
+\end{table}

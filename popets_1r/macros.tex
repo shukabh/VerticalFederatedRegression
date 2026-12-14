@@ -1,0 +1,61 @@
+%% Shared macros. The body and the appendices add their own in macros_body.tex and
+%% macros_appendix.tex, loaded at the end; a name defined here is never redefined there.
+
+%% theorem-like environments (acmart's acmthm already defines theorem, conjecture,
+%% proposition, lemma, corollary, example and definition)
+%% (acmart defines its environments at the end of the preamble, so these follow it)
+\AtEndPreamble{%
+  \theoremstyle{acmdefinition}%
+  \newtheorem{remark}[theorem]{Remark}%
+  \newtheorem{assumption}[theorem]{Assumption}%
+  \theoremstyle{acmplain}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Enc}[1]{\mathsf{Enc}\!\left(#1\right)}
+\newcommand{\Ecd}{\mathsf{Ecd}}
+\newcommand{\Dcd}{\mathsf{Dcd}}
+\newcommand{\DG}{\mathcal{N}_{\Z}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bXR}{\mathbf{X}_{R}}
+\newcommand{\bXO}{\mathbf{X}_{O}}
+\newcommand{\bXRI}{\mathbf{X}_{R}^{I}}
+\newcommand{\bXOI}{\mathbf{X}_{O}^{I}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bxd}{\dot{\mathbf{x}}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bbeta}{\boldsymbol{\beta}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bcR}{\mathbf{c}_{R}}
+\newcommand{\bcO}{\mathbf{c}_{O}}
+\newcommand{\bc}{\mathbf{c}}
+\newcommand{\bG}{\mathbf{G}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bE}{\mathbf{E}}
+\newcommand{\bH}{\mathbf{H}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bV}{\mathbf{V}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\dXR}{\dot{\mathbf{X}}_{R}}
+\newcommand{\Party}[1]{\textsf{#1}}
+\newcommand{\Rp}{\Party{R}}
+\newcommand{\Op}{\Party{O}}
+\newcommand{\pk}{\mathit{pk}}
+\newcommand{\PiR}{\Pi_{R}}
+\newcommand{\PiO}{\Pi_{O}}
+\newcommand{\Rdo}{\textbf{\textcolor{blue!60!black}{R:}}\ }
+\newcommand{\Odo}{\textbf{\textcolor{orange!70!black}{O:}}\ }
+\newcommand{\Bdo}{\textbf{Both:}\ }
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\triu}{triu}
+
+\InputIfFileExists{macros_body}{}{}
+\InputIfFileExists{macros_appendix}{}{}

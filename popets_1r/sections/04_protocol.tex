@@ -1,0 +1,87 @@
+% ==============================================================
+\section{The protocol}
+\label{sec:protocol}
+% ==============================================================
+
+Figure~\ref{fig:protocol} shows the message flow; Appendix~\ref{app:algorithms} gives the pseudocode (Algorithms~\ref{alg:setup}--\ref{alg:solve}).
+
+\begin{figure*}[t]
+\centering
+\footnotesize
+\begin{tikzpicture}[x=1cm,y=1cm,
+  rbox/.style={draw=blue!60!black,fill=blue!4,rounded corners=1.5pt,align=left,inner sep=2.5pt,text width=5.0cm,anchor=north},
+  obox/.style={draw=orange!70!black,fill=orange!5,rounded corners=1.5pt,align=left,inner sep=2.5pt,text width=5.8cm,anchor=north},
+  ph/.style={align=left,text width=1.5cm,anchor=north west,font=\footnotesize\bfseries},
+  r2o/.style={-{Latex[length=1.8mm]},blue!60!black,semithick},
+  o2r/.style={-{Latex[length=1.8mm]},orange!70!black,semithick},
+  lab/.style={font=\scriptsize,inner sep=1pt,above}]
+\def\xr{4.2}\def\xo{14.1}\def\ax{6.85}\def\bx{11.05}
+\node[ph] at (0,0.55) {Phase};
+\node[font=\footnotesize\bfseries] at (\xr,0.45) {Researcher $\Rp$ (cohort, $\bXR$; key $s$)};
+\node[font=\footnotesize\bfseries] at (\xo,0.45) {Organization $\Op$ (register, $\bXO$, $\by$; no key; ledger)};
+% Setup
+\node[ph] at (0,0) {0 Setup};
+\node[rbox] (r0) at (\xr,0) {agree on the parameters $\mathcal P$; preprocess own columns; repeat \textsc{Calibrate} and check $\Op$'s outputs};
+\node[obox] (o0) at (\xo,0) {pad scope to $\bar n_O$; fresh shuffle $\tau$ and OPRF key $k$; \textsc{Calibrate}: $\kappa$, $\Omega_f$, $\sigma_{c,s}$, or refuse; ledger admits the run and charges its full cost, or refuses};
+\draw[o2r] (\bx,-0.35) -- node[lab]{public parameters, seed $\varsigma_O$} (\ax,-0.35);
+\draw[r2o] (\ax,-0.75) -- node[lab]{$\varsigma_R$, $p_0$, rotation keys (key proof)} (\bx,-0.75);
+% Link
+\node[ph] at (0,-1.3) {1 Link};
+\node[rbox] (r1) at (\xr,-1.3) {pad identifiers to $n_R^{\max}$; OPRF; cuckoo-hash; encrypt powers under own BFV key. Learn $I$ and $\pi(i) = \tau(j)$; $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$, exact and local};
+\node[obox] (o1) at (\xo,-1.3) {evaluate exactly $n_R^{\max}$ OPRF calls; membership and label polynomials on OPRF-keyed items, labels $\tau(j)$; mask; \textsc{SanitizeBFV}};
+\draw[r2o] (\ax,-1.55) -- node[lab]{blinded identifiers; BFV powers} (\bx,-1.55);
+\draw[o2r] (\bx,-2.1) -- node[lab]{OPRF outputs; sanitized replies} (\ax,-2.1);
+% Upload
+\node[ph] at (0,-2.75) {2 Upload};
+\node[rbox] (r2) at (\xr,-2.75) {$\bb$ and $\dXR$ over all $\bar n_O$ positions in $\tau$-order, zero off the match; $c_0 = -a s + e + \Ecd(\mathbf v)$, $a = \mathrm{PRG}(\varsigma)$};
+\node[obox] (o2) at (\xo,-2.75) {$a \gets \mathrm{PRG}(\varsigma)$: $(c_0, a)$ encrypts $\mathbf v$ under $s$};
+\draw[r2o] (\ax,-3.1) -- node[lab]{$(c_0, \varsigma)$ per vector and chunk} (\bx,-3.1);
+% Aggregate
+\node[ph] at (0,-3.8) {\mbox{3 Aggregate}};
+\node[obox] (o3) at (\xo,-3.8) {encryptions of all entries of $\bB$, $\bC$, $\bc$ and $\by^\top\by$ by ciphertext--plaintext products and slot sums; pack them into one ciphertext $M$ ($\by^\top\by$ in $M_y$ if separate)};
+% Release
+\node[ph] at (0,-4.95) {4 Release};
+\node[rbox] (r4) at (\xr,-4.95) {$v = c_0'' + c_1' s = f(D) + e_{\mathrm{tot}} + \eta$; decode; $v$ never leaves $\Rp$};
+\node[obox] (o4) at (\xo,-4.95) {re-randomize $M$ under $\Rp$'s $\pk$ to $(c_0', c_1')$; $\eta \sim \DG(0, \sigma_{c}^2)^N$ by the budgeted sampler; $c_0'' = c_0' + \eta$; hold until the deadline};
+\draw[o2r] (\bx,-5.55) -- node[lab]{$(c_0'', c_1')$, never $c_0'$ without $\eta$} (\ax,-5.55);
+% Solve
+\node[ph] at (0,-6.15) {5 Solve};
+\node[rbox] (r5) at (\xr,-6.15) {release and $\bA$ $\to$ ridge $(\hat\lambda, \hat\Psi)$, estimate $\tilde\btheta$, Wald and bias-aware intervals, all from the same release};
+\node[obox] (o5) at (\xo,-6.15) {nothing: $\Op$ receives no output and never decrypts};
+\end{tikzpicture}
+\caption{Message flow of one run. Blue arrows go from $\Rp$ to $\Op$, orange arrows from $\Op$ to $\Rp$. $\Op$ holds no key and never sees a decryption; $\Rp$ never receives an aggregated ciphertext or $c_0'$ without $\eta$. The run makes one release of every $\Op$-dependent entry; only when $\by^\top\by$ would raise the sensitivity does it get a release of its own, with independent noise.}
+\label{fig:protocol}
+\end{figure*}
+
+\paragraph{Phase 0: setup.} The parties agree on a parameter vector $\mathcal P$: scope, caps, budget $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$, the ledger parameters of the register, the statistical constants, the PSI parameters and the encoding scales. The protocol and all theorems are stated for every \emph{admissible} $\mathcal P$. The bounds come from public reference data or domain knowledge (in the evaluation, the $99.5\%$ quantile of each block's norm on a public reference split), and the sensitivities from them (Section~\ref{sec:privacy:sens}). $\Op$ runs \textsc{Calibrate} (Section~\ref{sec:privacy:calib}), which derives the flooding parameter, the CKKS scale and the noise from $\mathcal P$, using public values only, or refuses. $\Op$'s ledger admits the run only if its full cost fits under the register's cap, and then charges it at once (Section~\ref{sec:privacy:compose}). $\Rp$ repeats \textsc{Calibrate} and checks $\Op$'s outputs. $\Op$'s public parameters fix a seed $\varsigma_O$; $\Rp$ then draws a seed $\varsigma_R$ and a fresh uniform ternary secret $s$, expands the uniform parts $a$, $a_{g,j}$ of its public key $p_0 = -as + e$ and of its rotation keys from $\mathrm{SHA3\text{-}256}(\varsigma_O \Vert \varsigma_R)$, and sends $(\varsigma_R, p_0)$ and the rotation keys. Neither party chooses $a$: an $a$ chosen by $\Op$, say $a = 1$, would expose $s$ in $p_0$, and one chosen by $\Rp$ alone would void the key proof below. $\Op$ holds no CKKS key material. It draws a fresh OPRF key $k$ and a fresh uniform permutation $\tau$ of its padded rows.
+
+\paragraph{Phase 1: link.} $\Rp$ pads its identifiers to $n_R^{\max}$, obtains their OPRF values, and runs labeled PSI in which $\Op$'s items are $F_k(\mathrm{id}_j)$ and the label of row $j$ is its shuffled position $\tau(j)$, masked under keys derived from a second OPRF output $F'_k(\mathrm{id}_j)$. $\Rp$ learns $I$ and the positions $\pi(i) = \tau(j)$, and computes $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$ exactly. $\bA$ depends only on $(I, \bXR)$, so it is never transmitted or noised. The fresh shuffle makes the positions uniform; without it they would reflect $\Op$'s file order. Appendix~\ref{app:psi} gives the PSI details, including a label-consistency test that keeps the false-match probability below $2^{-67}$ at $10^6$ rows.
+
+\paragraph{Phase 2: upload.} $\Rp$ writes the selection vector $\bb \in \{0,1\}^{\bar n_O}$ ($b_t = 1$ iff $t \in \pi(I)$) and the columns of $\dXR$ over all $\bar n_O$ positions, in $\tau$-order and zero off the match, encrypts them with seeded randomness under $s$ at scale $\Omega_U$, and sends them in chunks of $N/2$ slots. $\Op$ expands the seeds; no conversion is needed.
+
+\paragraph{Phase 3: aggregate.} For each released entry, $\Op$ multiplies one of $\Rp$'s encrypted vectors by one of its own plaintext columns (encoded at scale $\Omega_V$) and sums the slots, e.g.\ $\Enc{B_{jk}} = \sum_t \Enc{b_t}X_{O,tj}X_{O,tk}$. Unmatched positions contribute zero, because $\bb$ and $\dXR$ vanish there. $\Op$ then multiplies by one-hot masks so that each entry sits alone in its slot, and packs them into one ciphertext $M$ that holds every $\Op$-dependent entry (in separate mode, $\by^\top\by$ goes to a second ciphertext $M_y$). The circuit has depth two and no ciphertext--ciphertext products. The final scale $\Omega_f = \Omega_U\Omega_V\Omega_u/(q_1q_2)$ is tracked exactly from the primes and the scales, and $\Rp$ decodes with it.
+
+\paragraph{Phase 4: release.} $\Op$ makes a single release: the packed ciphertext $M$ of Phase~3, which holds every $\Op$-dependent entry ($\triu\bB$, $\bC$, $\bc_R$, $\bc_O$ and $\by^\top\by$). The whole run budget goes to it. Only if $\by^\top\by$ would raise the sensitivity is it left out of $M$ and released on its own, from $M_y$ (Section~\ref{sec:privacy:sens}); a run therefore has $n_{\mathrm{rel}} = 1$ release, or $2$ in this separate mode. Every release uses fresh, independent randomness and takes three steps (Algorithm~\ref{alg:release}); for $M = (c_0, c_1)$, encrypted under $\Rp$'s key $s$, $\Op$ computes
+\begin{equation}
+  c_0'' = c_0 + p_0u + e_0 + \eta,\quad c_1' = c_1 + au + e_1 \pmod{q_0}.
+  \label{eq:share}
+\end{equation}
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item \emph{Re-randomize.} With fresh $u$ from the key distribution and $e_0, e_1$ from the error distribution, $\Op$ adds an encryption of zero under $\Rp$'s public key $(p_0, a)$. This replaces $c_1$, which $\Op$ computed from its own columns and from seeds that $\Rp$ chose, by $c_1 + au + e_1$, which is pseudorandom to $\Rp$ under RLWE because $u$ is fresh and unknown to it.
+  \item \emph{Add the noise.} $\Op$ draws $\eta \sim \DG(0, \sigma_{c,s}^2)^N$, an exact discrete Gaussian on the $N$ integer coefficients, and adds it to the first component only. In the units of the released entries this is Gaussian noise of s.d.\ $\sigma_s = \sigma_{c,s}\sqrt{N/2}/\Omega_f$ on each entry: $\sigma$ on the release of $M$, $\sigma_y$ on that of $M_y$. The one draw does two jobs: it is the differential-privacy noise, and, since \textsc{Calibrate} makes $\sigma_{c,s} \ge 2^{\kappa}B_{\mathrm{tot},s}/\sqrt{2\pi}$, it also hides (floods) the encryption error, whose norm is at most $B_{\mathrm{tot},s}$ (Section~\ref{sec:privacy:mech}).
+  \item \emph{Send and decrypt.} $\Op$ sends $(c_0'', c_1')$, at a deadline fixed in advance (below). $\Rp$ computes $v = c_0'' + c_1's = f_s(D) + e_{\mathrm{tot},s} + \eta \pmod{q_0}$, the noiseless circuit output plus the encryption error plus the noise, and decodes it at the exact scale $\Omega_f$. It rounds the decoded values before publishing anything and never publishes $v$.
+\end{itemize}
+The format follows from $\Rp$ holding the only key: it can decrypt every ciphertext under $s$ that reaches it. So three rules are necessary. (i)~$\Op$ never sends an aggregated ciphertext, nor $c_0'$ without $\eta$: the noise must be inside the ciphertext before it leaves $\Op$. (ii)~$\Op$ re-randomizes before sending. Without it, $c_1$ can reveal $\Op$'s data: in an OpenFHE run of an earlier design that added the noise as a plaintext without re-randomizing, $\Rp$ identified the true dataset in 20 of 20 trials, where $\varepsilon = 1$ caps the success rate at $e/(1 + e) \approx 73\%$. (iii)~$\eta$ and $u$ are fresh for every release; reusing either across releases (of the same run or of different runs on overlapping data) would let $\Rp$ cancel it and learn a difference of noiseless values.
+
+\paragraph{Fixed-work sampling and the release deadline.} An exact sampler that loops until it accepts takes a time that depends on the values it draws. $\Op$ therefore draws every noise vector with \textsc{SampleDGBudget}, an exact rejection sampler that always runs a public number $T$ of candidate trials with fixed-width operations and returns the first $N$ accepted values; it fails, and the release is refused, with probability at most $\xi_T = 2^{-80}$, and otherwise equals the unbudgeted sampler on the same coins. As defence in depth, $\Op$ holds every release until a deadline fixed in advance from public parameters, and refuses a release that overruns it.
+
+\paragraph{Phase 5: solve.} From the release and its exact $\bA$, $\Rp$ chooses the ridge $(\hat\lambda, \hat\Psi)$, solves $\tilde\btheta = (\hat\bG + \hat\lambda\hat\Psi)^{-1}\hat\bc$ and computes the intervals, all from the same release (Section~\ref{sec:statistics}). All of this is post-processing. Before publishing, $\Rp$ rounds decoded values to a precision tied to $\sigma$; $v$ itself is never published, since with $(c_0'', c_1')$ it would give $\Op$ the key $s$, hence $\Rp$'s uploads; what $\Rp$ may publish is the subject of Section~\ref{sec:publish}.
+
+\paragraph{The ledger.} $\Op$ keeps one ledger per base register, shared by all researchers and scopes, and releases only within admitted runs. $\Rp$ receives nothing decryptable except what $\Op$ releases, so the cap is enforced technically. A run is charged its full cost, for all its releases, when it is admitted, without refund if it is aborted or refused. Admission uses either a plan committed when the ledger is created or a privacy filter; Section~\ref{sec:privacy:compose} gives both rules and why a simpler rule fails.
+
+\paragraph{Well-formed keys (optional).} A malformed key would break output privacy: with $p_0 = -as + K$ for a large known $K$, $\Rp$ reads $\Op$'s coin $u$ from its decryption and recovers $c_1$. As an option, right after its key message $\Rp$ proves in zero knowledge that $s$ is ternary with at most $0.7N$ nonzero coefficients and that every key error lies in $[-27, 27]$ with $\|e\|_2^2 \le 1.25N\sigma_e^2$, and $\Op$ verifies before using any key (soundness error below $2^{-56.9}$, perfect zero knowledge in the VOLE-hybrid model, about $1$\,s and $40$\,MiB; Appendix~\ref{app:zkkeys}). \textsc{Calibrate} then uses the worst case $B_{\mathrm{tot}} = 2^{31.4}$ over all keys within the bounds (against $2^{26.1}$ for an honest key): about $5.3$ more bits of scale, the same $\kappa$ and $\rho$. The proof covers neither the per-row bounds on uploads nor $\Rp$'s BFV key.
+
+\subsection{Per-party preprocessing}
+\label{sec:protocol:preproc}
+
+The noise is sized to the clipping bounds, so records far inside them waste budget, and standardized real features are often heavy-tailed (on protein the $99.5\%$ quantile of the squared norm of $\Op$'s block is $19$ times its median). In Setup each party therefore transforms its own columns with public constants: standardization, optionally a tail transform (winsorizing, rank-Gaussian, log), and optionally \emph{block normalization}, which scales each party's block of every row to unit norm, so that $B_R^2 = 2$ (with the intercept) and $B_O = 1$ exactly. Since each transform maps one record to one record, the guarantees hold for replace-one adjacency on the raw data. Block normalization changes the meaning of the coefficients, so it suits prediction more than interpretation. Joint row normalization, as in Wang's preprocessing for AdaSSP, needs both parties' columns of a row and would make $\bA$ depend on $\Op$'s data.

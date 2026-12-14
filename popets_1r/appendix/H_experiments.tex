@@ -1,0 +1,77 @@
+% ==============================================================
+\section{Additional experimental results and comparison with prior work}
+\label{app:experiments}
+% ==============================================================
+
+\subsection{Pre-registered encrypted replication}
+\label{app:exp:encrypted}
+
+\paragraph{Plan.} The plan was committed with the script that implements it and its launcher before any counted run; from the launch commit on, no run is added, dropped, re-run or re-weighted, the acceptance rules are fixed, and a refusal is a result. A run whose protocol call crashes is retried with the same seeds at most twice and otherwise recorded as crashed, excluded from coverage and reported. Counted runs refuse to start on a dirty tree, and the summary refuses records from more than one code version. The power of the coverage rule H1(a) was simulated before the run: with $160$ runs and a design effect of $1.3$, it fails with probability $0.016$ at a true coverage of $0.955$ and $0.87$ at $0.935$.
+
+\todo{ENC-1R: launch commit hash, amendments (if any), timing caveat, per-configuration results for I at $\varepsilon = 2$\,/\,I at $\varepsilon = 8$\,/\,P at $\varepsilon = 1$ (Wald coverage and plaintext comparator with MC s.e., H2 coverage, noise s.d.\ on the released entries and on the other slots, mean $\hat\lambda$ and the share of $\hat\Psi = \PiO$, largest replay error relative to the tolerance, crashes), and the whole-error measurement with the noise off, if repeated.}
+
+\subsection{Synthetic population}
+\label{app:exp:synthetic}
+
+Figure~\ref{fig:cohorts} shows the $35$ synthetic cells under both settings.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 40bp,clip]{figures/cohorts_1r.png}
+\caption{The protocol on the synthetic population ($\delta = 10^{-9}$; bars: $95\%$ MC intervals). Top: slope RMSE and prediction MSE relative to least squares (solid: setting I; dashed: setting P), and the share of releases with $\hat\lambda = 0$. Bottom: Wald coverage of $\btheta_{\hat\lambda}$ (target $0.955$, horizontal line), the share of releases with a finite bias-aware interval, and the coverage of the clipped-population $\bbeta$ by the bias-aware interval (solid: guaranteed; dashed: working model; an unbounded interval counts as covering).}
+\label{fig:cohorts}
+\end{figure*}
+
+\subsection{Coverage on real data}
+\label{app:exp:coverage}
+
+Figure~\ref{fig:realcov} shows every real-data cell. Each cell has $400$ resampled cohorts of the population size ($100$ for gas). In $6{,}419$ cohorts of the six non-identified datasets $\bG$ is singular, so $\btheta_0$ is undefined there and no $\bbeta$ coverage is reported; the Wald coverage of $\btheta_{\hat\lambda}$ is reported for all 29. The ridge is off in at least half of the releases in $15$ cells under I (3droad, kin40k and tamielectric) and $16$ under P. The finite share of the bias-aware interval under I is $0$--$1.0$ for airfoil at $\varepsilon \ge 2$ and $0.04$ for wine at $\varepsilon = 8$. The recheck rule, fixed in the plan, applied to the two cells below their $95\%$ band (3droad at $\varepsilon = 2$, rules I and P): $1{,}500$ fresh replicates with new cohorts and noise, verdict on the fresh replicates alone; the pooled values, $0.9533$ (I) and $0.9537$ (P), are descriptive. The same dataset is the lowest in mean $z$ under both rules.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,trim=0 0 0 30bp,clip]{figures/real_coverage_1r.png}
+\caption{The protocol on the 29 real datasets (resampled cohorts of size $N$, $\delta = 10^{-9}$; grey band: $0.955 \pm 1.96$ MC s.e., median over cells; datasets ordered by $N$). From left: Wald coverage of $\btheta_{\hat\lambda}$ under I; the same under P (diagnostic); share of releases with a finite bias-aware interval under I; coverage of $\bbeta^\ast$ by the guaranteed bias-aware interval over its finite releases (identified datasets).}
+\label{fig:realcov}
+\end{figure*}
+
+\subsection{Baselines}
+\label{app:exp:baselines}
+
+All arms use the same data, folds, draws and accountant ($\delta = 10^{-6}$). \emph{Whole-record release}: the same estimator with every entry of the upper triangle of $\sum_i\mathbf w_i\mathbf w_i^\top$, $\mathbf w = (\bxd, \bx_O, y)$, noised at the full-record sensitivity of Theorem~\ref{B:thm:S10c}, $\bA$ included; under block normalization its noise s.d.\ is $1.000$--$1.016$ times $\sigma$. \emph{Functional mechanism}: Laplace noise of scale $b = \Delta_1/\varepsilon$ on every coefficient of the least-squares objective, $\Delta_1 = 2(B_y + \|\bx\|_1)^2$ with $\|\bx\|_1 \le 1 + \sqrt{d_R}\sqrt{B_R^2 - 1} + \sqrt{d_O}B_O$, one draw per coefficient as secure aggregation gives, eigenvalues of $\tilde\bG + \lambda\bI$ floored at $\lambda = \sqrt{2p}\,b$; under our adjacency only $\bB$, $\bC$, $\bc$ are noised, with $\Delta_1 = 2(2B_y(a + b') + 2ab' + b'^2)$, $a = \|\bx_R\|_1$, $b' = \|\bx_O\|_1$. The paper of Xu et al.\ (arXiv:1911.04587) could not be retrieved in our environment; per-block $\ell_2$ bounds replace per-coordinate bounds, and the regularization, floor and adjacency variant are ours. \emph{AdaSSP}: $\rho/3$ on a noisy $\lambda_{\min}(\bG)$ (exact replace-one sensitivity for fixed $\bx_R$, $2\sqrt2$ for unit blocks), $2\rho/3$ on $(\bB, \bC, \bc)$, Wang's shift and threshold; its first step would need a secure eigensolver and a new noise step at $\Op$.
+
+Against setting I, the whole-record release with I's rule is never better (no dataset lower, $9$--$16$ higher, $+0.3$--$0.5\%$ in median), and P's rule is better on $22$--$23$ datasets.
+
+\subsection{Comparison with prior work}
+\label{app:exp:prior}
+
+Table~\ref{tab:litcompare} compares this work with the closest prior systems of Section~\ref{sec:related}, at the level of their abstracts.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Comparison with the closest prior work. ``Aligned'': rows assumed already linked. ``Who learns'': who learns the intersection.}
+\label{tab:litcompare}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+Work & Linkage & Who learns & Computation & DP & Output \\
+\midrule
+\textbf{This paper} & OPRF + labeled PSI & $\Rp$: matches and positions; $\Op$: sizes & CKKS under $\Rp$'s key; honest-but-curious & exact discrete Gaussian on $\Op$'s re-randomized release; zCDP, replace-one; optional publication noise & ridge estimate, Wald and bias-aware intervals \\
+Karr et al.~\cite{karr2009privacy} & aligned & -- & secure summation & none & exact OLS \\
+Hall et al.~\cite{hall2011secure} & aligned & -- & Paillier & none & exact coefficients, SEs \\
+Gasc\'on et al.~\cite{gascon2017privacy} & aligned & -- & garbled circuits + LHE & none & exact ridge \\
+Hardy et al.~\cite{hardy2017private} & Bloom-filter linkage & coordinator & Paillier & none & logistic model \\
+Xu et al.~\cite{xu2019achieving} & aligned & -- & secure aggregation & functional mechanism & model \\
+Wu et al.~\cite{wu2022differentially} & aligned & -- & none & per-party DP release & linear model \\
+Jin et al.~\cite{jin2026secure} & aligned & -- & MPC servers & Gaussian / matrix-factorization mechanism at aggregation & VFL model \\
+Krichene et al.~\cite{krichene2024private} & -- & -- & central & noise only on private parts & model \\
+Ion et al.~\cite{ion2020deploying} & PSI-sum & cardinality only & DDH + additive HE & none & sum over intersection \\
+Kacsmar et al.~\cite{kacsmar2020differentially} & circuit-PSI & DP set or size & leveled HE & noise on the intersection & set or cardinality \\
+He et al.~\cite{he2017composing} & DP blocking + 2PC & both parties: matches & garbled circuits & output-constrained DP & linkage only \\
+Lin et al.~\cite{lin2024differentially} & probabilistic, assumed done & curator & none & central DP & regression \\
+Drynx~\cite{froelicher2020drynx}, UnLynx~\cite{froelicher2017unlynx} & horizontal data & -- & collective ElGamal & noise before collective decryption & statistics \\
+Kluczniak, Santato~\cite{kluczniak2025circuit} & -- & -- & threshold CKKS & Gaussian on partial decryptions & primitive \\
+Crypt$\epsilon$~\cite{roychowdhury2020crypte} & -- & -- & LHE, two servers & noise added by the servers & query answers \\
+Bogdanov et al.~\cite{bogdanov2016students} & MPC join & hidden & three-party secret sharing & none & exact statistics \\
+\bottomrule
+\end{tabularx}
+\end{table*}
