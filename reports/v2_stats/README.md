@@ -64,8 +64,8 @@ bias-aware interval claims. 400 replicates per cell (100 for gas, p = 129). Targ
   column): **autos, bike, elevators, energy, sml, solar**; their bias-aware interval is unbounded in every release
   anyway (L_hat = 0). Kept but badly conditioned (cond > 1e4): breastcancer, gas, parkinsons, pol.
 * Finite share: the interval is finite only where the ridge is off or L_hat > 0: in 27 of the 115 identified cells
-  (3droad, kin40k, tamielectric at every eps; protein and pumadyn32nm at eps >= 4 and >= 2; airfoil at eps >= 4,
-  servo, pendulum, wine at eps = 8, partly). In the other cells it is unbounded (covers trivially).
+  (3droad, kin40k, tamielectric at every eps; protein and pumadyn32nm at eps >= 4 and >= 2; airfoil at eps >= 2,
+  servo at eps >= 4, pendulum and wine at eps = 8; partly where the finite share is below 1). In the other cells it is unbounded (covers trivially).
 * Guaranteed version (sigma_bar^2 = B_y^2): coverage >= 0.990 in every identified cell, 0.990-1.000 over the finite
   releases (lowest tamielectric eps = 1, 0.990). Working-model version (s~^2), finite releases: 0.9425-1.000,
   no cell significantly below 0.955 (lowest tamielectric eps = 4, 0.9425 +- 0.0072).
@@ -80,13 +80,13 @@ bias-aware interval claims. 400 replicates per cell (100 for gas, p = 129). Targ
   -> 1.51 (n = 1k, eps = 0.5 -> 8), 1.80 -> 1.01 (n = 5k); under P: 1.94 -> 1.37 (1k) and 1.73 -> 1.01 (5k). Slope RMSE
   / OLS is large while the ridge is on (I: 7.5-20.7; it grows with n because OLS improves faster than the ridge bias
   shrinks) and drops to 2.46 +- 0.02 at n = 5k, eps = 8 once the ridge is off; P's smaller ridge gives 6.4 (1k) and
-  3.1-4.4 (3k-5k at eps 4-8). All SEs <= 0.16 in slope ratio and <= 0.004 in prediction ratio.
+  3.12 at (3k, 8) and 4.39 at (5k, 4) (7.64 at (3k, 4)). All SEs <= 0.16 in slope ratio and <= 0.004 in prediction ratio.
 * **Switch-off.** n_off(I) = 53k, 27k, 14k, 7.3k, 3.9k and n_off(P) = 31k, 16k, 8.4k, 4.4k, 2.3k for eps = 0.5, ..., 8,
   so in 1k-5k the ridge is on in every release except: I at n = 5k, eps = 8 (off in 99.9%); P at n = 3k, eps = 8 (84%
   off), n = 5k, eps = 4 (29%) and eps = 8 (100%). No release was refused by the gate (I or P, any cell).
 * **Wald coverage of theta_lambda.** I: 0.9535-0.9628 over the 20 cells (MC SE 0.0018-0.0020); 0 cells below the
   band, several conservative cells above it (as on real data). P (diagnostic only, P has no intervals): 0.9571-0.9664.
-* **Bias-aware interval (I).** Finite in 0% of releases at n <= 3k for eps <= 4 (L_hat = 0), 29% at (2k, 8), 100% at
+* **Bias-aware interval (I).** Finite in at most 0.1% of releases at n <= 3k for eps <= 4 (L_hat = 0), 29% at (2k, 8), 100% at
   (3k, 8), 99.8% at (5k, 4), 100% at (5k, 8). Coverage of the true beta and of the clipped-population beta: 1.000 in
   every cell with finite intervals (guaranteed version; sigma_bar^2 = B_y^2 = 8.3 against a true error variance of
   0.5 makes it very conservative); the working-model version covers the clipped-population beta 0.9594 +- 0.0019 at
