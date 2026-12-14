@@ -1,6 +1,6 @@
 """Encrypted validation of the one-release schedule (Agreement.releases = 'one'; implementation/ONE_RELEASE.md).
 
-Plan of record: experiments/encrypted_1r/PLAN.md (to be committed as the pre-registration before any counted run).
+Plan of record: reports/encrypted_1r/PREREGISTRATION.md (committed before any counted run).
 Modelled on experiments/encrypted_v2/encrypted_v2.py, whose design it reuses unchanged (that script is
 pre-registered and is imported here, never modified): fixed design X of synthetic(16384, 12000, 11000, 10000,
 seed=11), fresh outcome noise per run, targets theta_lambda (the run's own lambda) and beta* (fixed).
@@ -45,7 +45,9 @@ SEED = 20261214
 P, DA = E2.P, E2.DA
 CFG = {'I2': ('I', 2.0), 'I8': ('I', 8.0), 'P1': ('P', 1.0)}
 ID = {'I2': 11, 'I8': 12, 'P1': 13}         # distinct from encrypted_v2's 1, 2, 3
-REPS = {'I2': 120, 'I8': 120, 'P1': 60}     # pre-registered counts (PLAN.md)
+REPS = {'I2': 160, 'I8': 160, 'P1': 60}     # pre-registered counts (PREREGISTRATION.md)
+MAX_RETRY = 2                               # a crashed run k is retried at most twice with the same seeds
+PREREG = os.path.join('reports', 'encrypted_1r', 'PREREGISTRATION.md')
 PLAIN_REPS = 10000
 TARGET_THETA, TARGET_BETA = E2.TARGET_THETA, E2.TARGET_BETA
 ABS_TOL, REL_TOL = E2.ABS_TOL, E2.REL_TOL
@@ -107,8 +109,27 @@ def raw_path(cfg, smoke):
     return os.path.join(raw_dir(smoke), f'encrypted_{cfg}.jsonl')
 
 
+def preregistered():
+    """True iff the pre-registration is a tracked file at HEAD (git ls-files --error-unmatch)."""
+    import subprocess
+    r = subprocess.run(['git', '-C', ROOT, 'ls-files', '--error-unmatch', PREREG], capture_output=True)
+    return r.returncode == 0 and os.path.exists(os.path.join(ROOT, PREREG))
+
+
+def crash_path(cfg, smoke):
+    return os.path.join(raw_dir(smoke), f'crashes_{cfg}.jsonl')
+
+
 def cmd_run(a):
     name, eps = CFG[a.cfg]
+    head, dirty = E2.git_state()
+    if not a.smoke:                                  # counted runs: committed code and plan, pre-registered counts
+        if dirty or dirty is None or head is None:
+            raise SystemExit(f'refused: uncommitted tracked changes or no git state ({dirty!r})')
+        if not preregistered():
+            raise SystemExit(f'refused: {PREREG} is missing or untracked')
+        if a.reps > REPS[a.cfg]:
+            raise SystemExit(f'refused: --reps {a.reps} exceeds the pre-registered {REPS[a.cfg]} for {a.cfg}')
     dR_, dO_, b, meta, mu_O, Z, oidx, pop = E2.dataset()
     G, beta_star = E2.targets(Z, oidx, mu_O, pop)
     ag = agreement(a.cfg, meta, b)
@@ -116,13 +137,16 @@ def cmd_run(a):
     prev = E2.read_jsonl(path, repair=True)
     if [r['k'] for r in prev] != list(range(len(prev))):
         raise RuntimeError(f'{path}: run indices are not 0..{len(prev) - 1}')
+    if not a.smoke:                                  # resume only at the same commit, from a clean tree
+        bad = [r['k'] for r in prev if r.get('git_head') != head or (r.get('git_dirty') or '') != '']
+        if bad:
+            raise SystemExit(f'refused: records {bad[:5]}... were made at another git head or a dirty tree')
     iu = np.triu_indices(P)
     mask = np.ones((P, P), bool)
     mask[:DA, :DA] = False
     sel = mask[iu]
     ents = VC.entries(4, 6, True)
     used2 = [e['slot'] for e in VC.release_entries(ents, 2)]
-    head, dirty = E2.git_state()
     for k in range(len(prev), a.reps):
         ent = [SEED, ID[a.cfg], 9 if a.smoke else 0, k]
         y = E2.outcome(mu_O, pop, ent)
@@ -130,14 +154,31 @@ def cmd_run(a):
         yc = y[oidx]
         c, yy = Z.T @ yc, float(yc @ yc)
         solve_seed = (10 ** 6) * ID[a.cfg] + k + (500000 if a.smoke else 0)
-        with tempfile.TemporaryDirectory() as td:
-            t0 = time.time()
-            R, O = protocol.run(ag, VC.CKKSParams(), dR_, dO_k, dict(omp_threads=1, solve_seed=solve_seed),
-                                dict(omp_threads=1, ledger_path=os.path.join(td, 'ledger.json')))
-            wall = time.time() - t0
+        R = err = None
+        wall = 0.0
+        crashes = [r for r in E2.read_jsonl(crash_path(a.cfg, a.smoke)) if r['k'] == k]
+        for attempt in range(len(crashes), MAX_RETRY + 1):     # first attempt plus at most MAX_RETRY retries
+            with tempfile.TemporaryDirectory() as td:
+                t0 = time.time()
+                try:
+                    R, O = protocol.run(ag, VC.CKKSParams(), dR_, dO_k, dict(omp_threads=1, solve_seed=solve_seed),
+                                        dict(omp_threads=1, ledger_path=os.path.join(td, 'ledger.json')))
+                    err = None
+                except Exception as exc:  # noqa: BLE001  (crash or timeout: logged, same k and seeds again)
+                    R, err = None, repr(exc)[-4000:]
+                wall = time.time() - t0
+            if R is not None:
+                break
+            with open(crash_path(a.cfg, a.smoke), 'a') as fh:
+                fh.write(json.dumps(dict(k=k, attempt=attempt, error=err, git_head=head, wall=wall,
+                                         time=time.strftime('%Y-%m-%d %H:%M:%S'))) + '\n')
+            print(f"[{a.cfg}] run {k}: crashed (attempt {attempt})", flush=True)
         base = dict(cfg=a.cfg, smoke=bool(a.smoke), k=k, seed_entropy=ent, solve_seed=solve_seed, setting=name,
                     eps=eps, releases='one', wall=wall, git_head=head, git_dirty=dirty, c=c.tolist(), yy=yy)
-        if 'stage1' not in R:                        # a release refused by O: a result, never re-run
+        if R is None:                                # crashed 1 + MAX_RETRY times: recorded, the chain goes on
+            rec = dict(base, crashed=True, refused=True, release_refused=True,
+                       refusal_reason=f'crashed {MAX_RETRY + 1} times: {err}')
+        elif 'stage1' not in R:                      # a release refused by O: a result, never re-run
             rec = dict(base, refused=True, release_refused=True, refusal_reason=str(R.get('refused')))
         else:
             assert R['joint'] and R['n'] == E2.N_MATCHED and R['G1'] is None and R['releases'] == 'one'
@@ -198,6 +239,12 @@ def plain_releases(cfg, reps, Bboot=mc.BBOOT):
     out = {k: np.asarray(v) for k, v in out.items()}
     out['sigma'] = np.array([sg['sigma'], sg['sigma_yy']])
     out['beta_star'] = beta_star
+    out['reps'] = np.array(reps)
+    out['git_head'] = np.array(E2.git_state()[0] or '')
+    out['git_dirty'] = np.array(E2.git_state()[1] or '')
+    out['noise_entropy'] = np.array([SEED, ID[cfg], 1, 10 ** 6])
+    out['outcome_entropy_prefix'] = np.array([SEED, ID[cfg], 1])
+    out['boot_entropy_prefix'] = np.array([SEED, ID[cfg], 2])
     return out
 
 
@@ -288,6 +335,8 @@ def load_runs(cfg, smoke, check=True):
         heads = sorted(set(r.get('git_head') for r in runs))
         if len(heads) != 1 or heads[0] is None:
             raise RuntimeError(f'{cfg}: runs come from git heads {heads}')
+        if any((r.get('git_dirty') is None) or r['git_dirty'] != '' for r in runs):
+            raise RuntimeError(f'{cfg}: some runs were made with uncommitted tracked changes')
     return runs
 
 
@@ -301,7 +350,8 @@ def summarize_cfg(cfg, G, beta_star, b, plain, smoke):
     for r in rel:
         if abs(r['sigma']['2'] / plain['sigma'][0] - 1) >= 1e-9:
             raise RuntimeError(f"{cfg} run {r['k']}: sigma {r['sigma']} differs from the comparator's {plain['sigma']}")
-    out = dict(cfg=cfg, setting=name, eps=eps, runs=len(runs), release_refused=len(runs) - len(rel),
+    out = dict(cfg=cfg, setting=name, eps=eps, runs=len(runs), crashed=int(sum(bool(r.get('crashed')) for r in runs)),
+               release_refused=len(runs) - len(rel),
                gate_refused=len(rel) - len(ok), refusal_reasons=[r['refusal_reason'] for r in runs if r.get('release_refused')],
                n_rel=sorted(set(r.get('n_rel') for r in rel)),
                wall=dict(median=float(np.median([r['wall'] for r in runs])), total_h=float(sum(r['wall'] for r in runs) / 3600)),
@@ -356,7 +406,7 @@ def summarize_cfg(cfg, G, beta_star, b, plain, smoke):
 
 
 def verdicts(r):
-    """The acceptance rules of PLAN.md, applied mechanically."""
+    """The acceptance rules of PREREGISTRATION.md, applied mechanically."""
     v = {}
     if 'H1_wald_theta_lambda' in r:
         h = r['H1_wald_theta_lambda']
@@ -397,8 +447,18 @@ def cmd_summarize(a):
                 continue
             raise FileNotFoundError(f'{pp}: run `encrypted_1r.py plain --cfg {cfg}` first')
         plain = dict(np.load(pp))
-        if not a.smoke and plain['lam'].size != PLAIN_REPS:
-            raise RuntimeError(f'{pp}: {plain["lam"].size} replicates, {PLAIN_REPS} pre-registered')
+        if not a.smoke:
+            if plain['lam'].size != PLAIN_REPS or int(plain.get('reps', -1)) != PLAIN_REPS:
+                raise RuntimeError(f'{pp}: {plain["lam"].size} replicates, {PLAIN_REPS} pre-registered')
+            if (list(plain.get('noise_entropy', [])) != [SEED, ID[cfg], 1, 10 ** 6]
+                    or list(plain.get('outcome_entropy_prefix', [])) != [SEED, ID[cfg], 1]
+                    or list(plain.get('boot_entropy_prefix', [])) != [SEED, ID[cfg], 2]):
+                raise RuntimeError(f'{pp}: seed entropies differ from the pre-registration')
+            heads = {r.get('git_head') for r in load_runs(cfg, a.smoke, check=False)}
+            if str(plain.get('git_head')) not in heads or len(heads) != 1 or str(plain.get('git_dirty', 'x')) != '':
+                raise RuntimeError(f'{pp}: made at git head {plain.get("git_head")}, runs at {heads}, or dirty')
+        out.setdefault('plain_provenance', {})[cfg] = dict(git_head=str(plain.get('git_head')),
+                                                           reps=int(plain.get('reps', plain['lam'].size)))
         if not load_runs(cfg, a.smoke, check=False):
             continue
         r = summarize_cfg(cfg, G, beta_star, b, plain, a.smoke)

@@ -26,7 +26,9 @@ or agent may run during them. The cost_v2 cool-down and contention rules enforce
 | block-normalized synthetic (d_R = 64, d_O = 64) | 129 | 106,496 | same | two, one | 3 each |
 
 - **Order.** Runs are repetition-major: rep 0 of all 8 configurations, then rep 1, then rep 2. Within a repetition the
-  two schedules of a configuration run back to back on the same data (paired).
+  two schedules of a configuration run back to back on the same data (paired). Which member runs first alternates by
+  repetition: 'two' first in reps 0 and 2, 'one' first in rep 1. With 3 repetitions this leaves a 2:1 imbalance,
+  reported.
 - **Results.** Medians of the 3 repetitions, and the paired ratio (one / two) per phase.
 - **Publication cost.** At 106,496 rows, `publish_bench`: R's researcher-side publication cost on each run's output.
 
@@ -49,19 +51,34 @@ one new item: the published-release radius for p = 11 at the one-release publica
 The protocol's own radius for (d_A, d_O, α_L) = (5, 6, 0.0025) and (65, 64, 0.0025) is already cached: the
 one-release rule uses the same q.
 
-## What is reported (`reports/cost_1r/`, by an analysis step to be written after the runs)
+## Analysis (fixed now; to be implemented in `experiments/cost_1r/analyze.py` before the runs)
 
-Per configuration and schedule, the median and range of:
-- end-to-end wall time, and O's and R's phase wall times (setup, keygen, OPRF, PSI, upload, aggregate, release,
-  solve);
-- CPU per party, peak RSS per party, total bytes, bytes of release messages, rounds.
+**Which records count.** Only records with `contended = false`, no `error`, no `refused_run` and no `skipped`.
+- A contended repetition is re-run, up to 3 extra attempts, by `run_sweep`.
+- A configuration that ends with fewer than 3 uncontended repetitions is reported with the number it has.
+- A memory-guard skip writes a `skipped` record (reason, available GB). It is reported, never counted.
 
-Paired one / two ratios. The `O.release` and `R.release` phases and the release bytes should halve, since n_rel goes
-from 2 to 1 (joint). The aggregation should be unchanged up to the stage-1 packing additions. The end-to-end time
-should drop by the release time plus the release padding (`release_pad='auto'`, margin 2).
+**Per configuration and schedule.** The **median over the uncontended repetitions**, and their min and max, of:
+- end-to-end wall time;
+- O's and R's phase wall times: setup, keygen, OPRF, PSI, upload, aggregate, release, solve;
+- CPU per party, peak RSS per party, total bytes, release-message bytes, and rounds.
 
-The cost model is checked against these measurements. `implementation/bench/cost_model.py --releases one` (prices
-n_rel = 1) writes `cost_model_1r.json/.md` and never overwrites `cost_model.json`.
+**Paired comparison.** A pair is the two schedules of one configuration in the same repetition.
+- The paired ratio one/two of a quantity is the **median of the per-repetition ratios**, over the pairs whose two
+  members are both uncontended.
+- If only one member of a pair is uncontended, the pair is excluded from the ratio. Its uncontended member still
+  counts in that schedule's per-configuration median.
+- If no complete pair remains for a configuration, the ratio is reported as the ratio of the two medians, flagged
+  "unpaired".
+- The number of pairs behind each ratio, and which member ran first, are reported.
+
+**Expected, to be checked rather than assumed.**
+- The `O.release` and `R.release` phases and the release bytes halve: n_rel goes from 2 to 1 (joint).
+- The aggregation is unchanged, up to the stage-1 packing additions.
+- The end-to-end time drops by one release plus its padding (`release_pad='auto'`, margin 2).
+
+**Cost model.** `implementation/bench/cost_model.py --releases one` prices n_rel = 1 and writes
+`cost_model_1r.json/.md`, never overwriting `cost_model.json`. It is compared with these medians.
 
 ## Time estimate
 

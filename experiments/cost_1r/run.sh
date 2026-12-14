@@ -2,7 +2,7 @@
 # Cost runs of the one-release schedule against two releases (experiments/cost_1r/PLAN.md).  IDLE MACHINE ONLY.
 # Resumable (completed repetitions are skipped).  Launch detached:
 #   setsid nohup experiments/cost_1r/run.sh > experiments/_work/cost_1r/run.out 2>&1 &
-set -uo pipefail
+set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "uncommitted tracked changes; commit first" >&2; exit 1

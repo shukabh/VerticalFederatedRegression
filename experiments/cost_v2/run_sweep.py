@@ -36,7 +36,8 @@ WAN_ZK = [(10, 100), (100, 20)]
 
 def paper_cfg(sweep, ns, n_R_max=N_R_A, coh=COH_A, n=N_A, reps=3, **kw):
     cid = f'{CODE}_{sweep}_paper_ns{ns}_nR{n_R_max}' + ''.join(f'_{k}{v}' for k, v in sorted(kw.items())
-                                                       if k not in ('transport', 'wan', 'publish_bench', 'id_sfx', 'mem_guard'))
+                                                       if k not in ('transport', 'wan', 'publish_bench', 'id_sfx', 'mem_guard',
+                                                                    'pair'))
     return dict(id=cid, sweep=sweep, data='paper', n_scope=ns, n_R_max=n_R_max, n_cohort=coh, n=n,
                 seed=10_000 + ns // 1000, setting='I', eps=1.0, reps=reps, **kw)
 
@@ -85,9 +86,9 @@ def configs(sweep):
     elif sweep == 'onerelease':                      # one vs two releases, paired (interleaved per repetition)
         for ns in (100_000, 1_000_000, 3_000_000):                # n_bar_O = 106,496 / 1,007,616 / 3,006,464
             for rel in ('two', 'one'):                            # the pair runs back to back on the same data
-                out.append(paper_cfg('onerelease', ns, releases=rel, publish_bench=(ns == 100_000)))
+                out.append(paper_cfg('onerelease', ns, releases=rel, publish_bench=(ns == 100_000), pair=f'ns{ns}'))
         for rel in ('two', 'one'):
-            out.append(dims_cfg('onerelease', 129, 100_000, releases=rel))
+            out.append(dims_cfg('onerelease', 129, 100_000, releases=rel, pair='p129'))
             out[-1]['id'] += f'_releases{rel}'
             out[-1]['mem_guard'] = (None, None, 13.0)             # p = 129: >= 13 GB available right before the run
         for c in out:
@@ -102,11 +103,17 @@ def configs(sweep):
 
 def done_reps(path, cid):
     return {r['rep'] for r in cc.load_jsonl(path) if r['cfg'] == cid and not r.get('contended')
-            and 'refused_run' not in r and not r.get('error')}
+            and 'refused_run' not in r and not r.get('error') and not r.get('skipped')}
 
 
 def attempts(path, cid, rep):
-    return sum(1 for r in cc.load_jsonl(path) if r['cfg'] == cid and r['rep'] == rep)
+    return sum(1 for r in cc.load_jsonl(path) if r['cfg'] == cid and r['rep'] == rep and not r.get('skipped'))
+
+
+def skip_record(path, c, rep, sweep, why):
+    """A memory-guard skip is recorded (it is not a run and never counts as done or as an attempt)."""
+    cc.append_jsonl(path, dict(cfg=c['id'], sweep=sweep, rep=rep, skipped=True, reason=why,
+                               stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=cc.git_head()))
 
 
 def run_cfgs(sweep, cfgs, interleave=False, path=None):
@@ -115,7 +122,16 @@ def run_cfgs(sweep, cfgs, interleave=False, path=None):
     order = []
     if interleave:
         for rep in range(max(c['reps'] for c in cfgs)):
-            order += [(c, rep) for c in cfgs if rep < c['reps']]
+            row = [c for c in cfgs if rep < c['reps']]
+            if rep % 2 == 1:                         # paired configs: alternate which member runs first
+                i = 0
+                while i < len(row):
+                    j = i
+                    while j + 1 < len(row) and row[i].get('pair') and row[j + 1].get('pair') == row[i]['pair']:
+                        j += 1
+                    row[i:j + 1] = row[i:j + 1][::-1]
+                    i = j + 1
+            order += [(c, rep) for c in row]
     else:
         order = [(c, rep) for c in cfgs for rep in range(c['reps'])]
     built_key, built = None, None
@@ -126,7 +142,9 @@ def run_cfgs(sweep, cfgs, interleave=False, path=None):
             prev_id, min_left, min_now = c['mem_guard']
             prev = [r for r in cc.load_jsonl(path) if r['cfg'] == prev_id and 'mem_available_min_GB' in r]
             if not prev or min(r['mem_available_min_GB'] for r in prev) < min_left:
-                print(f"[{c['id']}] skipped: memory guard ({[r.get('mem_available_min_GB') for r in prev]})", flush=True)
+                why = f"memory guard: {prev_id} left {[r.get('mem_available_min_GB') for r in prev]} GB, need {min_left}"
+                skip_record(path, c, rep, sweep, why)
+                print(f"[{c['id']}] skipped: {why}", flush=True)
                 continue
         while rep not in done_reps(path, c['id']) and attempts(path, c['id'], rep) <= MAX_RETRY:
             try:
@@ -144,7 +162,9 @@ def run_cfgs(sweep, cfgs, interleave=False, path=None):
                     gc.collect()
                     now = cc.meminfo()['mem_available_GB']
                     if now < c['mem_guard'][2]:
-                        print(f"[{c['id']}] skipped: only {now:.1f} GB available before the run", flush=True)
+                        why = f'memory guard: only {now:.1f} GB available before the run, need {c["mem_guard"][2]}'
+                        skip_record(path, c, rep, sweep, why)
+                        print(f"[{c['id']}] skipped: {why}", flush=True)
                         break
                 rec = cc.one_run(c, built, rep, transport=c.get('transport', 'socketpair'), wan=c.get('wan'),
                                  publish_bench=c.get('publish_bench', False))
@@ -181,6 +201,8 @@ def main():
             for c in cfgs:
                 c['releases'] = 'one'
                 c['id'] += '_releasesone'
+                if c.get('mem_guard') and c['mem_guard'][0] is not None:     # the guard refers to a suffixed id too
+                    c['mem_guard'] = (c['mem_guard'][0] + '_releasesone',) + tuple(c['mem_guard'][1:])
             path = os.path.join(cc.RAW, f'{sw}_1r.jsonl')
         cfgs = [c for c in cfgs if not a.only or c['id'] in a.only]
         if a.dry:
