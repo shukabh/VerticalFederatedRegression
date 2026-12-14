@@ -11,27 +11,27 @@ A \emph{masked symmetric noise matrix} with scale $\sigma$ is $\bE=\bE^\top\in\R
   \Cov(E_{ij},E_{kl})=\sigma^2\chi_{ij}\bigl(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}-\delta_{ij}\delta_{ik}\delta_{il}\bigr).
   \label{B:eq:noisecov}
 \end{equation}
-The release gives $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$, $\bff\sim\mathcal N(0,\sigma^2\bI_p)$, and $\widehat{yy}=\by^\top\by+g$, $g\sim\mathcal N(0,\sigma_{yy}^2)$, all independent and independent of the data. We use $\bK(\btheta):=\sigma^{-2}\Cov(\bE\btheta)$, with $K(\btheta)_{ik}=\delta_{ik}(\sum_j\chi_{ij}\theta_j^2-\chi_{ii}\theta_i^2)+\chi_{ik}\theta_i\theta_k$, and $\bM_\chi(\bP):=\sigma^{-2}\Ex[\bE\bP\bE]=\chi\circ\bP+\diag_i(\sum_j\chi_{ij}P_{jj}-\chi_{ii}P_{ii})$; $0\preceq\bK(\btheta)$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$.\label{B:eq:K}
+The release gives $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$, $\bff\sim\mathcal N(0,\sigma^2\bI_p)$, and $\widehat{yy}=\by^\top\by+g_y$, $g_y\sim\mathcal N(0,\sigma_{yy}^2)$, all independent and independent of the data. We use $\bK(\btheta):=\sigma^{-2}\Cov(\bE\btheta)$, with $K(\btheta)_{ik}=\delta_{ik}(\sum_j\chi_{ij}\theta_j^2-\chi_{ii}\theta_i^2)+\chi_{ik}\theta_i\theta_k$, and $\bM_\chi(\bP):=\sigma^{-2}\Ex[\bE\bP\bE]=\chi\circ\bP+\diag_i(\sum_j\chi_{ij}P_{jj}-\chi_{ii}P_{ii})$; $0\preceq\bK(\btheta)$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$.\label{B:eq:K}
 
 \begin{assumption}[Gaussian slot model, N]\label{B:ass:N}
-Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma_s^2)$ variable, independently across releases and of the data.
+Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma_\ell^2)$ variable, independently across releases and of the data.
 \end{assumption}
 
 \begin{lemma}[S0: the slot noise]\label{B:lem:S0}
-Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma_s=\sigma_c\sqrt{N/2}/\Omega$.
+Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma_\ell=\sigma_c\sqrt{N/2}/\Omega$.
 \begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
-  \item $\bxi^{\mathrm{raw}}=(\sigma_s/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma_s^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2(1-O(\sigma^2e^{-2\pi^2\sigma^2}))\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma_s^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma_s^2\|\bu\|^2/2}$ for all $\bu$.
+  \item $\bxi^{\mathrm{raw}}=(\sigma_\ell/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma_\ell^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2(1-O(\sigma^2e^{-2\pi^2\sigma^2}))\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma_\ell^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma_\ell^2\|\bu\|^2/2}$ for all $\bu$.
   \item There is a coupling of $\eta$ with $\bZ\sim\mathcal N(0,\sigma_c^2\bI_N)$ such that $\Pr[\eta\ne\lfloor\bZ\rceil]\le N\,\mathrm{TV}_1(\sigma_c)$, where $\mathrm{TV}_1(\sigma)$, the total variation distance between $\DG(0,\sigma^2)$ and $\lfloor\mathcal N(0,\sigma^2)\rceil$, satisfies, for every $\sigma>0$,
   \[
     \mathrm{TV}_1(\sigma)\le\frac{\phi(1)}{12\,\sigma^2}+\frac{V}{48\,\sigma^3}+\sum_{j\ge1}e^{-2\pi^2\sigma^2j^2},
   \]
-  $V=2\phi(0)+8\phi(\sqrt3)=1.5100$, that is, $\mathrm{TV}_1(\sigma)\le0.020165\,\sigma^{-2}+0.031459\,\sigma^{-3}+1.0001\,e^{-2\pi^2\sigma^2}$ for $\sigma\ge1$. On that event $\bxi^{\mathrm{raw}}=\bxi^G+\bnu$ with $\bxi^G=(\sigma_s/\sigma_c)\bU\bZ\sim\mathcal N(0,\sigma_s^2\bI_m)$ exactly and $\|\bnu\|\le N/(2\sqrt2\,\Omega)$.
-  \item The decrypted value also carries the flooded error $e_{\mathrm{tot},s}$ and the encoding rounding. On $\{\|e_{\mathrm{tot},s}\|\le B_{\mathrm{tot},s}\}$ (probability $\ge1-\delta_B$) their slot-domain contribution has $\ell_2$ norm at most $N/(2\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_s$, using $\sigma_c\ge2^\kappa B_{\mathrm{tot}}/\sqrt{2\pi}$.
+  $V=2\phi(0)+8\phi(\sqrt3)=1.5100$, that is, $\mathrm{TV}_1(\sigma)\le0.020165\,\sigma^{-2}+0.031459\,\sigma^{-3}+1.0001\,e^{-2\pi^2\sigma^2}$ for $\sigma\ge1$. On that event $\bxi^{\mathrm{raw}}=\bxi^G+\bnu$ with $\bxi^G=(\sigma_\ell/\sigma_c)\bU\bZ\sim\mathcal N(0,\sigma_\ell^2\bI_m)$ exactly and $\|\bnu\|\le N/(2\sqrt2\,\Omega)$.
+  \item The decrypted value also carries the flooded error $e_{\mathrm{tot},\ell}$ and the encoding rounding. On $\{\|e_{\mathrm{tot},\ell}\|\le B_{\mathrm{tot},\ell}\}$ (probability $\ge1-\delta_B$) their slot-domain contribution has $\ell_2$ norm at most $N/(2\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell$, using $\sigma_c\ge2^\kappa B_{\mathrm{tot}}/\sqrt{2\pi}$.
 \end{enumerate}
-Consequently every statement proved under Assumption~\ref{B:ass:N} holds for the protocol after adding $\delta_B+N\,\mathrm{TV}_1(\sigma_{c,s})$ (and the wraparound probability excluded by \textsc{Calibrate}) per release to the failure probabilities, and enlarging every radius, in operator or Frobenius norm, by $\sqrt2\,\bar\nu$ with $\bar\nu:=N/(\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_s$.
+Consequently every statement proved under Assumption~\ref{B:ass:N} holds for the protocol after adding $\delta_B+N\,\mathrm{TV}_1(\sigma_{c,\ell})$ (and the wraparound probability excluded by \textsc{Calibrate}) per release to the failure probabilities, and enlarging every radius, in operator or Frobenius norm, by $\sqrt2\,\bar\nu$ with $\bar\nu:=N/(\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell$.
 \end{lemma}
 \begin{proof}
-(a) For distinct slots $j\ne l$, $\sum_{k<N}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=0$ because $e_j\pm e_l$ is even and non-zero modulo $2N$; with $\sum_k\cos^2=\sum_k\sin^2=N/2$, the real and imaginary parts of the slots are $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$. The variance and subgaussian bounds for $\DG$ are in~\cite{canonne2020discrete}; the lower bound on $v$ follows from Poisson summation. (b) A coordinatewise maximal coupling; Poisson summation for the normalizer and a second-order Taylor bound for $\int_{I_k}\phi_\sigma-\phi_\sigma(k)$, summed through the total variation of $|\phi''_\sigma|$, give the bound, within a factor $1.02$ of the exact value at $\sigma=100$ (\path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (c) The rounding has sup-norm $\le\frac12$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{2\pi}2^{-\kappa}\sigma_s$.
+(a) For distinct slots $j\ne l$, $\sum_{k<N}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=0$ because $e_j\pm e_l$ is even and non-zero modulo $2N$; with $\sum_k\cos^2=\sum_k\sin^2=N/2$, the real and imaginary parts of the slots are $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$. The variance and subgaussian bounds for $\DG$ are in~\cite{canonne2020discrete}; the lower bound on $v$ follows from Poisson summation. (b) A coordinatewise maximal coupling; Poisson summation for the normalizer and a second-order Taylor bound for $\int_{I_k}\phi_\sigma-\phi_\sigma(k)$, summed through the total variation of $|\phi''_\sigma|$, give the bound, within a factor $1.02$ of the exact value at $\sigma=100$ (\path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (c) The rounding has sup-norm $\le\frac12$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{2\pi}2^{-\kappa}\sigma_\ell$.
 \end{proof}
 
 \subsection{Operator norm of the masked noise (S2)}\label{B:sec:S2}
@@ -44,7 +44,7 @@ Let $\bE$ be a masked symmetric noise matrix with scale $\sigma$; the proof allo
   \item $\Pr[\lmax(\bE)\ge\sigma(2\sqrt p+2\sqrt{\ln(1/\alpha)})]\le\alpha$ and $\Pr[\|\bE\|_\op\ge\sigma(2\sqrt p+2\sqrt{\ln(2/\alpha)})]\le\alpha$.
   \item $\Ex\|\bE\|_\op\le2\sigma\sqrt p+c_0\sigma$, with $c_0=2\sqrt{\ln2}+4\sqrt\pi\,Q(\sqrt{2\ln2})\approx2.512$, and $(\Ex\|\bE\|_\op^4)^{1/4}\le\sigma(2\sqrt p+c_0+2\sqrt2)$.
 \end{enumerate}
-In particular the comparison radius $r=\sigma(2\sqrt p+2\sqrt{\ln(1/\alpha_L)})$ satisfies $\Pr[\lmax(\hat\bG-\bG)>r]\le\alpha_L$, the one-sided event the ridge rule uses.
+In particular the comparison radius $\lambda_E=\sigma(2\sqrt p+2\sqrt{\ln(1/\alpha_L)})$ satisfies $\Pr[\lmax(\hat\bG-\bG)>\lambda_E]\le\alpha_L$, the one-sided event the ridge rule uses.
 \end{lemma}
 \begin{proof}
 (a) For unit $\bu,\bv$, $X_\bu=\bu^\top\bE\bu$ satisfies $\Ex(X_\bu-X_\bv)^2\le2\sigma^2\|\bu\bu^\top-\bv\bv^\top\|_F^2=4\sigma^2(1-(\bu^\top\bv)^2)\le4\sigma^2\|\bu-\bv\|^2=\Ex(Y_\bu-Y_\bv)^2$ for $Y_\bu=2\sigma\bg^\top\bu$; apply the Sudakov--Fernique inequality~\cite{sudakov1971gaussian,fernique1975regularite} (see~\cite[Thm.~7.2.11]{vershynin2018high}). (b) $|\bu^\top(\bE(\zeta)-\bE(\zeta'))\bu|\le\sqrt2\sigma\|\zeta-\zeta'\|$; Gaussian concentration~\cite{tsirelson1976norms} (see~\cite[Thm.~5.6]{boucheron2013concentration}). (c) (a) and (b) with $t=2\sigma\sqrt{\ln(1/\alpha)}$, and a union bound for the norm. (d) Integrate the tail $\min(1,2e^{-t^2/4\sigma^2})$ of the excess over $2\sigma\sqrt p$; for the fourth moment, $\Ex X^4\le64\sigma^4$ for the centred norm and Minkowski.
@@ -56,7 +56,7 @@ The claim $\Ex\|\bE\|_\op\le2\sigma\sqrt p$ is \status{open} (sharp non-asymptot
 
 \subsection{The ridge rule on the release}\label{B:sec:rule}
 
-Let $r=q\sigma$ be the radius (comparison or exact, Proposition~\ref{B:prop:S7}), $g^\star=2\vartheta^\star\sigma\sqrt p$, $g:=g^\star+r$, and $\Omega_L:=\{\lmax(\bE)\le r\}$. The rule $\Lambda$ returns $(\hat\lambda,\hat\Psi,\hat L)$ as in Section~\ref{sec:stats:rule}, and $\hat M:=\hat\lambda\hat\Psi$.
+Let $\lambda_E=q\sigma$ be the radius (comparison or exact, Proposition~\ref{B:prop:S7}), $g^\star=2\vartheta^\star\sigma\sqrt p$, $g:=g^\star+\lambda_E$, and $\Omega_L:=\{\lmax(\bE)\le\lambda_E\}$. The rule $\Lambda$ returns $(\hat\lambda,\hat\Psi,\hat L)$ as in Section~\ref{sec:stats:rule}, and $\hat M:=\hat\lambda\hat\Psi$.
 
 \begin{lemma}[Structure of the rule]\label{B:lem:rule}
 Under Assumption~\ref{B:ass:N}, \status{exact}:
@@ -74,7 +74,7 @@ Under Assumption~\ref{B:ass:N}, \status{exact}:
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(a) $\{\lambda_O\le a\}=\{\lmin(\hat\bG+a\PiO)\ge g\}$ is closed and the other quantities are continuous; the rule reads $\bA$ and $(\hat\bB,\hat\bC)$ only, and $\bff$, $g$ are independent coordinates of the release. (b) The identity branch is zero exactly when $\lmin(\hat\bG)\ge g$, and then so is the $\PiO$ branch, since $\lmin(\bA)\ge\lmin(\hat\bG)$ by interlacing. (c) Each branch returns the smallest $\lambda$ with $\lmin(\hat\bG+\lambda\Psi)\ge g$ on a closed set; divide by $2\sigma\sqrt p$. (d) Lemma~\ref{B:lem:S2}(c) or Proposition~\ref{B:prop:S7}, and Weyl: $\lmin(\bG+\bM)\ge\lmin(\hat\bG+\bM)-\lmax(\bE)$, with $\bM=\hat M$ (and (c)) and $\bM=0$. (e) Weyl and (c). (f) $\bA$ is a principal submatrix; for $g<\lmin(\bA)$, the Schur complement of $\bA-g\bI$.
+(a) $\{\lambda_O\le a\}=\{\lmin(\hat\bG+a\PiO)\ge g\}$ is closed and the other quantities are continuous; the rule reads $\bA$ and $(\hat\bB,\hat\bC)$ only, and $\bff$, $g_y$ are independent coordinates of the release. (b) The identity branch is zero exactly when $\lmin(\hat\bG)\ge g$, and then so is the $\PiO$ branch, since $\lmin(\bA)\ge\lmin(\hat\bG)$ by interlacing. (c) Each branch returns the smallest $\lambda$ with $\lmin(\hat\bG+\lambda\Psi)\ge g$ on a closed set; divide by $2\sigma\sqrt p$. (d) Lemma~\ref{B:lem:S2}(c) or Proposition~\ref{B:prop:S7}, and Weyl: $\lmin(\bG+\bM)\ge\lmin(\hat\bG+\bM)-\lmax(\bE)$, with $\bM=\hat M$ (and (c)) and $\bM=0$. (e) Weyl and (c). (f) $\bA$ is a principal submatrix; for $g<\lmin(\bA)$, the Schur complement of $\bA-g\bI$.
 \end{proof}
 
 Unlike a penalty fixed in advance, $\hat M$ depends on $\bE$, which also enters $\tilde\btheta$; so the fixed-penalty results of Section~\ref{B:sec:S5} do not apply at $\hat M$ directly. Section~\ref{B:sec:S11} reduces to them.
@@ -147,12 +147,12 @@ Assume (M1) the working model on the clipped scale: $\by=\bX\bbeta+\bvarepsilon$
 
 \subsection{The exact radius (S7)}\label{B:sec:S7}
 
-Let $F_{d_A,d_O}$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked noise matrix $\bW$ with blocks $(d_A,d_O)$ and $q_{1-\alpha}=F^{-1}_{d_A,d_O}(1-\alpha)$. Draw $M$ independent copies, sort their largest eigenvalues, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(M,1-\alpha)\le j]\ge c$, and set $\hat q=L_{(j+1)}$, $r^{\mathrm{ex}}=\sigma\hat q$ ($c=0.99$, $M=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). For release $s$ let
+Let $F_{d_A,d_O}$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked noise matrix $\bW$ with blocks $(d_A,d_O)$ and $q_{1-\alpha}=F^{-1}_{d_A,d_O}(1-\alpha)$. Draw $M$ independent copies, sort their largest eigenvalues, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(M,1-\alpha)\le j]\ge c$, and set $\hat q=L_{(j+1)}$, $r^{\mathrm{ex}}=\sigma\hat q$ ($c=0.99$, $M=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). For release $\ell$ let
 \begin{gather*}
-  \bar w_s=\frac{N}{2\sqrt2\,\Omega_f}+\sqrt{2\pi}\,2^{-\kappa}\sigma_s+\bar d_s,\\
-  \pi_s=\delta_B+N\,\mathrm{TV}_1(\sigma_{c,s})+2Ne^{-t_\eta^2/2},
+  \bar w_\ell=\frac{N}{2\sqrt2\,\Omega_f}+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell+\bar d_\ell,\\
+  \pi_\ell=\delta_B+N\,\mathrm{TV}_1(\sigma_{c,\ell})+2Ne^{-t_\eta^2/2},
 \end{gather*}
-with $\bar d_s$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~\ref{B:lem:S0}(b).
+with $\bar d_\ell$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~\ref{B:lem:S0}(b).
 
 \begin{proposition}[S7: exact radius]\label{B:prop:S7}
 \begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
@@ -163,9 +163,9 @@ with $\bar d_s$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) $\lmax(\bE)>0$ almost surely (the $\RpM$ block is zero and $\bC\ne0$), and $\{\lmax=t\}$ is the boundary of a convex set with non-empty interior. (b) The number of draws below $q_{1-\alpha}$ is $\mathrm{Bin}(M,1-\alpha)$. (c) $F(\hat q)$ is $\mathrm{Beta}(j+1,M-j)$. (d) Lemma~\ref{B:lem:S0}(b),(c) couple the release with Gaussian slot noise up to a vector of norm at most $\bar w_s$; the symmetric matrix built from it has operator norm at most $\sqrt2\bar w_s$; Weyl.
+(a) $\lmax(\bE)>0$ almost surely (the $\RpM$ block is zero and $\bC\ne0$), and $\{\lmax=t\}$ is the boundary of a convex set with non-empty interior. (b) The number of draws below $q_{1-\alpha}$ is $\mathrm{Bin}(M,1-\alpha)$. (c) $F(\hat q)$ is $\mathrm{Beta}(j+1,M-j)$. (d) Lemma~\ref{B:lem:S0}(b),(c) couple the release with Gaussian slot noise up to a vector of norm at most $\bar w_\ell$; the symmetric matrix built from it has operator norm at most $\sqrt2\bar w_\ell$; Weyl.
 \end{proof}
-At $p=11$, $d_A=5$, $\alpha=0.0025$: $M=10^6$, $\hat q=7.415$ against $11.529$ for the union bound, with exact level $0.002385$; $\bar w_s\le5\cdot10^{-6}$, negligible against $\sigma$.
+At $p=11$, $d_A=5$, $\alpha=0.0025$: $M=10^6$, $\hat q=7.415$ against $11.529$ for the union bound, with exact level $0.002385$; $\bar w_\ell\le5\cdot10^{-6}$, negligible against $\sigma$.
 
 \subsection{The switch-off of the ridge (S8)}\label{B:sec:S8}
 
@@ -187,7 +187,7 @@ Let $\bG$ be a fixed symmetric matrix with eigenvalues $\bmu$, and $\bE$ a maske
 (a) Let $\bE'$ be an independent centred Gaussian matrix on the masked entries (variance $\sigma^2$ off the diagonal and $2\sigma^2$ on it in the $\RpM$ block, $\sigma^2$ on the $\OpM$ diagonal), so that $\bE+\bE'\overset d=\sigma\bW'$ and $X=\lmin(\bG+\bE+\bE')\sim F_{\bmu,\sigma}$ by rotation invariance. For a Borel bottom eigenvector $\bv$ of $\bG+\bE$, $X\le Y+\zeta$ with $Y=\lmin(\bG+\bE)$ and $\zeta=\bv^\top\bE'\bv$, centred Gaussian given $\bE$ with variance at most $2\sigma^2$; so $F_{\bmu,\sigma}(x+s)\ge\Pr[Y\le x,\zeta\le s]\ge\Phi(s/(\sqrt2\sigma))\Pr[Y\le x]$. (b) Loewner monotonicity. (c) (a) with $s=0$ and Lemma~\ref{B:lem:rule}(b).
 \end{proof}
 
-The factor $2$ cannot be removed for a bound in terms of $\bmu$ alone. With $\bG=n\Sigma$, $\ell=\lmin(\Sigma)$, $n_{\mathrm{off}}=g/\ell$, $t=g/\sigma=2\vartheta^\star\sqrt p+q$, $n=m\,n_{\mathrm{off}}$ and $\bD=\diag(\bmu(\Sigma))/\ell$, the map $m\mapsto\lmin(mt\bD+\bW')$ is continuous, concave and increasing; let $m^*=\inf\{m\ge0:\lmin(mt\bD+\bW')\ge t\}$. By Theorem~\ref{B:thm:S8b}(c), $\Pr[\hat\lambda>0\text{ at }\bG=m\,n_{\mathrm{off}}\Sigma]\le2\Pr[m^*>m]$, and $t$, hence the law of $m^*$, does not depend on $\varepsilon$.
+The factor $2$ cannot be removed for a bound in terms of $\bmu$ alone. With $\bG=n\Sigma$, $\lambda_\Sigma=\lmin(\Sigma)$, $n_{\mathrm{off}}=g/\lambda_\Sigma$, $t=g/\sigma=2\vartheta^\star\sqrt p+q$, $n=m\,n_{\mathrm{off}}$ and $\bD=\diag(\bmu(\Sigma))/\lambda_\Sigma$, the map $m\mapsto\lmin(mt\bD+\bW')$ is continuous, concave and increasing; let $m^*=\inf\{m\ge0:\lmin(mt\bD+\bW')\ge t\}$. By Theorem~\ref{B:thm:S8b}(c), $\Pr[\hat\lambda>0\text{ at }\bG=m\,n_{\mathrm{off}}\Sigma]\le2\Pr[m^*>m]$, and $t$, hence the law of $m^*$, does not depend on $\varepsilon$.
 
 \label{B:cor:S8c}A Monte Carlo order statistic of $M$ independent copies of $m^*$ gives, as in Proposition~\ref{B:prop:S7}(b),(c), a switch-off multiple $\hat m_\alpha\ge m_\alpha$ with confidence $c$, at which the ridge is on with probability at most $2(M-j)/(M+1)$. Theorem~\ref{B:thm:S8b} is conditional on $\bG$. Writing $\bG=n\Sigma^{1/2}\bK_\Sigma\Sigma^{1/2}$, Ostrowski's theorem gives $\mu_k(\bG)\ge\lmin(\bK_\Sigma)n\mu_k(\Sigma)$, so the bound at $n$ holds whenever $\lmin(\bK_\Sigma)n\ge m_\alpha n_{\mathrm{off}}$; a finite-$n$ tail bound for $\lmin(\bK_\Sigma)$ sharp enough at these $n$ is \status{open}.
 
