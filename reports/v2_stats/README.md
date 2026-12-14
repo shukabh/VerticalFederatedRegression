@@ -1,7 +1,9 @@
 # v2 statistics: real-data coverage on 29 datasets, small cohorts, baselines (referee round)
 
 Plaintext simulation of the protocol's released output (exact-discrete-Gaussian noise simulated as Gaussian with the
-calibrated s.d., which the encrypted runs of `reports/v31_more` validate), two-stage ridge, Wald interval for
+calibrated s.d., which the single-key encrypted replication `reports/encrypted_v2` validates: decrypted noise s.d.
+1.008 and 1.004 of target, encrypted vs plaintext coverage within 0.004; the threshold-era runs of `reports/v31_more` did
+the same for the earlier key design), two-stage ridge, Wald interval for
 theta_lambda and bias-aware interval for beta, settings I and P (= P2, `vfr/dp.py` `SETTINGS`). Honest-but-curious
 model. Nothing here ran the encrypted protocol. Every number below is in `key_numbers.md` with its source file and
 JSON path, and every Monte Carlo estimate carries its standard error (`+-`).
