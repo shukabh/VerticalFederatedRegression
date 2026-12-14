@@ -597,7 +597,8 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
     led = ledger_cap(ag)
     ledger_cost = run_cost(n_rel, kappa, ag.delta_B, rho_run, led['xi'], led['delta_prime'], ag.sampler_xi)
     stages = list(sens.keys())
-    assert len(stages) == n_rel and [str(x) for x in stages] == [str(x) for x in _common.release_stages(joint, schedule)]
+    if len(stages) != n_rel or [str(x) for x in stages] != [str(x) for x in _common.release_stages(joint, schedule)]:
+        raise CalibrationRefused('internal: the releases calibrated differ from the schedule')
     OmU, Omu = scales_from_primes(q1, q2, resolve_log2_Omega_U(ag.log2_Omega_U, ag.variant))
 
     def cparams(Omega_V):

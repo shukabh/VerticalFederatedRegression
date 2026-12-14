@@ -63,7 +63,7 @@ def main():
                     help='named evaluation setting of the statistical parameters (vfr/dp.py SETTINGS)')
     ap.add_argument('--f1', type=float, default=None, help='stage-1 share of rho_run (overrides the setting)')
     ap.add_argument('--releases', default='two', choices=['two', 'one'],
-                    help="release schedule: 'two' (stage 1 + stage 2, the protocol v3.1) or 'one' (ONE_RELEASE.md)")
+                    help="release schedule: 'two' (stage 1 + stage 2, the protocol v3.1) or 'one' (ONE_RELEASE.md; f1 unused)")
     ap.add_argument('--theta_star', type=float, default=None)
     ap.add_argument('--kappa_Psi', type=float, default=None)
     ap.add_argument('--alpha_L', type=float, default=None)
@@ -90,6 +90,8 @@ def main():
         stat['sigma_bar2'] = a.sigma_bar2
     priv.update(stat)
     priv['releases'] = a.releases
+    if a.releases == 'one' and a.f1 is not None:
+        print('warning: --f1 has no effect with --releases one (there is no stage-1 release)', file=sys.stderr)
     if a.dataset == 'toy':
         dR_, dO_, b = data.toy()
         ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, **priv, **b)
@@ -121,9 +123,17 @@ def main():
         np.set_printoptions(precision=4, suppress=True)
         print('theta~       ', res['theta'])
         if res.get('intervals', True):
-            print('Wald half    ', res['half_theta'])
-            print(f"beta half, guaranteed (sigma_bar^2 = {res['sigma_bar2']:.4g})", res['half_beta_guaranteed'])
-            print(f"beta half, working model (s~^2 = {res['s2']:.4g})", res['half_beta_model'])
+            lab = res.get('interval_labels')
+            if lab is None:                             # two releases: the paper's labels, unchanged
+                print('Wald half    ', res['half_theta'])
+                print(f"beta half, guaranteed (sigma_bar^2 = {res['sigma_bar2']:.4g})", res['half_beta_guaranteed'])
+                print(f"beta half, working model (s~^2 = {res['s2']:.4g})", res['half_beta_model'])
+            else:                                       # one release (ONE_RELEASE.md; Appendix E, Section S11)
+                print(f"Wald half [{lab['half_theta']}]", res['half_theta'])
+                print(f"beta half, bias-aware, sigma_bar^2 = {res['sigma_bar2']:.4g} [{lab['half_beta_guaranteed']}]",
+                      res['half_beta_guaranteed'])
+                print(f"beta half, working model (s~^2 = {res['s2']:.4g}) [{lab['half_beta_model']}]",
+                      res['half_beta_model'])
         else:
             print('(no intervals in this setting)')
         print(f"gate theta_hat = {res['theta_hat_gate']:.3f}; sigma_2 tr(P~) = {res['sigma2_trP']:.3f}")

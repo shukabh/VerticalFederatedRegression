@@ -173,6 +173,21 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
                Omega_V=Omega_V, key_seed_O=os.urandom(32).hex())
     T['setup_calibrate'] = time.time() - t0
     C.mark(MK, 'setup')
+    tamper = opts.get('test_tamper_pub')                # test only: alter the published calibration (R's check)
+    if tamper is not None:
+        if os.environ.get(DEBUG_ENV) != '1':
+            raise RuntimeError(f'test_tamper_pub requires {DEBUG_ENV}=1 (test-only path)')
+        import copy
+        pub = copy.deepcopy(pub)
+        pc = pub['calibration']
+        if tamper == 'add_stage1':
+            pc['releases'] = dict(pc['releases'], **{'1': dict(next(iter(pc['releases'].values())))})
+        elif tamper == 'n_rel':
+            pc['n_rel'] += 1
+        elif tamper == 'ledger_cost':
+            pc['ledger_cost'] = dict(pc['ledger_cost'], gamma=2 * pc['ledger_cost']['gamma'])
+        else:
+            raise ValueError(tamper)
     ch.send('public_params', meta=pub)
 
     # single-key CKKS: R's public key and rotation keys (O generates no key material of its own)
@@ -305,7 +320,10 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         if mtype != 'release_request':
             raise RuntimeError(f'unexpected message {mtype}')
         s = C.stage_key(meta['stage'])
-        if s in released or s not in Ms:
+        if s not in Ms:                                 # e.g. stage 1 with releases='one': refuse, send nothing
+            ch.send('refuse', meta=dict(reason=f'release {s} not in the schedule', stage=str(s)))
+            break
+        if s in released:
             raise RuntimeError('each release is made once')
         t0 = time.time()
         tq = time.perf_counter()                        # the deadline runs from the receipt of the request

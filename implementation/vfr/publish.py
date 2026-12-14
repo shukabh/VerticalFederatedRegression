@@ -391,9 +391,9 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
     n, p, dA = int(release['n']), ag.d_R + 1 + ag.d_O, ag.d_R + 1
     a_L, a_U, _ = dp.alpha_split(ag)
     G2, c2, yy2 = from_vector(release['stage2'], n, p, 2)
+    if (release['stage1'] is None) != (cal.get('schedule') == 'one'):
+        raise ValueError('a published stage-1 vector is present exactly when the publication schedule is two releases')
     if release['stage1'] is None:               # one release: the rule on the published stage-2 release itself
-        if cal.get('schedule') != 'one':
-            raise ValueError('a release without stage 1 needs a one-release publication calibration')
         s1 = solve.stage1_rule(G2, dA, ts['sigma2'], ts['sigma2'], a_L, ag.theta_star, ag.kappa_Psi,
                                r1_mode=ag.r1_mode, sigma_A1=ts['sigma_A2'])
     else:
@@ -406,6 +406,8 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
                                  ag.B_beta_pub, rng if rng is not None else np.random.default_rng(),
                                  Bboot=Bboot, truncate=truncate, antithetic=antithetic, intervals=ag.intervals,
                                  sigma_bar2=dp.sigma_bar2_of(ag), sigma_A=ts['sigma_A2'])
+        if release['stage1'] is None and not res.get('refused') and res.get('intervals'):
+            res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     return dict(stage1=s1, result=res, sigmas=ts)
 
 
@@ -417,8 +419,10 @@ def guarantee(cal):
     return (f"(eps_pub, delta_pub_eff) = ({cal['eps_pub']:g}, {d_eff:.10g}{extra})-DP (rho = {cal['rho_achieved']:.6g}"
             f"-zCDP, tight conversion at delta_pub) for the replacement of one cohort member's full record (x_R, x_O, y), against "
             f"an adversary who knows eta, O's whole register and O's protocol view (and against third parties); "
-            f"sensitivities Delta_1 = {cal['sensitivity']['Delta1']:.6g}, Delta_2 = {cal['sensitivity']['Delta2']:.6g} "
-            f"({cal['sensitivity']['method']}).")
+            + (f"one published release, sensitivity Delta_2 = {cal['sensitivity']['Delta2']:.6g} "
+               if cal.get('schedule') == 'one' else
+               f"sensitivities Delta_1 = {cal['sensitivity']['Delta1']:.6g}, Delta_2 = {cal['sensitivity']['Delta2']:.6g} ")
+            + f"({cal['sensitivity']['method']}).")
 
 
 def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, boot_rng=None, Bboot=2000,

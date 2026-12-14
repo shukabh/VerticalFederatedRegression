@@ -314,37 +314,103 @@ def test_one_release_end_to_end(noise_on_one):
     assert 0.3 * R['sigma']['2'] < np.std(dev[np.triu_indices(6)]) < 3 * R['sigma']['2']
 
 
-def test_replay_matches_plaintext_one_release_estimator(noise_on_one, ctx):
-    """The encrypted path's ridge, gate, estimate and intervals equal the plaintext one-release estimator
-    (experiments/v2_stats/common2.py ssp1_estimate, then infer_one) fed the noise recorded in R's decoded release."""
+def _common2():
     v2 = os.path.join(ROOT, 'experiments', 'v2_stats')
     if v2 not in sys.path:
         sys.path.insert(0, v2)
-    c2 = pytest.importorskip('common2')
-    dR_, dO_, b, ag, R, O, wd = noise_on_one
+    return pytest.importorskip('common2')
+
+
+@pytest.fixture(scope='module')
+def noise_on_one_separate(tmp_path_factory):
+    """Separate mode with noise on: B_y = 50 makes y'y raise the sensitivity (the one release plus y'y's own)."""
+    wd = tmp_path_factory.mktemp('one_sep')
+    dR_, dO_, truth, b = data.synthetic(4096, 3500, 500, 300, seed=13)
+    b = dict(b, B_y=50.0)
+    ag = dp.Agreement(n_R_max=600, n_bar_O=4096, d_R=4, d_O=6, releases='one', **b)
+    R, O = protocol.run(ag, C.CKKSParams(), dR_, dO_, dict(solve_seed=321, Bboot=2000, keep_raw=True),
+                        dict(ledger_path=str(wd / 'l.json'), keep_raw=True), timeout=900)
+    return dR_, dO_, b, ag, R, O, wd
+
+
+@pytest.fixture(params=['joint', 'separate'])
+def one_run(request):
+    return request.getfixturevalue('noise_on_one' if request.param == 'joint' else 'noise_on_one_separate')
+
+
+def test_one_release_separate_end_to_end(noise_on_one_separate):
+    """sigma_yy = sigma_y in R's inference, the n_rel = 2 charge, and the separate y'y release with noise on."""
+    dR_, dO_, b, ag, R, O, wd = noise_on_one_separate
+    cal = O['calibration']
+    assert not R['joint'] and cal['n_rel'] == 2 and list(R['sigma']) == ['2', 'y']
+    s2, sy = R['sigma']['2'], R['sigma']['y']
+    assert sy > 3 * s2                                    # the two releases have very different s.d.s
+    recvR = [t for d, t, f in R['raw'] if d == 'recv']
+    assert recvR.count('release') == 2
+    led = dp.Ledger(str(wd / 'l.json'), eps_cap=1.0, delta_cap=1e-9, zeta=0.1, mode='fixed', xi=None)
+    assert led.d['runs'][0]['n_rel'] == 2 and led.d['runs'][0]['releases'] == 'one'
+    assert cal['ledger_cost'] == dp.run_cost(2, cal['kappa'], ag.delta_B, cal['rho_run'], None, None, ag.sampler_xi)
+    assert led.spent()['gamma'] == Fraction(cal['ledger_cost']['gamma'])
+    ps = data.plaintext_stats(dR_, dO_, b['B_R'], b['B_O'], b['B_y'])
+    dev = (R['G2'] - ps['G'])[5:, 5:]
+    assert 0.3 * s2 < np.std(dev[np.triu_indices(6)]) < 3 * s2
+    assert abs(R['yy'] - ps['yy']) < 6 * sy                 # y'y carries the y release's noise (one draw)
+    res = R['result']
+    assert not res['refused']
+    # U_yy computed directly with sigma_yy = sigma_y (alpha_U = alpha / 20)
+    aU = ag.alpha / 20
+    from scipy.stats import norm
+    U = min(R['yy'] + norm.ppf(1 - aU / 2) * sy + ag.B_y ** 2 * math.sqrt(R['n'] * math.log(2 / aU) / 2),
+            R['n'] * ag.B_y ** 2)
+    assert res['U_yy'] == pytest.approx(U, rel=1e-12)
+    assert res['interval_labels']['schedule'] == 'one'
+    # publication: the event n_rel delta_B = 2 delta_B
+    from dataclasses import replace
+    out = publish.publish_from_run(replace(ag, publish=True), R, sampler='float', rng=np.random.default_rng(1),
+                                   boot_rng=np.random.default_rng(2), Bboot=200)
+    assert out['release']['calibration']['delta_B_event'] == pytest.approx(2 * ag.delta_B)
+    assert out['release']['stage1'] is None
+
+
+def test_replay_matches_plaintext_one_release_estimator(one_run, ctx):
+    """The encrypted path's ridge (lambda, Psi, L_hat), gate and estimate equal the plaintext one-release estimator
+    experiments/v2_stats/common2.py ssp1_estimate (an independent implementation: scommon.stage1_vec and
+    v31_eval stage2_solve) fed the noise recorded in R's decoded release, joint and separate.  The interval
+    comparison through common2.infer_one is a WIRING check only (it calls the same solve.stage2_infer with the same
+    seed); test_inference_independent checks the inference itself."""
+    c2 = _common2()
+    dR_, dO_, b, ag, R, O, wd = one_run
+    joint = R['joint']
     p, dA = 11, 5
     sig = R['sigma']['2']
+    sig_yy = sig if joint else R['sigma']['y']
+    assert c2.ev.F_Y == ag.f_y                             # ssp1_sigmas' separate branch uses ev.F_Y
     aL, aU, _ = dp.alpha_split(ag)
     st = c2.cs.make_setting(ag.f1, ag.theta_star, aL, ag.r1_mode, kappa_Psi=ag.kappa_Psi, alpha=ag.alpha, alpha_U=aU)
-    # the simulations' sigma for the same agreement (two-release calibration, sqrt(1 - f1)): sigma_one to ~1e-4
+    fy = ag.f_y
+    ratio = math.sqrt(1 - st['f1']) if joint else math.sqrt((1 - st['f1'] - fy) / (1 - fy))
+    # the simulations' sigma for the same agreement (two-release calibration rescaled): sigma_one to ~1e-4
     two = dp.calibrate(dp.Agreement(**{**ag.__dict__, 'releases': 'two'}), *ctx)
-    sim = c2.ssp1_sigmas(dict(joint=True, sigma2=two['releases']['2']['sigma_slot']), st)['sigma']
-    assert sim == pytest.approx(sig, rel=1e-3)
-    # the same sigma and the recorded noise: cal such that ssp1_sigmas returns sigma_one
-    cal = dict(joint=True, sigma2=sig / math.sqrt(1 - st['f1']))
-    s_ssp = c2.ssp1_sigmas(cal, st)['sigma']
-    assert s_ssp == pytest.approx(sig, rel=1e-14)
+    two_cal = dict(joint=joint, sigma2=two['releases']['2']['sigma_slot'],
+                   sigma_yy=two['releases']['2' if joint else 'y']['sigma_slot'])
+    sim = c2.ssp1_sigmas(two_cal, st)
+    assert sim['sigma'] == pytest.approx(sig, rel=1e-3) and sim['sigma_yy'] == pytest.approx(sig_yy, rel=1e-3)
+    # the same sigmas and the recorded noise
+    cal = dict(joint=joint, sigma2=sig / ratio, sigma_yy=sig_yy)
+    sg = c2.ssp1_sigmas(cal, st)
+    s_ssp, s_yy = sg['sigma'], sg['sigma_yy']
+    assert s_ssp == pytest.approx(sig, rel=1e-14) and s_yy == sig_yy
     ps = data.plaintext_stats(dR_, dO_, b['B_R'], b['B_O'], b['B_y'])
     G = ps['G'].copy()
     G[:dA, :dA] = R['A']                                   # R's exact block (the release has no noise there)
     E = R['G2'] - G
     assert np.array_equal(E[:dA, :dA], np.zeros((dA, dA))) and np.allclose(E, E.T, atol=0)
-    M = np.triu(E, 1)[None] / s_ssp
-    rng = Replay([M, np.diag(E)[None] / s_ssp, (R['c2'] - ps['c'])[None] / s_ssp,
-                  np.array([R['yy'] - ps['yy']]) / s_ssp])
+    rng = Replay([np.triu(E, 1)[None] / s_ssp, np.diag(E)[None] / s_ssp, (R['c2'] - ps['c'])[None] / s_ssp,
+                  np.array([R['yy'] - ps['yy']]) / s_yy])
     out = c2.ssp1_estimate(G[None], ps['c'][None], np.array([ps['yy']]), dA, cal, st, rng)
     assert not rng.q
     assert np.allclose(out['G2'][0], R['G2'], rtol=1e-13, atol=1e-10)
+    assert out['yy2'][0] == pytest.approx(R['yy'], rel=1e-12)
     s1 = R['stage1']
     assert out['s1']['kind'][0] == s1['kind']
     assert out['s1']['lam'][0] == pytest.approx(s1['lam'], rel=1e-9)
@@ -352,15 +418,143 @@ def test_replay_matches_plaintext_one_release_estimator(noise_on_one, ctx):
     assert not out['refused'][0] and not R['result']['refused']
     res = R['result']
     assert np.allclose(out['theta'][0], res['theta'], rtol=1e-8, atol=1e-12)
-    # Wald (bootstrap at sigma_one around the same release, lambda fixed) and bias-aware intervals
+    # wiring of the inference (sigma, sigma_yy, L_hat, the alphas): same function, same seed
     s1r = dict(lam=out['s1']['lam'][0], Psi=out['s1']['Psi'][0], L_hat=out['s1']['L_hat'][0])
-    ref = c2.infer_one(out['G2'][0], out['c2'][0], out['yy2'][0], R['n'], dA, s1r, s_ssp, s_ssp, ag.B_y, st,
-                       np.random.default_rng(123))
+    ref = c2.infer_one(out['G2'][0], out['c2'][0], out['yy2'][0], R['n'], dA, s1r, s_ssp, s_yy, ag.B_y, st,
+                       np.random.default_rng(opts_seed(R)))
     assert ref['theta_hat_gate'] == pytest.approx(res['theta_hat_gate'], rel=1e-9)
     for k in ('theta', 'Vmech', 'half_theta', 'half_beta_guaranteed', 'half_beta_model'):
         assert np.allclose(ref[k], res[k], rtol=1e-7, atol=1e-12), k
     for k in ('RSS', 'U_yy', 'B_beta'):
         assert ref[k] == pytest.approx(res[k], rel=1e-8), k
+
+
+def opts_seed(R):
+    return 123 if R['joint'] else 321
+
+
+def test_inference_independent(one_run):
+    """R's inference on the one release against a direct computation with its own code and its own random numbers:
+    theta and the gate exactly; the Wald half-widths against an independent Monte Carlo of the mechanism's s.d. at
+    sigma_one around the same release (lambda fixed, 40,000 draws; bootstrap and Monte Carlo errors ~1-2%); U_yy,
+    B_beta, the bias bound and the bias-aware half-widths from their formulas (with the independent Vmech)."""
+    from scipy.optimize import brentq
+    from scipy.stats import norm
+    dR_, dO_, b, ag, R, O, wd = one_run
+    res, s1 = R['result'], R['stage1']
+    p, dA, n = 11, 5, R['n']
+    sig = R['sigma']['2']
+    sig_yy = sig if R['joint'] else R['sigma']['y']
+    G2, c2, yy2 = R['G2'], R['c2'], R['yy']
+    lam, Psi = s1['lam'], np.asarray(s1['Psi'])
+    Gl = G2 + lam * Psi
+    th = np.linalg.solve(Gl, c2)
+    assert np.allclose(th, res['theta'], rtol=1e-9, atol=1e-12)
+    assert res['theta_hat_gate'] == pytest.approx(np.linalg.eigvalsh(Gl)[0] / (2 * sig * math.sqrt(p)), rel=1e-12)
+    # independent Monte Carlo of the mechanism around the release (own generator, own noise construction)
+    rng = np.random.default_rng(987654)
+    D = 40_000
+    mask = np.ones((p, p), bool)
+    mask[:dA, :dA] = False
+    iu = np.triu_indices(p)
+    ths = np.empty((D, p))
+    for k in range(D):
+        U = np.zeros((p, p))
+        U[iu] = rng.normal(0.0, sig, len(iu[0]))
+        U = (U + np.triu(U, 1).T) * mask
+        ths[k] = np.linalg.solve(Gl + U, c2 + rng.normal(0.0, sig, p))
+    Vmc = np.cov(ths, rowvar=False)
+    aL, aU, aCI = dp.alpha_split(ag)
+    z = norm.ppf(1 - aCI / 2)
+    assert np.allclose(res['half_theta'], z * np.sqrt(np.diag(Vmc)), rtol=0.05)
+    # bias-aware: U_yy, B_beta, the bias bound and cv_alpha from their formulas
+    U = min(yy2 + norm.ppf(1 - aU / 2) * sig_yy + ag.B_y ** 2 * math.sqrt(n * math.log(2 / aU) / 2), n * ag.B_y ** 2)
+    assert res['U_yy'] == pytest.approx(U, rel=1e-12)
+    Bb = min(ag.B_beta_pub, math.sqrt(U / s1['L_hat']) if s1['L_hat'] > 0 else math.inf)
+    assert res['B_beta'] == pytest.approx(Bb, rel=1e-12)
+    P2 = np.linalg.inv(Gl)
+    bbar = lam * np.linalg.norm(Psi @ P2, axis=0) * Bb
+    Vg = Vmc + float(ag.B_y) ** 2 * P2 @ G2 @ P2
+    sd = np.sqrt(np.diag(Vg))
+
+    def cv(t):
+        t = abs(t)
+        return brentq(lambda c: norm.cdf(c - t) - norm.cdf(-c - t) - (1 - aCI), 0.0, t + 10.0)
+    half = np.array([cv(bbar[j] / sd[j]) * sd[j] if np.isfinite(bbar[j]) else np.inf for j in range(p)])
+    fin = np.isfinite(half)
+    assert np.array_equal(fin, np.isfinite(res['half_beta_guaranteed']))
+    assert np.allclose(half[fin], res['half_beta_guaranteed'][fin], rtol=0.03)
+    # the labels: the ridge is on in both fixtures, so the bias-aware interval is not claimed as guaranteed
+    lab = res['interval_labels']
+    assert lab['ridge_on'] == (lam > 0)
+    assert lab['half_beta_guaranteed'] == ('ridge on: not proved, simulation evidence only' if lam > 0
+                                           else 'ridge off: guaranteed (S11b)')
+
+
+def test_replay_ridge_on_O_branch():
+    """Psi = Pi_O (A well conditioned, B nearly singular): the encrypted path's functions as R calls them
+    (solve.assemble, stage1_rule with sigma_1 = sigma_2 = sigma_one, stage2_infer) against the plaintext one-release
+    estimator (common2.ssp1_estimate) on the same recorded noise."""
+    c2 = _common2()
+    rng0 = np.random.default_rng(42)
+    p, dA, n = 11, 5, 5000
+    Z = rng0.standard_normal((n, p))
+    Z[:, 0] = 1.0
+    Z[:, dA + 1] = Z[:, dA] + 1e-3 * rng0.standard_normal(n)      # O's block nearly singular
+    G = Z.T @ Z
+    c = Z.T @ (Z @ (0.1 * np.ones(p)) + rng0.standard_normal(n))
+    yy = float(np.sum((Z @ (0.1 * np.ones(p))) ** 2) + n)
+    ag = dp.Agreement(n_R_max=n, n_bar_O=8192, d_R=4, d_O=6, B_R=5.0, B_O=5.0, B_y=3.0, releases='one')
+    aL, aU, _ = dp.alpha_split(ag)
+    st = c2.cs.make_setting(ag.f1, ag.theta_star, aL, ag.r1_mode, kappa_Psi=ag.kappa_Psi, alpha=ag.alpha, alpha_U=aU)
+    sig = 20.0
+    cal = dict(joint=True, sigma2=sig / math.sqrt(1 - st['f1']))
+    s = c2.ssp1_sigmas(cal, st)['sigma']
+    E = solve.masked_noise(np.random.default_rng(7), 1, p, dA, s)[0]
+    f = s * np.random.default_rng(8).standard_normal(p)
+    g = s * float(np.random.default_rng(9).standard_normal())
+    # R's path
+    G2, c2v, yy2 = G + E, c + f, yy + g
+    Bt = np.triu(G2[dA:, dA:])
+    Gr = solve.assemble(G[:dA, :dA], Bt, G2[:dA, dA:])
+    assert np.allclose(Gr, G2, rtol=0, atol=1e-9)
+    s1 = solve.stage1_rule(Gr, dA, s, s, aL, ag.theta_star, ag.kappa_Psi, r1_mode=ag.r1_mode)
+    assert s1['kind'] == 'O' and s1['lam'] > 0
+    res = solve.stage2_infer(Gr, c2v, yy2, n, dA, s1, s, s, ag.B_y, ag.alpha, aL, aU, ag.B_beta_pub,
+                             np.random.default_rng(5), Bboot=500)
+    assert not res['refused'] and res['theta_hat_gate'] >= ag.theta_star
+    # plaintext estimator on the same noise
+    rp = Replay([np.triu(E, 1)[None] / s, np.diag(E)[None] / s, f[None] / s, np.array([g]) / s])
+    out = c2.ssp1_estimate(G[None], c[None], np.array([yy]), dA, cal, st, rp)
+    assert not rp.q
+    assert out['s1']['kind'][0] == 'O'
+    assert out['s1']['lam'][0] == pytest.approx(s1['lam'], rel=1e-9)
+    assert np.array_equal(out['s1']['Psi'][0], s1['Psi'])
+    assert np.allclose(out['theta'][0], res['theta'], rtol=1e-8, atol=1e-10)
+
+
+@pytest.mark.parametrize('tamper', ['add_stage1', 'n_rel', 'ledger_cost'])
+def test_R_checks_the_schedule(debug_env, tmp_path, tamper):
+    """R recomputes Calibrate and refuses public parameters whose release keys, n_rel or charge differ."""
+    dR_, dO_, b = data.toy()
+    ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, releases='one', **b)
+    with pytest.raises(RuntimeError, match='release schedule mismatch'):
+        protocol.run(ag, C.CKKSParams(), dR_, dO_, {},
+                     dict(debug_no_dp=True, test_tamper_pub=tamper, ledger_path=str(tmp_path / 'l.json')), timeout=300)
+
+
+def test_O_refuses_a_stage1_request_in_one_release_mode(debug_env, tmp_path):
+    """A request for stage 1 (not in the one-release schedule) is refused by O and nothing is sent; the run's
+    (one-release) cost stays charged."""
+    dR_, dO_, b = data.toy()
+    ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, releases='one', **b)
+    led = tmp_path / 'l.json'
+    R, O = protocol.run(ag, C.CKKSParams(), dR_, dO_, dict(test_request_stage=1),
+                        dict(ledger_path=str(led)), timeout=300)
+    assert 'release 1 not in the schedule' in R['refused']
+    types = [r['type'] for r in O['transcript'] if r['dir'] == 'sent']
+    assert 'release' not in types and types[-1] == 'refuse'
+    assert dp.Ledger(str(led), eps_cap=1.0, delta_cap=1e-9, zeta=0.1, mode='fixed', xi=None).d['runs'][0]['n_rel'] == 1
 
 
 def test_publication_one_release(noise_on_one):

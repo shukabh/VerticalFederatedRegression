@@ -3,8 +3,10 @@ from reports/cost_v2/raw/<sweep>.jsonl and skipped.  A repetition flagged `conte
 run > 1.5 after the cool-down, or external load during the run > 1.5) is kept in the file and re-run, up to
 MAX_RETRY extra attempts per repetition; the analysis uses only uncontended records.
 
-    python experiments/cost_v2/run_sweep.py --sweep nbar [--only ID ...] [--dry]
-    sweeps: nbar, nR, p, pcheck, zk, wan, all
+    python experiments/cost_v2/run_sweep.py --sweep nbar [--only ID ...] [--dry] [--releases one]
+    sweeps: nbar, nR, p, pcheck, zk, wan, all; onerelease (experiments/cost_1r/PLAN.md: two and one release, paired)
+    --releases one: run the sweep's configurations with the one-release schedule (implementation/ONE_RELEASE.md);
+    ids gain '_releasesone' and records go to <sweep>_1r.jsonl, so two-release records are never mixed in.
 """
 from __future__ import annotations
 
@@ -80,6 +82,17 @@ def configs(sweep):
         for r, rtt in WAN_1M:
             out.append(paper_cfg('wan', 1_000_000, transport='wan', wan=dict(rate_mbit=r, rtt_ms=rtt), reps=2,
                                  id_sfx=f'_r{r}_rtt{rtt}'))
+    elif sweep == 'onerelease':                      # one vs two releases, paired (interleaved per repetition)
+        for ns in (100_000, 1_000_000, 3_000_000):                # n_bar_O = 106,496 / 1,007,616 / 3,006,464
+            for rel in ('two', 'one'):                            # the pair runs back to back on the same data
+                out.append(paper_cfg('onerelease', ns, releases=rel, publish_bench=(ns == 100_000)))
+        for rel in ('two', 'one'):
+            out.append(dims_cfg('onerelease', 129, 100_000, releases=rel))
+            out[-1]['id'] += f'_releases{rel}'
+            out[-1]['mem_guard'] = (None, None, 13.0)             # p = 129: >= 13 GB available right before the run
+        for c in out:
+            if c['n_scope'] == 3_000_000:
+                c['mem_guard'] = (None, None, 10.0)               # 3M: >= 10 GB available right before the run
     else:
         raise ValueError(sweep)
     for c in out:
@@ -96,8 +109,8 @@ def attempts(path, cid, rep):
     return sum(1 for r in cc.load_jsonl(path) if r['cfg'] == cid and r['rep'] == rep)
 
 
-def run_cfgs(sweep, cfgs, interleave=False):
-    path = os.path.join(cc.RAW, f'{sweep}.jsonl')
+def run_cfgs(sweep, cfgs, interleave=False, path=None):
+    path = path or os.path.join(cc.RAW, f'{sweep}.jsonl')
     # interleave: repetition-major order (rep 0 of every config, then rep 1, ...), for paired comparisons
     order = []
     if interleave:
@@ -109,7 +122,7 @@ def run_cfgs(sweep, cfgs, interleave=False):
     for c, rep in order:
         if rep in done_reps(path, c['id']):
             continue
-        if c.get('mem_guard'):                       # only if the previous configuration left room (see above)
+        if c.get('mem_guard') and c['mem_guard'][0] is not None:   # only if the previous config left room (above)
             prev_id, min_left, min_now = c['mem_guard']
             prev = [r for r in cc.load_jsonl(path) if r['cfg'] == prev_id and 'mem_available_min_GB' in r]
             if not prev or min(r['mem_available_min_GB'] for r in prev) < min_left:
@@ -155,16 +168,27 @@ def main():
     ap.add_argument('--sweep', required=True)
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--releases', default=None, choices=['one'],
+                    help="run the sweep with the one-release schedule (separate ids and raw file)")
     a = ap.parse_args()
     sweeps = ['nbar', 'zk', 'p', 'pcheck', 'nR', 'wan'] if a.sweep == 'all' else [a.sweep]
     for sw in sweeps:
-        cfgs = [c for c in configs(sw) if not a.only or c['id'] in a.only]
+        cfgs = configs(sw)
+        path = None
+        if a.releases == 'one':
+            if sw == 'onerelease':
+                raise SystemExit('the onerelease sweep already runs both schedules')
+            for c in cfgs:
+                c['releases'] = 'one'
+                c['id'] += '_releasesone'
+            path = os.path.join(cc.RAW, f'{sw}_1r.jsonl')
+        cfgs = [c for c in cfgs if not a.only or c['id'] in a.only]
         if a.dry:
             for c in cfgs:
                 print(sw, c['id'], c['reps'], c.get('transport', 'socketpair'), c.get('wan'))
             continue
         print(f'[{sw}] start {time.strftime("%H:%M:%S")} {cc.meminfo()}', flush=True)
-        run_cfgs(sw, cfgs, interleave=(sw == 'zk'))
+        run_cfgs(sw, cfgs, interleave=(sw in ('zk', 'onerelease')), path=path)
         print(f'[{sw}] end {time.strftime("%H:%M:%S")}', flush=True)
 
 

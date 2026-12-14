@@ -86,9 +86,15 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
             raise RuntimeError('calibration mismatch')
         if rel['sampler'] != pub['calibration']['releases'][s]['sampler']:   # the public work budget (A24)
             raise RuntimeError('sampler budget mismatch')
-    if set(cal['releases']) != set(pub['calibration']['releases']) or cal['n_rel'] != pub['calibration']['n_rel'] \
-            or cal['ledger_cost'] != pub['calibration']['ledger_cost']:
-        raise RuntimeError('release schedule mismatch')     # the releases, n_rel and the charge follow the schedule
+    pc = pub['calibration']
+    if set(cal['releases']) != set(pc['releases']) or cal['n_rel'] != pc['n_rel'] \
+            or cal.get('releases_schedule') != pc.get('releases_schedule') \
+            or set(cal['ledger_cost']) != set(pc['ledger_cost']) \
+            or any(not math.isclose(cal['ledger_cost'][k], pc['ledger_cost'][k], rel_tol=1e-12, abs_tol=0.0)
+                   for k in cal['ledger_cost']):
+        # the releases, n_rel and the charge follow the schedule (the charge to a relative 1e-12: it comes from
+        # numerical minimizations that may differ by an ulp between builds)
+        raise RuntimeError('release schedule mismatch')
     if cal['Omega_V'] != pub['Omega_V']:
         raise RuntimeError('scale mismatch')
     joint = cal['joint']
@@ -244,6 +250,14 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         Cm = np.array([[vals[f'C_{j}{k}'] for k in range(dO)] for j in range(dA)])
         return B, Cm
 
+    extra = opts.get('test_request_stage')              # test only: request a release outside the schedule first
+    if extra is not None:
+        if os.environ.get('VFR_DEBUG_NO_DP') != '1':
+            raise RuntimeError('test_request_stage requires VFR_DEBUG_NO_DP=1 (test-only path)')
+        try:
+            release(extra)
+        except ReleaseRefused as e:
+            return dict(refused=str(e), transcript=tr.records, timings=T)
     if not one:
         try:
             rel1, z1 = release(1)
@@ -288,6 +302,8 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
                                  ag.B_beta_pub, np.random.default_rng(opts.get('solve_seed')), Bboot=opts.get('Bboot', 2000),
                                  truncate=True, antithetic=opts.get('antithetic', True), intervals=ag.intervals,
                                  sigma_bar2=dp.sigma_bar2_of(ag))
+    if one and res is not None and not res.get('refused') and res.get('intervals'):
+        res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     T['solve'] = time.time() - t0
     C.mark(MK, 'solve')
     out = dict(I=[ids[i] for i in I], pi=pi, n=n, A=A, rel1=rel1, rel2=rel2, yy=yy2, G1=G1, G2=G2, c2=c2,
