@@ -227,4 +227,41 @@ $\Ex[\btheta_\lambda\mid\bX]-\bbeta^\ast=-\lambda\bP_\lambda\Psi\bbeta^\ast$, $\
 $\Ex[\bc\mid\bX]=\bG\bbeta^\ast$ and $\Cov(\btheta_\lambda\mid\bX)=\bP_\lambda\bX^\top\diag(\Var(\tilde y_i\mid\bX))\bX\bP_\lambda$; the coverage of the bias-aware interval is non-increasing in the true s.d.; clipping is $1$-Lipschitz, so it does not increase variances.
 \end{proof}
 A guarantee with the data-driven $\tilde s^2$ is \status{open}: it estimates an average of the $\Var(\tilde y_i\mid\bX)$, not their maximum.
+
+\subsection{One release (S11)}\label{B:sec:S11}
+
+One-release SSP spends the whole budget on one release $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$ at scale $\sigma_\circ=\sigma_2\sqrt{1-f_1}$, applies the stage-1 rule to it with $\sigma_1=\sigma_2=\sigma_\circ$ (so $\gamma_\circ=2\vartheta^\star\sigma_\circ\sqrt p+q\sigma_\circ$), and solves with the same release: $\tilde\btheta=(\hat\bG+\hat M)^{-1}\hat\bc$ with $\hat M=\hat\lambda\hat\Psi$. Now $\hat M$ is a function of $\bE$, so Theorem~\ref{B:thm:S5a}(i) fails at $\hat M$. Write $\bG_M=\bG+M$, $\bP_M=\bG_M^{-1}$, $\btheta_M=\bP_M\bc$, $s_j(M)^2=\sigma_\circ^2(\bP_M(\bI+\bK(\btheta_M))\bP_M)_{jj}$, $\vartheta^\circ_G=\lmin(\bG)/(2\sigma_\circ\sqrt p)$, and let $B_{S5}(\vartheta;\omega)$ be the right side of Theorem~\ref{B:thm:S5a}(iii) at $\lambda=0$, scale $\sigma_\circ$, minimized over $\eta,\varpi$.
+
+\begin{lemma}[S11a: structure]\label{B:lem:S11a}
+\status{exact} (a) $\hat\lambda=0$ if and only if $\lmin(\hat\bG)\ge\gamma_\circ$. (b) $\lmin(\hat\bG+\hat M)\ge\gamma_\circ$ always, so the gate never refuses. (c) $\hat M$ depends on $\bE$ only, not on $\bff$. (d) If $\|\bE\|_\op\le\sigma_\circ e$, then $\lmin(\bG_{\hat M})\ge\gamma_\circ-\sigma_\circ e$.
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{B:lem:S3}, the identity branch is zero exactly when $\lmin(\hat\bG)\ge\gamma_\circ$, and then so is the $\Pi_O$ branch, since $\lmin(\bA)\ge\lmin(\hat\bG)$ by interlacing. (b) The rule returns the smallest $\lambda$ with $\lmin(\hat\bG+\lambda\Psi)\ge\gamma_\circ$ on a closed set. (c) The rule reads $\hat\bG$ only. (d) Weyl and (b).
+\end{proof}
+
+\begin{theorem}[S11b: one release, ridge off]\label{B:thm:S11b}
+\status{exact, finite sample} Let $\pi_{\mathrm{on}}=\Pr[\hat\lambda\ne0]$. The oracle interval $\tilde\theta_j\pm z\,s_j(\hat M)$ satisfies
+\[
+\Pr[\theta_{0,j}\notin\mathrm{CI}_j]\le B_{S5}(\vartheta^\circ_G;\omega^0_j)+\pi_{\mathrm{on}},\qquad \pi_{\mathrm{on}}\le1-F\bigl(2\sqrt p(\vartheta^\circ_G-\vartheta^\star)-q\bigr),
+\]
+with $\omega^0_j$ the $\omega_j$ of Theorem~\ref{B:thm:S5a} at $\lambda=0$ and scale $\sigma_\circ$, and $F$ the law of $\lmax$ of the unit masked noise (Proposition~\ref{B:prop:S7}); the same bound holds with $\btheta_{\hat\lambda}$ in place of $\btheta_0$. \status{asymptotic} As $\vartheta^\circ_G\to\infty$ and $B\to\infty$ (with the conditions of Theorem~\ref{B:thm:S5a}(v)), the reported interval misses $\theta_{0,j}$ with probability at most $\alpha_{\mathrm{CI}}+\epsilon_j$, $\epsilon_j\to0$.
+\end{theorem}
+\begin{proof}
+Let $I^0_j$ be the interval computed from the same release with $\lambda$ forced to $0$. On $\{\hat\lambda=0\}$, $\mathrm{CI}_j=I^0_j$ and $\btheta_{\hat\lambda}=\btheta_0$, so the miss event lies in $\{\theta_{0,j}\notin I^0_j\}\cup\{\hat\lambda\ne0\}$; no independence is needed. With $\lambda\equiv0$ deterministic, Theorem~\ref{B:thm:S5a}(i)--(iii) apply verbatim at scale $\sigma_\circ$. By Lemma~\ref{B:lem:S11a}(a) and Weyl, $\pi_{\mathrm{on}}\le\Pr[\lmax(-\bE)>\lmin(\bG)-\gamma_\circ]$, and $-\bE\overset d=\bE$. The asymptotic part follows as Theorem~\ref{B:thm:S5a}(iv),(v), with $\pi_{\mathrm{on}}=\exp(-\Omega(p\,\vartheta^{\circ2}_G))$ in place of $\alpha_L$.
+\end{proof}
+
+\begin{theorem}[S11c: one release, any regime]\label{B:thm:S11c}
+Fix $e$ with $\sigma_\circ e<\gamma_\circ/2$, let $\alpha_R(e)=\Pr[\|\bE\|_\op>\sigma_\circ e]$, $\eta_e=\sigma_\circ e/(\gamma_\circ-\sigma_\circ e)$, and let $\Gamma$ be the set of penalties the rule can return on $\{\|\bE\|_\op\le\sigma_\circ e\}$: an interval of $\lambda\bI$ and, only if $\lmin(\bA)>\gamma_\circ$ ($\bA$ is exact, so this is known to $\Rp$), an interval of $\lambda\Pi_O$ (both explicit from $\lmin$ of $\bG+\lambda\Psi$, by Weyl and monotonicity). Write $\xi_j(M)=\sigma_\circ\bh_j(M)^\top\bzeta$ for $\bxi(M)=\bP_M(\bff-\bE\btheta_M)$ in standard Gaussian coordinates $\bzeta$ of $(\bff,\bE)$, let $L_j$ be the arc length of $M\mapsto\bh_j(M)/\|\bh_j(M)\|$ along $\Gamma$ (with the two pieces joined by a great-circle arc), $\kappa_j=\sup_\Gamma\|\bP_M\|/(\bP_M)_{jj}$ and $\Theta=\sup_\Gamma\|\btheta_M\|$. \status{exact, finite sample} For every $\varpi\in(0,z)$,
+\[
+\Pr\bigl[|\tilde\theta_j-\theta_{\hat\lambda,j}|>z\,s_j(\hat M)\bigr]\le\alpha_{\mathrm{CI}}+2\varpi\phi(z-\varpi)+\frac{2\phi(z-\varpi)}{\sqrt{2\pi}}L_j+\alpha_R(e)+\Bigl(\frac{\eta_e}{1-\eta_e}\Bigr)^2\frac{\kappa_j(\sqrt p+\Theta e)^2}{\varpi^2}.
+\]
+On the identity piece $L_j\le(1+2\sqrt2\,\Theta)\ln\frac{\gamma_\circ+\sigma_\circ e}{\gamma_\circ-\sigma_\circ e}$. \status{asymptotic} If $\lmin(\bA)\le\gamma_\circ$ (then $\Psi=\bI$; for fixed data this holds once $\vartheta^\star$ is large), the bound tends to $\alpha_{\mathrm{CI}}$ at rate $\vartheta^{\star-2/3}$ up to logarithms, as in Theorem~\ref{B:thm:S5a}(v); the reported interval, \status{first order}, as in Theorem~\ref{B:thm:S5a}(iv).
+\end{theorem}
+\begin{proof}
+On $\Omega_E=\{\|\bE\|_\op\le\sigma_\circ e\}$, $\hat M\in\Gamma$; pay $\alpha_R(e)$ off it. At $\hat M$, $(\bG_{\hat M}+\bE)(\tilde\btheta-\btheta_{\hat M})=\bff-\bE\btheta_{\hat M}$, so as in Theorem~\ref{B:thm:S5a}(ii) $\tilde\btheta-\btheta_{\hat M}=\bxi(\hat M)+\mathbf r$ with $|r_j|\le\frac{q}{1-q}\sqrt{(\bP_{\hat M})_{jj}}\|\bG_{\hat M}^{-1/2}(\bff-\bE\btheta_{\hat M})\|$, $q\le\eta_e$ by Lemma~\ref{B:lem:S11a}(d). Using $s_j\ge\sigma_\circ(\bP_M)_{jj}$ and $\|\bE\btheta_M\|\le\sigma_\circ e\Theta$, $|r_j|/s_j(\hat M)\le\frac{\eta_e}{1-\eta_e}\sqrt{\kappa_j}(\|\bff\|/\sigma_\circ+\Theta e)$, uniformly in $\Gamma$; $\bff$ is independent of $\bE$, and Markov gives the last term. For the leading term, $X(M)=\bh_j(M)^\top\bzeta/\|\bh_j(M)\|$ is a unit-variance Gaussian process (no conditioning: it is linear in $\bzeta$ along the fixed path $\Gamma$) with $C^\infty$ paths, and $|\xi_j(\hat M)|/s_j(\hat M)\le\sup_\Gamma|X|$ on $\Omega_E$. By the Rice bound~\cite{azais2009level}, $\Pr[\sup_\Gamma|X|>u]\le2Q(u)+2\phi(u)L_j/\sqrt{2\pi}$, since unit variance makes $X'$ independent of $X$ with s.d.\ the speed of $\bh_j/\|\bh_j\|$. Take $u=z-\varpi$ and $2Q(z-\varpi)\le\alpha_{\mathrm{CI}}+2\varpi\phi(z-\varpi)$. For $L_j$: $\frac{d}{d\lambda}\bP_M=-\bP_M\Psi\bP_M$, $\frac{d}{d\lambda}\btheta_M=-\bP_M\Psi\btheta_M$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$ give speed at most $\|\bP_M\|(1+2\sqrt2\Theta)$, and $\|\bP_M\|=1/(\lmin\bG+\lambda)$ on the identity piece.
+\end{proof}
+
+\begin{remark}[Comparison with two releases]\label{B:rem:S11}
+At $\vartheta^\star=2.5$, $p=11$ every bound here is vacuous, as is Theorem~\ref{B:thm:S5a}(iii) (its minimum is $2.14$, and $0.74$, $0.34$, $0.19$ at $\vartheta_0=5,10,20$), so at the operating point the coverage of both designs rests on simulation. Once the ridge is off, Theorem~\ref{B:thm:S11b} is the two-release bound at the smaller noise $\sigma_\circ$ plus $\pi_{\mathrm{on}}$, and one release switches the ridge off sooner ($\gamma_\circ/\gamma\approx0.74$ under setting I). While the ridge is on, two releases still give coverage conditional on $\lambda$ without the selection term or a condition on the branch, the exactly Gaussian stage-2 noise given $\lambda$ on which Theorems~\ref{B:thm:S5b} and~\ref{B:thm:S9} rest, and a gate that can refuse. \status{open} for one release with the ridge on: the bias-aware interval, the bias expansion of Theorem~\ref{B:thm:S9}, and coverage conditional on $\hat\lambda$ (in simulation, $0.053$ given the ridge on against $0.045$ nominal in the transition cell; on four adversarial designs the unconditional miss rate was $0.044$--$0.048$).
+\end{remark}
 \par\endgroup
