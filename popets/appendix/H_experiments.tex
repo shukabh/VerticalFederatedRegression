@@ -3,43 +3,44 @@
 \label{app:experiments}
 % ==============================================================
 
-Table~\ref{tab:sim_rmse} gives the slope error behind Figure~\ref{fig:rmse}, and Figure~\ref{fig:pred} the prediction curves of Section~\ref{sec:eval:accuracy} for settings I, P and P$_0$, on the standardized and the block-normalized synthetic population.
+\subsection{Pre-registered encrypted replication}
+\label{app:exp:encrypted}
+
+\paragraph{Plan and amendments.} The plan was committed on its own, before any counted run, in commit \texttt{366b05d7799a1f9c30a714e7c0a013aacc422763}. \emph{Amendment~1}, before any result was seen, stopped the chain after $54$ runs of I2 for a review of every experiment script; those runs were never inspected and are excluded. \emph{Amendment~2}, after an independent review and before the restart, recorded its fixes (refusals by $\Op$ recorded, not re-run; protein reruns one at a time; tolerance $10^{-10} + 10^{-9}|x|$ with agreeing gate decisions; integrity checks; a hypothesis passes only if all its criteria do); nothing else changed. Every counted run ran at commit \texttt{9afdd06} on a clean tracked tree. \emph{Timing caveat:} wall times (median $26.4$, $26.1$, $26.7$\,s for I2, I8, P1) are descriptive; the test suite ran concurrently for about $17$ minutes (roughly runs 190--199 of I2 and 0--35 of I8; median there $24.9$\,s) and other simulations throughout.
+
+\paragraph{Per configuration.} For I at $\varepsilon = 2$\,/\,I at $\varepsilon = 8$\,/\,P at $\varepsilon = 1$ (MC s.e.\ in brackets): Wald coverage $0.9614$ ($0.0046$)\,/\,$0.9568$ ($0.0049$)\,/\,--, plaintext $0.9578$ ($0.0006$)\,/\,$0.9577$ ($0.0007$)\,/\,--; noise s.d.\ in stage~1 $1.0101$\,/\,$1.0120$\,/\,$0.9974$ (s.e.\ $\le 0.0099$) and in stage~2 $0.9966$\,/\,$1.0072$\,/\,$1.0146$ (s.e.\ $\le 0.0090$); mean $\lambda$ $3346.6$ ($34.7$)\,/\,$0$\,/\,$6246.8$ ($78.3$); largest replay error $6.1\cdot10^{-5}$\,/\,$2.8\cdot10^{-5}$\,/\,$2.2\cdot10^{-5}$ of the tolerance.
+
+\paragraph{Protein.} The $30$ end-to-end runs repeat with the single key the command and seeds of runs of a threshold-key variant ($f_1 = 0.1$, comparison-bound radius, $\kappa = 40$; five runs per preprocessing and $\varepsilon \in \{1, 4\}$; $19{,}206$ matched of $32{,}768$ padded rows). Single key\,/\,threshold key: test MSE inside the simulation's $95\%$ range in $30/30$\,/\,$28/30$ runs; Wald coverage $287/300 = 0.957$\,/\,$286/300 = 0.953$ (naive MC s.e.\ $0.012$); median test MSE within $0.006$. Test MSE relative to least squares at $\varepsilon = 1$ and $4$ is $1.212$ and $1.120$ standardized, $1.163$ and $1.088$ winsorized at $|z| \le 2$, $1.063$ and $1.020$ block-normalized (threshold key: $1.212$, $1.120$, $1.171$, $1.086$, $1.065$, $1.019$). $\log_2\Omega_f$ is $0.5$ bit lower with the single key.
+
+\paragraph{Whole error.} The $24$ releases of Section~\ref{sec:privacy:mech} come from $12$ in-process single-key runs with the noise off ($\bar n_O \in \{4096, 16384\}$; synthetic data or data at the clipping bounds, large but not the worst case; $f_s(D)$ exact): $\|e_{\mathrm{tot}}\|_2 = 2^{17.40}$--$2^{18.27}$ against $B_{\mathrm{tot}} = 2^{25.94}$, $2^{26.10}$ (threshold-key variant: $7.8$--$8.7$ bits below its bound). The re-randomization's fresh-encryption term ($2^{15.9}$) adds at most $0.10$ bit; the deterministic part was $2^{18.01}$--$2^{24.76}$.
+
+\subsection{Coverage on real data and small cohorts}
+\label{app:exp:coverage}
+
+Each cell has $400$ resampled cohorts ($100$ for gas). Every identified fit has sandwich variance at most $0.34$ times what the guaranteed interval assumes. With the ridge on, the stage-1 rule pins $\lambda_{\min}(\bG + \lambda\Psi)$ at a fixed multiple of $\sigma_2\sqrt p$ ($\sigma_2\sqrt p/\lambda_{\min} = 0.13$--$0.17$; $0.001$--$0.04$ with the ridge off), and the bootstrap, centred at the noisy release (the inverse is operator convex), overstates the mechanism s.d.\ by a stable $1$--$5\%$: on fixed cohorts the empirical s.d.\ is $0.947$--$0.998$ of the bootstrap s.e.\ for 21 of 22 datasets (median $0.977$; concrete $1.043$), against $0.984$--$0.986$ in ridge-off controls. Rechecks of the two low cells gave $0.9554$ ($0.0018$) for kin40k at $\varepsilon = 0.5$ and, over $3{,}400$ cohorts, $0.9513$ ($0.0021$) for 3droad at $\varepsilon = 1$. In the small-cohort study ($n = n_R = 1$k--$5$k, $1{,}000$ cohorts per cell) the ridge is on in every release except under I at $(5\text{k}, 8)$ and under P at $(3\text{k}, 8)$, $(5\text{k}, 4)$, $(5\text{k}, 8)$, and the working-model bias-aware interval covers $0.9594$ ($0.0019$) in the one ridge-off cell.
+
+\subsection{Baselines}
+\label{app:exp:baselines}
+
+\emph{One-release SSP}: all of $\rho_{\mathrm{run}}$ on one release at s.d.\ $\sigma_2\sqrt{1 - f_1}$, then the stage-1 rule, gate and solve. \emph{Functional mechanism}: Laplace noise of scale $b = \Delta_1/\varepsilon$ on every coefficient of the least-squares objective, $\Delta_1 = 2(B_y + \|\bx\|_1)^2$ with $\|\bx\|_1 \le 1 + \sqrt{d_R}\sqrt{B_R^2 - 1} + \sqrt{d_O}B_O$, one draw per coefficient as secure aggregation gives, eigenvalues of $\tilde\bG + \lambda\bI$ floored at $\lambda = \sqrt{2p}\,b$; under our adjacency only $\bB$, $\bC$, $\bc$ are noised, with $\Delta_1 = 2(2B_y(a + b') + 2ab' + b'^2)$, $a = \|\bx_R\|_1$, $b' = \|\bx_O\|_1$. The paper of Xu et al.\ (arXiv:1911.04587) could not be retrieved in our environment; per-block $\ell_2$ bounds replace per-coordinate bounds, and the regularization, floor and adjacency variant are ours. \emph{AdaSSP}: $\rho/3$ on a noisy $\lambda_{\min}(\bG)$ (exact replace-one sensitivity for fixed $\bx_R$, $2\sqrt2$ for unit blocks), $2\rho/3$ on $(\bB, \bC, \bc)$, Wang's shift and threshold; its first step would need a secure eigensolver and a new noise step at $\Op$.
+
+On the synthetic population the median prediction MSE relative to least squares at $(n, \varepsilon) = (5\text{k}, 1)$ is $1.625$ (I), $1.504$ (P), $1.514$ and $1.364$ (one-release SSP, I's and P's rule), $1.623$ and $1.544$ (functional mechanism) and $1.396$ (AdaSSP), s.e.\ $\le 0.015$. TukeyEM~\cite{amin2023easy} releases nothing on $25$ of $29$ datasets at $\varepsilon \le 2$.
+
+\subsection{Comparison with prior work}
+\label{app:exp:prior}
+
+Table~\ref{tab:litcompare} compares this work with the closest prior systems of Section~\ref{sec:related}, at the level of their abstracts.
 
 \begin{table*}[t]
-\centering\footnotesize
-\caption{Synthetic population, setting I, $\delta = 10^{-9}$, $R^{2} = 0.5$: median RMSE of the standardized slopes against the true coefficients, and in brackets its ratio to non-private least squares (OLS). $^\ast$: the stage-1 ridge is on in most releases.}
-\label{tab:sim_rmse}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}rcccccc@{}}
-\toprule
-$n$ & $\varepsilon = 0.5$ & $\varepsilon = 1$ & $\varepsilon = 2$ & $\varepsilon = 4$ & $\varepsilon = 8$ & OLS \\
-\midrule
-$10^{3}$ & $0.241^\ast$ (10.7) & $0.237^\ast$ (10.5) & $0.226^\ast$ (10.1) & $0.211^\ast$ (9.4) & $0.182^\ast$ (8.1) & 0.0224 \\
-$10^{4}$ & $0.197^\ast$ (27.5) & $0.154^\ast$ (21.5) & $0.079^\ast$ (11.0) & $0.023$ (3.2) & $0.013$ (1.8) & 0.0072 \\
-$10^{5}$ & $0.015$ (5.8) & $0.0083$ (3.2) & $0.0048$ (1.9) & $0.0034$ (1.3) & $0.0028$ (1.1) & 0.0026 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/sim_pred_vs_n_v31p2.png}
-\caption{Test MSE on the synthetic population divided by that of non-private least squares on the same cohort, against $n$ ($\delta = 10^{-9}$, $R^2 = 0.5$; mean over 200 cohorts, a refused release counted as $\btheta = 0$). Top: standardized features; bottom: block-normalized. Blue: setting I; orange: setting P; grey dashed: P$_0$. Hollow: ridge on in most releases. Dotted: within $10\%$.}
-\label{fig:pred}
-\end{figure}
-
-Table~\ref{tab:litcompare} compares this work with the closest prior systems discussed in Section~\ref{sec:related}; descriptions of prior work are at the level of their abstracts.
-
-\begin{table*}[t]
-\centering\footnotesize
+\centering\scriptsize
 \caption{Comparison with the closest prior work. ``Aligned'': rows assumed already linked. ``Who learns'': who learns the intersection.}
 \label{tab:litcompare}
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.5cm}@{}}
 \toprule
 Work & Linkage & Who learns & Computation & DP & Output \\
 \midrule
-\textbf{This paper} & OPRF + labeled PSI & $\Rp$: matches and positions; $\Op$: sizes & CKKS under $\Rp$'s key, $\Op$ holds none; honest-but-curious & exact discrete Gaussian on $\Op$'s re-randomized release; zCDP / computational DP, replace-one, one-sided; optional researcher-side publication noise & ridge estimate, Wald and bias-aware intervals \\
+\textbf{This paper} & OPRF + labeled PSI & $\Rp$: matches and positions; $\Op$: sizes & CKKS under $\Rp$'s key; honest-but-curious & exact discrete Gaussian on $\Op$'s re-randomized release; zCDP, replace-one; optional publication noise & ridge estimate, Wald and bias-aware intervals \\
 Karr et al.~\cite{karr2009privacy} & aligned & -- & secure summation & none & exact OLS \\
 Hall et al.~\cite{hall2011secure} & aligned & -- & Paillier & none & exact coefficients, SEs \\
 Gasc\'on et al.~\cite{gascon2017privacy} & aligned & -- & garbled circuits + LHE & none & exact ridge \\
