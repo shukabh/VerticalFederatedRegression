@@ -4,7 +4,7 @@ Plan of record: reports/encrypted_1r_lowe/PREREGISTRATION.md (committed before a
 
 This driver is a thin layer over experiments/encrypted_1r/encrypted_1r.py (the closed, pre-registered study), which
 is imported and NEVER modified: the run loop, the crash/retry rule, the resume provenance check, the plaintext
-comparator, the replays, the statistics and the acceptance rules (verdicts) are that file's functions, unchanged.
+comparator, the replays, the statistics and the acceptance rules (verdicts, except H1(b) amended before launch) are that file's functions.
 Only these module-level names are rebound before any of them is called:
 
     CFG, ID, REPS, SEED      new configurations, new seed constant and new config IDs (disjoint streams)
@@ -14,7 +14,9 @@ Only these module-level names are rebound before any of them is called:
                              against the fixed table cs.kappa_for (they must agree, else the driver refuses)
     load_runs                the closed load_runs, then 'inf' strings (infinite bias-aware half-widths at eps = 0.5,
                              written so by ev.jsonable) decoded back to floats
-    cmd_design, cmd_summarize  the closed ones, plus the kappa / log2 Omega_f record
+    verdicts                 the closed verdicts with H1(b) amended before launch (coverage >= 0.94, no upper bound)
+    cmd_design, cmd_summarize  the closed ones, plus the kappa / log2 Omega_f record, H2 marked not applicable and
+                             the closed H1(b) band as a descriptive line
 
     python experiments/encrypted_1r_lowe/encrypted_1r_lowe.py design                 # plaintext regime check
     python experiments/encrypted_1r_lowe/encrypted_1r_lowe.py seeds                  # seed-disjointness check
@@ -39,7 +41,7 @@ import encrypted_1r as E1  # noqa: E402  (the closed study's driver: imported, n
 from encrypted_1r import E2, cs, dp, em, ev  # noqa: E402
 
 # ------------------------------------------------------------------------------------------- the extension
-SEED = 20261215                              # new seed constant (encrypted_v2: 20261213, encrypted_1r: 20261214)
+SEED = 20261216                              # new seed constant, unused elsewhere in the repository (cmd_seeds)
 CFG = {'I05': ('I', 0.5), 'I1': ('I', 1.0)}
 ID = {'I05': 21, 'I1': 22}                   # new config IDs (encrypted_v2: 1-3, encrypted_1r: 11-13)
 REPS = {'I05': 160, 'I1': 160}               # pre-registered counts (PREREGISTRATION.md)
@@ -49,6 +51,48 @@ SMOKE = os.path.join(ROOT, 'experiments', '_work', 'encrypted_1r_lowe')
 
 # Every earlier stream of this design (constants of the closed scripts, read from them, not copied).
 EARLIER = {'encrypted_v2': (E2.SEED, dict(E2.ID)), 'encrypted_1r': (E1.SEED, dict(E1.ID))}
+
+
+def _const(rel, name):
+    """An integer constant `name = <int>` of a script, read from its source (the script is not imported: importing
+    onerelease_stats/common1.py reads environment switches and sets up its own work directories)."""
+    import re
+    m = re.search(rf'^{name}\s*=\s*(\d+)', open(os.path.join(ROOT, rel)).read(), re.M)
+    return int(m.group(1))
+
+
+# Base seeds of the onerelease_stats / v2_stats families: every entropy they use is [BASE, ...] (common1.seed,
+# real_coverage_1r, synthetic_1r with stream tags such as 21), so the whole family is the prefix set below.
+EARLIER_BASES = {
+    'onerelease_stats:NEW_BASE_SEED': _const('experiments/onerelease_stats/common1.py', 'NEW_BASE_SEED'),
+    'onerelease_stats:SMOKE_BASE_SEED': _const('experiments/onerelease_stats/common1.py', 'SMOKE_BASE_SEED'),
+    'v2_stats:BASE_SEED': _const('experiments/v2_stats/common2.py', 'BASE_SEED'),
+}
+
+
+def canon(e):
+    """SeedSequence entropy in canonical form: numpy treats [a, b, c] and [a, b, c, 0] as the same entropy (the words
+    are zero-padded), so trailing zeros are stripped; an integer seed n is the entropy [n]."""
+    e = list(e) if isinstance(e, (tuple, list)) else [e]
+    while len(e) > 1 and e[-1] == 0:
+        e.pop()
+    return tuple(int(x) for x in e)
+
+
+def repo_base_seeds():
+    """Every 8-digit 2026MMDD-style integer literal assigned or passed as a seed anywhere under experiments/ and
+    implementation/ (other than this script): our SEED must not be one of them."""
+    import re
+    found = {}
+    for top in ('experiments', 'implementation'):
+        for d, _, fs in os.walk(os.path.join(ROOT, top)):
+            if '_work' in d:
+                continue
+            for f in fs:
+                if f.endswith('.py') and f != os.path.basename(__file__):
+                    for m in re.finditer(r'\b(20\d{6})\b', open(os.path.join(d, f), errors='ignore').read()):
+                        found.setdefault(int(m.group(1)), os.path.relpath(os.path.join(d, f), ROOT))
+    return found
 
 
 def agreement(cfg, meta, b):
@@ -76,45 +120,51 @@ def calib_log2_omega(cal):
 
 
 def streams(cfg, reps, plain_reps, smoke_reps=2):
-    """Every seed this study uses for cfg: SeedSequence entropies (as tuples) and integer bootstrap seeds."""
+    """Every seed this study uses for cfg, canonical (canon): SeedSequence entropies and integer bootstrap seeds."""
     s, i = SEED, ID[cfg]
     ent = {(s, i, 0, k) for k in range(reps)} | {(s, i, 9, k) for k in range(smoke_reps)}
     ent |= {(s, i, 1, r) for r in range(plain_reps)} | {(s, i, 1, 10 ** 6)} | {(s, i, 2, r) for r in range(plain_reps)}
     ent |= {(s, i, 7)}
-    ints = {10 ** 6 * i + k for k in range(reps)} | {10 ** 6 * i + k + 500000 for k in range(smoke_reps)}
-    return ent, ints
+    ent |= {10 ** 6 * i + k for k in range(reps)} | {10 ** 6 * i + k + 500000 for k in range(smoke_reps)}
+    return {canon(e) for e in ent}
 
 
 def cmd_seeds(verbose=True):
-    """Disjointness of this study's streams from each other and from encrypted_v2 and encrypted_1r (all their
-    configurations, counted, pilot/smoke and comparator streams, at their maximal counts)."""
+    """Disjointness of this study's streams (canonical entropies, trailing zeros stripped) from each other, from every
+    stream of encrypted_v2 and encrypted_1r (all configurations; counted, pilot/smoke, comparator and design streams
+    at maximal counts), from the onerelease_stats / v2_stats families (every entropy with their base seed first), and
+    from every 2026MMDD-style seed literal in the repository."""
     mine = {c: streams(c, REPS[c], E1.PLAIN_REPS) for c in CFG}
     old = {}
     for study, (s, ids) in EARLIER.items():
         for c, i in ids.items():
             ent = {(s, i, t, k) for t in (0, 9, 1, 2) for k in range(E1.PLAIN_REPS)} | {(s, i, 1, 10 ** 6), (s, i, 7)}
-            ints = {10 ** 6 * i + k for k in range(1000)} | {10 ** 6 * i + 500000 + k for k in range(1000)}
-            old[f'{study}:{c}'] = (ent, ints)
+            ent |= {10 ** 6 * i + k for k in range(1000)} | {10 ** 6 * i + 500000 + k for k in range(1000)}
+            old[f'{study}:{c}'] = {canon(e) for e in ent}
     out = {}
     cfgs = list(CFG)
     for x in range(len(cfgs)):
         for y in range(x + 1, len(cfgs)):
-            ea, ia = mine[cfgs[x]]
-            eb, ib = mine[cfgs[y]]
-            out[f'{cfgs[x]}~{cfgs[y]}'] = len(ea & eb) + len(ia & ib)
-    for c, (e, i) in mine.items():
-        for k, (eo, io) in old.items():
-            out[f'{c}~{k}'] = len(e & eo) + len(i & io)
+            out[f'{cfgs[x]}~{cfgs[y]}'] = len(mine[cfgs[x]] & mine[cfgs[y]])
+    for c, e in mine.items():
+        for k, eo in old.items():
+            out[f'{c}~{k}'] = len(e & eo)
+        for k, base in EARLIER_BASES.items():                 # the whole [base, ...] family
+            out[f'{c}~{k}({base})'] = sum(1 for t in e if t[0] == base)
     bad = {k: v for k, v in out.items() if v}
-    # bootstrap integer seeds of all earlier scripts lie below 4e6 (encrypted_v2), in [11e6, 14e6) (encrypted_1r)
-    # or below 1e4 (other harnesses: solve_seed = 500/900/1000 + k); ours lie in [21e6, 23e6)
-    lo = min(min(i) for _, i in mine.values())
+    lits = repo_base_seeds()
+    clash = {SEED: lits[SEED]} if SEED in lits else {}
+    # integer bootstrap seeds elsewhere: encrypted_v2 < 4e6, encrypted_1r in [11e6, 14e6), other harnesses below 1e5
+    # (500/900/1000 + k, encrypted_more 9000 + 1000 part + k, run_large ~5e4); ours lie in [21e6, 23e6)
+    ints = sorted(t[0] for e in mine.values() for t in e if len(t) == 1)
     res = dict(SEED=SEED, ID=ID, earlier={k: dict(SEED=s, ID=ids) for k, (s, ids) in EARLIER.items()},
-               overlaps=out, all_disjoint=not bad, min_solve_seed=lo)
+               earlier_bases=EARLIER_BASES, overlaps=out, seed_literal_clash=clash, all_disjoint=not bad and not clash,
+               solve_seed_range=[ints[0], ints[-1]])
     if verbose:
         print(json.dumps(res, indent=1))
-    if bad or SEED in {s for s, _ in EARLIER.values()} or set(ID.values()) & {i for _, ids in EARLIER.values() for i in ids.values()}:
-        raise SystemExit(f'seed streams overlap: {bad}')
+    if (bad or clash or SEED in {s for s, _ in EARLIER.values()} | set(EARLIER_BASES.values())
+            or set(ID.values()) & {i for _, ids in EARLIER.values() for i in ids.values()} or ints[0] < 2 * 10 ** 7):
+        raise SystemExit(f'seed streams overlap: {bad} {clash}')
     return res
 
 
@@ -138,11 +188,24 @@ def load_runs(cfg, smoke, check=True):
     return runs
 
 
+_verdicts_closed = E1.verdicts
+
+
+def verdicts(r):
+    """The closed study's verdicts with H1(b) as amended before launch (PREREGISTRATION.md, Amendment A1): pooled
+    Wald coverage >= 0.94, no upper bound. Every other key is the closed rule, unchanged."""
+    v = _verdicts_closed(r)
+    if 'H1b_pooled_within_band' in v:
+        del v['H1b_pooled_within_band']
+        v['H1b_pooled_not_below_094'] = bool(r['H1_wald_theta_lambda']['coverage'] >= 0.94)
+    return v
+
+
 def install():
     """Rebind the closed driver's module globals to this study (before any of its functions is called)."""
     E1.SEED, E1.CFG, E1.ID, E1.REPS = SEED, CFG, ID, REPS
     E1.PREREG, E1.REPORT, E1.SMOKE = PREREG, REPORT, SMOKE
-    E1.agreement, E1.load_runs = agreement, load_runs
+    E1.agreement, E1.load_runs, E1.verdicts = agreement, load_runs, verdicts
     assert os.path.realpath(E1.REPORT) != os.path.realpath(os.path.join(ROOT, 'reports', 'encrypted_1r'))
 
 
@@ -165,6 +228,14 @@ def cmd_summarize(a):
                         runs=out['results'].get(cfg, {}).get('runs'))
     out['calibration'] = cal
     out['seeds'] = dict(SEED=SEED, ID=ID)
+    # H2 (bias-aware, ridge off) applies to no configuration of this study: rollup's 'passed: false, criteria: 0'
+    # would read as a failure
+    out['overall']['H2'] = dict(applicable=False)
+    # descriptive only (not a verdict): the closed study's H1(b) band, so these results read on the same terms as I2
+    out['descriptive_closed_H1b_band'] = {
+        cfg: dict(coverage=r['H1_wald_theta_lambda']['coverage'], band=[0.94, 0.97],
+                  within=bool(0.94 <= r['H1_wald_theta_lambda']['coverage'] <= 0.97))
+        for cfg, r in out['results'].items() if 'H1_wald_theta_lambda' in r}
     ev.save_json(out, dst)
     print(json.dumps(cal, indent=1))
 
