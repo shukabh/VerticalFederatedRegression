@@ -28,5 +28,5 @@ Launched 2026-12-15 18:46 UTC at f7c5c08 (`launch_head.txt`), 3 workers; finishe
   ε = 8; SSP1_I 1.609 (1.762) and 1.176 (1.186).
 * Paired against the old one release (same seeds, NB test): the rescaled arm is significantly better on 14–16
   datasets and worse on at most 1 at every ε and rule.
-* MSE new/old per dataset 0.868–1.003; the few above 1 (forest, pumadyn32nm, ≤ 1.003) are not significant.
+* MSE new/old per dataset 0.868–1.0032; above 1 only on forest and pumadyn32nm (≤ 1.0032).
 * Note: the B draws reuse the closed study's seeds by design (paired comparison).
