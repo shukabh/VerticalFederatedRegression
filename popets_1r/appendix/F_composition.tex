@@ -101,7 +101,7 @@ Let $\eta\sim D_{\Z^N,\sigma}$ with $N\le2^{20}$, let $\mathbf e\in\Z^N$ with $\
 Lemma~\ref{A:lem:smudge}(b) with $\epsilon=2^{-100}$ and $\sigma_b=2.1$, admissible for $N\le2^{20}$ since $\eta_\epsilon(\Z^N)/\sqrt{2\pi}\le2.07$~\cite[Lemma~3.3]{micciancio2007worst}; and $\sigma/\sigma_a<1+2^{-81}$.
 \end{proof}
 
-With the floor $2^{20}$ instead of $2^{42}$ the factor $\sigma/\sigma_a$ would be $1+2^{-38.9}$, not $1+2^{-80}$ (Remark~\ref{A:rem:floor42}).\label{C:rem:floor}
+With the floor $2^{20}$ instead of $2^{42}$ the factor $\sigma/\sigma_a$ would be $1+2^{-38.9}$, not $1+2^{-80}$ (Remark~\ref{A:rem:floor42}).
 
 \begin{definition}[Adaptive process]\label{C:def:process}
 An \emph{adaptive process} $P$ of horizon $M$ on a countable $\mathcal Y$ is a family of kernels $P_t(\cdot\mid h)$, $h\in\mathcal Y^{t-1}$, with law $P(y)=\prod_{t\le M}P_t(y_t\mid y_{<t})$ (a stopped process outputs a fixed $\bot$). A family $c=(c_t)$, $c_t:\mathcal Y^{t-1}\to[0,\infty)$, is \emph{predictable}.
@@ -257,7 +257,7 @@ $\varepsilon'_k\le(\rho_k/\rho_L)\varepsilon'_L$, so $\sum_k\varepsilon'_k\le \v
 At $(\varepsilon_L,\delta_L,\zeta_L)=(10,10^{-6},0.1)$ with $\zeta^\varepsilon_L=10^{-3}$ and $\delta'=2^{-100}$, $\kappa_L$ falls from $48,46,44,42,40$ (statistical-distance rule) to $22,21,19,17,15$ for $\varepsilon_{\mathrm{run}}=0.5,1,2,4,8$, as computed by the implementation's \textsc{Calibrate} (\path{implementation/vfr/dp.py}; the hockey-stick values, and the statistical-distance value at $\varepsilon_{\mathrm{run}}=1$, are checked in \path{implementation/tests/test_calibrate.py}).
 
 \begin{remark}[The budgeted sampler's failure bound]\label{C:rem:xiT}
-Each release draws its noise with the sampler of Section~\ref{A:sec:timing}, whose failure probability is at most $\xi_T$ (Lemma~\ref{A:lem:budgetfail}); outside the failure event the noise is exact and its timing independent of the noise and the data (Lemma~\ref{A:lem:releasetiming}, under (W)). Replacing every planned release of every admitted run by its ideal counterpart is a statistical hybrid made before any other, so $\xi_T$ enters the statistical error exactly as $\delta_B$ does: $\hat\gamma_k=\nrel(\delta_B+\delta'+\xi_T)$ in rule~(F$'$).
+Each release draws its noise with the sampler of Section~\ref{A:sec:timing}, whose failure probability is at most $\xi_T$ (Section~\ref{A:sec:timing}); outside the failure event the noise is exact and its timing independent of the noise and the data (Section~\ref{A:sec:timing}, under (W)). Replacing every planned release of every admitted run by its ideal counterpart is a statistical hybrid made before any other, so $\xi_T$ enters the statistical error exactly as $\delta_B$ does: $\hat\gamma_k=\nrel(\delta_B+\delta'+\xi_T)$ in rule~(F$'$).
 \end{remark}
 
 \begin{proposition}[Committed split]\label{C:prop:committed}\label{C:sec:committed}

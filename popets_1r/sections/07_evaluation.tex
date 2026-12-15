@@ -35,7 +35,7 @@ $\sigma$; $n_{\mathrm{off}}$ & $498$; $20.0$k & $498$; $12.0$k \\
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Calibration at the evaluation setting: $N = 2^{14}$; synthetic population, joint mode, $\varepsilon_{\mathrm{run}} = 1$, $\delta_{\mathrm{run}} = 10^{-9}$, $\zeta = 0.1$ unless stated.}
+\caption{Calibration at the evaluation setting: $N = 2^{14}$; synthetic population (bounds $5.59$, $6.24$, $2.89$), one release in joint mode, $\varepsilon_{\mathrm{run}} = 1$, $\delta_{\mathrm{run}} = 10^{-9}$, $\zeta = 0.1$, $\delta_B = 2^{-50}$, honest key, unless stated.}
 \label{tab:calib}
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X@{}}
@@ -43,11 +43,11 @@ $\sigma$; $n_{\mathrm{off}}$ & $498$; $20.0$k & $498$; $12.0$k \\
 Quantity & Value \\
 \midrule
 modulus chain & $q_0 \approx 2^{119}$; $\log_2(QP) = 357$, with $QP$ the product of all moduli of the chain, against a limit of $438$ for $128$-bit security \\
-flooding $\kappa$ & $\kappa = \kappa_{\min} = 40$ for $\varepsilon_{\mathrm{run}} \le 2$; larger above \\
-lattice noise & $\sigma_c \ge 2^{55}$, so the floor $2^{42}$ never binds \\
+flooding $\kappa$ & $\kappa = \kappa_{\min} = 40$ for $\varepsilon_{\mathrm{run}} \le 4$ ($\kappa_{\mathrm{run}} = 36$ at $\varepsilon_{\mathrm{run}} = 1$, $40$ at $4$); $41$, $42$ and $45$ at $\varepsilon_{\mathrm{run}} = 5$, $6$ and $8$ \\
+scale and lattice noise & $\log_2\Omega_f = 62.3125$, the smallest on \textsc{Calibrate}'s grid of $1/32$ that floods ($62.310$ would suffice); $\sigma_c = 2^{64.772}$ against $2^{\kappa}B_{\mathrm{tot}}/\sqrt{2\pi} = 2^{64.770}$, so the floor $2^{42}$ never binds \\
 error bound & $B_{\mathrm{tot}} \approx 2^{26.1}$ for the release of $\ctxt$ (honest key); $2^{31.4}$ with the key proof, about $5.3$ more bits of scale, same $\kappa$ and $\rho$ \\
-centre correction & $\Delta_x \approx 2^{27.6}$ against $\sqrt{2/N}\,\Omega_f\Delta \approx 2^{62.7}$; changes $\rho_\ell$ by a relative $2^{-34}$ \\
-budget and noise & $\rho_{\mathrm{run}} = 0.01497$, $\sigma = 498$; \eqref{eq:sigmas} holds up to a relative $10^{-10}$; $f_y = 0.1$ \\
+centre correction & $\Delta_x \approx 2^{27.6}$ against $\sqrt{2/N}\,\Omega_f\Delta \approx 2^{62.24}$; changes $\rho_\ell$ by a relative $2^{-34}$ \\
+budget and noise & $\gamma = 9.10 \cdot 10^{-13}$, so $(1 + e^{\varepsilon_{\mathrm{run}}})\gamma$ is $0.34\%$ of $\delta_{\mathrm{run}}$; $\rho_{\mathrm{run}} = 0.0149702$; $\Delta = 86.15$, $\sigma = 497.90$; \eqref{eq:sigmas} holds up to a relative $10^{-10}$; $f_y = 0.1$ (separate mode only) \\
 smudging cost & $\varepsilon'(40) = 2.7 \cdot 10^{-11}$ at $\delta' = 2^{-100}$ \\
 ledger & at $(\varepsilon_L, \delta_L, \zeta_L, \zeta^\varepsilon_L) = (10, 10^{-6}, 0.1, 10^{-3})$: $\kappa_L \le 22 < \kappa_{\min}$; the reserved smudging share costs $0.2\%$ of $\rho_L$ \\
 radius ($p = 11$) & $F_W^{-1}(0.9975) = 7.42$ (upper $99\%$ bound from $10^6$ Monte Carlo draws) against $11.53$ for the comparison bound; the coupling costs about $10^{-37}$ in probability and a relative $10^{-8}$ in the radius \\
@@ -139,7 +139,7 @@ AdaSSP vs P & 17\,/\,2, $-2.4\%$ & 16\,/\,1, $-1.0\%$ \\
 \end{tabular}
 \end{table}
 
-Setting P is more accurate than I on $22$--$23$ datasets at every $\varepsilon$ ($2.8$--$6.7\%$ in median). The functional mechanism with its whole-record guarantee is more accurate than P on at most $3$ datasets at any $\varepsilon$ and less accurate on $10$--$20$; under our adjacency it ties P in median ($8$--$13$ datasets lower, $6$--$11$ higher). Idealized AdaSSP is the most accurate arm: better than P on $16$--$19$ datasets, by $1.0$--$2.8\%$ in median; the gap is its ridge, which uses the joint $\lambda_{\min}$ that our rule must certify from the noisy release. The whole-record release is never better than ours (no dataset lower, $10$--$15$ higher, $+0.4$--$0.9\%$ in median): under block normalization its noise is within $1.6\%$ of $\sigma$, so the price of a whole-record guarantee is the noise on $\bA$ and the larger radius.
+Setting P is more accurate than I on $22$--$23$ datasets at every $\varepsilon$ ($2.8$--$6.7\%$ in median). The functional mechanism with its whole-record guarantee is more accurate than P on at most $3$ datasets at any $\varepsilon$ and less accurate on $10$--$20$. Under our adjacency (Xu$_{\mathrm{adj}}$) it is at least as accurate as P: every median paired gap is in its favour ($-0.0\%$ at $\varepsilon \le 1$, $-0.4$ to $-0.9\%$ above), and for $\varepsilon \ge 1$ it is lower on about twice as many datasets as it is higher ($11$--$13$ against $6$--$7$). Idealized AdaSSP is better than P on $16$--$19$ datasets, by $1.0$--$2.8\%$ in median; the gap is its ridge, which uses the joint $\lambda_{\min}$ that our rule must certify from the noisy release. It has the lowest median MSE ratio of all arms for $\varepsilon \le 4$, but its lead over Xu$_{\mathrm{adj}}$ narrows with $\varepsilon$, and at $\varepsilon = 8$ Xu$_{\mathrm{adj}}$ has the lower median ($1.121$ against $1.126$). The whole-record release is never better than ours (no dataset lower, $10$--$15$ higher, $+0.4$--$0.9\%$ in median): under block normalization its noise is within $1.6\%$ of $\sigma$, so the price of a whole-record guarantee is the noise on $\bA$ and the larger radius.
 
 \subsection{Cost}
 \label{sec:eval:cost}

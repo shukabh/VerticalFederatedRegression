@@ -88,7 +88,7 @@ Condition on $(Z,\mathbf e)$ and average. For the numerical form, Lemma~\ref{A:l
 \end{proof}
 
 \begin{remark}[The floor $2^{42}$]\label{A:rem:floor42}
-The factor $1+2^{-80}$ needs $\sigma\ge2.1\cdot2^{40}\approx2^{41.1}$ (at $\sigma=2^{20}$ the factor is $1+2^{-38.9}$, and the final inequality fails for $\kappa<60$); hence the floor $2^{42}$ (Remark~\ref{C:rem:floor}). At every evaluation setting $\sigma_c\ge2^{\kappa}\Btot/\sqrt{2\pi}\ge2^{55}$. The hockey-stick form of this step (Lemma~\ref{C:lem:hssmudge}) needs no floor.
+The factor $1+2^{-80}$ needs $\sigma\ge2.1\cdot2^{40}\approx2^{41.1}$ (at $\sigma=2^{20}$ the factor is $1+2^{-38.9}$, and the final inequality fails for $\kappa<60$); hence the floor $2^{42}$. At every evaluation setting $\sigma_c\ge2^{\kappa}\Btot/\sqrt{2\pi}\ge2^{64.7}$ (Table~\ref{tab:calib}). The hockey-stick form of this step (Lemma~\ref{C:lem:hssmudge}) needs no floor.
 \end{remark}
 
 The elementary bound (a) would need $\sigma_c\ge2^{\kappa}\Btot/2$, which costs $0.33$ bits of $\Omega$.\label{A:rem:smudge}
@@ -160,7 +160,7 @@ Centring at $\Ecd_\Omega(\mathbf z_\ell(D))$ instead would count as error the de
 Let $|\mathcal E|$ be the number of entries, $n_{\mathrm{ev}}=12$, $t=\ln(n_{\mathrm{ev}}/\delta_B)$, $\tau_t=1+\sqrt{2t}$, $\ell_N=\ln(2Nn_{\mathrm{ev}}/\delta_B)$, $v_s=v_u=\tfrac23$.
 
 \begin{lemma}[Data bounds]\label{A:lem:data}
-Every dataset in the clipped domain satisfies $\sum_{e\in\mathcal E}V_{e,t}^2\le\Gamma_{\mathcal E}$ for every row $t$, with $\Gamma_{\mathcal E_G}=o^2+(d_R+1)o$ and $\Gamma_{\mathcal E_2}=o^2+(d_R+1)(o+w)+ow+w^2$. Hence $\sum_e\sum_h\nrm{m_{V_e,h}}_2^2\le M_V^2$ with
+Every dataset in the clipped domain satisfies $\sum_{e\in\mathcal E}V_{e,t}^2\le\Gamma_{\mathcal E}$ for every row $t$, with $\Gamma_{\mathcal E}=o^2+(d_R+1)(o+w)+ow+w^2$ for the release in joint mode (in separate mode the term $w^2$ of $\by^\top\by$ moves to the release of $\ctxt_y$). Hence $\sum_e\sum_h\nrm{m_{V_e,h}}_2^2\le M_V^2$ with
 \[
   M_V:=\Omega_V\sqrt{2/N}(\bar n_O\Gamma_{\mathcal E})^{1/2}+\tfrac12(|\mathcal E|mN)^{1/2}.
 \]
@@ -188,7 +188,7 @@ with $\beta_{\mathrm{pk}}=\sigma_e(\sqrt N+\sqrt{2t})+\bar\mu_e\sqrt N$, $\gamma
 By Lemma~\ref{A:lem:c1indep}, $\tilde D$, $\mathrm{rd}_1$ and the $c_1$-roundings are independent of what they multiply, so Corollary~\ref{A:cor:polyhkz} applies with them fixed, worst case over the data; deterministic roundings are bounded through $\nrm\cdot_\infty\le\frac12$. Each slot of $\sum_e\Pi_e(y_e)$ is read through Lemma~\ref{A:lem:norms}(a),(c): $T_1$ is a linear map of $e_R$ with Frobenius norm at most $\frac N{2q_2}\sqrt2M_V$ (Lemma~\ref{A:lem:data}) plus its mean part; $T_3$, $T_4$ use Lemma~\ref{A:lem:norms}(b) with $f=P^{-1}\tilde D$, $f=1$ and $f=\mathrm{rd}_1$; $T_6$ conditions on $(e^{\mathrm{pk}},s)$ and uses Lemma~\ref{A:lem:randnorm}; $T_8$ uses a union bound over the $|\mathcal E|L$ key switchings.
 \end{proof}
 
-\begin{theorem}[Obligation O1 discharged]\label{A:thm:O1}
+\begin{theorem}[Worst-case bound on the encryption error]\label{A:thm:O1}
 Under (M1)--(M5), for every dataset $D$ in the clipped domain and every value of the public randomness,
 \[
   \Pr\bigl[\nrm{e_{\mathrm{tot},\ell}}_2\le B_{\mathrm{tot},\ell}:=B_1+\dots+B_8\bigr]\ge1-\delta_B ,
@@ -255,7 +255,7 @@ Only the chunk $h^*$ and slot $l^*$ of the changed row change; every slot of $\T
 
 If the encoder deviates from exact rounding by $\delta$ per coefficient, the first three terms of $\Delta_{x,\ell}$ are multiplied by $(1+2\delta)^2$; the implementation's double-double encoder is not analysed here.
 
-Let $\zeta_{\mathcal E}^2=\sup_{\text{rows}}\sum_e(U_{e,t}V_{e,t})^2$ (with $r=B_R^2$: $\zeta_{\mathcal E_G}^2\le o^2+ro$, $\zeta_{\mathcal E_2}^2\le o^2+r(o+w)+ow+w^2$) and let $n_{\max}$ bound the number of matched rows.
+Let $\zeta_{\mathcal E}^2=\sup_{\text{rows}}\sum_e(U_{e,t}V_{e,t})^2$ (with $r=B_R^2$: $\zeta_{\mathcal E}^2\le o^2+r(o+w)+ow+w^2$) and let $n_{\max}$ bound the number of matched rows.
 
 \begin{proposition}[A public bound on the decoding offset]\label{A:prop:offset}
 Assume (M1), (M2) and exact rounding in $\Ecd$. Put
@@ -267,7 +267,7 @@ For every dataset in the clipped domain with at most $n_{\max}$ matched rows, th
   \Bigl\|\bigl(\Dcd(\fs_\ell(D))_{k_e}-\mathbf z_e(D)\bigr)_{e\in\mathcal E}\Bigr\|_2\le\bar d_\ell,\\
   \bar d_\ell:=A_\ell+\frac{N\sqrt{|\mathcal E|}}{2\sqrt2\,\Omega_u}\bigl(n_{\max}\zeta_{\mathcal E}+A_\ell\bigr)+\frac{N}{2\sqrt2\,\Omf},
 \end{gather*}
-with $\Dcd(v)=\tau(v)/\Omf$, and, in the coefficient domain, $\nrm{\Zh_\ell(D)-\Omf\tau^{-1}(\mathbf z_\ell(D))}_2\le d_{\max}$, with $\bar r_\ell=\Omega_U\Omega_VA_s$ and
+with $\Dcd(v)=\tau(v)/\Omf$, and, in the coefficient domain, $\nrm{\Zh_\ell(D)-\Omf\tau^{-1}(\mathbf z_\ell(D))}_2\le d_{\max}$, with $\bar r_\ell=\Omega_U\Omega_VA_\ell$ and
 \[
   d_{\max}:=\sqrt{\tfrac2N}\frac{\Omega_u}{q_1q_2}\bar r_\ell+\frac{\sqrt N\sqrt{|\mathcal E|}}{2q_1q_2}\bigl(\Omega_U\Omega_Vn_{\max}\zeta_{\mathcal E}+\bar r_\ell\bigr).
 \]
@@ -276,13 +276,13 @@ with $\Dcd(v)=\tau(v)/\Omf$, and, in the coefficient domain, $\nrm{\Zh_\ell(D)-\
 Every slot of $\Tr(\sum_hm_{U_e,h}m_{V_e,h})$ is $\Omega_U\Omega_V\mathbf z_e+\bar r_e$, with $\bar r_e$ the bilinear rounding cross sums, $\nrm{(\bar r_e)}\le\bar r_\ell$ by Cauchy--Schwarz and Lemma~\ref{A:lem:data}; the masks spill at most $N/(2\sqrt2)$ per slot vector, $\nrm{\mathbf z}\le n_{\max}\zeta_{\mathcal E}$, and the rounding of the centre adds $N/(2\sqrt2\Omf)$.
 \end{proof}
 
-At the evaluation setting $B_{\mathrm{tot}}=2^{26.10}$ for the release of $\ctxt$ and $\log_2\Omf=62.25$, $\Delta_{x}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, and $\bar d\le4.8\cdot10^{-6}$, negligible against the release s.d.\ (\path{experiments/proofs_check/check_btot_offset.py}).
+At the evaluation setting (one release in joint mode, $\varepsilon_{\mathrm{run}}=1$, $\delta_{\mathrm{run}}=10^{-9}$, $\kappa=40$; Table~\ref{tab:calib}) $B_{\mathrm{tot}}=2^{26.10}$ for the release of $\ctxt$, $\log_2\Omf=62.3125$, $\Delta_{x}=2^{27.57}$, $\epsilon_x=2^{-36.5}$, and $\bar d\le4.9\cdot10^{-6}$ for up to $10^6$ register rows, negligible against the release s.d.\ (\path{experiments/proofs_check/check_btot_offset.py}).
 
 \subsubsection{OpenFHE's error sampler satisfies (M5)}\label{A:sec:ofhedgg}
 The implementation draws every error coefficient with OpenFHE~1.5.1's inversion-table sampler \texttt{GenerateInt} at the binary32 constant $\tilde\sigma=3.19\mathrm{f}$. It builds a table $T_x=\mathrm{fl}(c_xa)$, $c_x=\mathrm{fl}(c_{x-1}+E_x)$ with $E_x$ the returned $\exp(-\mathrm{fl}(x^2/V))$, $x\le39$, draws $U$ from $64$ random bits, and returns $\sgn(\vartheta)\min\{x:T_x\ge\tau\}$ with $\vartheta=\mathrm{fl}(U-\frac12)$, $\tau=\mathrm{fl}(|\vartheta|-a/2)$ ($0$ if $\tau\le0$; an exception if $\tau>T_{39}$).
 
 \begin{lemma}[OpenFHE~1.5.1's error sampler; computer-assisted]\label{A:lem:ofhedgg}
-Assume: (H1) the generator's 32-bit words are independent and uniform; (H2) every value \texttt{std::exp} returns while the table is built is one of the two doubles adjacent to the exact value; (H3) binary64 arithmetic rounds to nearest-even and the uniform double is libstdc++'s \texttt{generate\_canonical<double,53>}. Then, for every table that (H2) allows, an exception has probability at most $513\cdot2^{-64}<2^{-55}$ per coefficient, and conditionally on no exception the output $X$ satisfies: (a) $X\in\{-27,\dots,27\}$; (b) $|\Ex X|\le6.19\cdot10^{-14}<2^{-43}$; (c) $X-\Ex X$ is $3.2^2$-subgaussian. (For correctly rounded exponentials, $\Ex X\approx-2^{-52.26}$ and $\mathrm{Var}\,X=10.1761$.)
+Assume: (H1) the generator's 32-bit words are independent and uniform; (H2) every value \texttt{std::exp} returns while the table is built is one of the two doubles adjacent to the exact value; (H3) binary64 arithmetic rounds to nearest-even and the uniform double is libstdc++'s \texttt{generate\_canonical<double,53>}. Then, for every table that (H2) allows, an exception has probability at most $513\cdot2^{-64}<2^{-54.99}$ per coefficient, and conditionally on no exception the output $X$ satisfies: (a) $X\in\{-27,\dots,27\}$; (b) $|\Ex X|\le6.19\cdot10^{-14}<2^{-43}$; (c) $X-\Ex X$ is $3.2^2$-subgaussian. (For correctly rounded exponentials, $\Ex X\approx-2^{-52.26}$ and $\mathrm{Var}\,X=10.1761$.)
 \end{lemma}
 Coefficients are independent and an exception aborts the run, so (M5) holds for the implementation with $\sigma_e=3.2$ and $\bar\mu_e=2^{-43}$.
 \begin{proof}[Proof (computer-assisted)]

@@ -2,7 +2,7 @@
 \section{Statistical proofs}\label{app:statistics}
 \begingroup\sloppy\setlength{\emergencystretch}{3em}%
 
-Notation is that of Appendix~\ref{app:sensitivity}. Steps that are not fully rigorous are marked \status{first order}, \status{asymptotic}, \status{numerical} or \status{open}. The plan of this appendix: the noise model (S0), the norm of the noise (S2), the ridge rule (Lemma~\ref{B:lem:rule}), the coefficient bound (S4), the guarantees for a penalty fixed in advance (S5, S6, S10), which the one-release results reduce to, the exact radius (S7), the switch-off (S8), and the coverage theorems for the selected penalty (S11).
+Notation is that of Appendix~\ref{app:sensitivity}. Steps that are not fully rigorous are marked \status{first order}, \status{asymptotic}, \status{numerical} or \status{open}. The plan of this appendix: the noise model (Lemma~\ref{B:lem:S0}), the norm of the noise (Lemma~\ref{B:lem:S2}), the ridge rule (Lemma~\ref{B:lem:rule}), the coefficient bound (Lemma~\ref{B:lem:S4}), the guarantees for a penalty fixed in advance (Sections~\ref{B:sec:S5}, \ref{B:sec:S6} and~\ref{B:sec:S10}), which the one-release results reduce to, the exact radius (Proposition~\ref{B:prop:S7}), the switch-off (Section~\ref{B:sec:S8}), and the coverage theorems for the selected penalty (Section~\ref{B:sec:S11}).
 
 \subsection{The noise model}\label{B:sec:setting}
 
@@ -17,7 +17,7 @@ The release gives $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$, $\bff\sim\mathcal N(0,\
 Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma_\ell^2)$ variable, independently across releases and of the data.
 \end{assumption}
 
-\begin{lemma}[S0: the slot noise]\label{B:lem:S0}
+\begin{lemma}[The slot noise]\label{B:lem:S0}
 Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma_\ell=\sigma_c\sqrt{N/2}/\Omega$.
 \begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
   \item $\bxi^{\mathrm{raw}}=(\sigma_\ell/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma_\ell^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2(1-O(\sigma^2e^{-2\pi^2\sigma^2}))\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma_\ell^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma_\ell^2\|\bu\|^2/2}$ for all $\bu$.
@@ -34,9 +34,9 @@ Consequently every statement proved under Assumption~\ref{B:ass:N} holds for the
 (a) For distinct slots $j\ne l$, $\sum_{k<N}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=0$ because $e_j\pm e_l$ is even and non-zero modulo $2N$; with $\sum_k\cos^2=\sum_k\sin^2=N/2$, the real and imaginary parts of the slots are $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$. The variance and subgaussian bounds for $\DG$ are in~\cite{canonne2020discrete}; the lower bound on $v$ follows from Poisson summation. (b) A coordinatewise maximal coupling; Poisson summation for the normalizer and a second-order Taylor bound for $\int_{I_k}\phi_\sigma-\phi_\sigma(k)$, summed through the total variation of $|\phi''_\sigma|$, give the bound, within a factor $1.02$ of the exact value at $\sigma=100$ (\path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (c) The rounding has sup-norm $\le\frac12$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{2\pi}2^{-\kappa}\sigma_\ell$.
 \end{proof}
 
-\subsection{Operator norm of the masked noise (S2)}\label{B:sec:S2}
+\subsection{Operator norm of the masked noise}\label{B:sec:S2}
 
-\begin{lemma}[S2]\label{B:lem:S2}
+\begin{lemma}[Norm of the masked noise]\label{B:lem:S2}
 Let $\bE$ be a masked symmetric noise matrix with scale $\sigma$; the proof allows any mask and any variances $\le\sigma^2$ off the diagonal and $\le2\sigma^2$ on it. Let $\bg\sim\mathcal N(0,\bI_p)$.
 \begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
   \item $\Ex\lmax(\bE)\le2\sigma\,\Ex\|\bg\|<2\sigma\sqrt p$, and $\lmax(-\bE)$ has the same law as $\lmax(\bE)$.
@@ -79,9 +79,9 @@ Under Assumption~\ref{B:ass:N}, \status{exact}:
 
 Unlike a penalty fixed in advance, $\hat M$ depends on $\bE$, which also enters $\tilde\btheta$; so the fixed-penalty results of Section~\ref{B:sec:S5} do not apply at $\hat M$ directly. Section~\ref{B:sec:S11} reduces to them.
 
-\subsection{The coefficient bound (S4)}\label{B:sec:S4}
+\subsection{The coefficient bound}\label{B:sec:S4}
 
-\begin{lemma}[S4]\label{B:lem:S4}
+\begin{lemma}[Coefficient bound]\label{B:lem:S4}
 Let $\bX$ be the matched (clipped) design, $\bG=\bX^\top\bX$ with $\lmin(\bG)>0$, and $\by$ the clipped response, $|y_i|\le B_y$.
 \begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
   \item If $\Ex[\by\mid\bX]=\bX\bbeta$, then $\|\bbeta\|^2\le\bbeta^\top\bG\bbeta/\lmin(\bG)\le\Ex[\by^\top\by\mid\bX]/\lmin(\bG)$. Without any model, the projection coefficient $\bbeta^*:=\bG^{-1}\bX^\top\Ex[\by\mid\bX]$ satisfies the same bound.
@@ -97,7 +97,7 @@ Let $\bX$ be the matched (clipped) design, $\bG=\bX^\top\bX$ with $\lmin(\bG)>0$
 (a) $\Ex[\by^\top\by\mid\bX]\ge\|\Ex[\by\mid\bX]\|^2\ge\bbeta^{*\top}\bG\bbeta^*$ (hat matrix). (b) Each centred $y_i^2\in[0,B_y^2]$ is $(B_y^4/4)$-subgaussian (Hoeffding's lemma~\cite{hoeffding1963probability}); add the Gaussian release noise and apply Chernoff; for the two-term form, a union bound. Without conditional independence only the deterministic bound $nB_y^2$ remains. (c) Lemma~\ref{B:lem:rule}(d) and (a); the union bound over $\mathcal E_{\mathrm{rad}}^c$ and $\mathcal E_U^c$ needs no independence between $\bE$ and $g_y$.
 \end{proof}
 
-\subsection{A penalty fixed in advance (S5)}\label{B:sec:S5}
+\subsection{A penalty fixed in advance}\label{B:sec:S5}
 
 This section is about a penalty $M=\lambda\Psi$ that does not depend on the release noise; the one-release results of Section~\ref{B:sec:S11} apply it at $M=0$ and along a deterministic path of penalties. Write $\bG_M=\bG+M$, $\bP_M=\bG_M^{-1}$, $\btheta_M=\bP_M\bc$, $\vartheta_0=\lmin(\bG_M)/(2\sigma\sqrt p)$, and let
 \begin{gather*}
@@ -105,7 +105,7 @@ This section is about a penalty $M=\lambda\Psi$ that does not depend on the rele
   \bV_0:=\Var(\bxi(M)\mid\bX,\by)=\sigma^2\,\bP_M\bigl(\bI+\bK(\btheta_M)\bigr)\bP_M,\\ s_j(M)^2:=(\bV_0)_{jj}.
 \end{gather*}
 
-\begin{theorem}[S5(a): Wald interval at a fixed penalty]\label{B:thm:S5a}
+\begin{theorem}[Wald interval at a fixed penalty]\label{B:thm:S5a}
 Under Assumption~\ref{B:ass:N}, with $\tilde\btheta=(\hat\bG+M)^{-1}\hat\bc$:
 \begin{enumerate}[label=(\roman*),nosep,leftmargin=*]
   \item \status{exact} $\bxi(M)\mid\bX,\by\sim\mathcal N(0,\bV_0)$; and on $\{\bG_M+\bE$ invertible$\}$, $\tilde\btheta-\btheta_M=(\bI+\bP_M\bE)^{-1}\bxi(M)$.
@@ -126,7 +126,7 @@ Under Assumption~\ref{B:ass:N}, with $\tilde\btheta=(\hat\bG+M)^{-1}\hat\bc$:
 
 The typical relative size of the neglected mechanism bias is $\sigma\tr(\bP_M)\le\sqrt p/(2\vartheta_0)$, which can reach $0.66$ at $\vartheta_0=2.5$, $p=11$; ``first order in $1/\vartheta$'' hides a factor $\sqrt p$.
 
-\begin{theorem}[S5(b): bias-aware interval at a fixed penalty]\label{B:thm:S5b}
+\begin{theorem}[Bias-aware interval at a fixed penalty]\label{B:thm:S5b}
 Assume (M1) the working model on the clipped scale: $\by=\bX\bbeta+\bvarepsilon$ with $(\varepsilon_i)$ conditionally independent given $\bX$, $\Ex[\varepsilon_i\mid\bX]=0$ and $\Var(\varepsilon_i\mid\bX)=s^2$; (M2) $\|\bbeta\|\le B_\beta^{\mathrm{pub}}$ (possibly $+\infty$); (M3) $n>p$. Let $M=\lambda\Psi$ be fixed, and decompose $\tilde\theta_j-\beta_j=b_j+S_j+\xi_j+R_j$ with $b_j=-\lambda\,\be_j^\top\bP_M\Psi\bbeta$, $S_j=\be_j^\top\bP_M\bX^\top\bvarepsilon$, $R_j=\tilde\theta_j-\theta_{M,j}-\xi_j$.
 \begin{enumerate}[label=(\roman*),nosep,leftmargin=*]
   \item \status{exact} $\Ex[\btheta_M\mid\bX]=\bbeta-\lambda\bP_M\Psi\bbeta$; $|b_j|\le\lambda\|\Psi\bP_M\be_j\|\,\|\bbeta\|$, with equality for $\bbeta\parallel\Psi\bP_M\be_j$. $\Var(S_j\mid\bX)=s^2(\bP_M\bG\bP_M)_{jj}$, and $\Cov(S_j,\xi_j)=0$.
@@ -141,11 +141,11 @@ Assume (M1) the working model on the clipped scale: $\by=\bX\bbeta+\bvarepsilon$
 (i) $\Ex[\bc\mid\bX]=\bG\bbeta$ and $\bP_M\bG=\bI-\lambda\bP_M\Psi$; Cauchy--Schwarz. (ii) $t\mapsto\Pr[|Z+t|\le c]$ is even and non-increasing in $|t|$ (Anderson's lemma~\cite{anderson1955integral}), so $\cv_\alpha$ is non-decreasing in $|t|$; this is the construction of~\cite{armstrong2020simple}, used for regularized regression in~\cite{armstrong2020bias}; independence of $\bar B$ and $T$ is not needed, so $\hat L$ may come from the same release. (iii) Lemma~\ref{B:lem:S4}(c). (iv) (ii) with $\Omega=\mathcal E_{\mathrm{rad}}\cap\mathcal E_U$, or $\Omega$ the sure event at $\lambda=0$.
 \end{proof}
 
-\subsection{The bootstrap RSS correction (S6)}\label{B:sec:S6}
+\subsection{The bootstrap RSS correction}\label{B:sec:S6}
 
 \label{B:lem:S6}The reported interval uses the bootstrap covariance $\bV_{\mathrm{mech}}$ and the bootstrap RSS correction $\Corr$, computed with the penalty held at its value. For a fixed penalty, expanding $(\bI+\bG_M^{-1/2}\bE\bG_M^{-1/2})^{-1}$ on the symmetric event $T_\eta=\{\|\bG_M^{-1/2}\bE\bG_M^{-1/2}\|_\op\le\eta\}$, with the bootstrap truncated to the same event at the released values, one finds \status{first order: constants not explicit} that $\Ex[\widetilde\RSS\mid T_\eta]-\RSS_M=b_{\RSS}+O(\vartheta_0^{-2}\mathcal S_2)$ with the explicit second-order bias $b_{\RSS}=-\sigma^2[\tr((\bG+2M)\bP_M(\bI+\bK(\btheta_M))\bP_M)+2\btheta_M^\top M\bP_M\bM_\chi(\bP_M)\btheta_M]$, which $\Corr$ removes up to a factor $O(\vartheta_0^{-2})$; that $\bV_{\mathrm{mech}}$ estimates $\bV_0$ with relative error $O_p(\vartheta_0^{-1})+O(\vartheta_0^{-2})+O_p(B^{-1/2})$; and that without truncation the bootstrap moments do not exist ($\Ex|1/(a+e)|=\infty$). At the selected penalty $\hat M$ these statements hold pointwise in $M$ along the set $\mathcal K$ of Theorem~\ref{B:thm:any}, with errors controlled by $\eta_{\mathrm{op}}$ on $\{\|\bE\|_\op\le\lambda_{\mathrm{op}}\}$; transferring them to the random $\hat M$ is \status{first order}.
 
-\subsection{The exact radius (S7)}\label{B:sec:S7}
+\subsection{The exact radius}\label{B:sec:S7}
 
 Let $F_W$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked noise matrix $\bW$ with blocks $(d_A,d_O)$ and $w_{1-\alpha}=F_W^{-1}(1-\alpha)$. Draw $K$ independent copies, sort their largest eigenvalues, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(K,1-\alpha)\le j]\ge c$, and set $\hat w=L_{(j+1)}$, $r^{\mathrm{ex}}=\sigma\hat w$ ($c=0.99$, $K=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). For release $\ell$ let
 \begin{gather*}
@@ -154,12 +154,12 @@ Let $F_W$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked n
 \end{gather*}
 with $\bar d_\ell$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~\ref{B:lem:S0}(b).
 
-\begin{proposition}[S7: exact radius]\label{B:prop:S7}
+\begin{proposition}[Exact radius]\label{B:prop:S7}
 \begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
   \item The law of $\lmax(\bE)/\sigma$ is $F_W$, which depends only on $(d_A,d_O)$ and is continuous.
   \item Over the Monte Carlo draws, $\Pr[\hat w\ge w_{1-\alpha}]\ge c$.
   \item If the draws are independent of the release, $\Pr[\lmax(\bE)>r^{\mathrm{ex}}]=(K-j)/(K+1)$, at most $\alpha$ whenever $j+1\ge(1-\alpha)(K+1)$.
-  \item Under the protocol, (c) holds with $r^{\mathrm{ex}}$ enlarged by $\sqrt2\,\bar w$ and the probability enlarged by $\pi$ (those of the release of $\ctxt$); so do Lemma~S2(c) and the radius event of Lemma~\ref{B:lem:rule}(d).
+  \item Under the protocol, (c) holds with $r^{\mathrm{ex}}$ enlarged by $\sqrt2\,\bar w$ and the probability enlarged by $\pi$ (those of the release of $\ctxt$); so do Lemma~\ref{B:lem:S2}(c) and the radius event of Lemma~\ref{B:lem:rule}(d).
 \end{enumerate}
 \end{proposition}
 \begin{proof}
@@ -167,7 +167,7 @@ with $\bar d_\ell$ the decoding offset bound of Proposition~\ref{A:prop:offset} 
 \end{proof}
 At $p=11$, $d_A=5$, $\alpha=0.0025$: $K=10^6$, $\hat w=7.415$ against $11.529$ for the union bound, with exact level $0.002385$; $\bar w_\ell\le5\cdot10^{-6}$, negligible against $\sigma$.
 
-\subsection{The switch-off of the ridge (S8)}\label{B:sec:S8}
+\subsection{The switch-off of the ridge}\label{B:sec:S8}
 
 By Lemma~\ref{B:lem:rule}(b) the rule returns $\hat\lambda=0$ iff $\lmin(\hat\bG)\ge g$.
 
@@ -175,7 +175,7 @@ By Lemma~\ref{B:lem:rule}(b) the rule returns $\hat\lambda=0$ iff $\lmin(\hat\bG
 
 Let $\bW'$ be a GOE matrix (independent $W'_{ij}\sim\mathcal N(0,1)$, $i<j$, $W'_{ii}\sim\mathcal N(0,2)$), and for $\bmu=(\mu_1\le\dots\le\mu_p)$ let $X_{\bmu,\sigma}=\lmin(\diag(\bmu)+\sigma\bW')$ and $F_{\bmu,\sigma}(x)=\Pr[X_{\bmu,\sigma}\le x]$.
 
-\begin{theorem}[S8b: spectral bound on the switch-off]\label{B:thm:S8b}
+\begin{theorem}[Spectral bound on the switch-off]\label{B:thm:S8b}
 Let $\bG$ be a fixed symmetric matrix with eigenvalues $\bmu$, and $\bE$ a masked symmetric noise matrix of scale $\sigma$. Then:
 \begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
   \item for every $x\in\R$ and $s\ge0$, $\Pr[\lmin(\bG+\bE)\le x]\le F_{\bmu,\sigma}(x+s)/\Phi(s/(\sqrt2\,\sigma))$; in particular $\Pr[\lmin(\bG+\bE)\le x]\le2F_{\bmu,\sigma}(x)$;
@@ -191,25 +191,25 @@ The factor $2$ cannot be removed for a bound in terms of $\bmu$ alone. With $\bG
 
 \label{B:cor:S8c}A Monte Carlo order statistic of $K$ independent copies of $m^*$ gives, as in Proposition~\ref{B:prop:S7}(b),(c), a switch-off multiple $\hat m_\alpha\ge m_\alpha$ with confidence $c$, at which the ridge is on with probability at most $2(K-j)/(K+1)$. Theorem~\ref{B:thm:S8b} is conditional on $\bG$. Writing $\bG=n\Sigma^{1/2}\bK_\Sigma\Sigma^{1/2}$, Ostrowski's theorem gives $\mu_k(\bG)\ge\lmin(\bK_\Sigma)n\mu_k(\Sigma)$, so the bound at $n$ holds whenever $\lmin(\bK_\Sigma)n\ge m_\alpha n_{\mathrm{off}}$; a finite-$n$ tail bound for $\lmin(\bK_\Sigma)$ sharp enough at these $n$ is \status{open}.
 
-\subsection{Residual variance and binding clipping (S10a, S10b)}\label{B:sec:S10}
+\subsection{Residual variance and binding clipping}\label{B:sec:S10}
 
 \label{B:prop:S10a}For the plug-in residual variance $\hat s^2=\widehat\RSS/(n-p)$ at $M=0$ (Section~\ref{B:sec:S6}), $\Ex[\widehat\RSS\mid T]-\RSS=-\sigma^2(\tr\bP+\hat\bbeta^\top\bM_\chi(\bP)\hat\bbeta)$ up to a higher-order remainder \status{first order}: $\hat s^2$ underestimates at order $\sigma^2$.
 
 When clipping binds, take as estimand $\bbeta^\ast=\bG^{-1}\bX^\top\Ex[\tilde\by\mid\bX]$ of the clipped data (fixed design), with the $\tilde y_i$ conditionally independent given $\bX$, and let $\bar\sigma^2\ge\max_i\Var(\tilde y_i\mid\bX)$.
 
-\begin{proposition}[S10b: a valid interval under binding clipping]\label{B:prop:S10b}
-For a fixed penalty $M=\lambda\Psi$, $\Ex[\btheta_M\mid\bX]-\bbeta^\ast=-\lambda\bP_M\Psi\bbeta^\ast$, $\Cov(\btheta_M\mid\bX)\preceq\bar\sigma^2\bP_M\bG\bP_M$, and the norm bound of Lemma~S4 holds for $\bbeta^\ast$. Consequently Theorem~S5(b) holds for $\bbeta^\ast$, with the same exact and first-order parts, when $\tilde s^2$ is replaced by $\bar\sigma^2$ in $\bV=\bV_{\mathrm{mech}}+\tilde s^2\tilde\bP\hat\bG\tilde\bP$. Admissible public choices are: $\bar\sigma^2=B_y^2$, with no model; and, when only the response is clipped and $y_i=\bx_i^\top\bbeta+\varepsilon_i$ before clipping with $\Var(\varepsilon_i\mid\bX)\le\sigma_0^2$, any public $\bar\sigma^2\ge\sigma_0^2$.
+\begin{proposition}[A valid interval under binding clipping]\label{B:prop:S10b}
+For a fixed penalty $M=\lambda\Psi$, $\Ex[\btheta_M\mid\bX]-\bbeta^\ast=-\lambda\bP_M\Psi\bbeta^\ast$, $\Cov(\btheta_M\mid\bX)\preceq\bar\sigma^2\bP_M\bG\bP_M$, and the norm bound of Lemma~\ref{B:lem:S4} holds for $\bbeta^\ast$. Consequently Theorem~\ref{B:thm:S5b} holds for $\bbeta^\ast$, with the same exact and first-order parts, when $\tilde s^2$ is replaced by $\bar\sigma^2$ in $\bV=\bV_{\mathrm{mech}}+\tilde s^2\tilde\bP\hat\bG\tilde\bP$. Admissible public choices are: $\bar\sigma^2=B_y^2$, with no model; and, when only the response is clipped and $y_i=\bx_i^\top\bbeta+\varepsilon_i$ before clipping with $\Var(\varepsilon_i\mid\bX)\le\sigma_0^2$, any public $\bar\sigma^2\ge\sigma_0^2$.
 \end{proposition}
 \begin{proof}
 $\Ex[\bc\mid\bX]=\bG\bbeta^\ast$ and $\Cov(\btheta_M\mid\bX)=\bP_M\bX^\top\diag(\Var(\tilde y_i\mid\bX))\bX\bP_M$; the coverage of the bias-aware interval is non-increasing in the true s.d.; clipping is $1$-Lipschitz, so it does not increase variances.
 \end{proof}
 A guarantee with the data-driven $\tilde s^2$ is \status{open}: it estimates an average of the $\Var(\tilde y_i\mid\bX)$, not their maximum.
 
-\subsection{Coverage at the selected penalty (S11)}\label{B:sec:S11}
+\subsection{Coverage at the selected penalty}\label{B:sec:S11}
 
 The estimate is $\tilde\btheta=(\hat\bG+\hat M)^{-1}\hat\bc$ with $\hat M=\hat\lambda\hat\Psi$ read from the same release, so Theorem~\ref{B:thm:S5a}(i) fails at $\hat M$. Write $\vartheta_G=\lmin(\bG)/(2\sigma\sqrt p)$, $F_W$ as in Section~\ref{B:sec:S7}, and $s_j(M)$ as in Section~\ref{B:sec:S5}. The \emph{oracle} intervals use $s_j(\hat M)$ (and $v_j$ at $\hat M$) in place of their bootstrap estimates.
 
-\begin{theorem}[S11b: ridge off]\label{B:thm:off}
+\begin{theorem}[Ridge off]\label{B:thm:off}
 \status{exact, finite sample} The oracle Wald interval $\tilde\theta_j\pm z\,s_j(\hat M)$ satisfies
 \begin{gather*}
 \Pr[\theta_{0,j}\notin\mathrm{CI}_j]\le B_{\mathrm{fix}}(\vartheta_G;\omega^0_j)+\Pr[\hat\lambda\ne0],\\ \Pr[\hat\lambda\ne0]\le1-F_W\bigl(2\sqrt p(\vartheta_G-\vartheta^\star)-\lambda_E/\sigma\bigr),
@@ -220,7 +220,7 @@ with $\omega^0_j$ the $\omega_j$ of Theorem~\ref{B:thm:S5a} at $M=0$; the same b
 Let $I^0_j$ be the interval (Wald or bias-aware) computed from the same release with the penalty forced to $0$. On $\{\hat\lambda=0\}$, $\mathrm{CI}_j=I^0_j$ (for the bias-aware interval, $\bar b_j=0$ there) and $\btheta_{\hat\lambda}=\btheta_0$, so the miss event lies in $\{\text{target}\notin I^0_j\}\cup\{\hat\lambda\ne0\}$; no independence is needed. With $M\equiv0$ deterministic, Theorems~\ref{B:thm:S5a} and~\ref{B:thm:S5b} (and Proposition~\ref{B:prop:S10b}) apply verbatim, with $\vartheta_0=\vartheta_G$. By Lemma~\ref{B:lem:rule}(b) and Weyl, $\Pr[\hat\lambda\ne0]\le\Pr[\lmax(-\bE)>\lmin(\bG)-g]$, $-\bE\overset d=\bE$, and $(\lmin(\bG)-g)/\sigma=2\sqrt p(\vartheta_G-\vartheta^\star)-\lambda_E/\sigma$. The asymptotic part follows as Theorem~\ref{B:thm:S5a}(v), with $\Pr[\hat\lambda\ne0]\le\exp(-c\,p\,\vartheta_G^2)$ for a constant $c>0$ and $\vartheta_G$ large, by Lemma~\ref{B:lem:S2}(b).
 \end{proof}
 
-\begin{theorem}[S11c: any regime]\label{B:thm:any}
+\begin{theorem}[Any regime]\label{B:thm:any}
 Fix $\lambda_{\mathrm{op}}\in(0,g/2)$, let $\alpha_R(\lambda_{\mathrm{op}})=\Pr[\|\bE\|_\op>\lambda_{\mathrm{op}}]$, $\eta_{\mathrm{op}}=\lambda_{\mathrm{op}}/(g-\lambda_{\mathrm{op}})$, and let $\mathcal K$ be the set of penalties the rule can return on $\{\|\bE\|_\op\le\lambda_{\mathrm{op}}\}$: an interval of $\lambda\bI$ and, only if $\lmin(\bA)>g$ ($\bA$ is exact, so this is known to $\RpM$), an interval of $\lambda\PiO$ (both explicit from $\lmin$ of $\bG+\lambda\Psi$, by Weyl and monotonicity). Write $\xi_j(M)=\sigma\bh_j(M)^\top\bzeta$ for $\bxi(M)=\bP_M(\bff-\bE\btheta_M)$ in standard Gaussian coordinates $\bzeta$ of $(\bff,\bE)$, let $L_j$ be the arc length of $M\mapsto\bh_j(M)/\|\bh_j(M)\|$ along $\mathcal K$ (with the two pieces, when both occur, joined by a great-circle arc), $K_j=\sup_{\mathcal K}\|\bP_M\|/(\bP_M)_{jj}$ and $\Theta=\sup_{\mathcal K}\|\btheta_M\|$. \status{exact, finite sample} For every $\varpi\in(0,z)$,
 \begin{multline*}
 \Pr\bigl[|\tilde\theta_j-\theta_{\hat\lambda,j}|>z\,s_j(\hat M)\bigr]\le\alpha_{\mathrm{CI}}+2\varpi\phi(z-\varpi)+\frac{2\phi(z-\varpi)}{\sqrt{2\pi}}L_j\\
