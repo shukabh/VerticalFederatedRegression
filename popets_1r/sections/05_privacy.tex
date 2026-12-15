@@ -5,7 +5,7 @@
 
 This section proves the guarantees of Table~\ref{tab:guarantees}, in its order. Most of it concerns G3, the privacy of $\Op$'s data against $\Rp$, which is where the cryptography and the DP accounting meet.
 \begin{enumerate}[leftmargin=*,noitemsep,topsep=2pt]
-  \item \emph{Sensitivity and release modes} (Section~\ref{sec:privacy:sens}): how much one of $\Op$'s rows can change the released statistics.
+  \item \emph{Sensitivity and the scale of $y$} (Section~\ref{sec:privacy:sens}): how much one of $\Op$'s rows can change the released statistics, and the public rescaling of $y$ that keeps $\by^\top\by$ in the release at no cost.
   \item \emph{One run} (Sections~\ref{sec:privacy:mech}--\ref{sec:privacy:timing}): what $\Rp$ decrypts is the statistic, plus a small encryption error, plus $\Op$'s noise. If the noise is wide enough to hide the error, $\Rp$'s view is as good as an ordinary DP release (Theorem~\ref{thm:output}). \textsc{Calibrate} chooses the noise and the CKKS parameters so that this holds (Section~\ref{sec:privacy:calib}); Section~\ref{sec:privacy:timing} adds release timing.
   \item \emph{Many runs} (Section~\ref{sec:privacy:compose}): $\Op$'s ledger bounds the total over all researchers and runs on one register (Proposition~\ref{prop:compose}).
   \item \emph{G1, G2 and G4} (Section~\ref{sec:privacy:input}), which concern the PSI and the upload rather than the release.
@@ -13,7 +13,7 @@ This section proves the guarantees of Table~\ref{tab:guarantees}, in its order. 
 \end{enumerate}
 
 % --------------------------------------------------------------
-\subsection{Replace-one sensitivity and release modes}
+\subsection{Sensitivity and the scale of $y$}
 \label{sec:privacy:sens}
 
 The release holds the statistics that involve $\Op$'s data, $\mathbf z(D) = (\triu\bB, \bC, \bcR, \bcO, \by^\top\by)$. Under replace-one adjacency (Definition~\ref{def:adj}) an unmatched row contributes nothing, so only a matched row matters. Replacing its $(\bx, y)$ by $(\bx', y')$, with $\Rp$'s row $\bxd$ fixed, changes $\mathbf z$ by
@@ -32,62 +32,78 @@ Let $\Delta_{\mathrm{add}}^2 = (o + r)(o + w) + w^2$, the add/remove bound. Then
     4r(o + w) & \text{if } r - w \ge 2o,
   \end{cases}
 \end{equation*}
-while for $w - r > 2o$ it is the maximum of an explicit piecewise quartic in $y'$, attained at an endpoint, a breakpoint, or a real root of one of three cubics. These are exact suprema for $d_O \ge 2$ and conservative bounds for $d_O = 1$. Proof in Appendix~\ref{app:sensitivity} (Theorem~\ref{B:thm:S1} and Lemma~\ref{B:lem:addsandwich}); one step, that the set of $w$ on which $\by^\top\by$ is free (below) is an interval in this third regime, is checked numerically, not proved (Remark~\ref{B:rem:freeset}).
+while for $w - r > 2o$ it is the maximum of an explicit piecewise quartic in $y'$, attained at an endpoint, a breakpoint, or a real root of one of three cubics. These are exact suprema for $d_O \ge 2$ and conservative bounds for $d_O = 1$. Proof in Appendix~\ref{app:sensitivity} (Theorem~\ref{B:thm:S1} and Lemma~\ref{B:lem:addsandwich}); one step, that the set of $w$ on which $\by^\top\by$ is free (below) is an interval in this third regime, is checked numerically, not proved (Remark~\ref{B:rem:freeset}); the protocol does not rely on it.
 \end{proposition}
 
 \textsc{DeltaRep} computes the third regime by exact enumeration.
 
-\paragraph{Release modes.} Let $\Delta_{\neg yy}$ be the sensitivity without $\by^\top\by$. Including $\by^\top\by$ in the release is \emph{free} when $\Delta_{\neg yy} = \Delta$; this holds whenever $w \le 2(r + o)$ and never when $w > 3(r + o)$. If it is free, $\by^\top\by$ joins the packed ciphertext $\ctxt$ and the run has $n_{\mathrm{rel}} = 1$ release (\emph{joint} mode). Otherwise $\by^\top\by$ is released alone, with sensitivity $w$, from a second ciphertext $\ctxt_y$, and $n_{\mathrm{rel}} = 2$ (\emph{separate} mode). We write $\Delta_\ell$ for the sensitivity of release $\ell$: $\Delta_{\neg yy}$ for the release of $\ctxt$ (which equals $\Delta$ in joint mode) and $w$ for that of $\ctxt_y$.
+\paragraph{Rescaling the response.} Let $\Delta_{\neg yy}$ be the sensitivity without $\by^\top\by$. Including $\by^\top\by$ in the release is \emph{free} when $\Delta_{\neg yy} = \Delta$; this holds whenever $w \le 2(r + o)$, in particular whenever $w \le r + 2o$, and never when $w > 3(r + o)$. Outside the free set, $\by^\top\by$, one scalar that the statistics use only in $U_{yy}$ and the RSS (Section~\ref{sec:statistics}), raises the noise on every entry, by a factor of up to $\sqrt{1 + w/(4(r + o))}$, since $\Delta^2 \le \Delta_{\neg yy}^2 + w^2$. \textsc{Calibrate} avoids this by a change of units: $\Op$ releases the statistics of $\ay\by$, where
+\begin{equation}
+  \ay = \min\bigl\{1,\ \sqrt{(r + 2o)/w}\bigr\},
+  \label{eq:yscale}
+\end{equation}
+so the response bound becomes $\ay B_y$ and $w$ becomes $w' = \ay^2w \le r + 2o$. All later steps of the protocol and of \textsc{Calibrate} use the bound $\ay B_y$, and from here on $\Delta$ denotes the sensitivity at $(r, o, w')$.
+
+\begin{proposition}[Rescaling $y$]
+\label{prop:yscale}
+With $\ay$ as in~\eqref{eq:yscale}: (i) $\by^\top\by$ is free at $(r, o, w')$; (ii) if $w > r + 2o$, then $\Delta(r, o, w') = 2\sqrt{(r + 2o)(r + o)} = \ay\,\Delta_{\neg yy}(r, o, w)$; (iii) for $w \le r + 2o$, $\Delta(r, o, w)^2/w$ is non-increasing in $w$.
+\end{proposition}
+
+\emph{Proof.} (i) is the free condition $w' \le r + 2o$ of Theorem~\ref{B:thm:S1}(ix). (ii) $w' = r + 2o$ lies in the first case of Proposition~\ref{prop:sens}, so $\Delta(w')^2 = \tfrac12(2r + 4o)^2 + 2r(r + 2o) = 4w'(r + o) = \ay^2\cdot4w(r + o)$, and $4w(r + o) = \Delta_{\neg yy}(w)^2$ in the third regime (Theorem~\ref{B:thm:S1}(viii)). (iii) In the first case $w\,\partial_w\Delta^2 \le \Delta^2$ reduces to $w \le r + 2o$; in the second, $\Delta^2/w = 4r(o/w + 1)$. \qed
+
+So when $w > r + 2o$, where $\Delta_{\neg yy} = 2\sqrt{w(r + o)}$ is proportional to $B_y$, the noise on $\bB$ and $\bC$, which do not involve $y$, is $\ay$ times what it would be even with $\by^\top\by$ left out of the release, and smaller still than in an unscaled release with $\by^\top\by$; the entries of $\bc$ and their noise both scale by $\ay$, so their relative noise is that of a release without $\by^\top\by$; and $\by^\top\by$ is released at no cost. By~(iii), a smaller scale would not lower the relative noise on $\bc$. For $w \le r + 2o$, $\ay = 1$ and nothing changes; this includes the synthetic population of Section~\ref{sec:evaluation}.
+
+$\ay$ is a function of public bounds only, and $\ay\,\mathrm{clip}_{B_y}(y) = \mathrm{clip}_{\ay B_y}(\ay y)$, so a run is the same mechanism applied to the rescaled register, on which replace-one neighbours are again neighbours: every guarantee of this section holds verbatim at the bound $\ay B_y$. $\Rp$ reports the estimate, the intervals and predictions in the original units of $y$, dividing quantities linear in $y$ by $\ay$ and quadratic ones, such as $\by^\top\by$ and variances, by $\ay^2$; this is post-processing.
 
 % --------------------------------------------------------------
 \subsection{One run: the release mechanism}
 \label{sec:privacy:mech}
 
-\paragraph{What $\Rp$ decrypts.} Fix a release $\ell$. In Phase~4, $\Op$ sends $\Rp$ a re-randomized ciphertext $(c_0'', c_1')$ with the noise inside, and $\Rp$ decrypts it to
+\paragraph{What $\Rp$ decrypts.} In Phase~4, $\Op$ sends $\Rp$ a re-randomized ciphertext $(c_0'', c_1')$ with the noise inside, and $\Rp$ decrypts it to
 \begin{equation}
-  v_\ell = c_0'' + c_1' s = f_\ell(D) + e_{\mathrm{tot},\ell} + \eta_\ell \pmod{q_0}.
+  v = c_0'' + c_1' s = f(D) + e_{\mathrm{tot}} + \eta \pmod{q_0}.
   \label{eq:decomp}
 \end{equation}
 The three terms play different roles.
 \begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
-  \item $f_\ell(D) \in \Z^N$ is the \emph{noiseless output} of the circuit: what the decryption would be with every key, error and coin set to zero, rounded to the integer coefficient lattice. It depends on the data and the public parameters only. Besides the encoded statistic, it contains deterministic, data-dependent terms, chiefly the spill of the one-hot masks.
-  \item $e_{\mathrm{tot},\ell} \in \Z^N$ is the \emph{encryption error}: every term that depends on a key, an error or a coin. It comprises $\Rp$'s encryption errors multiplied by $\Op$'s data, the rescaling and ModDown roundings, the key-switching error, the mask spill of these errors, the rounding of the centre, and the fresh-encryption error of the re-randomization.
-  \item $\eta_\ell \sim \DG(0, \sigma_{c,\ell}^2)^N$ is $\Op$'s noise, a single exact discrete-Gaussian draw.
+  \item $f(D) \in \Z^N$ is the \emph{noiseless output} of the circuit: what the decryption would be with every key, error and coin set to zero, rounded to the integer coefficient lattice. It depends on the data and the public parameters only. Besides the encoded statistic, it contains deterministic, data-dependent terms, chiefly the spill of the one-hot masks.
+  \item $e_{\mathrm{tot}} \in \Z^N$ is the \emph{encryption error}: every term that depends on a key, an error or a coin. It comprises $\Rp$'s encryption errors multiplied by $\Op$'s data, the rescaling and ModDown roundings, the key-switching error, the mask spill of these errors, the rounding of the centre, and the fresh-encryption error of the re-randomization.
+  \item $\eta \sim \DG(0, \sigma_{c}^2)^N$ is $\Op$'s noise, one exact discrete-Gaussian draw.
 \end{itemize}
-The proof treats $f_\ell(D) + \eta_\ell$ as the DP mechanism, and shows that $e_{\mathrm{tot},\ell}$ adds almost nothing to what $\Rp$ can learn. That needs two facts: a bound on how much $f_\ell$ moves between adjacent datasets, and a bound on $e_{\mathrm{tot},\ell}$ that $\eta_\ell$ can hide.
+The proof treats $f(D) + \eta$ as the DP mechanism, and shows that $e_{\mathrm{tot}}$ adds almost nothing to what $\Rp$ can learn. That needs two facts: a bound on how much $f$ moves between adjacent datasets, and a bound on $e_{\mathrm{tot}}$ that $\eta$ can hide.
 
-\paragraph{Sensitivity of the centre.} The mechanism is centred at $f_\ell(D)$, not at the encoded statistic alone: the deterministic terms in $f_\ell(D)$ are part of the query, not hints about secrets, but they do move with the data. Rounding $f_\ell$ to the lattice makes the shift between adjacent datasets integral, which the exact discrete-Gaussian guarantee requires (Section~\ref{sec:background}). Since the inverse canonical embedding scales $\ell_2$ norms by $\sqrt{2/N}$, a statistic encoded at scale $\Omega$ has coefficient-domain sensitivity about $\sqrt{2/N}\,\Omega\Delta_\ell$, and
+\paragraph{Sensitivity of the centre.} The mechanism is centred at $f(D)$, not at the encoded statistic alone: the deterministic terms in $f(D)$ are part of the query, not hints about secrets, but they do move with the data. Rounding $f$ to the lattice makes the shift between adjacent datasets integral, which the exact discrete-Gaussian guarantee requires (Section~\ref{sec:background}). Since the inverse canonical embedding scales $\ell_2$ norms by $\sqrt{2/N}$, a statistic encoded at scale $\Omega$ has coefficient-domain sensitivity about $\sqrt{2/N}\,\Omega\Delta$, and
 \begin{equation}
   \begin{aligned}
-  \sup_{D \sim D'}\|f_\ell(D) - f_\ell(D')\|_2 &\le \widehat\Delta_{\mathrm{enc},\ell},\\
-  \widehat\Delta_{\mathrm{enc},\ell} &:= \sqrt{2/N}\,\Omega_f\Delta_\ell + \Delta_{x,\ell} + \sqrt N,
+  \sup_{D \sim D'}\|f(D) - f(D')\|_2 &\le \widehat\Delta_{\mathrm{enc}},\\
+  \widehat\Delta_{\mathrm{enc}} &:= \sqrt{2/N}\,\Omega_f\Delta + \Delta_{x} + \sqrt N,
   \end{aligned}
   \label{eq:denc}
 \end{equation}
-where $\Delta_{x,\ell}$ is an explicit public bound, over adjacent datasets, on the change of the deterministic terms of $f_\ell(D)$ other than the encoded statistic, namely the rounding and mask-spill terms (Appendix~\ref{app:crypto}, Lemma~\ref{A:lem:sensZdec}), and $\sqrt N$ covers the rounding to the lattice. The correction is tiny (Table~\ref{tab:calib}), but it cannot be skipped: the deterministic terms are comparable to the error itself (Section~\ref{sec:eval:exact}), so a mechanism centred at the encoded statistic alone would be wrong.
+where $\Delta_{x}$ is an explicit public bound, over adjacent datasets, on the change of the deterministic terms of $f(D)$ other than the encoded statistic, namely the rounding and mask-spill terms (Appendix~\ref{app:crypto}, Lemma~\ref{A:lem:sensZdec}), and $\sqrt N$ covers the rounding to the lattice. The correction is tiny (Table~\ref{tab:calib}), but it cannot be skipped: the deterministic terms are comparable to the error itself (Section~\ref{sec:eval:exact}), so a mechanism centred at the encoded statistic alone would be wrong.
 
 \paragraph{Bounding the encryption error.}
 
 \begin{theorem}[Worst-case error bound]
 \label{thm:btot}
-There is an explicit bound $B_{\mathrm{tot},\ell}$, a function of public parameters only, such that $\Pr[\|e_{\mathrm{tot},\ell}\|_2 \le B_{\mathrm{tot},\ell}] \ge 1 - \delta_B$ for every dataset in the clipped domain, the probability being over $\Rp$'s key, the errors and fresh randomness. It assumes that every secret and error is drawn independently and honestly, the errors with independent coefficients of mean at most $\bar\mu_e$ in absolute value and $\sigma_e^2$-subgaussian about it. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:O1}).
+There is an explicit bound $B_{\mathrm{tot}}$, a function of public parameters only, such that $\Pr[\|e_{\mathrm{tot}}\|_2 \le B_{\mathrm{tot}}] \ge 1 - \delta_B$ for every dataset in the clipped domain, the probability being over $\Rp$'s key, the errors and fresh randomness. It assumes that every secret and error is drawn independently and honestly, the errors with independent coefficients of mean at most $\bar\mu_e$ in absolute value and $\sigma_e^2$-subgaussian about it. Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:O1}).
 \end{theorem}
 
 The bound is worst case over datasets, which is what a DP argument needs; an average-case estimate of the noise growth would not do. With OpenFHE's key switching its dominant terms are the key-switching gadget term and the ModDown roundings (values in Table~\ref{tab:calib}). Two links connect the theorem to the implementation: that OpenFHE~1.5.1's key switching realizes the model in which the bound is proved rests on a reading of its source, and that its sampler satisfies the error model rests on a computer-assisted proof that assumes properties of the platform (Appendix~\ref{app:crypto}).
 
-\paragraph{Hiding the error.} The noise hides $e_{\mathrm{tot},\ell}$ if it is much wider than the bound on it; this is \emph{flooding}, or \emph{smudging}.
+\paragraph{Hiding the error.} The noise hides $e_{\mathrm{tot}}$ if it is much wider than the bound on it; this is \emph{flooding}, or \emph{smudging}.
 
 \begin{lemma}[Smudging]
 \label{lem:smudge}
 For $e \in \Z^N$ and $\eta \sim \DG(0, \sigma_c^2)^N$ with $\sigma_c \ge \max\{2^{\kappa}B/\sqrt{2\pi},\ 2^{42}\}$ and $\|e\|_2 \le B$, $\mathrm{SD}(\eta + e, \eta) \le \gamma'(\kappa) := 2^{-\kappa}(1 + 2^{-80}) + 2^{-97}$, also given any side information independent of $\eta$. Proof in Appendix~\ref{app:crypto}.
 \end{lemma}
 
-The floor $2^{42}$ is what makes the factor $1 + 2^{-80}$ valid; it does not bind at the evaluation setting (Table~\ref{tab:calib}, Remark~\ref{A:rem:floor42}). Here $\kappa$, the \emph{flooding parameter}, sets how well the error is hidden. The point of the design is that one draw $\eta_\ell$ serves both purposes: its s.d.\ is fixed by the privacy budget, and $\Op$ meets the flooding condition by choosing the CKKS scale, not by adding a second noise (Section~\ref{sec:privacy:calib}).
+The floor $2^{42}$ is what makes the factor $1 + 2^{-80}$ valid; it does not bind at the evaluation setting (Table~\ref{tab:calib}, Remark~\ref{A:rem:floor42}). Here $\kappa$, the \emph{flooding parameter}, sets how well the error is hidden. The point of the design is that one draw $\eta$ serves both purposes: its s.d.\ is fixed by the privacy budget, and $\Op$ meets the flooding condition by choosing the CKKS scale, not by adding a second noise (Section~\ref{sec:privacy:calib}).
 
-\paragraph{The guarantee for one run.} The total failure probability of the argument per release is its statistical error: the error may exceed its bound ($\delta_B$), smudging is not perfect ($\gamma'(\kappa)$), and the fixed-work sampler may fail ($\xi_T$). For a run with $n_{\mathrm{rel}}$ releases and flooding parameter $\kappa$ put
+\paragraph{The guarantee for one run.} The total failure probability of the argument is its statistical error: the error may exceed its bound ($\delta_B$), smudging is not perfect ($\gamma'(\kappa)$), and the fixed-work sampler may fail ($\xi_T$). For a run with flooding parameter $\kappa$ put
 \begin{equation}
   \begin{aligned}
-  \gamma &:= n_{\mathrm{rel}}\bigl(\delta_B + \gamma'(\kappa) + \xi_T\bigr),\qquad
+  \gamma &:= \delta_B + \gamma'(\kappa) + \xi_T,\qquad
   \delta_{\mathrm{DP}} := \delta_{\mathrm{run}} - (1 + e^{\varepsilon_{\mathrm{run}}})\gamma,\\
   \rho_{\mathrm{run}} &:= \max\{\rho \ge 0 : \delta(\rho, \varepsilon_{\mathrm{run}}) \le \delta_{\mathrm{DP}}\},
   \end{aligned}
@@ -100,17 +116,17 @@ where $\delta(\rho, \varepsilon)$ is the tight conversion of~\cite{canonne2020di
 Assume:
 \begin{enumerate}[label=(A\arabic*),leftmargin=*,noitemsep,topsep=1pt]
   \item both parties are honest-but-curious; $\Rp$ generates its key and samples its errors honestly, and $\Op$ holds no key material;
-  \item decision-RLWE holds for the re-randomizer (one sample per release), with the hash that expands the uniform part $a$ of $\Rp$'s public key from the joint seed modelled as a random oracle;
-  \item $\delta_{\mathrm{DP}} > 0$, and every release draws its noise with \textsc{SampleDGBudget} at failure bound $\xi_T$;
-  \item for every release $\ell$,
+  \item decision-RLWE holds for the re-randomizer (one sample), with the hash that expands the uniform part $a$ of $\Rp$'s public key from the joint seed modelled as a random oracle;
+  \item $\delta_{\mathrm{DP}} > 0$, and the release draws its noise with \textsc{SampleDGBudget} at failure bound $\xi_T$;
+  \item the release satisfies
   \begin{enumerate}[label=(\roman*),leftmargin=*,noitemsep,topsep=0pt]
-    \item $\sigma_{c,\ell} \ge \max\{2^{\kappa}B_{\mathrm{tot},\ell}/\sqrt{2\pi},\ 2^{42}\}$ \hfill (flooding), and
-    \item the costs $\rho_\ell := \widehat\Delta_{\mathrm{enc},\ell}^2/(2\sigma_{c,\ell}^2)$ satisfy $\sum_\ell\rho_\ell \le \rho_{\mathrm{run}}$ \hfill (budget).
+    \item $\sigma_{c} \ge \max\{2^{\kappa}B_{\mathrm{tot}}/\sqrt{2\pi},\ 2^{42}\}$ \hfill (flooding), and
+    \item $\widehat\Delta_{\mathrm{enc}}^2/(2\sigma_{c}^2) \le \rho_{\mathrm{run}}$ \hfill (budget).
   \end{enumerate}
 \end{enumerate}
 Then:
 \begin{enumerate}[label=(\alph*),leftmargin=*,noitemsep,topsep=1pt]
-  \item the ideal mechanism $\mathcal M(D) = (f_\ell(D) + \eta_\ell)_\ell$ is $\rho_{\mathrm{run}}$-zCDP, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-DP;
+  \item the ideal mechanism $\mathcal M(D) = f(D) + \eta$ is $\rho_{\mathrm{run}}$-zCDP, hence $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-DP;
   \item $\Rp$'s view of the run is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{DP}})$-SIM-CDP with statistical error $\gamma$;
   \item hence it is $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$-IND-CDP.
 \end{enumerate}
@@ -120,13 +136,13 @@ Proof in Appendix~\ref{app:crypto} (Theorem~\ref{A:thm:output}).
 In words: the run spends $\rho_{\mathrm{run}}$ in zCDP, and the statistical error $\gamma$ is paid for out of $\delta_{\mathrm{run}}$, inflated by $1 + e^{\varepsilon_{\mathrm{run}}}$ when the simulation-based guarantee is converted to the indistinguishability-based one (Section~\ref{sec:setting}). When \textsc{Calibrate} does not refuse, (A3)--(A4) hold (Section~\ref{sec:privacy:calib}); with release times in the view the same holds under an assumption on the platform (Corollary~\ref{cor:timing}).
 
 \emph{Proof idea.} A sequence of hybrids, each changing $\Rp$'s view a little.
-(1)~Replace each noise vector by the output of the unbudgeted sampler on the same coins (cost $\xi_T$ per release).
-(2)~Write $c_0'' = v_\ell - c_1' s$, so that the view is a function of $(v_\ell, c_1')$ and $\Rp$'s own state.
-(3)~Replace $v_\ell = f_\ell(D) + e_{\mathrm{tot},\ell} + \eta_\ell$ by $f_\ell(D) + \eta_\ell$: by Theorem~\ref{thm:btot} and Lemma~\ref{lem:smudge}, with $\Rp$'s random tape as side information, this costs $\delta_B + \gamma'(\kappa)$ per release.
+(1)~Replace the noise vector by the output of the unbudgeted sampler on the same coins (cost $\xi_T$).
+(2)~Write $c_0'' = v - c_1' s$, so that the view is a function of $(v, c_1')$ and $\Rp$'s own state.
+(3)~Replace $v = f(D) + e_{\mathrm{tot}} + \eta$ by $f(D) + \eta$: by Theorem~\ref{thm:btot} and Lemma~\ref{lem:smudge}, with $\Rp$'s random tape as side information, this costs $\delta_B + \gamma'(\kappa)$.
 (4)~Since $\Op$'s fresh encryption of zero $c_0'$ is sent only inside $c_0''$, the re-randomizer now appears only in $c_1' = c_1 + au + e_1$, which is pseudorandom under RLWE; replace it by a uniform element.
-No hybrid on key material is needed, since $\Op$ has none. The resulting simulator, given $\mathcal M(D)$ and $s$, samples a uniform $c_1^\ast$ and outputs $(\mathcal M(D)_\ell - c_1^\ast s,\ c_1^\ast)$. The PSI transcript does not depend on $(\bx_O, y)$, so PSI security is not needed for G3.
+No hybrid on key material is needed, since $\Op$ has none. The resulting simulator, given $\mathcal M(D)$ and $s$, samples a uniform $c_1^\ast$ and outputs $(\mathcal M(D) - c_1^\ast s,\ c_1^\ast)$. The PSI transcript does not depend on $(\bx_O, y)$, so PSI security is not needed for G3.
 
-\paragraph{Who knows the noise.} Hwang et al.~\cite{hwang2025insecurity} show that two-party CKKS protocols in which each party adds its own smudging noise to a shared output meet only a relaxed simulation notion. That obstruction does not arise here, because $\Rp$ adds no noise: $\eta$ is the only noise in $\Rp$'s output, and $\Rp$'s own coins, its key included, enter only $e_{\mathrm{tot},\ell}$, which Lemma~\ref{lem:smudge} absorbs. The simulator needs only $\mathcal M(D)$ and is output-consistent (Appendix~\ref{app:crypto}). The converse direction, $\Op$ knowing $\eta$, is the subject of Section~\ref{sec:publish}.
+\paragraph{Who knows the noise.} Hwang et al.~\cite{hwang2025insecurity} show that two-party CKKS protocols in which each party adds its own smudging noise to a shared output meet only a relaxed simulation notion. That obstruction does not arise here, because $\Rp$ adds no noise: $\eta$ is the only noise in $\Rp$'s output, and $\Rp$'s own coins, its key included, enter only $e_{\mathrm{tot}}$, which Lemma~\ref{lem:smudge} absorbs. The simulator needs only $\mathcal M(D)$ and is output-consistent (Appendix~\ref{app:crypto}). The converse direction, $\Op$ knowing $\eta$, is the subject of Section~\ref{sec:publish}.
 
 % --------------------------------------------------------------
 \subsection{Calibration and noise}
@@ -134,25 +150,22 @@ No hybrid on key material is needed, since $\Op$ has none. The resulting simulat
 
 Theorem~\ref{thm:output} has two conditions on the parameters, flooding and budget. \textsc{Calibrate} chooses the parameters so that both hold, from public values only, and refuses when a step has no solution. It proceeds in five steps.
 \begin{enumerate}[leftmargin=*,noitemsep,topsep=2pt]
-  \item \emph{Mode.} Joint or separate, as in Section~\ref{sec:privacy:sens}.
+  \item \emph{Scale of $y$.} $\ay$ by~\eqref{eq:yscale}, from the public bounds; every later step uses the bound $\ay B_y$.
   \item \emph{Flooding parameter and statistical error.} $\kappa$, and with it $\gamma$, as described below.
-  \item \emph{Budget.} $\rho_{\mathrm{run}}$ by~\eqref{eq:gamma}. In joint mode all of it goes to the release of $\ctxt$; in separate mode a public share $\rho_y = f_y\rho_{\mathrm{run}}$ goes to the release of $\ctxt_y$ and the rest to $\ctxt$.
-  \item \emph{Scale and noise.} The smallest final scale $\Omega_f$ at which every release floods, with $\sigma_{c,\ell}^2 = \lceil\widehat\Delta_{\mathrm{enc},\ell}^2/(2\rho_\ell)\rceil$, an integer as the exact sampler needs.
+  \item \emph{Budget.} $\rho_{\mathrm{run}}$ by~\eqref{eq:gamma}, all of it on the one release.
+  \item \emph{Scale and noise.} The smallest final scale $\Omega_f$ at which the release floods, with $\sigma_{c}^2 = \lceil\widehat\Delta_{\mathrm{enc}}^2/(2\rho_{\mathrm{run}})\rceil$, an integer as the exact sampler needs.
   \item \emph{Modulus.} A last-level modulus $q_0$ large enough that honest inputs never wrap around, with the modulus chain below the 128-bit security bound for $N$~\cite{albrecht2018he}.
 \end{enumerate}
 When \textsc{Calibrate} does not refuse, its outputs satisfy the hypotheses (A3)--(A4) of Theorem~\ref{thm:output} and the no-wraparound condition (Appendix~\ref{app:crypto}, Proposition~\ref{A:prop:calib}).
 
-\paragraph{The noise the researcher sees.} The coefficient-domain s.d.\ $\sigma_{c,\ell}$ and the slot-domain s.d.\ $\sigma_\ell$ that the statistics carry are related by $\sigma_{c,\ell} = \sigma_\ell\Omega_f\sqrt{2/N}$. Up to a negligible relative error (Table~\ref{tab:calib}),
+\paragraph{The noise the researcher sees.} The coefficient-domain s.d.\ $\sigma_{c}$ and the slot-domain s.d.\ $\sigma$ that the statistics carry are related by $\sigma_{c} = \sigma\Omega_f\sqrt{2/N}$. Up to a negligible relative error (Table~\ref{tab:calib}),
 \begin{equation}
-\begin{gathered}
-  \sigma = \frac{\Delta}{\sqrt{2\rho_{\mathrm{run}}}}\quad\text{(joint)},\\
-  \sigma = \frac{\Delta_{\neg yy}}{\sqrt{2(1 - f_y)\rho_{\mathrm{run}}}},\quad \sigma_y = \frac{B_y^2}{\sqrt{2 f_y\rho_{\mathrm{run}}}}\quad\text{(separate)},
-\end{gathered}
+  \sigma = \frac{\Delta}{\sqrt{2\rho_{\mathrm{run}}}},
   \label{eq:sigmas}
 \end{equation}
-the Gaussian mechanism on the plaintext statistics. The encryption thus costs almost no accuracy: the noise is what a trusted curator would add for the same $\varepsilon_{\mathrm{run}}$ and a $\delta$ reduced by the statistical error, at most a share $\zeta$ of $\delta_{\mathrm{run}}$. The share $f_y$ is a public parameter.
+with $\Delta$ the sensitivity at the rescaled bound $\ay B_y$: the Gaussian mechanism on the plaintext statistics. Every entry, $\by^\top\by$ included, carries this s.d.\ in the rescaled units. The encryption thus costs almost no accuracy: the noise is what a trusted curator would add for the same $\varepsilon_{\mathrm{run}}$ and a $\delta$ reduced by the statistical error, at most a share $\zeta$ of $\delta_{\mathrm{run}}$.
 
-\paragraph{Choosing the flooding parameter.} Because $\sigma_\ell$ is fixed by the budget, flooding is met by raising the scale $\Omega_f$, which widens $\sigma_{c,\ell}$ relative to $B_{\mathrm{tot},\ell}$ at no cost in accuracy; the price is a longer modulus chain. Flooding enters the guarantee only through the statistical error $\gamma$, which Theorem~\ref{thm:output} charges to $\delta_{\mathrm{run}}$ multiplied by $1 + e^{\varepsilon_{\mathrm{run}}}$. So $\kappa$ is chosen as a function of the budget:
+\paragraph{Choosing the flooding parameter.} Because $\sigma$ is fixed by the budget, flooding is met by raising the scale $\Omega_f$, which widens $\sigma_{c}$ relative to $B_{\mathrm{tot}}$ at no cost in accuracy; the price is a longer modulus chain. Flooding enters the guarantee only through the statistical error $\gamma$, which Theorem~\ref{thm:output} charges to $\delta_{\mathrm{run}}$ multiplied by $1 + e^{\varepsilon_{\mathrm{run}}}$. So $\kappa$ is chosen as a function of the budget:
 \[
   \kappa = \max\{\kappa_{\min}, \kappa_{\mathrm{run}}, \kappa_L\},
 \]
@@ -177,10 +190,10 @@ $\Op$'s running time is a function of its sequence of operations with their publ
 
 \begin{corollary}[Release timing]
 \label{cor:timing}
-Under the hypotheses of Theorem~\ref{thm:output} and Assumption~\ref{as:W}, conclusions (b) and (c) of Theorem~\ref{thm:output} hold for $\Rp$'s view together with the arrival times of releases and refusals, with the same $\gamma$. Proof in Appendix~\ref{app:crypto} (Corollary~\ref{A:cor:timing}).
+Under the hypotheses of Theorem~\ref{thm:output} and Assumption~\ref{as:W}, conclusions (b) and (c) of Theorem~\ref{thm:output} hold for $\Rp$'s view together with the arrival time of the release or refusal, with the same $\gamma$. Proof in Appendix~\ref{app:crypto} (Corollary~\ref{A:cor:timing}).
 \end{corollary}
 
-Under (W) the arrival times are within statistical distance $\xi_T$ per release of times independent of $\eta$ and $D$, and this is the term $n_{\mathrm{rel}}\xi_T$ that $\gamma$ already contains. (W) has not been verified for the implementation's CPython and numpy operations or for OpenFHE's samplers of $(u, e_0, e_1)$. Under (W), a deadline overrun depends on load, not on $\eta$, so it costs availability, not privacy.
+Under (W) the arrival time is within statistical distance $\xi_T$ of a time independent of $\eta$ and $D$, and this is the term $\xi_T$ that $\gamma$ already contains. (W) has not been verified for the implementation's CPython and numpy operations or for OpenFHE's samplers of $(u, e_0, e_1)$. Under (W), a deadline overrun depends on load, not on $\eta$, so it costs availability, not privacy.
 
 % --------------------------------------------------------------
 \subsection{Composition across runs}
@@ -190,7 +203,7 @@ A register is used by many researchers over time, and $\Op$ must bound what all 
 
 \begin{definition}[Costs and the ledger]
 \label{def:ledger}
-A run with $n_{\mathrm{rel}}$ releases and flooding parameter $\kappa$ costs $\rho_{\mathrm{run}}$ (zCDP), $\varepsilon'_{\mathrm{run}} := n_{\mathrm{rel}}\varepsilon'(\kappa)$ (smudging) and $\hat\gamma_{\mathrm{run}} := n_{\mathrm{rel}}(\delta_B + \delta' + \xi_T)$ (statistical error). The ledger of a base register with cap $(\varepsilon_L, \delta_L)$ keeps the sums $(\rho_{\mathrm{sp}}, \varepsilon'_{\mathrm{sp}}, \Gamma_{\mathrm{sp}})$ of these costs over admitted runs, charges a run's full cost when it admits it, and admits a run iff all three sums stay within the totals of one of two rules, named as in Appendix~\ref{app:composition}:
+A run with flooding parameter $\kappa$ costs $\rho_{\mathrm{run}}$ (zCDP), $\varepsilon'_{\mathrm{run}} := \varepsilon'(\kappa)$ (smudging) and $\hat\gamma_{\mathrm{run}} := \delta_B + \delta' + \xi_T$ (statistical error). The ledger of a base register with cap $(\varepsilon_L, \delta_L)$ keeps the sums $(\rho_{\mathrm{sp}}, \varepsilon'_{\mathrm{sp}}, \Gamma_{\mathrm{sp}})$ of these costs over admitted runs, charges a run's full cost when it admits it, and admits a run iff all three sums stay within the totals of one of two rules, named as in Appendix~\ref{app:composition}:
 \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
   \item[(C)] \emph{committed plan:} totals $(\rho^*, \varepsilon^{\prime*}, \Gamma^*)$ committed when the ledger is created, with
   \[ e^{\varepsilon^{\prime*}}\delta(\rho^*, \varepsilon_L - 2\varepsilon^{\prime*}) + (1 + e^{\varepsilon_L - \varepsilon^{\prime*}})\Gamma^* \le \delta_L; \]
@@ -212,7 +225,7 @@ Let all researchers using one base register act as one PPT coalition that choose
 Then under rule (C), and hence under rule (F$'$), the joint view of all researchers is $(\varepsilon_L, \delta_L)$-IND-CDP for base-register adjacency. Proof in Appendix~\ref{app:composition} (Theorem~\ref{C:thm:main}, Proposition~\ref{C:prop:committed}).
 \end{proposition}
 
-The proof removes $e_{\mathrm{tot}}$ from all releases in one statistical hybrid, replaces each run's $c_1'$ by uniform elements, and composes the resulting ideal experiment with a R\'enyi filter. A run's cost is never refunded, even if it aborts: $\Rp$'s decision to continue may depend on its own key and errors, which enter $e_{\mathrm{tot}}$. In the configuration of Table~\ref{tab:calib}, $\kappa_L < \kappa_{\min}$, so the ledger never forces a larger $\kappa$.
+The proof removes $e_{\mathrm{tot}}$ from the releases of all runs in one statistical hybrid, replaces each run's $c_1'$ by uniform elements, and composes the resulting ideal experiment with a R\'enyi filter. A run's cost is never refunded, even if it aborts: $\Rp$'s decision to continue may depend on its own key and errors, which enter $e_{\mathrm{tot}}$. In the configuration of Table~\ref{tab:calib}, $\kappa_L < \kappa_{\min}$, so the ledger never forces a larger $\kappa$.
 
 % --------------------------------------------------------------
 \subsection{Input privacy, cohort privacy and disclosure}
@@ -227,7 +240,7 @@ The proof removes $e_{\mathrm{tot}}$ from all releases in one statistical hybrid
 \end{enumerate}
 Neither layer is charged to $\delta$: the PSI transcript does not depend on $(\bx_O, y)$.
 
-\paragraph{Correctness and cost.} With $q_0$ from \textsc{Calibrate} and $t_\eta$ its public tail multiplier, honest inputs never wrap around except with probability $\delta_B + 2Ne^{-t_\eta^2/2}$ per release, a correctness event not charged to $\delta$. Finally, any protocol of this kind, in which $\Op$'s view hides the cohort, must have $\Op$ read essentially every non-dummy row in scope (Appendix~\ref{app:crypto}), so the public scope $\Phi$ is the main lever on $\Op$'s cost.
+\paragraph{Correctness and cost.} With $q_0$ from \textsc{Calibrate} and $t_\eta$ its public tail multiplier, honest inputs never wrap around except with probability $\delta_B + 2Ne^{-t_\eta^2/2}$ per run, a correctness event not charged to $\delta$. Finally, any protocol of this kind, in which $\Op$'s view hides the cohort, must have $\Op$ read essentially every non-dummy row in scope (Appendix~\ref{app:crypto}), so the public scope $\Phi$ is the main lever on $\Op$'s cost.
 
 % --------------------------------------------------------------
 \subsection{Publishing the results}
@@ -240,25 +253,25 @@ DP protects $\Op$'s data from $\Rp$ and from anyone who reads what $\Rp$ publish
   \item The ridge must be recomputed from the published vector, because the protocol's ridge is, to $\Op$, an exact function of the noiseless statistics.
   \item Nothing computed from $\hat\bG$ may be published, nor may the decision to publish depend on it.
 \end{itemize}
-The noise is calibrated to the full-record sensitivity of Appendix~\ref{app:sensitivity}: the adjacency replaces one cohort member's whole record $(\bx_R, \bx_O, y)$.
+The noise is calibrated to the full-record sensitivity of Appendix~\ref{app:sensitivity}: the adjacency replaces one cohort member's whole record $(\bx_R, \bx_O, y)$. Publication uses the run's scale $\ay$: the published statistics are in the units of $\ay y$, with bound $\ay B_y$, and $\ay$, which is public, is published with them.
 
 \begin{theorem}[Publication]
 \label{thm:publish}
 Let $D, D'$ be inputs of $\Rp$ whose matched cohorts, for the same register, have the same size and differ in one member's full record $(\bxd_R, \bx_O, y)$ within the bounds. Let $\mathrm{Pub}$ be the published vector together with everything computed from it, and $\bot$ if the run aborts, which happens with probability at most $p_\bot = p_{\mathrm{cuckoo}} + p_{\mathrm{false}}$, the probabilities of a cuckoo-hashing failure and of a detected false match (Section~\ref{sec:privacy:input}). Let $\epsilon_{\mathrm{fp}}$ bound, per entry, the floating-point error of $\Rp$'s decoder after clipping ($\epsilon_{\mathrm{fp}} = 0$ for exact decoding).
 \begin{enumerate}[label=(\alph*),leftmargin=*,noitemsep,topsep=1pt]
-  \item \emph{Statistical.} Fix $\Op$'s register, its Link coins and its noise $(\eta_\ell)_\ell$, with $\|\eta_\ell\|_\infty \le t_\eta\sigma_{c,\ell}$ for every release $\ell$. With probabilities over $\Rp$'s keys and coins, $\Op$'s re-randomization coins, the random oracles and $\Rp$'s publication noise,
+  \item \emph{Statistical.} Fix $\Op$'s register, its Link coins and its noise $\eta$, with $\|\eta\|_\infty \le t_\eta\sigma_{c}$. With probabilities over $\Rp$'s keys and coins, $\Op$'s re-randomization coins, the random oracles and $\Rp$'s publication noise,
   \begin{align*}
     \Pr[\mathrm{Pub}(D) \in S] &\le e^{\varepsilon_{\mathrm{pub}}}\Pr[\mathrm{Pub}(D') \in S]\\
-    &\quad + \delta_{\mathrm{pub}} + n_{\mathrm{rel}}\delta_B + p_\bot
+    &\quad + \delta_{\mathrm{pub}} + \delta_B + p_\bot
   \end{align*}
-  for every event $S$. Averaged over the noise, $\mathrm{Pub}$ is DP with parameters $(\varepsilon_{\mathrm{pub}},\allowbreak\ \delta_{\mathrm{pub}} + \gamma_{\mathrm{pub}})$, where the statistical error is $\gamma_{\mathrm{pub}} = n_{\mathrm{rel}}(\delta_B + 2Ne^{-t_\eta^2/2}) + p_\bot$. This is the guarantee against third parties.
+  for every event $S$. Averaged over the noise, $\mathrm{Pub}$ is DP with parameters $(\varepsilon_{\mathrm{pub}},\allowbreak\ \delta_{\mathrm{pub}} + \gamma_{\mathrm{pub}})$, where the statistical error is $\gamma_{\mathrm{pub}} = \delta_B + 2Ne^{-t_\eta^2/2} + p_\bot$. This is the guarantee against third parties.
   \item \emph{Against $\Op$'s whole view.} Let $\mathrm{view}_{\Op}$ be $\Op$'s input, coins and noise and every message it receives from $\Rp$. Under the assumptions of G1, $(\mathrm{view}_{\Op}, \mathrm{Pub})$ is $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}} + (1 + e^{\varepsilon_{\mathrm{pub}}})\gamma^{\Op}_{\mathrm{pub}})$-IND-CDP, with computational loss $(1 + e^{\varepsilon_{\mathrm{pub}}})(\mathrm{Adv}_{\mathrm{RLWE},R} + \mathrm{Adv}_{\mathrm{BFV}})$, where
   \begin{gather*}
-    \gamma^{\Op}_{\mathrm{pub}} = n_{\mathrm{rel}}(\delta_B + 2Ne^{-t_\eta^2/2}) + \gamma_{\mathrm{sm}} + 2p_\bot + q_H^2/2^{\lambda_{\mathrm{sec}}},\\
-    \gamma_{\mathrm{sm}} \le (1 + 2^{-80})\Bigl(2^{-\kappa}\frac{\sigma_\Sigma}{\sigma_R} + \frac{\sqrt m\,\epsilon_{\mathrm{fp}}}{\sqrt{2\pi}\,\sigma_R}\\
+    \gamma^{\Op}_{\mathrm{pub}} = \delta_B + 2Ne^{-t_\eta^2/2} + \gamma_{\mathrm{sm}} + 2p_\bot + q_H^2/2^{\lambda_{\mathrm{sec}}},\\
+    \gamma_{\mathrm{sm}} \le (1 + 2^{-80})\Bigl(2^{-\kappa}\frac{\sigma}{\sigma_R} + \frac{\sqrt m\,\epsilon_{\mathrm{fp}}}{\sqrt{2\pi}\,\sigma_R}\\
     + \frac{\sqrt m}{\sqrt{2\pi}\,2^{g_{\mathrm p}}\sigma_R}\Bigr) + 2^{-97}.
   \end{gather*}
-  Here $q_H$ is the number of random-oracle queries, $\sigma_\Sigma^2 = \sum_\ell\sigma_\ell^2$, $\sigma_R$ is the s.d.\ of $\Rp$'s noise, $m$ is the number of published entries, and $2^{-g_{\mathrm p}}$ is the publication grid.
+  Here $q_H$ is the number of random-oracle queries, $\sigma_R$ is the s.d.\ of $\Rp$'s noise, $m$ is the number of published entries, and $2^{-g_{\mathrm p}}$ is the publication grid.
 \end{enumerate}
 Proof in Appendix~\ref{app:publish}.
 \end{theorem}
@@ -267,8 +280,8 @@ The two guarantees are symmetric: each rests on noise that the \emph{other} part
 
 Part~(a) cannot be strengthened to hold conditionally on $\Op$'s whole view. $\Rp$'s keys and uploads determine $s$, and with it $\Rp$'s data, information-theoretically. Against $\Op$ the guarantee is therefore computational, as G1 is.
 
-The proof of~(b) first removes the encryption error from what $\Rp$ publishes, and $\Rp$'s noise hides it from $\Op$ just as $\Op$'s noise hides it from $\Rp$. Decoding scales $e_{\mathrm{tot},\ell}$ and $\eta_\ell$ alike, so the error's share of the published entries has norm at most about $2^{-\kappa}\sigma$, which $\Rp$'s noise, of s.d.\ $\sigma_R \approx \sigma$, floods at level about $\kappa$. The simulator of G1 then applies to $\Op$'s view jointly with $\mathrm{Pub}$.
+The proof of~(b) first removes the encryption error from what $\Rp$ publishes, and $\Rp$'s noise hides it from $\Op$ just as $\Op$'s noise hides it from $\Rp$. Decoding scales $e_{\mathrm{tot}}$ and $\eta$ alike, so the error's share of the published entries has norm at most about $2^{-\kappa}\sigma$, which $\Rp$'s noise, of s.d.\ $\sigma_R \approx \sigma$, floods at level about $\kappa$. The simulator of G1 then applies to $\Op$'s view jointly with $\mathrm{Pub}$.
 
 Take $\varepsilon_{\mathrm{pub}} = \varepsilon_{\mathrm{run}} = 1$ on the synthetic population: $\Rp$'s noise has s.d.\ $\sigma_R \approx 536$ against $\sigma = 498$. Consider any test by $\Op$ that tells which of two such cohorts was used. Against $\Op$'s register and noise alone, its advantage is at most $2\Phi(\mu/2) - 1 = 0.069$ with $\mu = \sqrt{2\rho_{\mathrm{pub}}}$ ($0.252$ at $\varepsilon_{\mathrm{pub}} = 4$), plus $\gamma_{\mathrm{pub}}$, information-theoretically. For an efficient test that uses $\Op$'s whole view, add $2\gamma^{\Op}_{\mathrm{pub}}$ and twice the RLWE and BFV advantages (Corollary~\ref{I:cor:member}); $2\gamma^{\Op}_{\mathrm{pub}}$ is below $10^{-8}$ in the implementation. This bound is the total variation of the Gaussian mechanism; $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}})$-DP alone would allow $0.46$. It is for replace-one adjacency; it is not a presence/absence bound, since $n$ is published exactly.
 
-The implementation reports $\delta_{\mathrm{pub}} + n_{\mathrm{rel}}\delta_B$. Part~(a) adds the no-wraparound and abort terms, so the third-party $\delta$ is $1.0000026 \cdot 10^{-9}$ at $\delta_{\mathrm{pub}} = 10^{-9}$ and $n_R^{\max} = 2{,}000$. Against $\Op$'s whole view, the $\delta$ of~(b) is $6.1 \cdot 10^{-9}$ at $\varepsilon_{\mathrm{pub}} = 1$ and $1.6 \cdot 10^{-7}$ at $\varepsilon_{\mathrm{pub}} = 4$. These values are due to the floating-point error of $\Rp$'s decoder ($\epsilon_{\mathrm{fp}} \le 2.1 \cdot 10^{-7}$ per entry). That error is a function of the decrypted value, so its size depends on $\Rp$'s key, and in~(b) $\Rp$'s noise must flood it; an exact decoder would bring both values down to about $10^{-9}$ (Appendix~\ref{app:publish}).
+The implementation reports $\delta_{\mathrm{pub}} + \delta_B$. Part~(a) adds the no-wraparound and abort terms, so the third-party $\delta$ is $1.0000026 \cdot 10^{-9}$ at $\delta_{\mathrm{pub}} = 10^{-9}$ and $n_R^{\max} = 2{,}000$. Against $\Op$'s whole view, the $\delta$ of~(b) is $6.1 \cdot 10^{-9}$ at $\varepsilon_{\mathrm{pub}} = 1$ and $1.6 \cdot 10^{-7}$ at $\varepsilon_{\mathrm{pub}} = 4$. These values are due to the floating-point error of $\Rp$'s decoder ($\epsilon_{\mathrm{fp}} \le 2.1 \cdot 10^{-7}$ per entry). That error is a function of the decrypted value, so its size depends on $\Rp$'s key, and in~(b) $\Rp$'s noise must flood it; an exact decoder would bring both values down to about $10^{-9}$ (Appendix~\ref{app:publish}).

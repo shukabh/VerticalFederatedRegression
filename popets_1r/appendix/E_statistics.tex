@@ -11,27 +11,29 @@ A \emph{masked symmetric noise matrix} with scale $\sigma$ is $\bE=\bE^\top\in\R
   \Cov(E_{ij},E_{kl})=\sigma^2\chi_{ij}\bigl(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}-\delta_{ij}\delta_{ik}\delta_{il}\bigr).
   \label{B:eq:noisecov}
 \end{equation}
-The release gives $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$, $\bff\sim\mathcal N(0,\sigma^2\bI_p)$, and $\widehat{yy}=\by^\top\by+g_y$, $g_y\sim\mathcal N(0,\sigma_{yy}^2)$, all independent and independent of the data. We use $\bK(\btheta):=\sigma^{-2}\Cov(\bE\btheta)$, with $K(\btheta)_{ik}=\delta_{ik}(\sum_j\chi_{ij}\theta_j^2-\chi_{ii}\theta_i^2)+\chi_{ik}\theta_i\theta_k$, and $\bM_\chi(\bP):=\sigma^{-2}\Ex[\bE\bP\bE]=\chi\circ\bP+\diag_i(\sum_j\chi_{ij}P_{jj}-\chi_{ii}P_{ii})$; $0\preceq\bK(\btheta)$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$.\label{B:eq:K}
+The release gives $\hat\bG=\bG+\bE$, $\hat\bc=\bc+\bff$, $\bff\sim\mathcal N(0,\sigma^2\bI_p)$, and $\widehat{yy}=\by^\top\by+g_y$, $g_y\sim\mathcal N(0,\sigma^2)$, all independent and independent of the data. We use $\bK(\btheta):=\sigma^{-2}\Cov(\bE\btheta)$, with $K(\btheta)_{ik}=\delta_{ik}(\sum_j\chi_{ij}\theta_j^2-\chi_{ii}\theta_i^2)+\chi_{ik}\theta_i\theta_k$, and $\bM_\chi(\bP):=\sigma^{-2}\Ex[\bE\bP\bE]=\chi\circ\bP+\diag_i(\sum_j\chi_{ij}P_{jj}-\chi_{ii}P_{ii})$; $0\preceq\bK(\btheta)$ and $\|\bK(\btheta)\|\le2\|\btheta\|^2$.\label{B:eq:K}
+
+\paragraph{Units of $y$.} When \textsc{Calibrate} rescales the response by $\ay<1$ (Proposition~\ref{prop:yscale}), the release holds the statistics of $\ay\by$, and every statement of this appendix is applied in those units: $\by$, $B_y$, $\bar\sigma^2$ and $B_\beta^{\mathrm{pub}}$ stand for $\ay\by$, $\ay B_y$, $\ay^2\bar\sigma^2$ and $\ay B_\beta^{\mathrm{pub}}$, and $\bG$ is unchanged. Then $\bc$, $\btheta_\lambda$, $\bbeta$ and $\bbeta^\ast$ are $\ay$ times their values in the original units, and the penalty $(\hat\lambda,\hat\Psi)$, a function of $\hat\bG$ and $\sigma$ only, does not depend on the units. $\RpM$ divides estimates and interval endpoints by $\ay$ (and variances and the RSS by $\ay^2$); an interval covers $\ay\theta_j$ iff its image covers $\theta_j$, so every coverage statement holds in the original units unchanged.
 
 \begin{assumption}[Gaussian slot model, N]\label{B:ass:N}
-Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma_\ell^2)$ variable, independently across releases and of the data.
+Every released entry equals its exact value plus an independent $\mathcal N(0,\sigma^2)$ variable, independently of the data.
 \end{assumption}
 
 \begin{lemma}[The slot noise]\label{B:lem:S0}
-Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma_\ell=\sigma_c\sqrt{N/2}/\Omega$.
+Let $\eta\sim\DG(0,\sigma_c^2)^N$ and let $\bxi^{\mathrm{raw}}\in\R^{m}$ be the noise in $m$ released slot values (real parts of distinct slots, or any $m$ distinct coordinates of $(\mathrm{Re}\,\tau(\eta),\mathrm{Im}\,\tau(\eta))/\Omega$). Write $\sigma=\sigma_c\sqrt{N/2}/\Omega$.
 \begin{enumerate}[label=(\alph*),nosep,leftmargin=*]
-  \item $\bxi^{\mathrm{raw}}=(\sigma_\ell/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma_\ell^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2(1-O(\sigma^2e^{-2\pi^2\sigma^2}))\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma_\ell^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma_\ell^2\|\bu\|^2/2}$ for all $\bu$.
+  \item $\bxi^{\mathrm{raw}}=(\sigma/\sigma_c)\,\bU\eta$ for a matrix $\bU\in\R^{m\times N}$ with orthonormal rows. Hence the coordinates of $\bxi^{\mathrm{raw}}$ are \emph{exactly} uncorrelated, with common variance $\sigma^2\,v(\sigma_c)/\sigma_c^2$, where $v(\sigma)=\Var\DG(0,\sigma^2)$ satisfies $\sigma^2(1-O(\sigma^2e^{-2\pi^2\sigma^2}))\le v(\sigma)\le\sigma^2$; and $\bxi^{\mathrm{raw}}$ is $\sigma^2$-subgaussian: $\Ex e^{\langle\bu,\bxi^{\mathrm{raw}}\rangle}\le e^{\sigma^2\|\bu\|^2/2}$ for all $\bu$.
   \item There is a coupling of $\eta$ with $\bZ\sim\mathcal N(0,\sigma_c^2\bI_N)$ such that $\Pr[\eta\ne\lfloor\bZ\rceil]\le N\,\mathrm{TV}_1(\sigma_c)$, where $\mathrm{TV}_1(\sigma)$, the total variation distance between $\DG(0,\sigma^2)$ and $\lfloor\mathcal N(0,\sigma^2)\rceil$, satisfies, for every $\sigma>0$,
   \[
     \mathrm{TV}_1(\sigma)\le\frac{\phi(1)}{12\,\sigma^2}+\frac{V}{48\,\sigma^3}+\sum_{j\ge1}e^{-2\pi^2\sigma^2j^2},
   \]
-  $V=2\phi(0)+8\phi(\sqrt3)=1.5100$, that is, $\mathrm{TV}_1(\sigma)\le0.020165\,\sigma^{-2}+0.031459\,\sigma^{-3}+1.0001\,e^{-2\pi^2\sigma^2}$ for $\sigma\ge1$. On that event $\bxi^{\mathrm{raw}}=\bxi^G+\bnu$ with $\bxi^G=(\sigma_\ell/\sigma_c)\bU\bZ\sim\mathcal N(0,\sigma_\ell^2\bI_m)$ exactly and $\|\bnu\|\le N/(2\sqrt2\,\Omega)$.
-  \item The decrypted value also carries the flooded error $e_{\mathrm{tot},\ell}$ and the encoding rounding. On $\{\|e_{\mathrm{tot},\ell}\|\le B_{\mathrm{tot},\ell}\}$ (probability $\ge1-\delta_B$) their slot-domain contribution has $\ell_2$ norm at most $N/(2\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell$, using $\sigma_c\ge2^\kappa B_{\mathrm{tot}}/\sqrt{2\pi}$.
+  $V=2\phi(0)+8\phi(\sqrt3)=1.5100$, that is, $\mathrm{TV}_1(\sigma)\le0.020165\,\sigma^{-2}+0.031459\,\sigma^{-3}+1.0001\,e^{-2\pi^2\sigma^2}$ for $\sigma\ge1$. On that event $\bxi^{\mathrm{raw}}=\bxi^G+\bnu$ with $\bxi^G=(\sigma/\sigma_c)\bU\bZ\sim\mathcal N(0,\sigma^2\bI_m)$ exactly and $\|\bnu\|\le N/(2\sqrt2\,\Omega)$.
+  \item The decrypted value also carries the flooded error $e_{\mathrm{tot}}$ and the encoding rounding. On $\{\|e_{\mathrm{tot}}\|\le B_{\mathrm{tot}}\}$ (probability $\ge1-\delta_B$) their slot-domain contribution has $\ell_2$ norm at most $N/(2\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma$, using $\sigma_c\ge2^\kappa B_{\mathrm{tot}}/\sqrt{2\pi}$.
 \end{enumerate}
-Consequently every statement proved under Assumption~\ref{B:ass:N} holds for the protocol after adding $\delta_B+N\,\mathrm{TV}_1(\sigma_{c,\ell})$ (and the wraparound probability excluded by \textsc{Calibrate}) per release to the failure probabilities, and enlarging every radius, in operator or Frobenius norm, by $\sqrt2\,\bar\nu$ with $\bar\nu:=N/(\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell$.
+Consequently every statement proved under Assumption~\ref{B:ass:N} holds for the protocol after adding $\delta_B+N\,\mathrm{TV}_1(\sigma_{c})$ (and the wraparound probability excluded by \textsc{Calibrate}) to the failure probabilities, and enlarging every radius, in operator or Frobenius norm, by $\sqrt2\,\bar\nu$ with $\bar\nu:=N/(\sqrt2\,\Omega)+\sqrt{2\pi}\,2^{-\kappa}\sigma$.
 \end{lemma}
 \begin{proof}
-(a) For distinct slots $j\ne l$, $\sum_{k<N}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=0$ because $e_j\pm e_l$ is even and non-zero modulo $2N$; with $\sum_k\cos^2=\sum_k\sin^2=N/2$, the real and imaginary parts of the slots are $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$. The variance and subgaussian bounds for $\DG$ are in~\cite{canonne2020discrete}; the lower bound on $v$ follows from Poisson summation. (b) A coordinatewise maximal coupling; Poisson summation for the normalizer and a second-order Taylor bound for $\int_{I_k}\phi_\sigma-\phi_\sigma(k)$, summed through the total variation of $|\phi''_\sigma|$, give the bound, within a factor $1.02$ of the exact value at $\sigma=100$ (\path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (c) The rounding has sup-norm $\le\frac12$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{2\pi}2^{-\kappa}\sigma_\ell$.
+(a) For distinct slots $j\ne l$, $\sum_{k<N}\cos(\pi ke_j/N)\cos(\pi ke_l/N)=0$ because $e_j\pm e_l$ is even and non-zero modulo $2N$; with $\sum_k\cos^2=\sum_k\sin^2=N/2$, the real and imaginary parts of the slots are $\sqrt{N/2}\,\bU_0\eta$ for an orthogonal $\bU_0$. The variance and subgaussian bounds for $\DG$ are in~\cite{canonne2020discrete}; the lower bound on $v$ follows from Poisson summation. (b) A coordinatewise maximal coupling; Poisson summation for the normalizer and a second-order Taylor bound for $\int_{I_k}\phi_\sigma-\phi_\sigma(k)$, summed through the total variation of $|\phi''_\sigma|$, give the bound, within a factor $1.02$ of the exact value at $\sigma=100$ (\path{experiments/proofs_check/tv1_cuckoo.py}); at the evaluation setting $N\,\mathrm{TV}_1(\sigma_c)\le2^{-122.2}$. (c) The rounding has sup-norm $\le\frac12$, and $\sqrt{N/2}B_{\mathrm{tot}}/\Omega\le\sqrt{2\pi}2^{-\kappa}\sigma$.
 \end{proof}
 
 \subsection{Operator norm of the masked noise}\label{B:sec:S2}
@@ -87,9 +89,9 @@ Let $\bX$ be the matched (clipped) design, $\bG=\bX^\top\bX$ with $\lmin(\bG)>0$
   \item If $\Ex[\by\mid\bX]=\bX\bbeta$, then $\|\bbeta\|^2\le\bbeta^\top\bG\bbeta/\lmin(\bG)\le\Ex[\by^\top\by\mid\bX]/\lmin(\bG)$. Without any model, the projection coefficient $\bbeta^*:=\bG^{-1}\bX^\top\Ex[\by\mid\bX]$ satisfies the same bound.
   \item If the $y_i$, $i\in I$, are conditionally independent given $\bX$, then for $s\ge0$
   \[
-     \Pr\bigl[\widehat{yy}\le\Ex[\by^\top\by\mid\bX]-s\ \big|\ \bX\bigr]\le\exp\Bigl(-\frac{s^2}{2(nB_y^4/4+\sigma_{yy}^2)}\Bigr).
+     \Pr\bigl[\widehat{yy}\le\Ex[\by^\top\by\mid\bX]-s\ \big|\ \bX\bigr]\le\exp\Bigl(-\frac{s^2}{2(nB_y^4/4+\sigma^2)}\Bigr).
   \]
-  Hence $U_{yy}^{\mathrm{c}}:=\widehat{yy}+\sqrt{2\ln(1/\alpha_U)\,(nB_y^4/4+\sigma_{yy}^2)}$ satisfies $\Pr[U^{\mathrm c}_{yy}\ge\Ex[\by^\top\by\mid\bX]\mid\bX]\ge1-\alpha_U$. The form $U_{yy}=\widehat{yy}+z_{1-\alpha_U}\sigma_{yy}+B_y^2\sqrt{n\ln(1/\alpha_U)/2}$ satisfies this with probability $\ge1-2\alpha_U$ only; with $\alpha_U/2$ in both terms it satisfies it with probability $\ge1-\alpha_U$. In all cases one may replace $U$ by $\min\{U,nB_y^2\}$, since $\Ex[\by^\top\by\mid\bX]\le nB_y^2$ deterministically.
+  Hence $U_{yy}^{\mathrm{c}}:=\widehat{yy}+\sqrt{2\ln(1/\alpha_U)\,(nB_y^4/4+\sigma^2)}$ satisfies $\Pr[U^{\mathrm c}_{yy}\ge\Ex[\by^\top\by\mid\bX]\mid\bX]\ge1-\alpha_U$. The form $U_{yy}=\widehat{yy}+z_{1-\alpha_U}\sigma+B_y^2\sqrt{n\ln(1/\alpha_U)/2}$ satisfies this with probability $\ge1-2\alpha_U$ only; with $\alpha_U/2$ in both terms it satisfies it with probability $\ge1-\alpha_U$. In all cases one may replace $U$ by $\min\{U,nB_y^2\}$, since $\Ex[\by^\top\by\mid\bX]\le nB_y^2$ deterministically.
   \item Let $\mathcal E_U=\{U\ge\Ex[\by^\top\by\mid\bX]\}$. On $\mathcal E_{\mathrm{rad}}\cap\mathcal E_U$, and if $\|\bbeta\|\le B_\beta^{\mathrm{pub}}$, we have $\|\bbeta\|\le\hat B_\beta=\min\{B_\beta^{\mathrm{pub}},\sqrt{U/\hat L}\}$.
 \end{enumerate}
 \end{lemma}
@@ -147,25 +149,25 @@ Assume (M1) the working model on the clipped scale: $\by=\bX\bbeta+\bvarepsilon$
 
 \subsection{The exact radius}\label{B:sec:S7}
 
-Let $F_W$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked noise matrix $\bW$ with blocks $(d_A,d_O)$ and $w_{1-\alpha}=F_W^{-1}(1-\alpha)$. Draw $K$ independent copies, sort their largest eigenvalues, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(K,1-\alpha)\le j]\ge c$, and set $\hat w=L_{(j+1)}$, $r^{\mathrm{ex}}=\sigma\hat w$ ($c=0.99$, $K=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). For release $\ell$ let
+Let $F_W$ be the distribution function of $\lmax(\bW)$ for a unit-scale masked noise matrix $\bW$ with blocks $(d_A,d_O)$ and $w_{1-\alpha}=F_W^{-1}(1-\alpha)$. Draw $K$ independent copies, sort their largest eigenvalues, let $j$ be the smallest integer with $\Pr[\mathrm{Bin}(K,1-\alpha)\le j]\ge c$, and set $\hat w=L_{(j+1)}$, $r^{\mathrm{ex}}=\sigma\hat w$ ($c=0.99$, $K=\max\{2\cdot10^5,\lceil2500/\alpha\rceil\}$). Let
 \begin{gather*}
-  \bar w_\ell=\frac{N}{2\sqrt2\,\Omega_f}+\sqrt{2\pi}\,2^{-\kappa}\sigma_\ell+\bar d_\ell,\\
-  \pi_\ell=\delta_B+N\,\mathrm{TV}_1(\sigma_{c,\ell})+2Ne^{-t_\eta^2/2},
+  \bar w=\frac{N}{2\sqrt2\,\Omega_f}+\sqrt{2\pi}\,2^{-\kappa}\sigma+\bar d,\\
+  p_{\mathrm{cpl}}=\delta_B+N\,\mathrm{TV}_1(\sigma_{c})+2Ne^{-t_\eta^2/2},
 \end{gather*}
-with $\bar d_\ell$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~\ref{B:lem:S0}(b).
+with $\bar d$ the decoding offset bound of Proposition~\ref{A:prop:offset} (it includes the rounding of the centre) and $\mathrm{TV}_1$ bounded by Lemma~\ref{B:lem:S0}(b).
 
 \begin{proposition}[Exact radius]\label{B:prop:S7}
 \begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
   \item The law of $\lmax(\bE)/\sigma$ is $F_W$, which depends only on $(d_A,d_O)$ and is continuous.
   \item Over the Monte Carlo draws, $\Pr[\hat w\ge w_{1-\alpha}]\ge c$.
   \item If the draws are independent of the release, $\Pr[\lmax(\bE)>r^{\mathrm{ex}}]=(K-j)/(K+1)$, at most $\alpha$ whenever $j+1\ge(1-\alpha)(K+1)$.
-  \item Under the protocol, (c) holds with $r^{\mathrm{ex}}$ enlarged by $\sqrt2\,\bar w$ and the probability enlarged by $\pi$ (those of the release of $\ctxt$); so do Lemma~\ref{B:lem:S2}(c) and the radius event of Lemma~\ref{B:lem:rule}(d).
+  \item Under the protocol, (c) holds with $r^{\mathrm{ex}}$ enlarged by $\sqrt2\,\bar w$ and the probability enlarged by $p_{\mathrm{cpl}}$; so do Lemma~\ref{B:lem:S2}(c) and the radius event of Lemma~\ref{B:lem:rule}(d).
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) $\lmax(\bE)>0$ almost surely (the $\RpM$ block is zero and $\bC\ne0$), and $\{\lmax=t\}$ is the boundary of a convex set with non-empty interior. (b) The number of draws below $w_{1-\alpha}$ is $\mathrm{Bin}(K,1-\alpha)$. (c) $F_W(\hat w)$ is $\mathrm{Beta}(j+1,K-j)$. (d) Lemma~\ref{B:lem:S0}(b),(c) couple the release with Gaussian slot noise up to a vector of norm at most $\bar w_\ell$; the symmetric matrix built from it has operator norm at most $\sqrt2\bar w_\ell$; Weyl.
+(a) $\lmax(\bE)>0$ almost surely (the $\RpM$ block is zero and $\bC\ne0$), and $\{\lmax=t\}$ is the boundary of a convex set with non-empty interior. (b) The number of draws below $w_{1-\alpha}$ is $\mathrm{Bin}(K,1-\alpha)$. (c) $F_W(\hat w)$ is $\mathrm{Beta}(j+1,K-j)$. (d) Lemma~\ref{B:lem:S0}(b),(c) couple the release with Gaussian slot noise up to a vector of norm at most $\bar w$; the symmetric matrix built from it has operator norm at most $\sqrt2\bar w$; Weyl.
 \end{proof}
-At $p=11$, $d_A=5$, $\alpha=0.0025$: $K=10^6$, $\hat w=7.415$ against $11.529$ for the union bound, with exact level $0.002385$; $\bar w_\ell\le5\cdot10^{-6}$, negligible against $\sigma$.
+At $p=11$, $d_A=5$, $\alpha=0.0025$: $K=10^6$, $\hat w=7.415$ against $11.529$ for the union bound, with exact level $0.002385$; $\bar w\le5\cdot10^{-6}$, negligible against $\sigma$.
 
 \subsection{The switch-off of the ridge}\label{B:sec:S8}
 
@@ -180,7 +182,7 @@ Let $\bG$ be a fixed symmetric matrix with eigenvalues $\bmu$, and $\bE$ a maske
 \begin{enumerate}[nosep,label=(\alph*),leftmargin=*]
   \item for every $x\in\R$ and $s\ge0$, $\Pr[\lmin(\bG+\bE)\le x]\le F_{\bmu,\sigma}(x+s)/\Phi(s/(\sqrt2\,\sigma))$; in particular $\Pr[\lmin(\bG+\bE)\le x]\le2F_{\bmu,\sigma}(x)$;
   \item $F_{\bmu,\sigma}$ depends on $\bG$ only through $\bmu$, and is non-increasing in each $\mu_k$;
-  \item under Assumption~\ref{B:ass:N}, conditionally on the data, the rule returns $\hat\lambda>0$ with probability at most $2F_{\bmu,\sigma}(g)$, where $\bmu$ is the spectrum of $\bG$; under the protocol, $g$ moves by $\sqrt2\,\bar w$ and the probability by $\pi$ (Proposition~\ref{B:prop:S7}(d)).
+  \item under Assumption~\ref{B:ass:N}, conditionally on the data, the rule returns $\hat\lambda>0$ with probability at most $2F_{\bmu,\sigma}(g)$, where $\bmu$ is the spectrum of $\bG$; under the protocol, $g$ moves by $\sqrt2\,\bar w$ and the probability by $p_{\mathrm{cpl}}$ (Proposition~\ref{B:prop:S7}(d)).
 \end{enumerate}
 \end{theorem}
 \begin{proof}

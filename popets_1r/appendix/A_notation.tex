@@ -18,18 +18,18 @@ $d_R$, $d_O$, $p$ & features of $\Rp$ and $\Op$; $p = d_R + 1 + d_O$ (with $\Rp$
 $\bxd$, $\dXR$, $\bb$ & $\Rp$'s row $(1, \bx_R)$; its rows in $\tau$-order, zero off the match; selection vector \\
 $\bA$, $\bB$, $\bC$, $\bc$ & Gram blocks and moment vector, \eqref{eq:gram}; $\bA$ exact at $\Rp$ \\
 $B_R$, $B_O$, $B_y$; $r, o, w$ & clipping bounds on $\|\bxd\|$, $\|\bx_O\|$, $|y|$; their squares ($r = B_R^2$ only) \\
-$\Delta$, $\Delta_{\neg yy}$; $\Delta_\ell$ & replace-one sensitivity of the release with and without $\by^\top\by$; sensitivity of release $\ell$ \\
-$\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$, $\rho_\ell$ & budget of a run; its zCDP cost and that of release $\ell$ \\
-$\ell$; $n_{\mathrm{rel}}$, $f_y$, $\zeta$ & index of a release in a run; releases per run ($1$, or $2$ with a separate $\by^\top\by$ release); share of $\rho_{\mathrm{run}}$ on that release; largest share of $\delta_{\mathrm{run}}$ for the statistical error \\
+$\Delta$, $\Delta_{\neg yy}$; $\ay$ & replace-one sensitivity of the release with and without $\by^\top\by$ (of the release: at the bound $\ay B_y$); public scale of $y$, \eqref{eq:yscale} \\
+$\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$ & budget of a run; its zCDP cost \\
+$\zeta$ & largest share of $\delta_{\mathrm{run}}$ for the statistical error \\
 $\gamma$, $\delta_{\mathrm{DP}}$ & statistical error of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
-$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\zeta^\varepsilon_L$, $\delta'$ & ledger cap; its shares for statistical error and smudging; per-release hockey-stick $\delta$ of smudging \\
-$\varepsilon'(\kappa)$, $\hat\gamma_{\mathrm{run}}$ & hockey-stick smudging cost per release; statistical error of a run in the ledger \\
+$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\zeta^\varepsilon_L$, $\delta'$ & ledger cap; its shares for statistical error and smudging; hockey-stick $\delta$ of smudging per run \\
+$\varepsilon'(\kappa)$, $\hat\gamma_{\mathrm{run}}$ & hockey-stick smudging cost of a run; statistical error of a run in the ledger \\
 $\rho_{\mathrm{sp}}, \varepsilon'_{\mathrm{sp}}, \Gamma_{\mathrm{sp}}$ & ledger sums (spent); totals $\rho^*, \varepsilon^{\prime*}, \Gamma^*$ (rule (C)) or capacities $\rho_L, \varepsilon'_L, \Gamma'_L$ (rule (F$'$)) \\
 $s$; $\varsigma_O$, $\varsigma_R$; $\eta$ & $\Rp$'s CKKS secret key, fresh per run; seeds of its keys' uniform parts; $\Op$'s release noise \\
-$\ctxt$, $\ctxt_y$ & packed ciphertext of the release; that of $\by^\top\by$ in separate mode \\
+$\ctxt$ & packed ciphertext of the release \\
 $N$, $q_0$, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\Omega_f$ & ring dimension; last modulus; scales of $\Rp$'s vectors, $\Op$'s data, masks; exact final scale \\
-$\sigma_{c,\ell}$, $\sigma_\ell$; $\sigma$, $\sigma_y$ & lattice noise parameter of release $\ell$; slot-domain s.d.\ $\sigma_\ell = \sigma_{c,\ell}\sqrt{N/2}/\Omega_f$; $\sigma_\ell$ of the release of $\ctxt$ and of $\ctxt_y$ \\
-$f_\ell(D)$, $e_{\mathrm{tot},\ell}$, $B_{\mathrm{tot},\ell}$ & centre of release $\ell$; its error; worst-case bound on $\|e_{\mathrm{tot},\ell}\|_2$ w.p.\ $\ge 1 - \delta_B$ \\
+$\sigma_{c}$; $\sigma$ & lattice noise parameter of the release; slot-domain s.d.\ $\sigma = \sigma_{c}\sqrt{N/2}/\Omega_f$ of every released entry \\
+$f(D)$, $e_{\mathrm{tot}}$, $B_{\mathrm{tot}}$ & centre of the release; its error; worst-case bound on $\|e_{\mathrm{tot}}\|_2$ w.p.\ $\ge 1 - \delta_B$ \\
 $\kappa$, $\gamma'(\kappa)$, $\xi_T$ & flooding parameter; smudging error in statistical distance; failure bound of the budgeted sampler \\
 $\hat\lambda$, $\hat\Psi$, $c_\Psi$, $\hat L$ & selected ridge and its penalty matrix ($\bI$ or $\PiO$); branch ratio of the rule; private bound on $\lambda_{\min}(\bG)$ \\
 $\lambda_E$, $\alpha_E$, $F_W$, $\mathcal E_{\mathrm{rad}}$ & radius, $\Pr[\lambda_{\max}(\bE) > \lambda_E] \le \alpha_E$; law of $\lambda_{\max}$ of the unit noise; the event $\{\lambda_{\max}(\bE) \le \lambda_E\}$ \\
