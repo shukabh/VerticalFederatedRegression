@@ -13,4 +13,5 @@ PY=python3
 step() { echo "=== $(date '+%F %T') $*" | tee -a "$LOG/run.log"; }
 step offline;    $PY experiments/cost_v2/precompute_quantiles.py --jobs 4 >> "$LOG/offline.log" 2>&1
 step onerelease; $PY experiments/cost_v2/run_sweep.py --sweep onerelease >> "$LOG/onerelease.log" 2>&1
+step analyze;    $PY experiments/cost_1r/analyze.py >> "$LOG/analyze.log" 2>&1
 step done
