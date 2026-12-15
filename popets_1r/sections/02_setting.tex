@@ -23,13 +23,12 @@ where $\bA$ is $\Rp$'s own block and $\bB$, $\bC$, $\bcR$, $\bcO$ and $\by^\top\
 $\Rp$, $\Op$; $I$, $n$ & researcher, organization; matched cohort members, $n = |I|$ \\
 $\bG$, $\bc$ & Gram matrix and moments on the match~\eqref{eq:gram}; $\bA$ exact at $\Rp$ \\
 $B_R, B_O, B_y$; $r, o, w$ & clipping bounds; their squares \\
-$\Delta$; $\Delta_\ell$ & replace-one sensitivity; that of release $\ell$ \\
+$\Delta$; $\ay$ & replace-one sensitivity; public scale of $y$, \eqref{eq:yscale} \\
 $(\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}})$; $\rho_{\mathrm{run}}$ & budget of a run; its zCDP cost \\
 $(\varepsilon_L, \delta_L)$ & ledger cap of a register (subscript $L$: ledger) \\
-$\ell$; $n_{\mathrm{rel}}$ & release index; $1$ (joint mode) or $2$ (separate $\by^\top\by$ release) \\
-$\ctxt$, $\ctxt_y$ & packed ciphertexts that are released \\
-$\eta_\ell$; $\sigma_{c,\ell}$; $\sigma$ & $\Op$'s discrete-Gaussian noise; its lattice s.d.; slot s.d.\ of the statistics \\
-$f_\ell(D)$, $e_{\mathrm{tot},\ell}$, $B_{\mathrm{tot},\ell}$ & noiseless circuit output; encryption error; its worst-case bound \\
+$\ctxt$ & packed ciphertext that is released \\
+$\eta$; $\sigma_{c}$; $\sigma$ & $\Op$'s discrete-Gaussian noise; its lattice s.d.; slot s.d.\ of the statistics \\
+$f(D)$, $e_{\mathrm{tot}}$, $B_{\mathrm{tot}}$ & noiseless circuit output; encryption error; its worst-case bound \\
 $\kappa$; $\gamma$ & flooding parameter; statistical error of a run \\
 $\bE$, $\bff$, $g_y$ & release noise on $\bG$ (zero on $\bA$), on $\bc$, on $\by^\top\by$ \\
 $\lambda_E$, $\alpha_E$ & radius, $\Pr[\lambda_{\max}(\bE) > \lambda_E] \le \alpha_E$ \\
@@ -64,7 +63,7 @@ It is \emph{$(\varepsilon, \delta)$-SIM-CDP with statistical error $\gamma$} if 
 Both inequalities are up to an additive term negligible in the security parameter $\lambda_{\mathrm{sec}}$, which we leave implicit.
 \end{definition}
 
-IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: everything $\Rp$ sees is, up to $\gamma$, a function of a DP output. The statistical error $\gamma$ collects the statistical terms (encryption-error bound, smudging, sampler failure) that are small but not negligible at concrete parameters. SIM-CDP with statistical error $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}). Mironov et al.\ allow only a negligible term; we separate out $\gamma$ because at concrete parameters it is small but not negligible, and charge it to $\delta$ through this conversion. The implicit negligible term is different in kind: it is the advantage of an efficient adversary against RLWE (and, for the linkage, CDH), which has no fixed value without a concrete-security assumption, so it cannot be folded into $\delta$ as a number. At $128$-bit security it is of order $2^{-128}$ times the adversary's running time, far below $\gamma$, which is at least the failure probability $\delta_B$ of the error bound per release ($2^{-50}$ in the evaluation); the appendices state it explicitly.
+IND-CDP is DP with a bounded adversary. SIM-CDP is the stronger form we prove: everything $\Rp$ sees is, up to $\gamma$, a function of a DP output. The statistical error $\gamma$ collects the statistical terms (encryption-error bound, smudging, sampler failure) that are small but not negligible at concrete parameters. SIM-CDP with statistical error $\gamma$ implies $(\varepsilon, \delta + (1 + e^{\varepsilon})\gamma)$-IND-CDP (Appendix~\ref{app:crypto}). Mironov et al.\ allow only a negligible term; we separate out $\gamma$ because at concrete parameters it is small but not negligible, and charge it to $\delta$ through this conversion. The implicit negligible term is different in kind: it is the advantage of an efficient adversary against RLWE (and, for the linkage, CDH), which has no fixed value without a concrete-security assumption, so it cannot be folded into $\delta$ as a number. At $128$-bit security it is of order $2^{-128}$ times the adversary's running time, far below $\gamma$, which is at least the failure probability $\delta_B$ of the error bound ($2^{-50}$ in the evaluation); the appendices state it explicitly.
 
 \paragraph{Goals.} Table~\ref{tab:guarantees} states the four guarantees.
 

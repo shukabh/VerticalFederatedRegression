@@ -11,7 +11,7 @@ This appendix proves the replace-one sensitivity of the released statistics (The
   \vartheta_0=\frac{\lmin(\bG_\lambda)}{2\sigma\sqrt p},\qquad
   \hat\vartheta=\frac{\lmin(\hat\bG+\lambda\Psi)}{2\sigma\sqrt p}.
 \end{gather*}
-$\vartheta_0$ is the (unobservable) validity ratio of the ridge at the true Gram matrix; $\hat\vartheta$ is the validity ratio of the release. The guarantee of Lemma~\ref{B:lem:rule}(d) is about $\vartheta_0$, not about $\hat\vartheta$. We also write $\bG_M$, $\bP_M$, $\btheta_M$ with $M$ in place of $\lambda\Psi$. $\sigma_{yy}$ is the noise s.d.\ of $\widehat{yy}$ ($\sigma$ in joint mode, $\sigma_y$ in separate mode). $z_a=\Phi^{-1}(a)$, $\phi$ and $\Phi$ are the standard normal density and distribution function, and $Q=1-\Phi$.
+$\vartheta_0$ is the (unobservable) validity ratio of the ridge at the true Gram matrix; $\hat\vartheta$ is the validity ratio of the release. The guarantee of Lemma~\ref{B:lem:rule}(d) is about $\vartheta_0$, not about $\hat\vartheta$. We also write $\bG_M$, $\bP_M$, $\btheta_M$ with $M$ in place of $\lambda\Psi$. $\widehat{yy}$ carries noise of s.d.\ $\sigma$, like every released entry. The protocol applies the results of this appendix to the rescaled response, with $B_y$ replaced by $\ay B_y$ (Proposition~\ref{prop:yscale}). $z_a=\Phi^{-1}(a)$, $\phi$ and $\Phi$ are the standard normal density and distribution function, and $Q=1-\Phi$.
 
 \subsection{Replace-one sensitivity}\label{B:sec:S1}
 
@@ -50,7 +50,7 @@ Let $d_O\ge2$ and $b>0$ ($b=0$ is covered by setting $w=0$).
   \item \textbf{Norms.} At every maximizer $\|\ba\|=B_R$, $\|\bx\|=\|\bx'\|=B_O$ and $\max(|y|,|y'|)=B_y$. Both $|y|=|y'|=B_y$ in regimes 1--2; in regime 3 this fails whenever $\by^\top\by$ is not free ($|y'|=|t^*|<B_y$).
   \item \textbf{$\triu$ versus Frobenius.} $\max_{\mathcal D}\Phi_{\triu}=\max_{\mathcal D}\Phi_F$ (and the same without $\by^\top\by$); a configuration attains the $\triu$ maximum iff it attains the Frobenius maximum and $\bD$ is diagonal.
   \item \textbf{Worst case.} Let $s^\dagger$, $t^\dagger$ be a maximizer of $F$ and $c=s^\dagger/o$, $\alpha_\pm=\tfrac12(\sqrt{1+c}\pm\sqrt{1-c})$. A worst-case pair is $\|\ba\|=B_R$, $y=B_y$, $y'=t^\dagger$, $\bx=B_O(\alpha_+\be_1+\alpha_-\be_2)$, $\bx'=B_O(\alpha_-\be_1+\alpha_+\be_2)$, for which $\bD=o\sqrt{1-c^2}\,(\be_1\be_1^\top-\be_2\be_2^\top)$. In regime 1: $y'=-y$, $\cos\angle(\bx,\bx')=-(r-w)/(2o)$; in regime 2: $y'=-y$, $\bx'=-\bx$ ($\bD=0$).
-  \item \textbf{Other sensitivities.} $\Delta_{\neg yy}^2=\tfrac12(2o+r+w)^2+2rw$ if $|r-w|\le2o$ and $\Delta_{\neg yy}^2=4M(o+m)$ otherwise, with $M=\max(r,w)$ and $m=\min(r,w)$. $\Delta_y=w$.
+  \item \textbf{Other sensitivities.} $\Delta_{\neg yy}^2=\tfrac12(2o+r+w)^2+2rw$ if $|r-w|\le2o$ and $\Delta_{\neg yy}^2=4M(o+m)$ otherwise, with $M=\max(r,w)$ and $m=\min(r,w)$.
   \item \textbf{When $\by^\top\by$ is free.} $\Delta=\Delta_{\neg yy}$ iff $\max_{|t|\le b}G(t)\le4w(r+o)$ or $w\le r+2o$. In particular it is free whenever $w\le2(r+o)$ (this covers regimes 1, 2 and part of regime 3), and costly whenever $w>3(r+o)$. For $o=0$ the exact threshold is $w\le\frac{11+5\sqrt5}{8}\,r\approx2.7725\,r$.
 \end{enumerate}
 \end{theorem}
@@ -115,7 +115,7 @@ at most $u(u-2)(u-1)^2\le0$ if $S\ge\frac12$; if $w>3(r+o)$, $G(0)\ge w(r+o+w)>4
 \end{proof}
 
 \begin{remark}[The free set in regime 3]\label{B:rem:freeset}
-For fixed $(r,o)$ the free set in regime 3 is an interval $r+2o<w\le w^*(r,o)$ \status{numerical: checked on a fine grid in $w$ for $o/r\in[0,100]$}; (ix) proves $2(r+o)\le w^*\le3(r+o)$ and $w^*(r,0)=\frac{11+5\sqrt5}8r$. The bounds $(5.59,6.24,2.89)$ of the synthetic population are in regime 1, with $\Delta=86.15$.
+For fixed $(r,o)$ the free set in regime 3 is an interval $r+2o<w\le w^*(r,o)$ \status{numerical: checked on a fine grid in $w$ for $o/r\in[0,100]$}; (ix) proves $2(r+o)\le w^*\le3(r+o)$ and $w^*(r,0)=\frac{11+5\sqrt5}8r$. The protocol uses only the proved part $w\le r+2o$ of the free set: its scale $\ay$ of $y$ (Proposition~\ref{prop:yscale}) always brings $w$ into it. The bounds $(5.59,6.24,2.89)$ of the synthetic population are in regime 1, with $\Delta=86.15$.
 \end{remark}
 
 \begin{proposition}[$d_O=1$]\label{B:prop:dO1}
@@ -142,12 +142,11 @@ The whole-record release (Section~\ref{sec:eval:baselines} and Appendix~\ref{app
 \]
 with $M_2=m_1^2+m_2^2+m_1m_2$, $K=\iota(2R_u+2o)+2R_u^2+2o^2+2R_uo$, and, for $t\in[-w,w]$,
 \[
-  \Psi_2(t)=K+(\iota+R_u+o)\Bigl(w+\frac{t^2}w\Bigr)-2\iota t+\Bigl(w-\frac{t^2}w\Bigr)^2+H(\iota+t),
+  \Psi_2(t)=K+(\iota+R_u+o)\Bigl(w+\frac{t^2}w\Bigr)-2\iota t+\Bigl(w-\frac{t^2}w\Bigr)^2+H(\iota+t).
 \]
-and $\Psi_2^{\neg yy}$ the same without the term $(w-t^2/w)^2$.
 
 \begin{theorem}[Full-record sensitivity]\label{B:thm:S10c}
-If $\mathbf u$ and $\bx_O$ have dimension at least $2$, the replace-one $\ell_2$ sensitivities of the full-record release are $\Delta_{\mathrm{full}}^2=\max_{|t|\le w}\Psi_2(t)$ (joint mode), $\Delta^2_{\mathrm{full},\neg yy}=\max_{|t|\le w}\Psi_2^{\neg yy}(t)$ (separate mode). $\Psi_2$ is a piecewise quartic in $t$, so the maximum is attained at $t=\pm w$, at a point where $|\iota+t|\in\{3m_1,m_1+2m_2\}$, or at a real root of the cubic $\Psi_2'$ on a piece: a finite enumeration, as for Theorem~\ref{B:thm:S1}. If a block has dimension $1$, the same values are valid, conservative upper bounds.
+If $\mathbf u$ and $\bx_O$ have dimension at least $2$, the replace-one $\ell_2$ sensitivity of the full-record release is $\Delta_{\mathrm{full}}^2=\max_{|t|\le w}\Psi_2(t)$. $\Psi_2$ is a piecewise quartic in $t$, so the maximum is attained at $t=\pm w$, at a point where $|\iota+t|\in\{3m_1,m_1+2m_2\}$, or at a real root of the cubic $\Psi_2'$ on a piece: a finite enumeration, as for Theorem~\ref{B:thm:S1}. If a block has dimension $1$, the same values are valid, conservative upper bounds.
 \end{theorem}
 \begin{proof}
 With $n_k,n'_k,g_k$ the squared norms and inner products of the blocks, the squared change is at most $\iota\sum_k(n_k+n'_k-2g_k)+\sum_{k<l}(n_kn_l+n'_kn'_l-2g_kg_l)+\sum_k(n_k^2+n_k'^2-2g_k^2)$, attained for blocks of dimension $\ge2$ (Lemma~\ref{B:lem:triu}). Monotonicity puts the norms at their bounds; with $s=y^2+y'^2$, $t=yy'$ the concave part in $(g_{\mathbf u},g_O)$ maximizes to $H(\iota+t)$ (KKT), and $s\le w+t^2/w$ given $t$.
@@ -155,10 +154,10 @@ With $n_k,n'_k,g_k$ the squared norms and inner products of the blocks, the squa
 
 At unit bounds without an intercept $\Delta^2_{\mathrm{full}}=32/3$; on the simulation population $\Delta_{\mathrm{full}}=92.670$. Over $19$ bound vectors the enumeration agrees with a grid-and-local-search computation to a relative $10^{-12}$ (\path{experiments/proofs_check/sens_full_closed.py}).
 
-\paragraph{A block of dimension one.} If $\mathbf u$ has dimension $1$ (and $\bx_O$ dimension at least $2$), write $r=\sqrt{R_u}$, $p=u$, $q=u'$ for the two values of $\RpM$'s scalar feature, $a=\iota+pq+yy'$, $G(a)=\tfrac12a^2$ for $|a|\le2o$ and $2o|a|-2o^2$ otherwise, and $U=\iota[(p-q)^2+(y-y')^2]+2\iota o+2o^2+o(p^2+q^2+y^2+y'^2)+(p^2-q^2)^2+(py-qy')^2+(y^2-y'^2)^2+G(a)$ on $\mathcal B=[-r,r]^2\times[-B_y,B_y]^2$ (in separate mode without $(y^2-y'^2)^2$).
+\paragraph{A block of dimension one.} If $\mathbf u$ has dimension $1$ (and $\bx_O$ dimension at least $2$), write $r=\sqrt{R_u}$, $p=u$, $q=u'$ for the two values of $\RpM$'s scalar feature, $a=\iota+pq+yy'$, $G(a)=\tfrac12a^2$ for $|a|\le2o$ and $2o|a|-2o^2$ otherwise, and $U=\iota[(p-q)^2+(y-y')^2]+2\iota o+2o^2+o(p^2+q^2+y^2+y'^2)+(p^2-q^2)^2+(py-qy')^2+(y^2-y'^2)^2+G(a)$ on $\mathcal B=[-r,r]^2\times[-B_y,B_y]^2$.
 
 \begin{lemma}[Exact full-record sensitivity, one block of dimension one]\label{B:lem:S10d}
-In each mode $\Delta^2_{\mathrm{full}}=\max_{\mathcal B}U$, attained on one of the faces $\{p=r,y=B_y\}$, $\{q=r,y=B_y\}$, $\{p=q=0,y=B_y\}$, $\{p=r,y=y'=0\}$, $\{0\}$; on each face the lines $a=\pm2o$ cut it into convex polygons on which $U$ is a polynomial, and $\max_{\mathcal B}U$ is the largest value of $U$ over their vertices, the critical points along their edges and the interior stationary points (from the real roots of a resultant), a finite set whenever no resultant vanishes identically. The baseline code (\path{experiments/baselines/sens_full.py}) enumerates it with exact rational arithmetic and refuses if a resultant vanishes identically.
+$\Delta^2_{\mathrm{full}}=\max_{\mathcal B}U$, attained on one of the faces $\{p=r,y=B_y\}$, $\{q=r,y=B_y\}$, $\{p=q=0,y=B_y\}$, $\{p=r,y=y'=0\}$, $\{0\}$; on each face the lines $a=\pm2o$ cut it into convex polygons on which $U$ is a polynomial, and $\max_{\mathcal B}U$ is the largest value of $U$ over their vertices, the critical points along their edges and the interior stationary points (from the real roots of a resultant), a finite set whenever no resultant vanishes identically. The baseline code (\path{experiments/baselines/sens_full.py}) enumerates it with exact rational arithmetic and refuses if a resultant vanishes identically.
 \end{lemma}
 The proof (convexity along rays, symmetries, and exact enumeration on each polygon) is in the extended version (\path{docs/proofs/stats_s7_s10.tex}).
 
