@@ -21,6 +21,15 @@
 
 \paragraph{Crash.} One attempt crashed: run $126$ of I at $\varepsilon = 2$, on its first attempt. $\Op$'s process stopped with a ChaCha20 counter overflow in the random generator of the exact sampler, while drawing the flooding samples of the PSI, before any release ciphertext existed. As the plan prescribes, the run was repeated with the same seeds and succeeded, so it has a normal record. The generator passed a random 16-byte value as ChaCha20's nonce, of which the library takes the first 4 bytes as the block counter, so the counter could start close to $2^{32}$. The overflow depends only on that random start, never on data or noise. After the replication the counter bytes were set to zero and the stream is rekeyed before the counter can overflow; the output law of the generator is unchanged (recorded in the implementation's list of deviations, item A31).
 
+\paragraph{Low-$\varepsilon$ extension.} A second study was pre-registered after the first and launched from a clean tree at commit \texttt{6163359} with seed $20261216$, chosen so that no seed overlaps the first study's. It reuses the first study's protocol calls, comparator and acceptance code. Before launch three amendments were recorded: H1(b) became ``pooled coverage $\ge 0.94$'' (the first study's band $[0.94, 0.97]$ is reported descriptively, and both pooled values lie in it); the new seed; and H2 was marked not applicable, as the ridge is on at $\varepsilon \le 1$. Power against a true coverage of $0.935$ was $0.87$--$0.88$.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item \emph{Runs.} $160$ at $\varepsilon = 0.5$ and $160$ at $\varepsilon = 1$; no crash, retry or refusal; $n_{\mathrm{rel}} = 1$ in every run; median wall time $25.3$ and $23.7$\,s. $\kappa = 40$ by the rule, $\log_2\Omega_f = 61.375$ and $62.3125$.
+  \item \emph{H1.} Wald coverage $0.9580$ (MC s.e.\ $0.0048$; per coefficient $0.919$--$0.981$) and $0.9614$ ($0.0045$; $0.931$--$0.994$); no coefficient significantly below target after Bonferroni. Comparator $0.9596$ and $0.9605$ ($10{,}000$ replicates each).
+  \item \emph{Bias-aware interval (descriptive).} At $\varepsilon = 0.5$, $\hat L = 0$ in every run, encrypted and plaintext, so the half-width is infinite and coverage trivially $1$. At $\varepsilon = 1$, $\hat L > 0$ in $158$ of $160$ runs and every finite interval covered $\bbeta^\ast$.
+  \item \emph{H3.} Standardized noise on the released entries: s.d.\ $0.9989$ and $0.9995$, means within $0.9$ s.e.\ of $0$ (KS $p = 0.76$ and $0.11$); over all $2.6$ million slots the s.d.\ is within $0.0008$ of $1$ and the mean within $0.0004$ of $0$.
+  \item \emph{H4.} $\hat\lambda$: KS $p = 0.71$ and $0.22$; $\tilde\btheta$: smallest per-coefficient $p = 0.044$ and $0.015$, above the Bonferroni threshold $0.05/11$. Every run replayed from its recorded noise within tolerance, with no disagreement in the gate.
+\end{itemize}
+
 \subsection{Synthetic population}
 \label{app:exp:synthetic}
 

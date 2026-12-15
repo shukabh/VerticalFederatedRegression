@@ -65,6 +65,8 @@ cuckoo failure & at most $2^{-40}$ up to a load of $0.64$; $2^{-43.4}$ at $20{,}
 
 \paragraph{Results.} All four hypotheses passed. The Wald interval covered $\btheta_{\hat\lambda}$ at $0.9676$ (MC s.e.\ $0.0045$, clustered by run) at $\varepsilon = 2$ and $0.9602$ ($0.0047$) at $\varepsilon = 8$, against $0.9605$ and $0.9555$ for the plaintext comparator: differences $+0.0071$ and $+0.0047$, with $95\%$ intervals $[-0.0018, 0.0161]$ and $[-0.0047, 0.0141]$. With the ridge off ($\varepsilon = 8$) the guaranteed bias-aware interval covered $\bbeta^\ast$ in all $160$ runs. The decrypted noise on the released entries, divided by $\sigma$, had s.d.\ $0.992$, $0.998$ and $1.010$ (I at $\varepsilon = 2$, I at $\varepsilon = 8$, P at $\varepsilon = 1$), and $\hat\lambda$ and $\tilde\btheta$ agreed in law with the plaintext replicates (KS $p \ge 0.26$ after Bonferroni). Replayed from its recorded noise, every run was reproduced to within $2.3 \cdot 10^{-3}$ of the tolerance, with no disagreement in the gate or $\hat\Psi$. No release or gate refused, and every run made one release ($n_{\mathrm{rel}} = 1$). One run crashed once, on a counter overflow in the random generator of $\Op$'s sampler that depends on neither data nor noise, and succeeded on its pre-registered retry; the generator was fixed afterwards (Appendix~\ref{app:exp:encrypted}).
 
+\paragraph{Low-$\varepsilon$ extension.} A second pre-registered study, with the same design, hypotheses and acceptance code, made $160$ runs of setting I at each of $\varepsilon = 0.5$ and $\varepsilon = 1$ ($\kappa = 40$, $\sigma = 969.29$ and $498.06$; ridge on in every run). One rule was amended before launch: H1(b) requires pooled coverage $\ge 0.94$, with no upper limit, since ridge-on Wald coverage is conservative. All hypotheses passed (H2 does not apply, as the ridge was never off). The Wald interval covered $\btheta_{\hat\lambda}$ at $0.9580$ ($0.0048$) and $0.9614$ ($0.0045$), against $0.9596$ and $0.9605$ for the comparator; differences $-0.0016$ and $+0.0009$, with $95\%$ intervals $[-0.0111, 0.0078]$ and $[-0.0081, 0.0098]$. The standardized noise had s.d.\ $0.9989$ and $0.9995$. No run crashed or refused (Appendix~\ref{app:exp:encrypted}).
+
 \subsection{Interval coverage}
 \label{sec:eval:coverage}
 
@@ -86,6 +88,7 @@ Interval, target, study & coverage \\
 \quad synthetic, ridge off (11 cells) & $0.9507$--$0.9575$ \\
 \quad real, 29 datasets, ridge on (130 cells) & $0.9500$--$0.9671$ \\
 \quad real, 29 datasets, ridge off (15 cells) & $0.9394$--$0.9769$ \\
+\quad encrypted, pre-registered, $\varepsilon = 0.5$\,/\,$1$ & $0.9580$\,/\,$0.9614$ \\
 \quad encrypted, pre-registered, $\varepsilon = 2$\,/\,$8$ & $0.9676$\,/\,$0.9602$ \\
 \multicolumn{2}{@{}l}{\emph{Wald, setting P (diagnostic)}} \\
 \quad synthetic, ridge on\,/\,off & $0.9647$--$0.9691$\,/\,$0.9505$--$0.9657$ \\
