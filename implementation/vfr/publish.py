@@ -23,16 +23,26 @@ R samples E_R EXACTLY: each statistic is rounded to the grid 2^-PUB_GRID_LOG2 an
 (vfr/sampler.py, CKS20) is added in grid units, with the integer sensitivity Delta * 2^g + sqrt(m) (rounding moves
 each of the m entries by less than one grid unit) and sigma_c^2 = ceil(Delta_Z^2 / (2 rho_k)).  sampler='float'
 draws N(0, sigma_eff^2) with numpy instead (simulation only).  R's decoded statistics carry, besides eta, a CKKS
-decoding error that O does not know exactly; its per-entry bound dec_err (decoding_error_bound, 1e-5 to 2.3e-5
-at the paper's settings) is added to the sensitivity, Delta + 2 sqrt(m) dec_err.
+decoding error that depends on R's key and errors and on the data; its per-entry bound dec_err
+(decoding_error_bound, 1e-5 to 2.3e-5 at the paper's settings) is added to the sensitivity, Delta + 2 sqrt(m) dec_err.
 
-Guarantee.  For any two cohorts that differ in one member's full record, and any fixed value of everything O holds
-(its register, its keys, eta, its whole protocol view), the publication is (eps_pub, delta_pub)-DP: given O's view,
-it is a post-processing of G + E_R (eta is a known shift), and E_R is independent of O's view.  This holds outside
-an event of probability n_rel delta_B over the keys and coins (where the decoding-error bound may fail), so the
-reported guarantee is (eps_pub, delta_pub + n_rel delta_B) (calibration['delta_pub_eff']; delta_pub exactly for
-plaintext statistics).  It holds against third parties a fortiori.  It is R's own budget, separate from the protocol's (eps_run, delta_run), which protects
-O's register against R under a different adjacency.
+Guarantee (paper, Theorem thm:publish).  Adjacency: two inputs of R whose matched cohorts, for the same register,
+have the same size and differ in one member's full record (x_R, x_O, y) within the bounds.
+  (a) Statistical: against third parties, and against O given only its own register, Link coins and noise eta
+      (not the messages it receives from R), the publication and everything computed from it are
+      (eps_pub, delta_pub + n_rel (delta_B + 2N exp(-t_eta^2/2)) + p_bot)-DP.  The code reports
+      delta_pub_eff = delta_pub + n_rel delta_B (calibration['delta_pub_eff']); the no-wraparound and abort terms
+      it omits are below 2^-49 at the paper's settings.
+  (b) Computational: O's whole protocol view determines R's key s, hence R's data, information-theoretically, so
+      no statistical guarantee conditional on that view is possible.  Under the assumptions of G1 (RLWE in s with
+      circular security, random oracles, IND-CPA BFV), the pair (O's view, publication) is
+      (eps_pub, delta_pub + (1 + e^eps_pub) gamma_O)-IND-CDP.  gamma_O contains the floating-point error of R's
+      decoder (decoding_fp_error_bound): it is a function of the decrypted value, hence of R's key, so here it is
+      flooded by E_R rather than absorbed in the sensitivity, and it dominates gamma_O
+      (delta about 6.1e-9 at eps_pub = 1 and 1.6e-7 at eps_pub = 4, against about 1e-9 for an exact decoder).
+      The code does not compute this delta.
+It is R's own budget, separate from the protocol's (eps_run, delta_run), which protects O's register against R
+under a different adjacency.
 """
 from __future__ import annotations
 

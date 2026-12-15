@@ -1,37 +1,251 @@
 %% Appendix I. Researcher-side publication. Proof of Theorem thm:publish.
 \section{Researcher-side publication}\label{app:publish}
+\begingroup\sloppy\setlength{\emergencystretch}{3em}%
 
-\paragraph{Setting.} Write $\mathbf w=(\bxd_R,\bx_O,y)$ for a cohort member's record, with $\|\bxd_R\|\le B_R$ (intercept included), $\|\bx_O\|\le B_O$, $|y|\le B_y$, and $\bxd=(\bxd_R,\bx_O)$. For a cohort $D$ of size $n$ let
+\paragraph{Setting.}
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item \emph{Records.} Write $\mathbf w=(\bxd_R,\bx_O,y)$ for a cohort member's record, with $\|\bxd_R\|\le B_R$ (intercept included), $\|\bx_O\|\le B_O$ and $|y|\le B_y$, and let $\bxd=(\bxd_R,\bx_O)$.
+  \item \emph{Adjacency.} $\Rp$'s input $D$ consists of its padded identifiers and $\bXR$. Its matched cohort is the multiset of the records of $i\in I$, of size $n=|I|$. We write $D\simeq D'$ if the register is the same, $|I|=|I'|$, and the two matched cohorts differ by the replacement of one record by another within the bounds.
+  \item \emph{Statistic.} For a matched cohort let
+  \[
+    f(D)=\triu^\circ\textstyle\sum_{i\in I}(\bxd_i,y_i)(\bxd_i,y_i)^\top\in\R^{m},
+  \]
+  where $\triu^\circ$ takes the upper triangle without the entry $n$, and $m=(p+1)(p+2)/2-1$ ($77$ at $p=11$).
+  \item \emph{Decoding.} $\Dcd_m(x)$ is the vector of the $m$ published slot coordinates of $\tau(x)/\Omega_f$, over the releases $\ell$, computed exactly. On the entries of $\bA$, which $\Rp$ holds exactly, it is $\bA$ itself. $\Dcd_m$ is $\R$-linear. By Lemma~\ref{A:lem:parseval} and $|\mathrm{Re}\,z|,|\mathrm{Im}\,z|\le|z|$, $\|\Dcd_m(x)\|_2^2\le\sum_\ell\frac N2\|x_\ell\|_2^2/\Omega_f^2$, and $|\Dcd_m(x)_k|\le N\|x_\ell\|_\infty/\Omega_f$.
+  \item \emph{Decoded statistic.} Let $v_\ell=c_0''+c_1's\bmod q_0$ be the centred decryption of release $\ell$. $\Rp$'s decoder computes $\hat f=F(v)$, an approximation of $\Dcd_m(v)$. We assume a public $\epsilon_{\mathrm{fp}}\ge0$ with $|\clip_X(F(v))_k-\clip_X(\Dcd_m(v))_k|\le\epsilon_{\mathrm{fp}}$ for every $v$ and $k$, where $\clip_X$ is defined below; $\epsilon_{\mathrm{fp}}=0$ for exact decoding.
+  \item \emph{Randomness.} We split it into four parts:
+  \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item $\vartheta_{\Op}$: $\Op$'s register, its permutation $\tau$, its OPRF key and its other Link coins, and its noise $\eta=(\eta_\ell)_\ell$;
+    \item $(u_\ell,e_{0,\ell},e_{1,\ell})_\ell$: $\Op$'s re-randomization coins;
+    \item $\omega$: those coins together with all of $\Rp$'s keys, errors, seeds and Link coins, and the random oracles;
+    \item $Z$: $\Rp$'s publication noise.
+  \end{itemize}
+  The law of $\omega$ depends neither on $D$ nor on $\vartheta_{\Op}$. A refusal by $\Op$'s sampler is a function of $\vartheta_{\Op}$.
+  \item \emph{Bad events.} We write
+  \begin{align*}
+    \mathcal G_D&=\{\omega:\|e_{\mathrm{tot},\ell}\|_2\le B_{\mathrm{tot},\ell}\ \forall\ell\},\\
+    \mathcal T_\eta&=\{\|\eta_\ell\|_\infty\le t_\eta\sigma_{c,\ell}\ \forall\ell\}.
+  \end{align*}
+  Theorem~\ref{A:thm:O1} gives $\Pr[\mathcal G_D^c]\le n_{\mathrm{rel}}\delta_B$ for every $D$, over $\omega$. A union bound gives $\Pr[\mathcal T_\eta^c]\le n_{\mathrm{rel}}2Ne^{-t_\eta^2/2}$. On $\mathcal G_D\cap\mathcal T_\eta$, $v_\ell=\fs_\ell(D)+e_{\mathrm{tot},\ell}+\eta_\ell$ as integer polynomials (Proposition~\ref{A:prop:wrap}).
+  \item \emph{Aborts.} $p_\bot:=p_{\mathrm{cuckoo}}+p_{\mathrm{false}}$ bounds the probability that the run aborts, for every $D$ and $\vartheta_{\Op}$ (Theorem~\ref{A:thm:G1}).
+\end{itemize}
+
+\paragraph{The published vector.} With $g_{\mathrm{p}}=40$ and a public power of two $X$, $\Rp$ publishes $\mathrm{Pub}=(n,P)$, or nothing ($\bot$) if the run aborts, where
+\begin{gather*}
+  P=2^{-g_{\mathrm{p}}}\bigl(c(\hat f)+Z\bigr),\qquad Z\sim\DG(0,\sigma_{c,\mathrm{pub}}^2)^{m},\\
+  c(\hat f)=\mathrm{round}\bigl(2^{g_{\mathrm{p}}}\clip_X(\hat f)\bigr).
+\end{gather*}
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item $\clip_X$ acts coordinatewise and is $1$-Lipschitz. With $X\ge n_R^{\max}\max(B_R^2,B_O^2,B_y^2)+2^{20}\sigma_{\max}$, it binds only beyond $2^{20}$ s.d.\ of the protocol's noise.
+  \item $\Rp$ draws $Z$ independently of everything else, from its own coins, and never discloses it.
+  \item $\sigma_{c,\mathrm{pub}}^2=\lceil\Delta_{Z}^2/(2\rho_{\mathrm{pub}})\rceil$, with $\Delta_{Z}$ as in Lemma~\ref{I:lem:pubsens}.
+  \item $\rho_{\mathrm{pub}}$ is the largest $\rho$ that the tight conversion (Proposition~\ref{A:prop:conv}) maps to $(\varepsilon_{\mathrm{pub}},\delta_{\mathrm{pub}})$, all of it on the one published vector.
+  \item $\Rp$ publishes on every completed run, and nothing that is not a function of $\mathrm{Pub}$.
+\end{itemize}
+At $\varepsilon_{\mathrm{pub}}=1$, $\delta_{\mathrm{pub}}=10^{-9}$ on the synthetic population, $\rho_{\mathrm{pub}}=0.01497$, the effective s.d.\ is $\sigma_{R}:=2^{-g_{\mathrm{p}}}\sigma_{c,\mathrm{pub}}\approx536$ (against $\sigma\approx498$ for the protocol at $\varepsilon_{\mathrm{run}}=1$), and $\sigma_{c,\mathrm{pub}}\approx2^{49.1}$. At $\varepsilon_{\mathrm{pub}}=4$, $\rho_{\mathrm{pub}}=0.2063$ and $\sigma_R\approx144$.
+
+\paragraph{Error constants.} Let
 \[
-  f(D)=\triu^\circ\textstyle\sum_i(\bxd_i,y_i)(\bxd_i,y_i)^\top\in\R^{m},
+  \beta_e=\Bigl(\sum_\ell\tfrac N2B_{\mathrm{tot},\ell}^2/\Omega_f^2\Bigr)^{1/2}\le\sqrt{2\pi}\,2^{-\kappa}\sigma_\Sigma,\qquad\sigma_\Sigma^2=\sum_\ell\sigma_\ell^2 .
 \]
-where $\triu^\circ$ takes the upper triangle without the entry $n$ and $m=(p+1)(p+2)/2-1$ ($77$ at $p=11$). $\Rp$'s decoded statistic is $\hat f=f(D)+\eta+e$, where $\eta$ is $\Op$'s noise on the released slots (zero on $\bA$, which $\Rp$ holds exactly; in separate mode the $\by^\top\by$ entry carries the noise of its own release) and $e$ is the decoding error, a function of $D$ and of both parties' coins. On the event $\mathcal G$ that $\|e_{\mathrm{tot},\ell}\|_2\le B_{\mathrm{tot},\ell}$ for every release, of probability at least $1-n_{\mathrm{rel}}\delta_B$ for every dataset (Theorem~\ref{A:thm:O1}), $\|e\|_\infty\le e_{\mathrm{dec}}:=N(d_{\max}+\frac12+B_{\mathrm{tot}})/\Omega_f$ (each coefficient of the decrypted value is within $d_{\max}+\frac12+B_{\mathrm{tot}}$ of the encoded statistic plus $\eta$, Proposition~\ref{A:prop:wrap}; each slot is a unit-modulus combination of the $N$ coefficients scaled by $1/\Omega_f$; of order $10^{-5}$ at the evaluation parameters). With $g_{\mathrm{p}}=40$, $\Rp$ publishes $n$ and
-\[
-  P=2^{-g_{\mathrm{p}}}\bigl(\mathrm{round}(2^{g_{\mathrm{p}}}\hat f)+Z\bigr),\qquad Z\sim\DG(0,\sigma_{c,\mathrm{pub}}^2)^{m},
-\]
-with $Z$ drawn by $\Rp$ from a CSPRNG independent of everything else and never disclosed, $\sigma_{c,\mathrm{pub}}^2=\lceil\Delta_{Z}^2/(2\rho_{\mathrm{pub}})\rceil$ and $\Delta_{Z}$ as in Lemma~\ref{I:lem:pubsens}. $\rho_{\mathrm{pub}}$ is the largest $\rho$ that the tight conversion (Proposition~\ref{A:prop:conv}) maps to $(\varepsilon_{\mathrm{pub}},\delta_{\mathrm{pub}})$, all of it on the one published vector. At $\varepsilon_{\mathrm{pub}}=1$, $\delta_{\mathrm{pub}}=10^{-9}$ on the synthetic population the effective standard deviation is $\sigma_{R}\approx536$, against $\sigma\approx498$ for the protocol at $\varepsilon_{\mathrm{run}}=1$.
+The inequality is the flooding condition $\sigma_{c,\ell}\ge2^{\kappa}B_{\mathrm{tot},\ell}/\sqrt{2\pi}$ together with $\sigma_\ell=\sigma_{c,\ell}\sqrt{N/2}/\Omega_f$: decoding scales $e_{\mathrm{tot},\ell}$ and $\eta_\ell$ by the same factor. Then define
+\begin{align*}
+  \gamma_{\mathrm{sm}}&=(1+2^{-80})\frac{2^{g_{\mathrm{p}}}(\beta_e+\sqrt m\,\epsilon_{\mathrm{fp}})+\sqrt m}{\sqrt{2\pi}\,\sigma_{c,\mathrm{pub}}}+2^{-97}\\
+  &\le(1+2^{-80})\Bigl(2^{-\kappa}\frac{\sigma_\Sigma}{\sigma_R}+\frac{\sqrt m\,\epsilon_{\mathrm{fp}}}{\sqrt{2\pi}\,\sigma_R}\\
+  &\qquad+\frac{\sqrt m}{\sqrt{2\pi}\,2^{g_{\mathrm{p}}}\sigma_R}\Bigr)+2^{-97},\\
+  \gamma_{\mathrm{pub}}&=n_{\mathrm{rel}}\bigl(\delta_B+2Ne^{-t_\eta^2/2}\bigr)+p_\bot,\\
+  \gamma^{\Op}_{\mathrm{pub}}&=n_{\mathrm{rel}}\bigl(\delta_B+2Ne^{-t_\eta^2/2}\bigr)+\gamma_{\mathrm{sm}}+2p_\bot+q_H^2/2^{\lambda}.
+\end{align*}
 
 \begin{lemma}[Sensitivity]\label{I:lem:pubsens}
-For cohorts $D\sim D'$ of the same size that differ in one member's full record, any fixed $\eta$, and coins in $\mathcal G$ for both,
+Let $D\simeq D'$, fix $\eta\in\mathcal T_\eta$, and let $\omega\in\mathcal G_D$ and $\omega'\in\mathcal G_{D'}$ be coins, not necessarily equal, for which neither run aborts. Then
 \begin{multline*}
-  \bigl\|\mathrm{round}(2^{g_{\mathrm{p}}}\hat f(D))-\mathrm{round}(2^{g_{\mathrm{p}}}\hat f(D'))\bigr\|_2\\
+  \bigl\|c(\hat f(D,\omega,\eta))-c(\hat f(D',\omega',\eta))\bigr\|_2\\
   \le\Delta_{Z}:=2^{g_{\mathrm{p}}}\bigl(\Delta_{\mathrm{pub}}+2\sqrt{m}\,e_{\mathrm{dec}}\bigr)+\sqrt{m},
 \end{multline*}
-where $\Delta_{\mathrm{pub}}=\Delta_{\mathrm{full}}$ is the full-record sensitivity of Theorem~\ref{B:thm:S10c} with $\by^\top\by$ (Lemma~\ref{B:lem:S10d} for a block of dimension one; $92.67$ on the synthetic population).
+where:
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item $e_{\mathrm{dec}}:=\max_\ell N(d_{\max}+\frac12+B_{\mathrm{tot},\ell})/\Omega_f+\epsilon_{\mathrm{fp}}$, of order $10^{-5}$ at the evaluation parameters;
+  \item $\Delta_{\mathrm{pub}}=\Delta_{\mathrm{full}}$ is the full-record sensitivity of Theorem~\ref{B:thm:S10c} with $\by^\top\by$ (Lemma~\ref{B:lem:S10d} for a block of dimension one); it is $92.67$ on the synthetic population.
+\end{itemize}
+The same bound holds for $c^\circ(D,\eta):=\mathrm{round}\bigl(2^{g_{\mathrm{p}}}\clip_X(\Dcd_m((\fs_\ell(D)+\eta_\ell)_\ell))\bigr)$, the integer polynomials $\fs_\ell(D)+\eta_\ell$ being taken without reduction modulo $q_0$, for \emph{every} $\eta$.
 \end{lemma}
 \begin{proof}
-$f(D)-f(D')$ is the change of the full-record release when $\mathbf w$ is replaced by $\mathbf w'$: the intercept row gives the first moments $\mathbf w-\mathbf w'$, and the other entries are $\triu(\mathbf w\mathbf w^\top-\mathbf w'\mathbf w'^\top)$; the entry $n$ is excluded. So $\|f(D)-f(D')\|_2\le\Delta_{\mathrm{pub}}$. The shift $\eta$ cancels, $\|e(D)-e(D')\|_2\le2\sqrt{m}e_{\mathrm{dec}}$, and $|\mathrm{round}(a)-\mathrm{round}(b)|\le|a-b|+1$ entrywise gives the last term.
+On $\mathcal G_D\cap\mathcal T_\eta$, Proposition~\ref{A:prop:wrap} and linearity give
+\[
+  \Dcd_m(v)=f(D)+\Dcd_m(\eta)+\mathbf e,
+\]
+where $\mathbf e=\Dcd_m\bigl((\fs_\ell(D)-\Omega_f\tau^{-1}(\mathbf z_\ell(D))+e_{\mathrm{tot},\ell})_\ell\bigr)$; here $\fs_\ell(D)$ is the noiseless evaluation of Definition~\ref{A:def:centre}, an integer polynomial, and $f(D)\in\R^m$ the statistic. Bound the two parts of $\mathbf e$ as follows.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item The coefficients of $\fs_\ell(D)-\Omega_f\tau^{-1}(\mathbf z_\ell(D))$ are at most $d_{\max}+\frac12$ (Proposition~\ref{A:prop:offset} and the rounding to the lattice).
+  \item The coefficients of $e_{\mathrm{tot},\ell}$ are at most $B_{\mathrm{tot},\ell}$.
+\end{itemize}
+So $\|\mathbf e\|_\infty\le e_{\mathrm{dec}}-\epsilon_{\mathrm{fp}}$, and $\clip_X(F(v))$ is within $\epsilon_{\mathrm{fp}}$ per entry of $\clip_X(\Dcd_m(v))$. The term $\Dcd_m(\eta)$ depends on $\eta$ only, because the packing fixes the slots, so it cancels in the difference. Next:
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item $f(D)-f(D')$ is the change of the full-record release when one record is replaced. The intercept row gives the first moments, the other entries are $\triu(\mathbf w\mathbf w^\top-\mathbf w'\mathbf w'^\top)$, and the entry $n$ is excluded. So $\|f(D)-f(D')\|_2\le\Delta_{\mathrm{pub}}$.
+  \item $\clip_X$ is $1$-Lipschitz, so the two error vectors and the two decoder errors add at most $2\sqrt m\,e_{\mathrm{dec}}$. This uses only $\omega\in\mathcal G_D$ and $\omega'\in\mathcal G_{D'}$, not equal coins.
+  \item $|\mathrm{round}(a)-\mathrm{round}(b)|\le|a-b|+1$ entrywise, and Minkowski's inequality gives the last term.
+\end{itemize}
+For $c^\circ$, the terms $e_{\mathrm{tot}}$ and $\epsilon_{\mathrm{fp}}$ are absent, and no wraparound is involved.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:publish}]
-Fix $v$. Given $v$, $\eta$ and $\Op$'s coins are constants and $Z$ is still $\DG(0,\sigma_{c,\mathrm{pub}}^2)^{m}$, because $\Rp$ draws it independently of $\Op$'s view. The conditional law of $P$ is therefore that of the discrete Gaussian mechanism applied to the integer vector $\mathrm{round}(2^{g_{\mathrm{p}}}\hat f(D))$, followed by a fixed bijection. By Lemma~\ref{I:lem:pubsens} its $\ell_2$ sensitivity is at most $\Delta_{Z}$ for every value of $\Rp$'s keys and encryption coins in $\mathcal G$; those are independent of $Z$, and zCDP is preserved under mixtures with a common mixing distribution (the R\'enyi divergence is jointly quasi-convex), so averaging over them keeps the bound. Adding $\DG(0,\sigma^2)$ to an integer vector of $\ell_2$ sensitivity $\Delta$ is $\Delta^2/(2\sigma^2)$-zCDP~\cite{canonne2020discrete} (Lemma~\ref{A:lem:renyi}); with $\sigma_{c,\mathrm{pub}}^2\ge\Delta_{Z}^2/(2\rho_{\mathrm{pub}})$ the published vector is $\rho_{\mathrm{pub}}$-zCDP conditionally on $v$, hence $(\varepsilon_{\mathrm{pub}},\delta_{\mathrm{pub}})$-DP by Proposition~\ref{A:prop:conv}. Outside $\mathcal G$ nothing is claimed, which adds $n_{\mathrm{rel}}\delta_B$ to $\delta$ in the unconditional statement ($2^{-50}$ in joint mode against $\delta_{\mathrm{pub}}=10^{-9}\approx2^{-29.9}$). The ridge, estimate and intervals are computed from $P$, $n$ and public parameters with fresh coins (the bootstrap), so they are post-processing. A third party knows less than $v$; averaging the conditional statement over $v$ gives the unconditional one. $\Op$'s view depends on $D$ only through the protocol, which reveals nothing to $\Op$ beyond its input (G1 and G2); the statement is conditional on $v$ and needs nothing further.
+\begin{lemma}[Coupling with data-dependent bad sets]\label{I:lem:coupling}
+Let $\mu$ be a probability measure on a space $\Omega$, and let $A,B\subseteq\Omega$ have $\mu(A)=a$ and $\mu(B)=b$. Let $(P_\omega)$ and $(Q_{\omega})$ be Markov kernels into a common space with $P_\omega(S)\le e^{\varepsilon}Q_{\omega'}(S)+\delta$ for all $S$, all $\omega\notin A$ and all $\omega'\notin B$. Then
+\[
+  \textstyle\int P_\omega(S)\,d\mu\le e^{\varepsilon}\int Q_{\omega}(S)\,d\mu+\delta+\max(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Let $r=1-\max(a,b)$. Take sub-measures $\mu_1\le\mu|_{A^c}$ and $\mu_2\le\mu|_{B^c}$ of mass $r$, and let $\pi=\mu_1\otimes\mu_2/r$. Then
+\begin{align*}
+  \textstyle\int P\,d\mu&\le\textstyle\int P\,d\mu_1+(1-r)=\iint P_\omega(S)\,d\pi+(1-r)\\
+  &\le\textstyle e^{\varepsilon}\int Q\,d\mu_2+r\delta+(1-r),
+\end{align*}
+and $\int Q\,d\mu_2\le\int Q\,d\mu$.
 \end{proof}
 
-\paragraph{Inference from the published vector.} The published entries carry $\eta+\bE_R$ off $\bA$ and $\bE_R$ alone on $\bA$: s.d.\ $\sigma_{\mathrm{tot}}=(\sigma^2+\sigma_{R}^2)^{1/2}$ off $\bA$ (and on $\bc$), $\sigma_{R}$ on $\bA$, and $(\sigma_{yy}^2+\sigma_{R}^2)^{1/2}$ on $\by^\top\by$. Algorithm~\ref{alg:solve} runs unchanged with these, the ridge rule included: $g^\star$ and the validity ratio use $\sigma_{\mathrm{tot}}$, the largest entry s.d.; the comparison radius holds with $\sigma_{\mathrm{tot}}$ (Lemma~\ref{B:lem:S2} allows any variances at most $\sigma^2$), and the exact radius is a Monte Carlo quantile for the published noise structure, computed offline from public values; the parametric bootstrap adds both noises, so $\bV_{\mathrm{mech}}$ and both intervals include $\bE_R$. The guarantees of Section~\ref{sec:stats:guarantees} apply to the published release with these noise levels.
+A same-coin coupling would pay $\mu(A\cup B)\le2n_{\mathrm{rel}}\delta_B$, since $\mathcal G_D\ne\mathcal G_{D'}$ in general: $e_{\mathrm{tot},\ell}$ contains $\Rp$'s errors multiplied by $\Op$'s data. Lemma~\ref{I:lem:pubsens} needs no common coins, so the cost is only $\max(a,b)$.
 
-\paragraph{What is not covered.} Anything $\Rp$ discloses that is not a function of $(n,P)$: the protocol's own estimate or ridge computed from $\hat\bG$, a decision to publish taken after seeing them, or facts about which of $\Rp$'s records matched; and records outside the agreed bounds. A second publication about the same people with fresh noise composes in zCDP and is charged to $\Rp$'s budget.
+\begin{lemma}[$\Rp$'s noise floods the encryption error]\label{I:lem:pubsmudge}
+Assume the flooding hypothesis $\sigma_{c,\ell}\ge\max\{2^{\kappa}B_{\mathrm{tot},\ell}/\sqrt{2\pi},2^{42}\}$ of Theorem~\ref{A:thm:output} and condition~(Q) for every release, and $\sigma_{c,\mathrm{pub}}\ge2^{42}$. Let $W$ be any random variable defined on the run, and let $Z$ be independent of $W$ and of the run. On runs that do not abort, let $c=c(\hat f)$ and $c^\circ=c^\circ(D,\eta)$. Then
+\[
+  \SD\bigl((W,c+Z),(W,c^\circ+Z)\bigr)\le n_{\mathrm{rel}}\bigl(\delta_B+2Ne^{-t_\eta^2/2}\bigr)+\gamma_{\mathrm{sm}}.
+\]
+\end{lemma}
+\begin{proof}
+On $\mathcal G_D\cap\mathcal T_\eta$, $\Dcd_m(v)-\Dcd_m((\fs_\ell(D)+\eta_\ell)_\ell)=\Dcd_m(e_{\mathrm{tot}})$, whose norm is at most $\beta_e$ by the Setting, and $\clip_X(F(v))$ is within $\epsilon_{\mathrm{fp}}$ per entry of $\clip_X(\Dcd_m(v))$. Since $\clip_X$ is $1$-Lipschitz, $\mathbf e':=c-c^\circ\in\Z^m$ has $\|\mathbf e'\|_2\le B':=2^{g_{\mathrm{p}}}(\beta_e+\sqrt m\,\epsilon_{\mathrm{fp}})+\sqrt m$.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item Apply Corollary~\ref{A:cor:flood} in dimension $m$, with side information $(W,c^\circ)$, shift $\mathbf e'$ and noise $Z$. It allows any joint law of side information and shift, so $W$ may contain $s$, $\Rp$'s encryption errors and $\Op$'s whole view.
+  \item Shifting both outputs by $c^\circ$ is data processing.
+  \item At $\epsilon=2^{-100}$, $\eta_\epsilon(\Z^{m})/\sqrt{2\pi}\le1.95$ for $m=77$, so Lemma~\ref{A:lem:smudge}(b) applies with $\sigma_b=2.1$. Since $\sigma_{c,\mathrm{pub}}\ge2^{42}$, it gives $\sup_{\|\mathbf e''\|\le B'}\SD(\mathbf e''+Z,Z)\le\gamma_{\mathrm{sm}}$.
+  \item Finally, $\Pr[\|\mathbf e'\|>B']\le\Pr[\mathcal G_D^c\cup\mathcal T_\eta^c]$.
+\end{itemize}
+\end{proof}
 
-\paragraph{Implementation.} $\Rp$ reports $(\varepsilon_{\mathrm{pub}}, \delta_{\mathrm{pub}} + n_{\mathrm{rel}}\delta_B)$ with $n_{\mathrm{rel}}$, $\delta_B$ from the run's calibration; $\rho_{\mathrm{pub}}$ stays calibrated at $\delta_{\mathrm{pub}}$. $\Rp$'s decoder uses a double-double FFT rounded to double: its error is at most $E_{\mathrm{dd}} = 2^{-93.2}N(q_0/2)/\Omega_f$ (Joldes--Muller--Popescu and Higham bounds on the code path) plus $u|x|$, $u = 2^{-53}$. $\Rp$ first clips each decoded statistic to $[-X, X]$, $X \ge n_R^{\max}\max(B_R^2, B_O^2, B_y^2) + 2^{20}\sigma_{\max}$ a public power of two (a $1$-Lipschitz part of the publication map). The error is then at most $E_{\mathrm{dd}} + uX/(1-u)$, which the implementation adds to $e_{\mathrm{dec}}$.
+\paragraph{Proof of Theorem~\ref{thm:publish}(a).} Fix a value of $\vartheta_{\Op}$ with $\eta\in\mathcal T_\eta$; a refusal gives $\bot$ under both $D$ and $D'$.
+\begin{enumerate}[label=\arabic*.,leftmargin=*,noitemsep,topsep=1pt]
+  \item Let $A=\mathcal G_D^c\cup\{\text{abort under }D\}$ and $B=\mathcal G_{D'}^c\cup\{\text{abort under }D'\}$. Theorem~\ref{A:thm:O1} holds for every dataset and every value of the public randomness, over coins that $\omega$ contains. Hence $a,b\le n_{\mathrm{rel}}\delta_B+p_\bot$.
+  \item For $\omega\notin A$, the law $P_\omega$ of $\mathrm{Pub}(D)$ is the discrete Gaussian mechanism with integer centre $c(\hat f(D,\omega,\eta))$, followed by a fixed map. Define $Q_{\omega'}$ likewise for $D'$.
+  \item For $\omega\notin A$ and $\omega'\notin B$, the two centres differ by at most $\Delta_Z$ (Lemma~\ref{I:lem:pubsens}). Lemma~\ref{A:lem:renyi} then gives $D_\alpha(P_\omega\Vert Q_{\omega'})\le\alpha\Delta_Z^2/(2\sigma_{c,\mathrm{pub}}^2)\le\alpha\rho_{\mathrm{pub}}$.
+  \item Proposition~\ref{A:prop:conv} applies to each such pair. It gives $P_\omega(S)\le e^{\varepsilon_{\mathrm{pub}}}Q_{\omega'}(S)+\delta_{\mathrm{pub}}$.
+  \item Lemma~\ref{I:lem:coupling} gives the conditional statement.
+  \item Averaging over $\vartheta_{\Op}$ keeps the bound. The event $\mathcal T_\eta^c$ does not depend on the data, so it adds $n_{\mathrm{rel}}2Ne^{-t_\eta^2/2}$ once.
+  \item A third party sees only $\mathrm{Pub}$, whose law is this average.
+  \item The ridge, estimate and intervals are computed from $(n,P)$ and public parameters with independent coins (the bootstrap), so they are post-processing.
+\end{enumerate}
+\qed
 
-\paragraph{Membership against $\Op$.} Without publication noise, the likelihood-ratio test on the register moments $\phi(\bx_O,y)=(\bx_O,y,\triu(\bx_O\bx_O^\top),\bx_Oy,y^2)$ has advantage $\approx2\Phi(M_j/(2\sqrt n))-1$, $M_j$ the Mahalanobis distance of $\phi_j$; on the synthetic population, averaged over records, it is $0.20$, $0.065$ and $0.021$ at $n=100$, $1{,}000$ and $10^4$. With publication noise the worst case over records and tests is $2\Phi(\mu/2)-1$, $\mu=\sqrt{2\rho_{\mathrm{pub}}}$: $0.069$ at $\varepsilon_{\mathrm{pub}}=1$ and $0.252$ at $\varepsilon_{\mathrm{pub}}=4$ ($\delta_{\mathrm{pub}}=10^{-9}$).
+The statement conditions on $\Op$'s own randomness, not on its view: the messages $\Rp$ sends determine $s$ (an RLWE instance with a ternary secret has a unique solution with overwhelming probability), hence $\Rp$'s errors and data, and conditioning on them is conditioning on a null event under $D'$. It also leaves $(u_\ell,e_{0,\ell},e_{1,\ell})$ random. Conditionally on them, the bound holds with $\max_{D}\Pr[\mathcal G_D^c\mid u,e_0,e_1]$ in place of $n_{\mathrm{rel}}\delta_B$. That quantity has mean at most $n_{\mathrm{rel}}\delta_B$ but no uniform bound, because the bound $B_6$ of Theorem~\ref{A:thm:O1} uses their randomness. Without $\mathcal T_\eta$, $\eta$ could wrap around even on $\mathcal G_D$, so the term $n_{\mathrm{rel}}2Ne^{-t_\eta^2/2}$ ($2^{-57.1}$ per release at $t_\eta=10$, $N=2^{14}$) is not covered by $\delta_B$.
+
+\paragraph{Proof of Theorem~\ref{thm:publish}(b).} Here $\mathrm{view}_{\Op}(D)$ is $\Op$'s input and tape $\theta_{\Op}$, including $\eta$, together with every message from $\Rp$. Fix $D$ and a PPT $\mathcal A$, and consider the following hybrids.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item H0 is $(\mathrm{view}_{\Op}(D),\mathrm{Pub}(D))$.
+  \item H1 replaces $c(\hat f)$ by $c^\circ(D,\eta)$ on runs that do not abort. Lemma~\ref{I:lem:pubsmudge} with $W=(\mathrm{view}_{\Op}(D),\text{abort bit})$ bounds the cost by $n_{\mathrm{rel}}(\delta_B+2Ne^{-t_\eta^2/2})+\gamma_{\mathrm{sm}}$. This hybrid is statistical and comes first. The view determines $s$ and $\Rp$'s upload errors, on which $e_{\mathrm{tot},\ell}$ and the decoder's error depend, but Corollary~\ref{A:cor:flood} allows that. After H1, $\mathrm{Pub}$ depends on $(D,\theta_{\Op},Z)$ and the abort bit only, not on $s$ or on any error.
+  \item H2 publishes $\mathrm{Pub}^\circ(D)=(n,2^{-g_{\mathrm{p}}}(c^\circ(D,\eta)+Z))$ also on aborted runs, at cost $p_\bot$.
+  \item H3 replaces $\mathrm{view}_{\Op}(D)$ by $\mathcal S_O(\theta_{\Op};n_R^{\max},\bar n_O)$, the simulator of Theorem~\ref{A:thm:G1}, which receives $\Op$'s real input and tape and does not use $\Rp$'s input. Let $\mathcal B(\mathrm{view})=\mathcal A(\mathrm{view},\mathrm{Pub}^\circ)$, with $Z$ fresh and $D$ given as advice.
+  \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item $\mathcal B$ reads $\eta$ and $\tau$ from $\theta_{\Op}$, which both views contain.
+    \item From $D$, the register and $\tau$ it computes $I$, $\pi$, the polynomials $\fs_\ell(D)$ and $c^\circ(D,\eta)$.
+  \end{itemize}
+  So $\mathcal B$ is PPT. Theorem~\ref{A:thm:G1} holds for every input of $\Rp$, which bounds the step by $\mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}+q_H^2/2^\lambda+p_{\mathrm{cuckoo}}+p_{\mathrm{false}}$.
+\end{itemize}
+Now compare H3 under $D$ and $D'$.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item H3 is $\Psi(\theta_{\Op},\mathrm{Pub}^\circ(D))$ for a randomized map $\Psi$ that does not depend on $D$, and $\theta_{\Op}$ has the same law under $D$ and $D'$.
+  \item Given $\theta_{\Op}$, $\mathrm{Pub}^\circ(D)$ is the discrete Gaussian mechanism with integer centre $c^\circ(D,\eta)$. By Lemma~\ref{I:lem:pubsens} the centre has sensitivity at most $\Delta_Z$ for every $\eta$: $\eta$ cancels by linearity, and neither $\delta_B$ nor $\mathcal T_\eta$ is needed.
+  \item Since $e^{(\alpha-1)D_\alpha}$ of the joint law is the average of the conditional ones, $D_\alpha(\mathrm{H3}(D)\Vert\mathrm{H3}(D'))\le\alpha\rho_{\mathrm{pub}}$.
+  \item So $\Pr[\mathcal A(\mathrm{H3}(D))=1]\le e^{\varepsilon_{\mathrm{pub}}}\Pr[\mathcal A(\mathrm{H3}(D'))=1]+\delta_{\mathrm{pub}}$.
+\end{itemize}
+With $h=\gamma^{\Op}_{\mathrm{pub}}+\mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}$, where $p_\bot+p_{\mathrm{cuckoo}}+p_{\mathrm{false}}=2p_\bot$, the hybrids give $|\Pr[\mathcal A(\mathrm{H0}(D))=1]-\Pr[\mathcal A(\mathrm{H3}(D))=1]|\le h$, and the same for $D'$. Hence
+\begin{multline*}
+  \Pr[\mathcal A(\mathrm{view}_{\Op}(D),\mathrm{Pub}(D))=1]\\
+  \le e^{\varepsilon_{\mathrm{pub}}}\Pr[\mathcal A(\mathrm{view}_{\Op}(D'),\mathrm{Pub}(D'))=1]+\delta_{\mathrm{pub}}\\
+  +(1+e^{\varepsilon_{\mathrm{pub}}})\bigl(\gamma^{\Op}_{\mathrm{pub}}+\mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}\bigr).
+\end{multline*}
+Post-processing is as in~(a). \qed
+
+\paragraph{Notes on part~(b).}
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+  \item \emph{Assumptions.} Part~(b) uses no assumption beyond those of G1 (Assumption~\ref{A:as:G1}) and those of part~(a). Because $\Op$ holds no key material, no hybrid on key material is needed. The RLWE reductions never need $e_{\mathrm{tot},\ell}$, since H1 has removed it from $\mathrm{Pub}$.
+  \item \emph{Size of $\Rp$'s noise.} $\Rp$'s noise must exceed the decoded encryption error, about $2^{-\kappa}\sigma$, and the decoder's error, not $\eta$.
+  \item \emph{The decoder's error.} In~(a) $\epsilon_{\mathrm{fp}}$ only enlarges $e_{\mathrm{dec}}$. In~(b) it cannot be absorbed in the sensitivity: $F(v)$ is a function of the decrypted value, hence of $s$ and $\Rp$'s errors, so H1 must remove it together with $e_{\mathrm{tot},\ell}$, and it enters $\gamma_{\mathrm{sm}}$ through $\sqrt m\,\epsilon_{\mathrm{fp}}/(\sqrt{2\pi}\sigma_R)$. Measuring the shift against the exact $c^\circ$ makes it count once.
+  \item \emph{Several runs.} With fresh keys in every run, the hybrids repeat run by run, and several publications compose in zCDP.
+\end{itemize}
+
+\begin{corollary}[Membership advantage]\label{I:cor:member}
+Let $\mu_Z=\Delta_Z/\sigma_{c,\mathrm{pub}}\le\sqrt{2\rho_{\mathrm{pub}}}$ and $t_0=2\Phi((1+2^{-80})\mu_Z/2)-1+2^{-97.9}$. For $D\simeq D'$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,noitemsep,topsep=1pt]
+  \item For every value of $\vartheta_{\Op}$ with $\eta\in\mathcal T_\eta$, the total variation between $\mathrm{Pub}(D)$ and $\mathrm{Pub}(D')$ is at most $t_0+n_{\mathrm{rel}}\delta_B+p_\bot$. Averaged over $\eta$, add $n_{\mathrm{rel}}2Ne^{-t_\eta^2/2}$.
+  \item For every PPT $\mathcal A$,
+  \begin{multline*}
+    \bigl|\Pr[\mathcal A(\mathrm{view}_{\Op}(D),\mathrm{Pub}(D))=1]\\
+    -\Pr[\mathcal A(\mathrm{view}_{\Op}(D'),\mathrm{Pub}(D'))=1]\bigr|\\
+    \le t_0+2\gamma^{\Op}_{\mathrm{pub}}+2(\mathrm{Adv}_{\mathrm{RLWE},R}+\mathrm{Adv}_{\mathrm{BFV}}).
+  \end{multline*}
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Repeat the two proofs with $\varepsilon=0$ and the pairwise total variation in place of $\delta$. For integer centres at distance at most $\Delta_Z$, the proof of Lemma~\ref{A:lem:smudge}(b) gives
+\[
+  \SD(\mathbf e+Z,Z)\le2\Phi(\|\mathbf e\|/(2\sigma_a))-1+4\epsilon/(1-\epsilon),
+\]
+with $\sigma_{c,\mathrm{pub}}/\sigma_a\le1+2^{-80}$.
+\end{proof}
+
+\paragraph{Membership against $\Op$.} Without publication noise, $\Op$ can apply the likelihood-ratio test to the register moments $\phi(\bx_O,y)=(\bx_O,y,\triu(\bx_O\bx_O^\top),\bx_Oy,y^2)$. Its advantage is about $2\Phi(M_j/(2\sqrt n))-1$, where $M_j$ is the Mahalanobis distance of $\phi_j$. On the synthetic population, averaged over records, it is $0.20$, $0.065$ and $0.021$ at $n=100$, $1{,}000$ and $10^4$.
+
+With publication noise, Corollary~\ref{I:cor:member} bounds the advantage of every test and record by $2\Phi(\mu/2)-1$, with $\mu=\sqrt{2\rho_{\mathrm{pub}}}$: $0.069$ at $\varepsilon_{\mathrm{pub}}=1$ ($\mu=0.1730$) and $0.252$ at $\varepsilon_{\mathrm{pub}}=4$ ($\mu=0.6424$), at $\delta_{\mathrm{pub}}=10^{-9}$. The additive terms are as follows.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item Against $\Op$'s register and noise alone, add $2.6\cdot10^{-15}$, information-theoretically.
+  \item Against $\Op$'s whole view, add $2\gamma^{\Op}_{\mathrm{pub}}$ and twice the RLWE and BFV advantages. With exact decoding $2\gamma^{\Op}_{\mathrm{pub}}\approx1.7\cdot10^{-12}$; with the implementation's decoder it is $2.7\cdot10^{-9}$ at $\varepsilon_{\mathrm{pub}}=1$ and $5.8\cdot10^{-9}$ at $\varepsilon_{\mathrm{pub}}=4$.
+\end{itemize}
+These values are the total variation of the Gaussian mechanism, which the discrete Gaussian with an integer shift attains up to $2^{-97.9}$. They do not follow from $(\varepsilon_{\mathrm{pub}},\delta_{\mathrm{pub}})$-DP alone, which allows $(e^{\varepsilon}-1+2\delta)/(e^{\varepsilon}+1)=0.46$ and $0.96$. Nor do they follow from the conversion of $\rho_{\mathrm{pub}}$-zCDP at $\varepsilon=0$, which gives $0.105$ and $0.377$.
+
+\paragraph{Inference from the published vector.} The published entries carry the following noise:
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item $\eta+\bE_R$ off $\bA$ (and on $\bc$), with s.d.\ $\sigma_{\mathrm{tot}}=(\sigma^2+\sigma_{R}^2)^{1/2}$;
+  \item $\bE_R$ alone on $\bA$, with s.d.\ $\sigma_{R}$;
+  \item s.d.\ $(\sigma_{yy}^2+\sigma_{R}^2)^{1/2}$ on $\by^\top\by$.
+\end{itemize}
+Algorithm~\ref{alg:solve} runs unchanged with these, the ridge rule included.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item $g^\star$ and the validity ratio use $\sigma_{\mathrm{tot}}$, the largest entry s.d.
+  \item The comparison radius holds with $\sigma_{\mathrm{tot}}$ (Lemma~\ref{B:lem:S2} allows any variances at most $\sigma^2$).
+  \item The exact radius is a Monte Carlo quantile for the published noise structure, computed offline from public values.
+  \item The parametric bootstrap adds both noises, so $\bV_{\mathrm{mech}}$ and both intervals include $\bE_R$.
+\end{itemize}
+The guarantees of Section~\ref{sec:stats:guarantees} apply to the published release with these noise levels.
+
+\paragraph{What is not covered.}
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item Anything $\Rp$ discloses that is not a function of $(n,P)$: the protocol's own estimate or ridge computed from $\hat\bG$, a decision to publish taken after seeing them, or facts about which of $\Rp$'s records matched.
+  \item Records outside the agreed bounds.
+  \item Presence or absence of a member, since $n$ is published.
+\end{itemize}
+A second publication about the same people with fresh noise composes in zCDP and is charged to $\Rp$'s budget.
+
+\paragraph{Implementation.} $\Rp$'s decoder computes the slot values with a double-double FFT and rounds them to double.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item The double-double value is within $E_{\mathrm{dd}}=2^{-93.2}N(q_0/2)/\Omega_f$ of the exact slot value (Joldes--Muller--Popescu and Higham bounds on the code path), and the rounding to double adds $u|x|$, with $u=2^{-53}$.
+  \item $\Rp$ clips before adding $Z$, so $\epsilon_{\mathrm{fp}}=E_{\mathrm{dd}}+uX/(1-u)$. With $q_0\approx2^{119}$ and $\Omega_f\ge2^{62.31}$, this is at most $2.1\cdot10^{-7}$ at $\varepsilon_{\mathrm{run}}=1$ ($X\le2^{30}$ for $n_R^{\max}\le10^6$) and $1.2\cdot10^{-7}$ at $\varepsilon_{\mathrm{run}}=4$ ($X=2^{28}$).
+  \item The implementation adds $\epsilon_{\mathrm{fp}}$ to $e_{\mathrm{dec}}$, as Lemma~\ref{I:lem:pubsens} requires; this changes $\Delta_Z$ by a relative $4\cdot10^{-8}$.
+  \item It reports $(\varepsilon_{\mathrm{pub}},\delta_{\mathrm{pub}}+n_{\mathrm{rel}}\delta_B)$, with $n_{\mathrm{rel}}$ and $\delta_B$ from the run's calibration, and $\rho_{\mathrm{pub}}$ stays calibrated at $\delta_{\mathrm{pub}}$.
+\end{itemize}
+Part~(a) adds $n_{\mathrm{rel}}2Ne^{-t_\eta^2/2}+p_\bot$ to the reported $\delta$. At $n_R^{\max}=2{,}000$, with $p_\bot\le2^{-49.1}+2^{-67}$ (Lemma~\ref{A:lem:cuckoo}), the third-party $\delta$ is $10^{-9}+2^{-50}+2^{-57.1}+p_\bot=1.0000026\cdot10^{-9}$; it is at most $1.0009\cdot10^{-9}$ for every $n_R^{\max}\le10{,}472$.
+
+For part~(b), take $\kappa=40$ and $\varepsilon_{\mathrm{run}}=\varepsilon_{\mathrm{pub}}$.
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+  \item With exact decoding:
+  \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item at $\varepsilon_{\mathrm{pub}}=1$ ($\sigma=498$, $\sigma_R=535.5$), $\gamma_{\mathrm{sm}}=2^{-40.09}$ (the rounding term is $2^{-47.3}$), $\gamma^{\Op}_{\mathrm{pub}}=8.6\cdot10^{-13}$, and the $\delta$ of~(b) is $1.003\cdot10^{-9}$;
+    \item at $\varepsilon_{\mathrm{pub}}=4$ ($\sigma=134$, $\sigma_R=144$), $\gamma_{\mathrm{sm}}=2^{-40.07}$ and the $\delta$ of~(b) is $1.049\cdot10^{-9}$.
+  \end{itemize}
+  \item The implementation's decoder error is a function of the decrypted value, so its size depends on $\Rp$'s key, and in~(b) it is flooded by $\Rp$'s noise. It dominates $\gamma_{\mathrm{sm}}$:
+  \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item at $\varepsilon_{\mathrm{pub}}=1$, $\sqrt m\,\epsilon_{\mathrm{fp}}/(\sqrt{2\pi}\sigma_R)\le2^{-29.4}$, and the $\delta$ of~(b) is $6.1\cdot10^{-9}$;
+    \item at $\varepsilon_{\mathrm{pub}}=4$, the term is at most $2^{-28.4}$, and the $\delta$ of~(b) is $1.6\cdot10^{-7}$.
+  \end{itemize}
+\end{itemize}
+An exact decoder would bring both values down to about $10^{-9}$.
+\par\endgroup
 \clearpage
