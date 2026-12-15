@@ -1,5 +1,5 @@
 """Figure for popets_1r_summary: Wald coverage of theta_lambda-hat, rule I, 29 real datasets x 5 eps (plaintext
-simulations, reports/onerelease_stats/real_coverage_1r.json), with the pre-registered encrypted runs
+simulations: reports/onerelease_rescale/real_coverage_1r_combined.json, the rescaled study's 22 datasets plus the closed study's 7 with a = 1), with the pre-registered encrypted runs
 (reports/encrypted_1r/results.json: eps 2, 8; reports/encrypted_1r_lowe/results.json: eps 0.5, 1) overlaid.  Run from the repository root."""
 import json, os
 import numpy as np
@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-R = json.load(open(os.path.join(ROOT, 'reports/onerelease_stats/real_coverage_1r.json')))
+R = json.load(open(os.path.join(ROOT, 'reports/onerelease_rescale/real_coverage_1r_combined.json')))
 E = json.load(open(os.path.join(ROOT, 'reports/encrypted_1r/results.json')))
 EL = json.load(open(os.path.join(ROOT, 'reports/encrypted_1r_lowe/results.json')))
 ENC = {'I05': (0.5, EL), 'I1': (1, EL), 'I2': (2, E), 'I8': (8, E)}

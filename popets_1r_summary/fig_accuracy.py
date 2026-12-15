@@ -1,5 +1,5 @@
 """Figure for popets_1r_summary: median over the 29 real datasets of test MSE / non-private, by eps, for the two
-settings and two baselines (reports/onerelease_stats/baselines_1r.json, aggregate[eps].median_ratio_np).
+settings and two baselines (reports/onerelease_rescale/baselines_1r.json, aggregate[eps].median_ratio_np).
 Run from anywhere."""
 import json, os
 import matplotlib
@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B = json.load(open(os.path.join(ROOT, 'reports/onerelease_stats/baselines_1r.json')))
+B = json.load(open(os.path.join(ROOT, 'reports/onerelease_rescale/baselines_1r.json')))
 agg = B['aggregate']
 EPS = [0.5, 1, 2, 4, 8]
 key = lambda e: next(k for k in agg if abs(float(k) - e) < 1e-9)
