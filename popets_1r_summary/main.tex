@@ -103,24 +103,24 @@ Table~\ref{tab:litsummary} compares the closest systems; none offers third-party
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Closest prior work on split columns. ``(\checkmark)'': DP covers only part of the computation. Repeated runs: \emph{ledger}, the protocol charges every run to a per-register budget and refuses runs beyond it; \emph{composition}, enforcing the total is left to the deployment; \emph{one-shot}, DP data released once; \emph{none}, exact results.}
+\caption{Closest prior work on split columns: in every work listed, the analysis runs on variables held by different parties. ``(\checkmark)'': DP covers only part of the computation. Repeated runs: \emph{ledger}, the protocol charges every run to a per-register budget and refuses runs beyond it; \emph{composition}, enforcing the total is left to the deployment; \emph{one-shot}, DP data released once; \emph{none}, exact results.}
 \label{tab:litsummary}
 \setlength{\tabcolsep}{4pt}
 \newcommand{\y}{\checkmark}
 \newcommand{\n}{--}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.0cm}ccl>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.0cm}cl>{\raggedright\arraybackslash}X@{}}
 \toprule
-Work & Linkage & Split columns & DP output & Repeated runs & Output \\
+Work & Linkage & DP output & Repeated runs & Output \\
 \midrule
-\textbf{This paper} & OPRF + labeled PSI, no third party & \y & \y & ledger & ridge estimate and intervals \\
-Karr et al.~\cite{karr2009privacy} & aligned & \y & \n & none & exact OLS \\
-Hall et al.~\cite{hall2011secure} & aligned & \y & \n & none & exact coefficients, standard errors \\
-Gasc\'on et al.~\cite{gascon2017privacy} & aligned & \y & \n & none & exact ridge \\
-Hardy et al.~\cite{hardy2017private} & Bloom filters via a coordinator & \y & \n & none & logistic model \\
-Xu et al.~\cite{xu2019achieving} & aligned (shared IDs), plus a server & \y & (\y) & composition & model (functional mechanism) \\
-Wu et al.~\cite{wu2022differentially} & aligned & \y & \y & one-shot & linear model (per-party DP release) \\
-Jin et al.~\cite{jin2026secure} & aligned & \y & \y & composition & VFL model (MPC servers) \\
-Bogdanov et al.~\cite{bogdanov2016students} & MPC join (three servers) & \y & \n & none & exact statistics \\
+\textbf{This paper} & OPRF + labeled PSI, no third party & \y & ledger & ridge estimate and intervals \\
+Karr et al.~\cite{karr2009privacy} & aligned & \n & none & exact OLS \\
+Hall et al.~\cite{hall2011secure} & aligned & \n & none & exact coefficients, standard errors \\
+Gasc\'on et al.~\cite{gascon2017privacy} & aligned & \n & none & exact ridge \\
+Hardy et al.~\cite{hardy2017private} & Bloom filters via a coordinator & \n & none & logistic model \\
+Xu et al.~\cite{xu2019achieving} & aligned (shared IDs), plus a server & (\y) & composition & model (functional mechanism) \\
+Wu et al.~\cite{wu2022differentially} & aligned & \y & one-shot & linear model (per-party DP release) \\
+Jin et al.~\cite{jin2026secure} & aligned & \y & composition & VFL model (MPC servers) \\
+Bogdanov et al.~\cite{bogdanov2016students} & MPC join (three servers) & \n & none & exact statistics \\
 \bottomrule
 \end{tabularx}\\[2pt]
 \begin{minipage}{\textwidth}\footnotesize Not on split columns: single-curator DP learning~\cite{krichene2024private}, DP learning after linkage by a curator~\cite{lin2024differentially}, PSI-sum~\cite{ion2020deploying}, DP set operations on circuit-PSI~\cite{kacsmar2020differentially}, DP blocking~\cite{he2017composing}, horizontal statistics~\cite{froelicher2020drynx}.\end{minipage}
