@@ -60,6 +60,10 @@
 \setlist{leftmargin=*,noitemsep,topsep=1pt}
 
 \setlength{\emergencystretch}{1.5em}
+\definecolor{setIcol}{HTML}{257DE0}
+\definecolor{setPcol}{HTML}{F47230}
+\newcommand{\setI}{\colorbox{setIcol}{\kern-2pt\textcolor{white}{\textbf{\sffamily I}}\kern-2pt}}
+\newcommand{\setP}{\colorbox{setPcol}{\kern-2pt\textcolor{white}{\textbf{\sffamily P}}\kern-2pt}}
 \begin{document}
 
 \title{Privacy-Preserving Vertical Federated Regression with Encrypted Aggregation and a Single Differentially Private Release}
@@ -160,9 +164,12 @@ $\bA$ is $\Rp$'s own block, and $\bB$, $\bC$, $\bc$ and $\by^\top\by$ depend on 
 \textbf{4 Release.} \Op{} re-randomizes under \Rp's key and adds one exact discrete-Gaussian draw $\eta \sim \DG(0, \sigma_c^2)^N$:
 \[ c_0'' = c_0 + p_0u + e_0 + \eta,\quad c_1' = c_1 + au + e_1, \]
 and sends $(c_0'', c_1')$ at a deadline fixed in advance. \Rp{} decrypts $v = f(D) + e_{\rmd{tot}} + \eta$ (statistic, encryption error, noise) and learns only these noisy statistics (Theorem~\ref{thm:output}).\\[2pt]
-\textbf{5 Solve.} Locally, from the release and $\bA$: \Rp{} chooses the ridge $(\hat\lambda, \hat\Psi)$, computes $\tilde\btheta$ and the intervals, and optionally adds its own noise before publishing (Theorem~\ref{thm:publish}).
+\textbf{5 Solve.} Locally, from the release and $\bA$, \Rp{} chooses the ridge $(\hat\lambda, \hat\Psi)$ and computes $\tilde\btheta$. Only here do the settings differ; both can use one release:\\
+\hspace*{0.5em}\setI{} $\vartheta^\star = 2.5$, $\alpha_E = 0.0025$: more ridge; intervals for $\btheta_{\hat\lambda}$ ($= \btheta_0$ if ridge off).\\
+\hspace*{0.5em}\setP{} $\vartheta^\star = 1.5$, $\alpha_E = 0.75$: less ridge, more accurate $\tilde\btheta$; intervals diagnostic.\\
+\Rp{} may add its own noise before publishing (Theorem~\ref{thm:publish}).
 \end{minipage}}
-\caption{The protocol. \Op{} never decrypts.}
+\caption{The protocol. \Op{} never decrypts. \setI{} inference and \setP{} prediction differ only in step 5.}
 \label{fig:protocol}
 \end{figure}
 
