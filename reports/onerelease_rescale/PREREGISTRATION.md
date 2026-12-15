@@ -276,4 +276,58 @@ resumable: relaunching skips every cell whose stored hash is current.
 
 ## Code checks before launch (smoke; not evidence)
 
-See the section appended below, written from the smoke files (`smoke_*`) before the counted run.
+Run by `experiments/onerelease_rescale/smoke.sh` on the committed code (dd4206f) before any counted run. Files:
+`smoke_*` in this directory (`smoke_check_{repro,smoke,sigma}.json`, `smoke_log_*.txt`, `smoke_results.json`,
+`smoke_key_numbers.md`).
+
+**(a) Rescaling off, the closed study's seeds (base 20261215), reproduction of `reports/onerelease_stats`.**
+
+R reproduces six cells at 400 cohorts **exactly**: 227 values, maximum relative difference 0.0. The values include
+Wald, the bands' inputs, the ridge, the half-widths, σ∘, the bias-aware coverage and the slope RMSE. The cells:
+
+* housing ε = 8 and stock ε = 1: separate y'y in the closed study;
+* yacht ε = 1, airfoil ε = 8 and fertility ε = 2: joint, rescaled in this study;
+* servo ε = 4: a = 1.
+
+B reproduces housing, yacht, servo, airfoil and stock at 50 draws **exactly**: 1,505 values, maximum relative
+difference 0.0. They cover every arm's MSE, the ratios, the ridge share, λ, every NB ratio against SSP1_I and SSP1_P,
+and σ∘ and σ_full; the unrescaled SSP1old/Full1old arms equal the closed SSP1/Full1.
+
+**(b) Rescaling on, smoke base 20261298** (`smoke_check_smoke.json`: pass).
+
+* R: housing, airfoil and stock at 40 cohorts and gas at 4, × 5 ε, 1,240 rule-replicates.
+  * Refused 0, failed 0.
+  * n_rel of the one-release Calibrate = 1 in every cell; every release joint; a < 1 in every cell.
+  * Wald I 0.933–0.979 (40 cohorts). One cell outside its band, above.
+  * The recheck path ran with the smoke-only `ONEREL_TEST_RECHECK=1`: housing ε = 8, stream 2, merged, fresh-only
+    verdict.
+* B: housing, airfoil, stock, pol and gas at 5 draws.
+  * Failures 0, refusals 0.
+  * n_rel = 1 in every (dataset, fold, ε); all releases joint.
+  * On pol (a = 1 in every fold) the rescaled arms equal the old ones exactly.
+  * MSE new/old of SSP1_P: 0.88–0.96 on gas, housing and stock; 0.95–1.00 on airfoil (1.001 at ε = 8, 5 draws).
+* **Finding (not a failure).** At δ = 1e-6, B's δ, the implementation's one-release Calibrate at the experiments'
+  fixed κ table (κ = 48 at ε = 8) **refuses** for gas at ε = 8 in all 10 folds once σ is smaller: "no admissible scale
+  floods". At κ by the protocol's own rule (`kappa='auto'`, the Agreement default) it gives κ = 40 and succeeds, with
+  n_rel = 1.
+  * The integrity record therefore falls back to κ = 'auto' and records the refusal at the table's κ
+    (`one_release_refused_at_table_kappa`).
+  * The simulation's σ comes from the two-release harness, which did not refuse there (`calibrate_plain` share 0).
+  * R, at δ = 1e-9, has no such refusal.
+
+**(c) σ on B and C drops by the predicted factor** (`smoke_check_sigma.json`: pass).
+
+Ratios are new/old of the one release's σ, after matching ρ_run (n_rel changes the slack, so ρ_run shifts by about
+1e-4), and equal the prediction to 1e-6, both in the simulation's derivation and in the implementation's one-release
+Calibrate:
+
+| dataset | a | closed study | predicted = measured | noise on c, original units | noise on y'y, original units |
+|---|---|---|---|---|---|
+| housing | 0.6647 | separate (n_rel 2 → 1) | a√0.9 = 0.6306 | ×0.949 | ×0.548 |
+| gas | 0.6490 | separate | 0.6157 | ×0.949 | ×0.548 |
+| solar | 0.3845 | separate | 0.3648 | ×0.949 | ×0.548 |
+| airfoil | 0.8000 | joint | a = 0.8000 | ×1.000 | ×1.250 |
+| yacht | 0.8672 | joint | a = 0.8672 | ×1.000 | ×1.153 |
+| servo | 1 | joint | 1 (unchanged) | ×1 | ×1 |
+
+**Seeds** (`smoke_log_seeds.txt`): all disjoint, and the B exception is as stated.

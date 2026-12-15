@@ -1,0 +1,14 @@
+housing   eps=1 a=0.6647 joint before False n_rel 2->1: sigma 63.504 -> 40.044, ratio 0.630571 (rho-matched 0.630632; predicted 0.630632); one-release Calibrate ratio 0.630632; noise on c in original units x0.9486, on y'y x0.5477
+housing   eps=8 a=0.6647 joint before False n_rel 2->1: sigma 9.083 -> 5.726, ratio 0.630441 (rho-matched 0.630632; predicted 0.630632); one-release Calibrate ratio 0.630632; noise on c in original units x0.9484, on y'y x0.5476
+gas       eps=1 a=0.6490 joint before False n_rel 2->1: sigma 65.048 -> 40.044, ratio 0.615602 (rho-matched 0.615661; predicted 0.615661); one-release Calibrate ratio 0.615661; noise on c in original units x0.9486, on y'y x0.5477
+gas       eps=8 a=0.6490 joint before False n_rel 2->1: sigma 9.304 -> 5.726, ratio 0.615475 (rho-matched 0.615661; predicted 0.615661); one-release Calibrate ratio 0.615661; noise on c in original units x0.9484, on y'y x0.5476
+solar     eps=1 a=0.3845 joint before False n_rel 2->1: sigma 109.794 -> 40.044, ratio 0.364715 (rho-matched 0.364750; predicted 0.364750); one-release Calibrate ratio 0.364750; noise on c in original units x0.9486, on y'y x0.5477
+solar     eps=8 a=0.3845 joint before False n_rel 2->1: sigma 15.703 -> 5.726, ratio 0.364640 (rho-matched 0.364750; predicted 0.364750); one-release Calibrate ratio 0.364750; noise on c in original units x0.9484, on y'y x0.5476
+airfoil   eps=1 a=0.8000 joint before True n_rel 1->1: sigma 50.054 -> 40.044, ratio 0.800011 (rho-matched 0.800011; predicted 0.800011); one-release Calibrate ratio 0.800011; noise on c in original units x1.0000, on y'y x1.2500
+airfoil   eps=8 a=0.8000 joint before True n_rel 1->1: sigma 7.158 -> 5.726, ratio 0.800011 (rho-matched 0.800011; predicted 0.800011); one-release Calibrate ratio 0.800011; noise on c in original units x1.0000, on y'y x1.2500
+yacht     eps=1 a=0.8672 joint before True n_rel 1->1: sigma 46.174 -> 40.044, ratio 0.867237 (rho-matched 0.867237; predicted 0.867237); one-release Calibrate ratio 0.867237; noise on c in original units x1.0000, on y'y x1.1531
+yacht     eps=8 a=0.8672 joint before True n_rel 1->1: sigma 6.603 -> 5.726, ratio 0.867237 (rho-matched 0.867237; predicted 0.867237); one-release Calibrate ratio 0.867237; noise on c in original units x1.0000, on y'y x1.1531
+servo     eps=1 a=1.0000 joint before True n_rel 1->1: sigma 34.624 -> 34.624, ratio 1.000000 (rho-matched 1.000000; predicted 1.000000); one-release Calibrate ratio 1.000000; noise on c in original units x1.0000, on y'y x1.0000
+servo     eps=8 a=1.0000 joint before True n_rel 1->1: sigma 4.951 -> 4.951, ratio 1.000000 (rho-matched 1.000000; predicted 1.000000); one-release Calibrate ratio 1.000000; noise on c in original units x1.0000, on y'y x1.0000
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_check_sigma.json
+pass: True

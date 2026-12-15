@@ -1,0 +1,142 @@
+[2026-12-15T18:32:43] real_coverage_1r.py recheck: STUDY=rescale RESCALE=True SEEDS=new (base 20261298, B base 20261298) STREAM=0 SMOKE=True VFR_NATIVE_DIR=None -> smoke_files
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_real_coverage_1r.json
+airfoil       N=  1353 p=  6 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9542+-0.0146 z=-0.06 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0140 z=+0.49
+airfoil       N=  1353 p=  6 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9750+-0.0112 z=+1.34 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81 fin=0.03 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81
+airfoil       N=  1353 p=  6 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9708+-0.0101 z=+1.18 fin=0.72 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9333+-0.0222 z=-1.18 fin=1.00 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  8 P ridge=0.03 ref=0.000 Wald=0.9375+-0.0236 z=-0.86
+gas           N=  2309 p=129 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9690+-0.0045 z=+1.53 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9709+-0.0037 z=+1.75
+gas           N=  2309 p=129 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9709+-0.0058 z=+1.75 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9729+-0.0067 z=+1.96
+gas           N=  2309 p=129 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9574+-0.0092 z=+0.25 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0098 z=+0.92
+gas           N=  2309 p=129 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11
+gas           N=  2309 p=129 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9419+-0.0067 z=-1.44 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9496+-0.0050 z=-0.59
+housing       N=   455 p= 14 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9714+-0.0080 z=+1.65 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0088 z=+1.50
+housing       N=   455 p= 14 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9589+-0.0084 z=+0.45 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9679+-0.0072 z=+1.47
+housing       N=   455 p= 14 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9446+-0.0097 z=-1.17 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9554+-0.0091 z=+0.04
+housing       N=   455 p= 14 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9679+-0.0081 z=+1.36 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0084 z=+1.57
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0085 z=+0.81 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9732+-0.0071 z=+2.00  <-- outside 95% band
+stock         N=   482 p= 12 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9521+-0.0115 z=-0.26 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0107 z=+0.64
+stock         N=   482 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0094 z=+0.13 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0094 z=+0.73
+stock         N=   482 p= 12 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9604+-0.0084 z=+0.57 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9667+-0.0089 z=+1.14
+stock         N=   482 p= 12 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0073 z=+0.79 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0071 z=+1.45
+stock         N=   482 p= 12 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9667+-0.0115 z=+0.88 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0114 z=+1.01
+outside 95% band: 1 of 40 (expected 2.0; below 0); Bonferroni: 0 (below 0); refused 0, failed 0 of 1240
+INCOMPLETE: missing [{'dataset': '3droad', 'eps': 0.5}, {'dataset': '3droad', 'eps': 1.0}, {'dataset': '3droad', 'eps': 2.0}, {'dataset': '3droad', 'eps': 4.0}, {'dataset': '3droad', 'eps': 8.0}, {'dataset': 'autompg', 'eps': 0.5}, {'dataset': 'autompg', 'eps': 1.0}, {'dataset': 'autompg', 'eps': 2.0}, {'dataset': 'autompg', 'eps': 4.0}, {'dataset': 'autompg', 'eps': 8.0}, {'dataset': 'bike', 'eps': 0.5}, {'dataset': 'bike', 'eps': 1.0}, {'dataset': 'bike', 'eps': 2.0}, {'dataset': 'bike', 'eps': 4.0}, {'dataset': 'bike', 'eps': 8.0}, {'dataset': 'concrete', 'eps': 0.5}, {'dataset': 'concrete', 'eps': 1.0}, {'dataset': 'concrete', 'eps': 2.0}, {'dataset': 'concrete', 'eps': 4.0}, {'dataset': 'concrete', 'eps': 8.0}, {'dataset': 'elevators', 'eps': 0.5}, {'dataset': 'elevators', 'eps': 1.0}, {'dataset': 'elevators', 'eps': 2.0}, {'dataset': 'elevators', 'eps': 4.0}, {'dataset': 'elevators', 'eps': 8.0}, {'dataset': 'fertility', 'eps': 0.5}, {'dataset': 'fertility', 'eps': 1.0}, {'dataset': 'fertility', 'eps': 2.0}, {'dataset': 'fertility', 'eps': 4.0}, {'dataset': 'fertility', 'eps': 8.0}, {'dataset': 'forest', 'eps': 0.5}, {'dataset': 'forest', 'eps': 1.0}, {'dataset': 'forest', 'eps': 2.0}, {'dataset': 'forest', 'eps': 4.0}, {'dataset': 'forest', 'eps': 8.0}, {'dataset': 'kin40k', 'eps': 0.5}, {'dataset': 'kin40k', 'eps': 1.0}, {'dataset': 'kin40k', 'eps': 2.0}, {'dataset': 'kin40k', 'eps': 4.0}, {'dataset': 'kin40k', 'eps': 8.0}, {'dataset': 'machine', 'eps': 0.5}, {'dataset': 'machine', 'eps': 1.0}, {'dataset': 'machine', 'eps': 2.0}, {'dataset': 'machine', 'eps': 4.0}, {'dataset': 'machine', 'eps': 8.0}, {'dataset': 'parkinsons', 'eps': 0.5}, {'dataset': 'parkinsons', 'eps': 1.0}, {'dataset': 'parkinsons', 'eps': 2.0}, {'dataset': 'parkinsons', 'eps': 4.0}, {'dataset': 'parkinsons', 'eps': 8.0}, {'dataset': 'pendulum', 'eps': 0.5}, {'dataset': 'pendulum', 'eps': 1.0}, {'dataset': 'pendulum', 'eps': 2.0}, {'dataset': 'pendulum', 'eps': 4.0}, {'dataset': 'pendulum', 'eps': 8.0}, {'dataset': 'protein', 'eps': 0.5}, {'dataset': 'protein', 'eps': 1.0}, {'dataset': 'protein', 'eps': 2.0}, {'dataset': 'protein', 'eps': 4.0}, {'dataset': 'protein', 'eps': 8.0}, {'dataset': 'pumadyn32nm', 'eps': 0.5}, {'dataset': 'pumadyn32nm', 'eps': 1.0}, {'dataset': 'pumadyn32nm', 'eps': 2.0}, {'dataset': 'pumadyn32nm', 'eps': 4.0}, {'dataset': 'pumadyn32nm', 'eps': 8.0}, {'dataset': 'skillcraft', 'eps': 0.5}, {'dataset': 'skillcraft', 'eps': 1.0}, {'dataset': 'skillcraft', 'eps': 2.0}, {'dataset': 'skillcraft', 'eps': 4.0}, {'dataset': 'skillcraft', 'eps': 8.0}, {'dataset': 'sml', 'eps': 0.5}, {'dataset': 'sml', 'eps': 1.0}, {'dataset': 'sml', 'eps': 2.0}, {'dataset': 'sml', 'eps': 4.0}, {'dataset': 'sml', 'eps': 8.0}, {'dataset': 'solar', 'eps': 0.5}, {'dataset': 'solar', 'eps': 1.0}, {'dataset': 'solar', 'eps': 2.0}, {'dataset': 'solar', 'eps': 4.0}, {'dataset': 'solar', 'eps': 8.0}, {'dataset': 'wine', 'eps': 0.5}, {'dataset': 'wine', 'eps': 1.0}, {'dataset': 'wine', 'eps': 2.0}, {'dataset': 'wine', 'eps': 4.0}, {'dataset': 'wine', 'eps': 8.0}, {'dataset': 'yacht', 'eps': 0.5}, {'dataset': 'yacht', 'eps': 1.0}, {'dataset': 'yacht', 'eps': 2.0}, {'dataset': 'yacht', 'eps': 4.0}, {'dataset': 'yacht', 'eps': 8.0}] stale []
+1 cells to recheck: [('housing', 8.0)]
+/usr/local/bin/python /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/experiments/onerelease_stats/real_coverage_1r.py run --workers 3 --reps 50 --reps-gas 4 --cells housing:8
+[2026-12-15T18:32:46] real_coverage_1r.py run: STUDY=rescale RESCALE=True SEEDS=new (base 20261298, B base 20261298) STREAM=2 SMOKE=True VFR_NATIVE_DIR=None -> smoke_files
+1 cells
+rescaled datasets: 22, as pre-registered
+[18:33:02] housing N=455 p=14 eps=8 R=50: I: Wald 0.9443 ridge on 1.00 refused 0.000 P: Wald 0.9500 ridge on 1.00 refused 0.000 failed 0 identified True [8s]
+[18:33:02] done
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_real_coverage_1r_recheck2.json
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9443+-0.0098 z=-1.20 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9500+-0.0094 z=-0.56
+outside 95% band: 0 of 2 (expected 0.1; below 0); Bonferroni: 0 (below 0); refused 0, failed 0 of 100
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_real_coverage_1r.json
+airfoil       N=  1353 p=  6 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9542+-0.0146 z=-0.06 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0140 z=+0.49
+airfoil       N=  1353 p=  6 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9750+-0.0112 z=+1.34 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81 fin=0.03 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81
+airfoil       N=  1353 p=  6 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9708+-0.0101 z=+1.18 fin=0.72 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9333+-0.0222 z=-1.18 fin=1.00 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  8 P ridge=0.03 ref=0.000 Wald=0.9375+-0.0236 z=-0.86
+gas           N=  2309 p=129 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9690+-0.0045 z=+1.53 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9709+-0.0037 z=+1.75
+gas           N=  2309 p=129 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9709+-0.0058 z=+1.75 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9729+-0.0067 z=+1.96
+gas           N=  2309 p=129 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9574+-0.0092 z=+0.25 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0098 z=+0.92
+gas           N=  2309 p=129 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11
+gas           N=  2309 p=129 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9419+-0.0067 z=-1.44 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9496+-0.0050 z=-0.59
+housing       N=   455 p= 14 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9714+-0.0080 z=+1.65 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0088 z=+1.50
+housing       N=   455 p= 14 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9589+-0.0084 z=+0.45 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9679+-0.0072 z=+1.47
+housing       N=   455 p= 14 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9446+-0.0097 z=-1.17 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9554+-0.0091 z=+0.04
+housing       N=   455 p= 14 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9679+-0.0081 z=+1.36 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0084 z=+1.57
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0085 z=+0.81 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9732+-0.0071 z=+2.00  <-- outside 95% band
+stock         N=   482 p= 12 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9521+-0.0115 z=-0.26 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0107 z=+0.64
+stock         N=   482 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0094 z=+0.13 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0094 z=+0.73
+stock         N=   482 p= 12 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9604+-0.0084 z=+0.57 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9667+-0.0089 z=+1.14
+stock         N=   482 p= 12 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0073 z=+0.79 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0071 z=+1.45
+stock         N=   482 p= 12 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9667+-0.0115 z=+0.88 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0114 z=+1.01
+outside 95% band: 1 of 40 (expected 2.0; below 0); Bonferroni: 0 (below 0); refused 0, failed 0 of 1240
+recheck {'cell': {'dataset': 'housing', 'eps': 8.0, 'rule': 'P'}, 'original': 0.9732142857142857, 'original_se': 0.007091159065461709, 'fresh': 0.95, 'fresh_se': 0.009407698425809076, 'fresh_releases': 50, 'pooled_descriptive': {'coverage': 0.9603174603174603, 'se': 0.006103199254187133, 'releases': 90}, 'z_fresh': -0.558760219525701, 'shortfall': False, 'shortfall_bonferroni': False, 'z_bonferroni': 1.959963984540054, 'rechecked': 1}
+INCOMPLETE: missing [{'dataset': '3droad', 'eps': 0.5}, {'dataset': '3droad', 'eps': 1.0}, {'dataset': '3droad', 'eps': 2.0}, {'dataset': '3droad', 'eps': 4.0}, {'dataset': '3droad', 'eps': 8.0}, {'dataset': 'autompg', 'eps': 0.5}, {'dataset': 'autompg', 'eps': 1.0}, {'dataset': 'autompg', 'eps': 2.0}, {'dataset': 'autompg', 'eps': 4.0}, {'dataset': 'autompg', 'eps': 8.0}, {'dataset': 'bike', 'eps': 0.5}, {'dataset': 'bike', 'eps': 1.0}, {'dataset': 'bike', 'eps': 2.0}, {'dataset': 'bike', 'eps': 4.0}, {'dataset': 'bike', 'eps': 8.0}, {'dataset': 'concrete', 'eps': 0.5}, {'dataset': 'concrete', 'eps': 1.0}, {'dataset': 'concrete', 'eps': 2.0}, {'dataset': 'concrete', 'eps': 4.0}, {'dataset': 'concrete', 'eps': 8.0}, {'dataset': 'elevators', 'eps': 0.5}, {'dataset': 'elevators', 'eps': 1.0}, {'dataset': 'elevators', 'eps': 2.0}, {'dataset': 'elevators', 'eps': 4.0}, {'dataset': 'elevators', 'eps': 8.0}, {'dataset': 'fertility', 'eps': 0.5}, {'dataset': 'fertility', 'eps': 1.0}, {'dataset': 'fertility', 'eps': 2.0}, {'dataset': 'fertility', 'eps': 4.0}, {'dataset': 'fertility', 'eps': 8.0}, {'dataset': 'forest', 'eps': 0.5}, {'dataset': 'forest', 'eps': 1.0}, {'dataset': 'forest', 'eps': 2.0}, {'dataset': 'forest', 'eps': 4.0}, {'dataset': 'forest', 'eps': 8.0}, {'dataset': 'kin40k', 'eps': 0.5}, {'dataset': 'kin40k', 'eps': 1.0}, {'dataset': 'kin40k', 'eps': 2.0}, {'dataset': 'kin40k', 'eps': 4.0}, {'dataset': 'kin40k', 'eps': 8.0}, {'dataset': 'machine', 'eps': 0.5}, {'dataset': 'machine', 'eps': 1.0}, {'dataset': 'machine', 'eps': 2.0}, {'dataset': 'machine', 'eps': 4.0}, {'dataset': 'machine', 'eps': 8.0}, {'dataset': 'parkinsons', 'eps': 0.5}, {'dataset': 'parkinsons', 'eps': 1.0}, {'dataset': 'parkinsons', 'eps': 2.0}, {'dataset': 'parkinsons', 'eps': 4.0}, {'dataset': 'parkinsons', 'eps': 8.0}, {'dataset': 'pendulum', 'eps': 0.5}, {'dataset': 'pendulum', 'eps': 1.0}, {'dataset': 'pendulum', 'eps': 2.0}, {'dataset': 'pendulum', 'eps': 4.0}, {'dataset': 'pendulum', 'eps': 8.0}, {'dataset': 'protein', 'eps': 0.5}, {'dataset': 'protein', 'eps': 1.0}, {'dataset': 'protein', 'eps': 2.0}, {'dataset': 'protein', 'eps': 4.0}, {'dataset': 'protein', 'eps': 8.0}, {'dataset': 'pumadyn32nm', 'eps': 0.5}, {'dataset': 'pumadyn32nm', 'eps': 1.0}, {'dataset': 'pumadyn32nm', 'eps': 2.0}, {'dataset': 'pumadyn32nm', 'eps': 4.0}, {'dataset': 'pumadyn32nm', 'eps': 8.0}, {'dataset': 'skillcraft', 'eps': 0.5}, {'dataset': 'skillcraft', 'eps': 1.0}, {'dataset': 'skillcraft', 'eps': 2.0}, {'dataset': 'skillcraft', 'eps': 4.0}, {'dataset': 'skillcraft', 'eps': 8.0}, {'dataset': 'sml', 'eps': 0.5}, {'dataset': 'sml', 'eps': 1.0}, {'dataset': 'sml', 'eps': 2.0}, {'dataset': 'sml', 'eps': 4.0}, {'dataset': 'sml', 'eps': 8.0}, {'dataset': 'solar', 'eps': 0.5}, {'dataset': 'solar', 'eps': 1.0}, {'dataset': 'solar', 'eps': 2.0}, {'dataset': 'solar', 'eps': 4.0}, {'dataset': 'solar', 'eps': 8.0}, {'dataset': 'wine', 'eps': 0.5}, {'dataset': 'wine', 'eps': 1.0}, {'dataset': 'wine', 'eps': 2.0}, {'dataset': 'wine', 'eps': 4.0}, {'dataset': 'wine', 'eps': 8.0}, {'dataset': 'yacht', 'eps': 0.5}, {'dataset': 'yacht', 'eps': 1.0}, {'dataset': 'yacht', 'eps': 2.0}, {'dataset': 'yacht', 'eps': 4.0}, {'dataset': 'yacht', 'eps': 8.0}] stale []
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_real_coverage_1r.json
+housing       N=   455 p= 14 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9714+-0.0080 z=+1.65 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0088 z=+1.50
+housing       N=   455 p= 14 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9589+-0.0084 z=+0.45 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9679+-0.0072 z=+1.47
+housing       N=   455 p= 14 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9446+-0.0097 z=-1.17 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9554+-0.0091 z=+0.04
+housing       N=   455 p= 14 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9679+-0.0081 z=+1.36 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9714+-0.0084 z=+1.57
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0085 z=+0.81 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9732+-0.0071 z=+2.00  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9542+-0.0146 z=-0.06 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0140 z=+0.49
+airfoil       N=  1353 p=  6 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9750+-0.0112 z=+1.34 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81 fin=0.03 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9792+-0.0088 z=+1.81
+airfoil       N=  1353 p=  6 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9708+-0.0101 z=+1.18 fin=0.72 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0118 z=+1.09
+airfoil       N=  1353 p=  6 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9333+-0.0222 z=-1.18 fin=1.00 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  8 P ridge=0.03 ref=0.000 Wald=0.9375+-0.0236 z=-0.86
+stock         N=   482 p= 12 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9521+-0.0115 z=-0.26 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0107 z=+0.64
+stock         N=   482 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0094 z=+0.13 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9625+-0.0094 z=+0.73
+stock         N=   482 p= 12 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9604+-0.0084 z=+0.57 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9667+-0.0089 z=+1.14
+stock         N=   482 p= 12 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0073 z=+0.79 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0071 z=+1.45
+stock         N=   482 p= 12 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9667+-0.0115 z=+0.88 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0114 z=+1.01
+gas           N=  2309 p=129 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9690+-0.0045 z=+1.53 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9709+-0.0037 z=+1.75
+gas           N=  2309 p=129 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9709+-0.0058 z=+1.75 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9729+-0.0067 z=+1.96
+gas           N=  2309 p=129 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9574+-0.0092 z=+0.25 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0098 z=+0.92
+gas           N=  2309 p=129 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+1.11
+gas           N=  2309 p=129 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9419+-0.0067 z=-1.44 fin=0.00 BAg=1.000 BAm|fin=nan
+gas           N=  2309 p=129 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9496+-0.0050 z=-0.59
+outside 95% band: 1 of 40 (expected 2.0; below 0); Bonferroni: 0 (below 0); refused 0, failed 0 of 1240
+recheck {'cell': {'dataset': 'housing', 'eps': 8.0, 'rule': 'P'}, 'original': 0.9732142857142857, 'original_se': 0.007091159065461709, 'fresh': 0.95, 'fresh_se': 0.009407698425809076, 'fresh_releases': 50, 'pooled_descriptive': {'coverage': 0.9603174603174603, 'se': 0.006103199254187133, 'releases': 90}, 'z_fresh': -0.558760219525701, 'shortfall': False, 'shortfall_bonferroni': False, 'z_bonferroni': 1.959963984540054, 'rechecked': 1}

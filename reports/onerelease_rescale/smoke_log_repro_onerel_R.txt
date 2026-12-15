@@ -1,0 +1,23 @@
+[2026-12-15T18:28:04] real_coverage_1r.py run: STUDY=rescale RESCALE=False SEEDS=onerel (base 20261215, B base 20261215) STREAM=0 SMOKE=True VFR_NATIVE_DIR=None -> smoke_repro_onerel_files
+6 cells
+[18:28:22] yacht N=277 p=7 eps=1 R=400: I: Wald 0.9600 ridge on 1.00 refused 0.000 P: Wald 0.9679 ridge on 1.00 refused 0.000 failed 0 identified True [18s]
+[18:28:52] airfoil N=1353 p=6 eps=8 R=400: I: Wald 0.9533 ridge on 1.00 refused 0.000 P: Wald 0.9583 ridge on 0.71 refused 0.000 failed 0 identified True [30s]
+[18:29:00] stock N=482 p=12 eps=1 R=400: I: Wald 0.9635 ridge on 1.00 refused 0.000 P: Wald 0.9696 ridge on 1.00 refused 0.000 failed 0 identified True [56s]
+[18:29:16] housing N=455 p=14 eps=8 R=400: I: Wald 0.9627 ridge on 1.00 refused 0.000 P: Wald 0.9686 ridge on 1.00 refused 0.000 failed 0 identified True [72s]
+[18:29:17] servo N=150 p=5 eps=4 R=400: I: Wald 0.9600 ridge on 1.00 refused 0.000 P: Wald 0.9735 ridge on 1.00 refused 0.000 failed 0 identified True [17s]
+[18:29:32] fertility N=90 p=10 eps=2 R=400: I: Wald 0.9617 ridge on 1.00 refused 0.000 P: Wald 0.9675 ridge on 1.00 refused 0.000 failed 0 identified True [40s]
+[18:29:32] done
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_repro_onerel_real_coverage_1r.json
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9627+-0.0026 z=+2.71 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9686+-0.0024 z=+4.68  <-- outside 95% band
+stock         N=   482 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9635+-0.0028 z=+2.79 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+stock         N=   482 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9696+-0.0025 z=+4.85  <-- outside 95% band
+yacht         N=   277 p=  7 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9600+-0.0037 z=+1.28 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9679+-0.0033 z=+3.28  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9533+-0.0052 z=-0.33 fin=1.00 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  8 P ridge=0.71 ref=0.000 Wald=0.9583+-0.0052 z=+0.61
+fertility     N=    90 p= 10 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9617+-0.0031 z=+2.02 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+fertility     N=    90 p= 10 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9675+-0.0029 z=+3.72  <-- outside 95% band
+servo         N=   150 p=  5 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9600+-0.0046 z=+1.03 fin=0.02 BAg=1.000 BAm|fin=1.000
+servo         N=   150 p=  5 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9735+-0.0039 z=+3.70  <-- outside 95% band
+outside 95% band: 8 of 12 (expected 0.6; below 0); Bonferroni: 5 (below 0); refused 0, failed 0 of 4800

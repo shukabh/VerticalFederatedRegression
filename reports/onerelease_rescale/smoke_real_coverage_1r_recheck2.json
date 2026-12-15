@@ -1,0 +1,586 @@
+{
+ "design": [
+  "Design as experiments/v2_stats/real_coverage.py (imported for the population and the diagnostics): per dataset the\nfold-0 split, 10% public reference rows fixing each party's block normalization and B_y, the other N rows the finite\npopulation, beta* = least squares of the clipped y on the clipped design over it.  Each replicate draws a fresh cohort\nof N rows i.i.d. from the population and runs ONE release of the one-release protocol on it (common1.release_1r:\nsigma_o from the implementation's Calibrate at delta = 1e-9, eps in {0.5, 1, 2, 4, 8}); rules I and P are applied to\nthe same release.  Inference per rule: solve.stage2_infer on the release, 2,000 antithetic pairs, the parametric\nbootstrap at sigma_o around the release with lambda-hat (and Psi-hat, L-hat) of the same release held fixed\n(common1.infer_1r).  I: Wald interval for theta_lambda-hat, bias-aware interval for beta* (guaranteed sigma_bar^2 =\nB_y^2 and working model); P: diagnostic Wald interval only.  Also recorded: coverage of theta_0 (the cohort's OLS) by\nthe Wald interval, lambda-hat, Psi kind, L-hat, the gate (must never refuse: Lemma S11a(b)), the estimation error\nagainst beta* and the OLS error.",
+  "Seeds: SeedSequence([BASE, 1, idx, k]).spawn(3)[0] for the cohorts (with ONEREL_SEEDS=v2 these are the cohorts of\nreal_coverage.py) and SeedSequence([BASE, 31, idx, k]).spawn(3) for the noise and the two inference streams, BASE =\ncommon1.NEW_BASE_SEED in the counted run; a recheck (stream s) uses SeedSequence([BASE, 100 + s, idx, k]).spawn(4).\n400 replicates per cell, 100 for gas (p = 129).",
+  "    python experiments/onerelease_stats/real_coverage_1r.py run [--reps 400] [--reps-gas 100] [--workers 3]\n    python experiments/onerelease_stats/real_coverage_1r.py summarize\n    python experiments/onerelease_stats/real_coverage_1r.py recheck [--workers 3]   # PLAN.md rule 4: stream 2\nWith ONEREL_STUDY=rescale the same script runs the rescale study (reports/onerelease_rescale/PREREGISTRATION.md): the\nresponse is rescaled by the public a = vfr/dp.py y_scale of the bounds (common1.RESCALE), its own report and work\ndirectories and seeds (common1); unset, the closed study is unchanged.\n"
+ ],
+ "seeds": "new",
+ "base_seed": 20261298,
+ "stream": 2,
+ "study": "rescale",
+ "rescale": true,
+ "one_release_n_rel": [
+  "1"
+ ],
+ "settings": {
+  "I": {
+   "f1": 0.25,
+   "theta_star": 2.5,
+   "kappa_Psi": 2.0,
+   "alpha": 0.05,
+   "alpha_L": 0.0025,
+   "alpha_U": 0.0025,
+   "r1_mode": "exact",
+   "intervals": true
+  },
+  "P": {
+   "f1": 0.25,
+   "theta_star": 1.5,
+   "kappa_Psi": 2.0,
+   "alpha": 0.05,
+   "alpha_L": 0.75,
+   "alpha_U": 0.0025,
+   "r1_mode": "exact",
+   "intervals": false
+  }
+ },
+ "delta": 1e-09,
+ "eps": [
+  0.5,
+  1.0,
+  2.0,
+  4.0,
+  8.0
+ ],
+ "target": 0.955,
+ "Bboot": 2000,
+ "n_cells": 2,
+ "z_bonferroni": 2.241402727604947,
+ "bonferroni_family": "all Wald cells of this task, both rules (descriptive; I and P share releases)",
+ "cells": [
+  {
+   "dataset": "housing",
+   "eps": 8.0,
+   "rule": "I",
+   "N": 455,
+   "p": 14,
+   "dA": 7,
+   "reps": 50,
+   "seed_entropy": {
+    "all": [
+     20261298,
+     102,
+     13,
+     80
+    ]
+   },
+   "sigma2": 6.611951827569212,
+   "sigma_o": 5.726118251273883,
+   "sigma_yy_o": 5.726118251273883,
+   "joint": true,
+   "kappa": 48,
+   "n_bar_O": 32768,
+   "bounds": [
+    1.4142135623730951,
+    1.0,
+    3.008675981000254
+   ],
+   "y_scale": 0.6647442305618723,
+   "one_release": {
+    "n_rel": 1,
+    "joint": true,
+    "y_scale": 0.6647442305618723,
+    "sigma_one": 5.724411473286625,
+    "kappa": 48,
+    "refused_table_kappa": null,
+    "refused": null
+   },
+   "cal_source": "dp.calibrate",
+   "clip_y": 0.03296703296703297,
+   "diagnostics": {
+    "lmin": 0.010793765274645492,
+    "lmax": 1.0897491213320345,
+    "cond": 100.96098012172364,
+    "lmin_over_lmax": 0.009904816680606207,
+    "zero_columns": [],
+    "identified": true,
+    "ill_conditioned": false,
+    "resid_max": 2.978851610478745,
+    "share_resid_sq_above_By2": 0.0,
+    "mean_resid_sq_over_By2": 0.03818513850242139,
+    "sandwich_over_guaranteed_max": 0.09778992801393473,
+    "guaranteed_assumption_violated": false
+   },
+   "failed": 0,
+   "failed_cell_total": 0,
+   "fail_types": {},
+   "ols_linalg_errors": 0,
+   "ridge_on": [
+    1.0,
+    0.0
+   ],
+   "psiO": 0.0,
+   "L_hat_pos": [
+    0.0,
+    0.0
+   ],
+   "refused": [
+    0.0,
+    0.0
+   ],
+   "refused_count": 0,
+   "gate_min": 3.582837841103968,
+   "lam_median": 164.10737197030602,
+   "wald": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.9442857142857143,
+    "se": 0.009848921234296839,
+    "ci": [
+     0.9249818286664925,
+     0.9635895999049361
+    ],
+    "se_at_target": 0.008901467564407866,
+    "z": -1.2036538510937551,
+    "design_effect": 1.2906407762686134,
+    "per_coef": [
+     0.92,
+     0.96,
+     0.88,
+     0.96,
+     1.0,
+     0.98,
+     0.96,
+     0.88,
+     0.96,
+     0.96,
+     0.96,
+     0.92,
+     0.92,
+     0.96
+    ],
+    "per_coef_min": 0.88,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 2,
+    "band95": [
+     0.9375531235737605,
+     0.9724468764262394
+    ],
+    "outside95": false,
+    "outside_bonferroni": false
+   },
+   "wald_note": "'refused' in the coverage summary counts NaN rows: refused OR failed releases",
+   "half_theta_median": 0.09361871568675686,
+   "wald_ridge_on": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.9442857142857143,
+    "se": 0.009848921234296839,
+    "ci": [
+     0.9249818286664925,
+     0.9635895999049361
+    ],
+    "se_at_target": 0.008901467564407866,
+    "z": -1.2036538510937551,
+    "design_effect": 1.2906407762686134,
+    "per_coef": [
+     0.92,
+     0.96,
+     0.88,
+     0.96,
+     1.0,
+     0.98,
+     0.96,
+     0.88,
+     0.96,
+     0.96,
+     0.96,
+     0.92,
+     0.92,
+     0.96
+    ],
+    "per_coef_min": 0.88,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 2
+   },
+   "wald_ridge_off": null,
+   "wald_theta0": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.19428571428571428,
+    "se": 0.010612244897959191,
+    "ci": [
+     0.17348571428571427,
+     0.2150857142857143
+    ],
+    "se_at_target": 0.007835359413763811,
+    "z": -97.08735050213443,
+    "design_effect": 0.5036056975981883,
+    "per_coef": [
+     0.64,
+     0.0,
+     0.0,
+     0.54,
+     0.04,
+     0.3,
+     0.1,
+     0.64,
+     0.0,
+     0.0,
+     0.12,
+     0.08,
+     0.26,
+     0.0
+    ],
+    "per_coef_min": 0.0,
+    "per_coef_max": 0.64,
+    "per_coef_below_target_p05": 14
+   },
+   "ba_finite_share": [
+    0.0,
+    0.0
+   ],
+   "ba_guaranteed": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 1.0,
+    "se": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "se_at_target": 0.007835359413763811,
+    "z": 5.743195381816408,
+    "design_effect": null,
+    "per_coef": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "per_coef_min": 1.0,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 0
+   },
+   "ba_model": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 1.0,
+    "se": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "se_at_target": 0.007835359413763811,
+    "z": 5.743195381816408,
+    "design_effect": null,
+    "per_coef": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "per_coef_min": 1.0,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 0
+   },
+   "ba_guaranteed_finite": {
+    "releases": 0
+   },
+   "ba_model_finite": {
+    "releases": 0
+   },
+   "slope_rmse_ratio_vs_ols": [
+    2.9659858417118885,
+    0.11847786212727088
+   ],
+   "slope_se2_robust_vs_ols": {
+    "n": 50,
+    "median": [
+     2.3503216134449136,
+     0.02486957524118395
+    ],
+    "tmean": [
+     2.346078663376961,
+     0.021941244197964494
+    ],
+    "median_ratio": [
+     9.552182224374551,
+     0.9088346798200567
+    ],
+    "tmean_ratio": [
+     9.300109629919191,
+     0.7477720101305753
+    ]
+   },
+   "two_stage_I_v2": {
+    "wald": 0.9601785714285714,
+    "wald_se": 0.00273899504977022,
+    "ridge_on": 1.0,
+    "sigma2": 10.687600783559743,
+    "note": "two-stage protocol, different cohorts and noise (context only)"
+   }
+  },
+  {
+   "dataset": "housing",
+   "eps": 8.0,
+   "rule": "P",
+   "N": 455,
+   "p": 14,
+   "dA": 7,
+   "reps": 50,
+   "seed_entropy": {
+    "all": [
+     20261298,
+     102,
+     13,
+     80
+    ]
+   },
+   "sigma2": 6.611951827569212,
+   "sigma_o": 5.726118251273883,
+   "sigma_yy_o": 5.726118251273883,
+   "joint": true,
+   "kappa": 48,
+   "n_bar_O": 32768,
+   "bounds": [
+    1.4142135623730951,
+    1.0,
+    3.008675981000254
+   ],
+   "y_scale": 0.6647442305618723,
+   "one_release": {
+    "n_rel": 1,
+    "joint": true,
+    "y_scale": 0.6647442305618723,
+    "sigma_one": 5.724411473286625,
+    "kappa": 48,
+    "refused_table_kappa": null,
+    "refused": null
+   },
+   "cal_source": "dp.calibrate",
+   "clip_y": 0.03296703296703297,
+   "diagnostics": {
+    "lmin": 0.010793765274645492,
+    "lmax": 1.0897491213320345,
+    "cond": 100.96098012172364,
+    "lmin_over_lmax": 0.009904816680606207,
+    "zero_columns": [],
+    "identified": true,
+    "ill_conditioned": false,
+    "resid_max": 2.978851610478745,
+    "share_resid_sq_above_By2": 0.0,
+    "mean_resid_sq_over_By2": 0.03818513850242139,
+    "sandwich_over_guaranteed_max": 0.09778992801393473,
+    "guaranteed_assumption_violated": false
+   },
+   "failed": 0,
+   "failed_cell_total": 0,
+   "fail_types": {},
+   "ols_linalg_errors": 0,
+   "ridge_on": [
+    1.0,
+    0.0
+   ],
+   "psiO": 0.0,
+   "L_hat_pos": [
+    0.0,
+    0.0
+   ],
+   "refused": [
+    0.0,
+    0.0
+   ],
+   "refused_count": 0,
+   "gate_min": 2.195368618726682,
+   "lam_median": 104.65383669160154,
+   "wald": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.95,
+    "se": 0.009407698425809076,
+    "ci": [
+     0.9315609110854142,
+     0.9684390889145857
+    ],
+    "se_at_target": 0.008948382195576152,
+    "z": -0.558760219525701,
+    "design_effect": 1.3042811109406154,
+    "per_coef": [
+     0.92,
+     0.96,
+     0.9,
+     0.98,
+     1.0,
+     0.98,
+     0.96,
+     0.88,
+     0.96,
+     0.98,
+     0.96,
+     0.94,
+     0.92,
+     0.96
+    ],
+    "per_coef_min": 0.88,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 1,
+    "band95": [
+     0.9374611708966707,
+     0.9725388291033292
+    ],
+    "outside95": false,
+    "outside_bonferroni": false
+   },
+   "wald_note": "'refused' in the coverage summary counts NaN rows: refused OR failed releases",
+   "half_theta_median": 0.144990153696207,
+   "wald_ridge_on": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.95,
+    "se": 0.009407698425809076,
+    "ci": [
+     0.9315609110854142,
+     0.9684390889145857
+    ],
+    "se_at_target": 0.008948382195576152,
+    "z": -0.558760219525701,
+    "design_effect": 1.3042811109406154,
+    "per_coef": [
+     0.92,
+     0.96,
+     0.9,
+     0.98,
+     1.0,
+     0.98,
+     0.96,
+     0.88,
+     0.96,
+     0.98,
+     0.96,
+     0.94,
+     0.92,
+     0.96
+    ],
+    "per_coef_min": 0.88,
+    "per_coef_max": 1.0,
+    "per_coef_below_target_p05": 1
+   },
+   "wald_ridge_off": null,
+   "wald_theta0": {
+    "releases": 50,
+    "refused": 0,
+    "coverage": 0.31285714285714283,
+    "se": 0.011704041599134421,
+    "ci": [
+     0.28991722132283937,
+     0.3357970643914463
+    ],
+    "se_at_target": 0.007835359413763811,
+    "z": -81.95448648020549,
+    "design_effect": 0.4460429117963364,
+    "per_coef": [
+     0.72,
+     0.02,
+     0.08,
+     0.66,
+     0.14,
+     0.42,
+     0.32,
+     0.76,
+     0.0,
+     0.02,
+     0.24,
+     0.48,
+     0.52,
+     0.0
+    ],
+    "per_coef_min": 0.0,
+    "per_coef_max": 0.76,
+    "per_coef_below_target_p05": 14
+   },
+   "slope_rmse_ratio_vs_ols": [
+    2.807980753387169,
+    0.11297177683946444
+   ],
+   "slope_se2_robust_vs_ols": {
+    "n": 50,
+    "median": [
+     2.096065521594105,
+     0.04290808120913771
+    ],
+    "tmean": [
+     2.0980735491868203,
+     0.031056409656460268
+    ],
+    "median_ratio": [
+     8.518834061670791,
+     0.806968050309401
+    ],
+    "tmean_ratio": [
+     8.316990527071642,
+     0.6688340186196035
+    ]
+   }
+  }
+ ],
+ "per_dataset": [
+  {
+   "dataset": "housing",
+   "rule": "I",
+   "N": 455,
+   "p": 14,
+   "wald_mean": 0.9442857142857143,
+   "se": 0.009848921234296839,
+   "z": -1.2036538510937551,
+   "identified": true,
+   "ridge_on": [
+    1.0
+   ],
+   "refused": [
+    0.0
+   ],
+   "ba_g_cov_min": 1.0
+  },
+  {
+   "dataset": "housing",
+   "rule": "P",
+   "N": 455,
+   "p": 14,
+   "wald_mean": 0.95,
+   "se": 0.009407698425809076,
+   "z": -0.558760219525701,
+   "identified": true,
+   "ridge_on": [
+    1.0
+   ],
+   "refused": [
+    0.0
+   ],
+   "ba_g_cov_min": null
+  }
+ ],
+ "flags_outside95": [],
+ "n_outside95": 0,
+ "n_outside95_expected": 0.1,
+ "n_outside95_below": 0,
+ "n_outside_bonferroni": 0,
+ "n_outside_bonferroni_below": 0,
+ "missing": [],
+ "stale": [],
+ "complete": true,
+ "total_refused": 0,
+ "total_failed_rule_replicates": 0,
+ "total_rule_replicates": 100,
+ "total_ols_linalg_errors": 0
+}

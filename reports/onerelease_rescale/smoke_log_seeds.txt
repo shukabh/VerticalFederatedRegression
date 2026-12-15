@@ -1,0 +1,27 @@
+{
+ "mine": {
+  "RESCALE_BASE_SEED": 20261217,
+  "RESCALE_SMOKE_BASE_SEED": 20261298
+ },
+ "earlier": {
+  "v2_stats": 20261213,
+  "onerelease_stats": 20261215,
+  "onerelease_stats:smoke": 20261299,
+  "encrypted_v2": 20261213,
+  "encrypted_1r": 20261214,
+  "encrypted_1r_lowe": 20261216
+ },
+ "literal_clash": {},
+ "equal_to_earlier": {},
+ "in_integer_seed_ranges": {},
+ "bases_distinct": true,
+ "counted_R_base": 20261217,
+ "counted_B_base": 20261215,
+ "b_exception": "task B reuses the closed study B streams [20261215, 9, idx, f, e, tag] on purpose: the baselines reproduce and old/new one-release arms share their standard normals",
+ "b_exception_ok": true,
+ "recheck_stream": 2,
+ "spent_streams": [
+  1
+ ],
+ "all_disjoint": true
+}
