@@ -19,7 +19,7 @@ ARMS = [('SSP1_I', 'this protocol, setting I', '#257de0', 'o'),
 INK, INK2 = '#191919', '#666666'
 plt.rcParams.update({'font.size': 7, 'font.family': 'serif', 'axes.edgecolor': INK2, 'axes.labelcolor': INK,
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.linewidth': 0.6})
-fig, ax = plt.subplots(figsize=(3.33, 1.05))
+fig, ax = plt.subplots(figsize=(3.33, 0.9))
 for arm, lab, col, m in ARMS:
     y = [agg[key(e)]['median_ratio_np'][arm] for e in EPS]
     ax.plot(EPS, y, color=col, lw=1.4, marker=m, ms=3.5, mec='white', mew=0.5, label=lab, zorder=3)
