@@ -21,7 +21,7 @@ se_med = float(np.median([c['wald']['se_at_target'] for c in cells]))
 
 plt.rcParams.update({'font.size': 7, 'font.family': 'serif', 'axes.edgecolor': INK2, 'axes.labelcolor': INK,
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.linewidth': 0.6})
-fig, ax = plt.subplots(figsize=(3.33, 0.85))
+fig, ax = plt.subplots(figsize=(3.33, 0.95))
 ax.axhspan(target - 1.96 * se_med, target + 1.96 * se_med, color='#efefef', lw=0, zorder=0)
 ax.axhline(target, color=INK2, lw=0.8, ls='--', zorder=1)
 rng = np.random.default_rng(0)
@@ -30,9 +30,9 @@ for i, e in enumerate(EPS):
     cov = np.array([c['wald']['coverage'] for c in ce])
     off = np.array([c['ridge_on'][0] < 0.5 for c in ce])  # ridge off in at least half of the releases
     x = i - 0.12 + rng.uniform(-0.13, 0.13, len(cov))
-    ax.scatter(x[~off], cov[~off], s=9, color=BLUE, edgecolor='white', linewidth=0.4, zorder=3,
+    ax.scatter(x[~off], cov[~off], s=12, color=BLUE, edgecolor='white', linewidth=0.4, zorder=3,
                label='plaintext, real' if i == 0 else None)
-    ax.scatter(x[off], cov[off], s=8, facecolor='white', edgecolor=BLUE, linewidth=0.7, zorder=3,
+    ax.scatter(x[off], cov[off], s=12, facecolor='white', edgecolor=BLUE, linewidth=0.9, zorder=3,
                label='ridge off' if i == 0 else None)
 for cfg, (e, src) in ENC.items():
     h = src['results'][cfg]['H1_wald_theta_lambda']
@@ -41,7 +41,7 @@ for cfg, (e, src) in ENC.items():
                 mec='white', mew=0.5, elinewidth=1, capsize=1.5, zorder=4,
                 label='encrypted (95% CI)' if cfg == 'I05' else None)
     pc = src['results'][cfg]['plain']['wald']['coverage']  # plaintext comparator of H1
-    ax.plot([i + 0.33, i + 0.45], [pc, pc], color=INK, lw=1.0, zorder=4,
+    ax.plot([i + 0.32, i + 0.48], [pc, pc], color=INK, lw=1.4, zorder=4,
             label='plaintext ref.' if cfg == 'I05' else None)
 ax.set_xticks(range(len(EPS)), [f'{e:g}' for e in EPS])
 ax.set_xlabel(r'$\varepsilon$', labelpad=0)
