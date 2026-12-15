@@ -61,10 +61,18 @@ def _native_shim():
 _native_shim()
 
 import common2 as c2  # noqa: E402
-from common2 import cs, ev, mc, solve  # noqa: E402,F401
+from common2 import cs, dp, ev, mc, solve  # noqa: E402,F401
 
-REPORT = os.path.join(ROOT, 'reports', 'onerelease_stats')
-WORK = os.path.join(ROOT, 'experiments', '_work', 'onerelease_stats')
+# ------------------------------------------------------------------------------------------- the study
+# ONEREL_STUDY=rescale (experiments/onerelease_rescale/PREREGISTRATION.md): the same tasks with the response rescaled
+# by the public a = dp.y_scale(B_R, B_O, B_y) (Agreement.rescale_y, the protocol's default since 2026-12-15), so that
+# y'y is always in the one release.  Unset (or 'stats'): the closed study reports/onerelease_stats, unchanged
+# (no rescaling).  The rescale study writes to its own report and work directories and has its own base seed.
+STUDY = os.environ.get('ONEREL_STUDY', 'stats')
+if STUDY not in ('stats', 'rescale'):
+    raise SystemExit(f'ONEREL_STUDY must be stats or rescale, not {STUDY!r}')
+REPORT = os.path.join(ROOT, 'reports', 'onerelease_' + STUDY)
+WORK = os.path.join(ROOT, 'experiments', '_work', 'onerelease_' + STUDY)
 for _d in (REPORT, WORK):
     os.makedirs(_d, exist_ok=True)
 
@@ -76,14 +84,33 @@ RULES = ('I', 'P')
 # (none of them seen in v2_stats or in the smoke tests).  ONEREL_SEEDS=v2 switches to the v2_stats base seed: a code
 # check only (the estimates must reproduce reports/v2_stats exactly), written to repro_* files, never counted.
 V2_BASE_SEED = c2.BASE_SEED                # 20261213 (v2_stats)
-NEW_BASE_SEED = 20261215                   # the counted one-release run
+NEW_BASE_SEED = 20261215                   # the counted run of the closed one-release study (reports/onerelease_stats)
+ONEREL_BASE_SEED = NEW_BASE_SEED
+# the rescale study's bases (its own counted base and smoke base; experiments/onerelease_rescale/seeds_check.py checks
+# them against every earlier seed).  NEW_BASE_SEED and SMOKE_BASE_SEED stay integer literals: the seed check of
+# experiments/encrypted_1r_lowe reads them from this file's source.
+RESCALE_BASE_SEED = 20261217
+RESCALE_SMOKE_BASE_SEED = 20261298
 SEEDS = os.environ.get('ONEREL_SEEDS', 'new')
-if SEEDS not in ('new', 'v2'):
-    raise SystemExit(f'ONEREL_SEEDS must be new or v2, not {SEEDS!r}')
-REPRO = SEEDS == 'v2'
+# ONEREL_SEEDS=onerel (rescale study only): a code check, the closed study's counted base with the rescaling OFF, so
+# the cells must reproduce reports/onerelease_stats exactly (repro_onerel_* files, never counted)
+if SEEDS not in ('new', 'v2') + (('onerel',) if STUDY == 'rescale' else ()):
+    raise SystemExit(f'ONEREL_SEEDS={SEEDS!r} is not a mode of study {STUDY!r}')
+REPRO = SEEDS in ('v2', 'onerel')
 SMOKE = os.environ.get('ONEREL_SMOKE') == '1'      # smoke runs write to smoke_* files
 SMOKE_BASE_SEED = 20261299                 # smoke tests never draw the counted seeds
-BASE_SEED = V2_BASE_SEED if REPRO else (SMOKE_BASE_SEED if SMOKE else NEW_BASE_SEED)
+_COUNTED = RESCALE_BASE_SEED if STUDY == 'rescale' else NEW_BASE_SEED
+_SMOKE = RESCALE_SMOKE_BASE_SEED if STUDY == 'rescale' else SMOKE_BASE_SEED
+BASE_SEED = (V2_BASE_SEED if SEEDS == 'v2' else ONEREL_BASE_SEED if SEEDS == 'onerel'
+             else (_SMOKE if SMOKE else _COUNTED))
+# rescale the response (dp.y_scale) in this run: the rescale study, except its code check against the closed study
+RESCALE = STUDY == 'rescale' and SEEDS != 'onerel'
+# Task B of the rescale study keeps the closed study's B seeds (ONEREL_BASE_SEED, or the smoke base in smoke runs): the
+# baselines (XuFM*, AdaSSP, the non-private fit) then reproduce reports/onerelease_stats/baselines_1r.json draw for draw,
+# and the one release of each (fold, eps) uses the same standard normals with and without the rescaling, so old and
+# new differ only by the rescaling (PREREGISTRATION.md).
+B_BASE_SEED = (BASE_SEED if STUDY == 'stats' or SEEDS in ('v2', 'onerel')
+               else (_SMOKE if SMOKE else ONEREL_BASE_SEED))
 # Recheck streams: s > 0 prefixes 100 + s to every seed (fresh cohorts and noise).  Stream 1 was used by the smoke tests
 # (with the v2 base) and is declared SPENT; the counted rechecks use RECHECK_STREAM = 2.
 SPENT_STREAMS = (1,)
@@ -111,7 +138,7 @@ def seed(*tail, stream=None):
 
 
 def prefix():
-    return ('smoke_' if SMOKE else '') + ('repro_' if REPRO else '')
+    return ('smoke_' if SMOKE else '') + ('repro_' if SEEDS == 'v2' else 'repro_onerel_' if SEEDS == 'onerel' else '')
 
 
 def suffix(stream=None):
@@ -133,7 +160,8 @@ def report_path(name, stream=None):
 def banner(script, cmd):
     import datetime
     print(f"[{datetime.datetime.now().isoformat(timespec='seconds')}] {os.path.basename(script)} {cmd}: "
-          f"SEEDS={SEEDS} (base {BASE_SEED}) STREAM={STREAM} SMOKE={SMOKE} "
+          f"STUDY={STUDY} RESCALE={RESCALE} SEEDS={SEEDS} (base {BASE_SEED}, B base {B_BASE_SEED}) STREAM={STREAM} "
+          f"SMOKE={SMOKE} "
           f"VFR_NATIVE_DIR={os.environ.get('VFR_NATIVE_DIR')} -> {prefix() or 'COUNTED '}files", flush=True)
 
 
@@ -178,6 +206,8 @@ def deps_hash():
 def cfg_hash(cfg, *paths):
     """common2.cfg_hash over common2.py, this module, the given scripts and every dependency (deps_hash)."""
     cfg = dict(cfg, deps=deps_hash(), seeds=SEEDS, base_seed=BASE_SEED, stream=STREAM)
+    if STUDY != 'stats':                     # the closed study's hashes are unchanged by these keys
+        cfg.update(study=STUDY, rescale=RESCALE, b_base_seed=B_BASE_SEED)
     return c2.cfg_hash(cfg, os.path.abspath(__file__), *paths)
 
 
@@ -207,6 +237,14 @@ def real_dims():
     return {s['name']: (s['d'] + 1, s['d_R'] + 1) for s in prev['summary']}
 
 
+# The datasets of the rescale study's task R: those whose response is rescaled (a < 1 at the bounds of the population's
+# public reference rows, fold 0), fixed in reports/onerelease_rescale/PREREGISTRATION.md; real_coverage_1r.py checks
+# the list against dp.y_scale before running.  The closed study: all 29.
+RESCALE_DATASETS = ('3droad', 'airfoil', 'autompg', 'bike', 'concrete', 'elevators', 'fertility', 'forest', 'gas',
+                    'housing', 'kin40k', 'machine', 'parkinsons', 'pendulum', 'protein', 'pumadyn32nm', 'skillcraft',
+                    'sml', 'solar', 'stock', 'wine', 'yacht')
+
+
 def settings():
     st = {r: c2.setting(r) for r in RULES}
     assert st['I']['f1'] == st['P']['f1'], 'I and P must share f1 (then they share sigma_o and the release)'
@@ -214,33 +252,80 @@ def settings():
 
 
 # ------------------------------------------------------------------------------------------- the one release
-def release_1r(Gs, cs_, yys, dA, cal, f1, rng):
-    """ONE release per row of the batch at sigma_o (common2.ssp1_sigmas), same draws as common2.ssp1_estimate."""
+def y_scale(bounds):
+    """The public rescaling a of the response in this run: vfr/dp.py y_scale of the bounds (B_R, B_O, B_y) in the
+    rescale study (RESCALE), else 1.  With a < 1 the release is calibrated at the bound a B_y (then y'y is free, one
+    release) and carries a c and a^2 y'y; the estimate and intervals are mapped back to the units of y."""
+    return dp.y_scale(*bounds) if RESCALE else 1.0
+
+
+def release_1r(Gs, cs_, yys, dA, cal, f1, rng, a=1.0):
+    """ONE release per row of the batch at sigma_o (common2.ssp1_sigmas), same draws as common2.ssp1_estimate.
+    a: the rescaling of y (y_scale); the release carries a c and a^2 y'y, cal must be calibrated at a B_y.  a = 1 is
+    the closed study's release bit for bit (x * 1.0 == x)."""
     R, p, _ = Gs.shape
     sg = c2.ssp1_sigmas(cal, dict(f1=f1))
     E = solve.masked_noise(rng, R, p, dA, sg['sigma'])
     f = sg['sigma'] * rng.standard_normal((R, p))
     g = sg['sigma_yy'] * rng.standard_normal(R)
-    return dict(G2=Gs + E, c2=cs_ + f, yy2=yys + g, sig=sg)
+    return dict(G2=Gs + E, c2=a * cs_ + f, yy2=(a * a) * yys + g, sig=sg, a=float(a))
+
+
+_ONE_CHECK = {}
+
+
+def one_release_check(eps, bounds, d_R, d_O, delta, n_bar_O):
+    """The implementation's ONE-release Calibrate (Agreement(releases='one'), rescale_y = RESCALE) at these public
+    bounds: n_rel (1 when y'y is in the release), joint, the rescaling a and the one release's sigma (in the units of
+    a y).  An integrity record: the plaintext release above is derived from the two-release Calibrate
+    (common2.ssp1_sigmas); this is what an implementation of one release would calibrate.  kappa is the experiments'
+    fixed table (ev.kappa_for) first; if Calibrate refuses there (no admissible scale floods at that kappa, which
+    happens for gas at eps = 8 and delta = 1e-6 once sigma is smaller), the protocol's own rule kappa = 'auto' is
+    used and the refusal at the table's kappa is recorded (refused_table_kappa)."""
+    key = (float(eps), *map(float, bounds), int(d_R), int(d_O), float(delta), int(n_bar_O), RESCALE)
+    if key not in _ONE_CHECK:
+        N, q1, q2, q0, gadget = ev._ckks()
+        rec = dict(n_rel=None, joint=None, y_scale=None, sigma_one=None, kappa=None, refused_table_kappa=None,
+                   refused=None)
+        for kap in (ev.kappa_for(eps), 'auto'):
+            ag = dp.Agreement(n_R_max=1, n_bar_O=int(n_bar_O), d_R=int(d_R), d_O=int(d_O), B_R=float(bounds[0]),
+                              B_O=float(bounds[1]), B_y=float(bounds[2]), eps_run=float(eps), delta_run=float(delta),
+                              kappa=kap, releases='one', rescale_y=RESCALE)
+            rec['y_scale'] = dp.y_scale_of(ag)
+            try:
+                cal = dp.calibrate(ag, N, q1, q2, q0, gadget)
+            except dp.CalibrationRefused as exc:
+                rec['refused_table_kappa' if kap != 'auto' else 'refused'] = str(exc)
+                continue
+            rec.update(n_rel=int(cal['n_rel']), joint=bool(cal['joint']), sigma_one=float(cal['releases']['2']['sigma_slot']),
+                       kappa=int(cal['kappa']))
+            break
+        _ONE_CHECK[key] = rec
+    return dict(_ONE_CHECK[key])
 
 
 def rule_1r(rel, dA, st):
-    """The setting's ridge rule on the release (sigma_1 = sigma_2 = sigma_o), gate and solve on the same release."""
+    """The setting's ridge rule on the release (sigma_1 = sigma_2 = sigma_o), gate and solve on the same release.
+    The rule and the gate use G and its noise only; theta is returned in the original units of y (divided by a)."""
     s = rel['sig']['sigma']
+    a = rel.get('a', 1.0)
     s1 = cs.stage1_vec(rel['G2'], dA, s, s, st)
     so = ev.stage2_solve(rel['G2'], rel['c2'], s1['lam'], s1['Psi'], s)
-    th = np.where(so['refused'][:, None], 0.0, so['theta'])
-    return dict(theta=th, theta_raw=so['theta'], refused=so['refused'], gate=so['gate'], s1=s1)
+    th = np.where(so['refused'][:, None], 0.0, so['theta'] / a)
+    return dict(theta=th, theta_raw=so['theta'] / a, refused=so['refused'], gate=so['gate'], s1=s1)
 
 
 def infer_1r(rel, r, s1, n, dA, B_y, st, rule, rng):
     """solve.stage2_infer on release r: bootstrap at sigma_o around the release, lambda-hat / Psi-hat / L-hat of that
-    release held fixed; P gets the diagnostic alpha split (common2.p_diag, Wald interval only)."""
+    release held fixed; P gets the diagnostic alpha split (common2.p_diag, Wald interval only).  B_y in the original
+    units; with a rescaled release (rel['a'] = a) the inference runs at the bound a B_y (sigma_bar^2 = a^2 B_y^2) and
+    its output is mapped back to the original units of y (solve.unscale_y; a = 1 changes no value)."""
+    a = rel.get('a', 1.0)
     sd = dict(lam=s1['lam'][r], Psi=s1['Psi'][r], L_hat=s1['L_hat'][r])
     sti = c2.p_diag(st) if rule == 'P' else st
     o = c2.infer_one(rel['G2'][r], rel['c2'][r], rel['yy2'][r], n, dA, sd, rel['sig']['sigma'],
-                     rel['sig']['sigma_yy'], B_y, sti, rng)
-    return o, sd
+                     rel['sig']['sigma_yy'], a * B_y, sti, rng)
+    return (solve.unscale_y(o, a) if a != 1.0 else o), sd
 
 
 def check_vs_ssp1(Gs, cs_, yys, dA, cal, seed):
@@ -290,19 +375,22 @@ def fullrecord_sigmas(eps, bounds, d_R, d_O, st, delta):
     return c2.ssp1_sigmas(cf, st), cf
 
 
-def fullrecord_1r(Gs, cs_, dA, eps, bounds, d_R, d_O, st, delta, rng):
+def fullrecord_1r(Gs, cs_, dA, eps, bounds, d_R, d_O, st, delta, rng, a=1.0):
     """Full-record SSP, one release: noise on every entry of triu G except n (bcommon.full_noise) and on c, the
-    setting's rule with the full-noise radius, gate and solve on the same release."""
+    setting's rule with the full-noise radius, gate and solve on the same release.  a: the rescaling of y (the
+    protocol's public a, y_scale; vfr/publish.py applies the same a): the full-record sensitivity is taken at the
+    bound a B_y, the release carries a c, and theta is returned in the original units (a = 1: the closed study)."""
     bc = _bc()
     R, p, _ = Gs.shape
-    sg, cf = fullrecord_sigmas(eps, bounds, d_R, d_O, st, delta)
+    bnd = (bounds[0], bounds[1], a * bounds[2]) if a != 1.0 else bounds
+    sg, cf = fullrecord_sigmas(eps, bnd, d_R, d_O, st, delta)
     s = sg['sigma']
     G2 = Gs + bc.full_noise(rng, R, p, True, s)
-    c2_ = cs_ + s * rng.standard_normal((R, p))
+    c2_ = a * cs_ + s * rng.standard_normal((R, p))
     q = r1_full_cached(p, True, st['alpha_L'])
     s1 = bc.stage1_q(G2, dA, s, s, st, q)
     so = ev.stage2_solve(G2, c2_, s1['lam'], s1['Psi'], s)
-    th = np.where(so['refused'][:, None], 0.0, so['theta'])
+    th = np.where(so['refused'][:, None], 0.0, so['theta'] / a)
     return dict(theta=th, refused=so['refused'], s1=s1, sigma=s, joint=cf['joint'])
 
 

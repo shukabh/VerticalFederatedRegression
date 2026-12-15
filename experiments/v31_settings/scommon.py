@@ -75,7 +75,8 @@ def _calibrate(eps, B_R, B_O, B_y, d_R, d_O, delta, f1, n_bar_O):
     kappa = kappa_for(eps)
     N, q1, q2, q0, gadget = ev._ckks()
     ag = dp.Agreement(n_R_max=1, n_bar_O=n_bar_O, d_R=d_R, d_O=d_O, B_R=B_R, B_O=B_O, B_y=B_y, eps_run=eps,
-                      delta_run=delta, f1=f1, f_y=F_Y, kappa=kappa)
+                      delta_run=delta, f1=f1, f_y=F_Y, kappa=kappa,
+                      rescale_y=False)        # closed reports: y in its own units; a rescaled study passes a B_y
     try:
         cal = dp.calibrate(ag, N, q1, q2, q0, gadget)
     except RuntimeError:

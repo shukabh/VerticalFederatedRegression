@@ -34,6 +34,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common1 as c1  # noqa: E402
 from common1 import c2, cs  # noqa: E402
 
+if c1.STUDY != 'stats':        # the synthetic population's response is not rescaled (a = 1): not part of that study
+    raise SystemExit(f'synthetic_1r.py belongs to the closed study only, not ONEREL_STUDY={c1.STUDY}')
+
 sys.path.insert(0, os.path.join(c1.ROOT, 'experiments', 'v31_eval'))
 import sim_accuracy as sa  # noqa: E402
 
