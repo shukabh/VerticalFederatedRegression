@@ -291,6 +291,37 @@ In every regime, the oracle Wald interval misses $\theta_{\hat\lambda,j}$ with p
 
 \textbf{What the bounds give.} The finite-sample bounds are vacuous at practical validity ratios: at $\vartheta^\star = 2.5$, $p = 11$ every bound exceeds $1$, and $B_{\rmd{fix}}$ is still $0.19$ at a validity ratio of $20$ with the most favourable $\omega = 1$ ($0.48$ at $\omega = 11$), against a target miss rate of $0.045$. Unproved with the ridge on: coverage of $\btheta_0$ or given $\hat\lambda$, and the bias-aware interval.
 
+\subsection{Why setting I is less accurate than P}
+\label{sec:ivp}
+This is a first-order heuristic, not a theorem: it fixes the penalty $M = \lambda\Psi$, whereas $\hat\lambda$ depends on $\bE$. Let $\bP_M = (\bG + M)^{-1}$, so $\btheta_\lambda = \bP_M\bc$. Expanding the inverse,
+\[ \tilde\btheta - \btheta_\lambda = \bP_M(\bff - \bE\btheta_\lambda) + \mathbf r, \]
+where the remainder $\mathbf r$ has relative size about $\|\bE\|/\lambda_{\min}(\bG + M) \approx 1/\vartheta(\bG + M)$ and a nonzero mean, so it adds bias as well as variance. As $\bff$ is independent of $\bE$ and $\bE$ is symmetric, $\mathrm{Cov}(\bff - \bE\btheta_\lambda) \preceq \sigma^2(1 + 2\|\btheta_\lambda\|^2)\bI$. Under the working model $\by = \bX\bbeta + \bzeta$, $\mathrm{Var}(\zeta_i) = \sigma_\zeta^2$, we have $\btheta_\lambda - \bbeta = -\bP_M M\bbeta + \bP_M\bX^\top\bzeta$, and given $\bX$
+\begin{multline*}
+\mathbb E\|\tilde\btheta - \bbeta\|^2 \approx \underbrace{\|\bP_M M\bbeta\|^2}_{\text{ridge bias}^2} + \underbrace{\sigma_\zeta^2\tr(\bP_M\bG\bP_M)}_{\text{sampling}}\\ + \underbrace{\sigma^2(1 + 2\|\btheta_\lambda\|^2)\tr(\bP_M^2)}_{\text{privacy (upper bound)}}.
+\end{multline*}
+For $M = \lambda\bI$, with eigenvalues $\mu_k$ of $\bG$ and $b_k$ the component of $\bbeta$ along the $k$-th eigenvector, this is
+\[ \textstyle\sum_k \bigl[\lambda^2b_k^2 + \sigma_\zeta^2\mu_k + \sigma^2(1 + 2\|\btheta_\lambda\|^2)\bigr]/(\mu_k + \lambda)^2: \]
+the bias grows with $\lambda$ and the other terms shrink. Test MSE weights each direction by the population covariance, so weak directions, where the ridge acts most, count least. With $\Psi = \PiO$, $M\bbeta$ depends on $\bbeta_O$ only, but $\bP_M$ spreads the bias to all coefficients.
+
+\textbf{The settings.} They change only the penalty. The rule lifts $\lambda_{\min}(\hat\bG + \lambda\Psi)$ to $g = 2\vartheta^\star\sigma\sqrt p + \lambda_E$, and \setI{} has the larger $\vartheta^\star$ and $\lambda_E$, hence the larger $g$; through $g$ the shape $\Psi$ can differ too, and if the ridge is off in both the estimates coincide. For $\Psi = \bI$, $\mu_{\min} + \lambda \approx g$ in the weakest direction, so as $g$ grows:
+
+\smallskip
+\noindent{\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llcc@{}}
+\toprule
+Term (weakest direction) & Size & \setP{} & \setI{} \\
+\midrule
+Ridge bias$^2$ & $(1 - \mu_{\min}/g)^2\,b_{\min}^2$ & smaller & larger \\
+Sampling variance & $\sigma_\zeta^2\,\mu_{\min}/g^2$ & larger & smaller \\
+Privacy variance & $\sigma^2(1 + 2\|\btheta_\lambda\|^2)/g^2$ & larger & smaller \\
+Remainder & relative size $\approx 1/\vartheta$ & larger & smaller \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+Neither setting is tuned to minimize MSE. \setP{} adds less ridge, which lowers the MSE whenever the bias it saves outweighs the extra variance and remainder; on the real data this held on 19--23 of 29 datasets (Section~\ref{sec:evaluation}). \setI{}'s larger $g$ is what its guarantees need: it makes the first-order term dominate the remainder, and its small $\alpha_E$ makes $\mathcal E_{\rmd{rad}}$ likely (Lemma~\ref{lem:rule}).
+
+\textbf{Coverage of $\btheta_0$.} The Wald interval targets $\btheta_{\hat\lambda}$, and its offset from $\btheta_0$ is $\btheta_\lambda - \btheta_0 = -\bP_M M\btheta_0$; the sampling term does not enter, since $\btheta_0$ already contains the sample. A larger $\lambda$ increases this offset and also narrows the interval, by shrinking the privacy variance, so once the ridge is on the interval rarely covers $\btheta_0$, and less often under \setI{} than \setP{}.
+
 % ==============================================================
 \section{Experiments}
 \label{sec:evaluation}
