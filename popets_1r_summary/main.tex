@@ -186,7 +186,7 @@ with $\bV_{\rmd{mech}}$ from a truncated parametric bootstrap of the mechanism a
 Let $\Delta$ be the largest $\ell_2$ change of the released statistics $(\triu\bB, \bC, \bcR, \bcO, \by^\top\by)$ under replace-one adjacency, and $\Delta_{\rmd{add}}^2 = (o + r)(o + w) + w^2$. Then $\Delta_{\rmd{add}} \le \Delta \le 2\Delta_{\rmd{add}}$, and $\Delta^2 = \tfrac12(2o + r + w)^2 + 2rw$ if $|r - w| \le 2o$, $\Delta^2 = 4r(o + w)$ if $r - w \ge 2o$; for $w - r > 2o$, $\Delta^2$ is the maximum of an explicit piecewise quartic, computed by exact enumeration. These are exact suprema for $d_O \ge 2$ and conservative for $d_O = 1$. Including $\by^\top\by$ is \emph{free} (does not raise $\Delta$) whenever $w \le 2(r + o)$ and never when $w > 3(r + o)$; otherwise it is released separately with sensitivity $w$.
 \end{proposition}
 
-The third regime arises when $B_y^2 > B_R^2 + 2B_O^2$. Rescaling $y$ by a public $a$ with $a^2w \le r + 2o$ avoids it and frees $\by^\top\by$ ($\bc$, $\btheta_0$, $\bbeta$ scale by $a$), and changes the noise relative to the signal.
+One release including $\by^\top\by$ is always private, but outside the free case its change (up to $w$) raises $\Delta$, and so the noise on every entry, to protect one scalar used only in $U_{yy}$; a separate release with a public budget share $f_y$ avoids this. Rescaling $y$ by a public $a$ with $a^2w \le r + 2o$ also frees $\by^\top\by$, but changes the noise relative to the signal.
 
 What $\Rp$ decrypts from release $\ell$ is $v_\ell = f_\ell(D) + e_{\rmd{tot},\ell} + \eta_\ell$: the noiseless circuit output on the coefficient lattice, the encryption error (every term involving a key, error or coin), and the noise. The mechanism is centred at $f_\ell(D)$, whose sensitivity is at most $\widehat\Delta_{\rmd{enc},\ell} := \sqrt{2/N}\,\Omega_f\Delta_\ell + \Delta_{x,\ell} + \sqrt N$, with $\Delta_\ell$ the sensitivity of release $\ell$ (for $\ctxt$, $\Delta$ without $\by^\top\by$; $w$ for $\by^\top\by$ alone) and $\Delta_{x,\ell}$ bounding the data-dependent rounding and mask spill.
 
@@ -216,7 +216,7 @@ Assume:
 Then: (a) the ideal mechanism $\mathcal M(D) = (f_\ell(D) + \eta_\ell)_\ell$ is $\rho_{\rmd{run}}$-zCDP, hence $(\varepsilon_{\rmd{run}}, \delta_{\rmd{DP}})$-DP; (b) $\Rp$'s view of the run is $(\varepsilon_{\rmd{run}}, \delta_{\rmd{DP}})$-SIM-CDP with statistical error $\gamma$; (c) hence it is $(\varepsilon_{\rmd{run}}, \delta_{\rmd{run}})$-IND-CDP.
 \end{theorem}
 
-\emph{Intuition.} Remove $e_{\rmd{tot}}$ by Theorem~\ref{thm:btot} and Lemma~\ref{lem:smudge}; then $c_1'$ is pseudorandom under RLWE, and the view is simulated from $\mathcal M(D)$. If \textsc{Calibrate} does not refuse, (A3)--(A4) hold and $\sigma = \Delta/\sqrt{2\rho_{\rmd{run}}}$ up to a negligible factor: the Gaussian mechanism on the plaintext statistics. If $\by^\top\by$ is released separately, a public share $f_y$ of $\rho_{\rmd{run}}$ goes to it and $\sigma$ uses $(1 - f_y)\rho_{\rmd{run}}$ and $\Delta$ without $\by^\top\by$.
+\emph{Intuition.} Remove $e_{\rmd{tot}}$ by Theorem~\ref{thm:btot} and Lemma~\ref{lem:smudge}; then $c_1'$ is pseudorandom under RLWE, and the view is simulated from $\mathcal M(D)$. If \textsc{Calibrate} does not refuse, (A3)--(A4) hold and $\sigma = \Delta/\sqrt{2\rho_{\rmd{run}}}$ up to a negligible factor: the Gaussian mechanism on the plaintext statistics. With a separate $\by^\top\by$ release, $\sigma$ uses $(1 - f_y)\rho_{\rmd{run}}$ and $\Delta$ without $\by^\top\by$.
 
 \textbf{Calibration.} \textsc{Calibrate} sets $\kappa = \max\{\kappa_{\min}, \kappa_{\rmd{run}}, \kappa_L\}$: $\kappa_{\min} = 40$, $\kappa_{\rmd{run}}$ is the smallest integer with $(1 + e^{\varepsilon_{\rmd{run}}})\gamma(\kappa) \le \zeta\delta_{\rmd{run}}$ ($\zeta = 0.1$), and $\kappa_L$ the smallest at which the ledger exhausts its zCDP budget before its smudging budget. At $\delta_{\rmd{run}} = 10^{-9}$, $n_{\rmd{rel}} = 1$ and $\kappa_L$ not binding this gives $\kappa = 40$ for $\varepsilon_{\rmd{run}} \le 4$ and $41$, $42$, $45$ at $\varepsilon_{\rmd{run}} = 5$, $6$, $8$ (the simulations used $44$ and $48$ at $\varepsilon = 4$, $8$; a larger $\kappa$ only lowers $\gamma$). In the evaluation setting (synthetic population, $p = 11$, $B_R = 5.59$, $B_O = 6.24$, $B_y = 2.89$, so $\Delta = 86.15$; $N = 2^{14}$, $\varepsilon_{\rmd{run}} = 1$, $\delta_{\rmd{run}} = 10^{-9}$), $\sigma = 497.9$ ($498.06$ at the unrounded bounds of the encrypted runs), $\log_2\Omega_f = 62.3125$, $B_{\rmd{tot}} \approx 2^{26.1}$ and $\log_2(QP) = 357$. For scale, $\lambda_{\min}(\bG)/n = 0.599$ there, so at $n = 10{,}000$, $\lambda_{\min}(\bG) \approx 12\sigma$ and $\vartheta(\bG) \approx 1.8$.
 
@@ -241,11 +241,11 @@ Let $D, D'$ be inputs of $\Rp$ whose matched cohorts, for the same register, hav
   for every event $S$. Averaged over the noise, $\mathrm{Pub}$ is $(\varepsilon_{\rmd{pub}}, \delta_{\rmd{pub}} + \gamma_{\rmd{pub}})$-DP with $\gamma_{\rmd{pub}} = n_{\rmd{rel}}(\delta_B + 2Ne^{-t_\eta^2/2}) + p_\bot$. This is the guarantee against third parties.
   \item \emph{Against $\Op$'s whole view.} Let $\mathrm{view}_{\Op}$ be $\Op$'s input, coins and noise and every message it receives from $\Rp$. Under the assumptions of G1, $(\mathrm{view}_{\Op}, \mathrm{Pub})$ is $(\varepsilon_{\rmd{pub}}, \delta_{\rmd{pub}} + (1 + e^{\varepsilon_{\rmd{pub}}})\gamma^{\Op}_{\rmd{pub}})$-IND-CDP, with computational loss $(1 + e^{\varepsilon_{\rmd{pub}}})(\mathrm{Adv}_{\rmd{RLWE},R} + \mathrm{Adv}_{\rmd{BFV}})$, where $\gamma^{\Op}_{\rmd{pub}} = n_{\rmd{rel}}(\delta_B + 2Ne^{-t_\eta^2/2}) + \gamma_{\rmd{sm}} + 2p_\bot + q_H^2/2^{\lambda_{\rmd{sec}}}$ and
   \[ \gamma_{\rmd{sm}} \le (1 + 2^{-80})\Bigl(2^{-\kappa}\frac{\sigma_\Sigma}{\sigma_R} + \frac{\sqrt m\,\epsilon_{\rmd{fp}}}{\sqrt{2\pi}\,\sigma_R} + \frac{\sqrt m}{\sqrt{2\pi}\,2^{g_{\rmd p}}\sigma_R}\Bigr) + 2^{-97}, \]
-  with $\sigma_\Sigma^2 = \sum_\ell\sigma_\ell^2$, $m$ the number of published entries, $2^{-g_{\rmd p}}$ the grid to which $\Rp$ rounds published values, $q_H$ the number of random-oracle queries and $\lambda_{\rmd{sec}}$ the security parameter.
+  with $\sigma_\Sigma^2 = \sum_\ell\sigma_\ell^2$, $m$ the number of published entries, $2^{-g_{\rmd p}}$ the grid to which $\Rp$ rounds published values, $q_H$ the random-oracle queries, $\lambda_{\rmd{sec}}$ the security level.
 \end{enumerate}
 \end{theorem}
 
-$(\varepsilon_{\rmd{pub}}, \delta_{\rmd{pub}})$ is $\Rp$'s budget, not charged to $\Op$'s ledger. At $\delta_{\rmd{pub}} = 10^{-9}$ the $\delta$ of (a) is $1.0000026 \cdot 10^{-9}$ ($n_R^{\max} = 2{,}000$). That of (b) is about $6.1 \cdot 10^{-9}$ at $\varepsilon_{\rmd{pub}} = \varepsilon_{\rmd{run}} = 1$ and $1.6 \cdot 10^{-7}$ at $4$, because of floating-point decoding ($\epsilon_{\rmd{fp}} \le 2.1 \cdot 10^{-7}$ and $1.2 \cdot 10^{-7}$ at the clipping levels $2^{30}$ and $2^{28}$ set from $\sigma$); an exact decoder would bring both to about $10^{-9}$.
+$(\varepsilon_{\rmd{pub}}, \delta_{\rmd{pub}})$ is $\Rp$'s budget, not $\Op$'s. At $\delta_{\rmd{pub}} = 10^{-9}$ the $\delta$ of (a) is $1.0000026 \cdot 10^{-9}$ ($n_R^{\max} = 2{,}000$). That of (b) is about $6.1 \cdot 10^{-9}$ at $\varepsilon_{\rmd{pub}} = \varepsilon_{\rmd{run}} = 1$ and $1.6 \cdot 10^{-7}$ at $4$, because of floating-point decoding ($\epsilon_{\rmd{fp}} \le 2.1 \cdot 10^{-7}$ and $1.2 \cdot 10^{-7}$ at the clipping levels $2^{30}$ and $2^{28}$ set from $\sigma$); an exact decoder would bring both to about $10^{-9}$.
 
 % ==============================================================
 \section{Statistical theorems}
@@ -304,34 +304,34 @@ In every regime, the oracle Wald interval misses $\theta_{\hat\lambda,j}$ with p
 
 \textbf{2. Coverage of the ridge target is conservative.} Larger studies simulate the release in plaintext at the calibrated $\sigma$, with $500$--$1{,}000$ (synthetic) or $400$ (real) cohorts per cell.
 \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
-  \item \emph{Synthetic population} ($n = 1$k--$50$k, $\varepsilon \in \{0.5, 1, 2, 4, 8\}$, 35 cells): the Wald interval covered $0.9565$--$0.9638$ in 24 ridge-on and $0.9507$--$0.9575$ in 11 ridge-off cells.
+  \item \emph{Synthetic population} ($n = 1$k--$50$k, the five $\varepsilon$, 35 cells): the Wald interval covered $0.9565$--$0.9638$ in 24 ridge-on and $0.9507$--$0.9575$ in 11 ridge-off cells.
   \item \emph{The 29 datasets of Wang's AdaSSP evaluation}~\cite{dua2019uci,wang2018revisiting} (Figure~\ref{fig:coverage}, blue; 10 of them, 50 cells, release $\by^\top\by$ separately): coverage was $0.9500$--$0.9671$ in the 130 ridge-on cells and $0.9394$--$0.9769$ in the 15 ridge-off cells; 34 of the 145 cells lie above their own 95\% Monte Carlo band and 1 below (3droad, $\varepsilon = 2$; $0.9570$ in a pre-specified recheck).
   \item \emph{Bias-aware interval.} Where finite, it covered $\bbeta^*$ at least $0.991$ of the time on the 23 \emph{identified} datasets (non-singular population Gram matrix). It is often infinite (finite in some releases of only 24 of 145 cells).
   \item \emph{Coverage of $\btheta_0$.} With the ridge on, the Wald interval covered $\btheta_0$ only $0.008$--$0.959$ of the time (median $0.13$) in the 100 such cells of identified datasets, and $0.23$--$0.96$ in the 24 synthetic ones; with it off, $0.939$--$0.977$ and $0.951$--$0.957$.
   \item \emph{Width.} On the synthetic population the median half-width was $1.5$--$6.7$ (ridge on) and $0.6$--$8.3$ (off) times that of a non-private $95\%$ interval for $\bbeta$; a ratio below $1$ reflects that the interval omits sampling error.
 \end{itemize}
 
-\textbf{3. Accuracy against other DP regressions.} On the 29 datasets (10-fold cross-validation, $\delta = 10^{-6}$), counts are datasets with significantly lower\,/\,higher test MSE (Nadeau--Bengio corrected resampled $t$-test over folds, level $0.05$); a \emph{median gap} is the median over datasets of the paired relative difference in MSE, arm minus P (negative favours the arm).
+\textbf{3. Accuracy against other DP regressions.} On the 29 datasets (10-fold cross-validation, $\delta = 10^{-6}$), counts are datasets with significantly lower\,/\,higher test MSE (Nadeau--Bengio corrected $t$-test over folds, level $0.05$); a \emph{median gap} is the median over datasets of the paired relative difference in MSE, arm minus P (negative favours the arm).
 \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
   \item \emph{Inference costs accuracy.} Setting P was more accurate than I on 22--23 datasets at every $\varepsilon$, by $2.9$--$7.1\%$ in median.
   \item \emph{Functional mechanism of Xu et al.} Under its own whole-record pure DP it was less accurate than P on 10--20 datasets, more on at most 3. Under our adjacency it was close to P (more\,/\,less accurate on $8/11$, $13/7$, $11/7$, $13/6$, $12/6$ datasets at $\varepsilon = 0.5, \dots, 8$, median gaps $-0.9$ to $0.0\%$): the counts mildly favour it at $\varepsilon \ge 1$, Figure~\ref{fig:accuracy} favours P at $\varepsilon = 1, 2$.
-  \item \emph{Idealized AdaSSP}~\cite{wang2018revisiting}, which needs the joint Gram matrix, beat P on 16--19 datasets by $1.0$--$2.8\%$ in median, with the lowest median MSE ratio for $\varepsilon \le 4$.
+  \item \emph{Idealized AdaSSP}~\cite{wang2018revisiting} (joint Gram matrix) beat P on 16--19 datasets by $1.0$--$2.8\%$ in median, with the lowest median MSE ratio for $\varepsilon \le 4$.
 \end{itemize}
 
-\textbf{4. Cost.} An encrypted validation run ($16{,}384$ register rows) took $23.7$--$28.4$\,s in median. A cost sweep (both parties on one host, setting I, $\varepsilon = 1$, $p = 11$) was stopped before its planned repetitions, leaving $2$ runs per size of an earlier code version; by their mean, a run took $98$\,s and exchanged $474$\,MiB at about $10^6$ register rows, and $248$\,s and $1{,}234$\,MiB at $3 \cdot 10^6$. Linkage dominated time, upload traffic.
+\textbf{4. Cost.} Encrypted validation runs ($16{,}384$ register rows) took $23.7$--$28.4$\,s in median. A cost sweep (one host, setting I, $\varepsilon = 1$, $p = 11$) was stopped early, leaving $2$ runs per size of an earlier code version; by their mean, a run took $98$\,s and exchanged $474$\,MiB at $\approx 10^6$ register rows, and $248$\,s and $1{,}234$\,MiB at $3 \cdot 10^6$. Linkage dominated time, upload traffic.
 
 
 \begin{figure}[b]
 \centering
 \includegraphics[width=\columnwidth]{figures/accuracy.pdf}
-\caption{Median over 29 datasets of test MSE / non-private least squares ($\delta = 10^{-6}$; lower is better).}
+\caption{Median over 29 datasets of test MSE / non-private OLS ($\delta = 10^{-6}$).}
 \label{fig:accuracy}
 \end{figure}
 
 \section{Limitations}
 \label{sec:limits}
 
-The guarantees hold for honest-but-curious parties only: $\Op$ cannot detect a mis-scaled encrypted row or a malformed key, and input-validity proofs are future work. Timing privacy assumes $\Op$'s running time is data-independent (unverified).
+Guarantees are for honest-but-curious parties: $\Op$ cannot detect mis-scaled inputs or malformed keys, and timing privacy assumes data-independent running time (unverified).
 
 \clearpage
 \bibliographystyle{ACM-Reference-Format}
