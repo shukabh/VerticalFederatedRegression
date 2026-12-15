@@ -108,8 +108,8 @@ def delta_rep_closed(B_R, B_O, B_y):
 def y_scale(B_R, B_O, B_y):
     """The public rescaling of the response, a = min(1, sqrt((r + 2o) / w)) with r = B_R^2, o = B_O^2, w = B_y^2.
 
-    In the third regime (w > r + 2o) Delta_noyy^2 = 4 w (r + o) grows with B_y and including y'y raises Delta, so y'y
-    would need a release of its own.  Multiplying the clipped response by a (a change of units, from public bounds
+    In the third regime (w > r + 2o) Delta_noyy^2 = 4 w (r + o) grows with B_y; including y'y raises Delta once w
+    exceeds roughly 2(r + 2o) (exact enumeration), so y'y would then need a release of its own.  Multiplying the clipped response by a (a change of units, from public bounds
     only) moves the bound to a B_y, at the boundary w' = r + 2o of regime 1, where y'y is free: Delta = Delta_noyy
     (checked by tests/test_rescale_y.py with delta_rep).  For w <= r + 2o, a = 1 and nothing changes."""
     r, o, w = float(B_R) ** 2, float(B_O) ** 2, float(B_y) ** 2

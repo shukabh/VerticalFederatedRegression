@@ -265,7 +265,8 @@ used only to reproduce the closed study, and writes `smoke_repro_onerel_*` files
 
 ## Launch (not yet launched)
 
-From the repo root, on a clean tree at the commit that adds this file:
+From the root of the worktree that holds this commit (`.claude/worktrees/agent-afe1446dd63bc944e`; the script `cd`s
+to its own repository root, so outputs land in that worktree's `reports/onerelease_rescale/`), on a clean tree:
 
 ```bash
 setsid nohup bash experiments/onerelease_rescale/run_all.sh > reports/onerelease_rescale/log_run_all.txt 2>&1 &
@@ -313,7 +314,11 @@ and σ∘ and σ_full; the unrescaled SSP1old/Full1old arms equal the closed SSP
   * The integrity record therefore falls back to κ = 'auto' and records the refusal at the table's κ
     (`one_release_refused_at_table_kappa`).
   * The simulation's σ comes from the two-release harness, which did not refuse there (`calibrate_plain` share 0).
-  * R, at δ = 1e-9, has no such refusal.
+  * Amended before launch, after the independent code review: the same happens at **3droad, ε = 8**, in both tasks.
+    In R (δ = 1e-9) the one-release Calibrate refuses at the table's κ and the integrity record falls back to
+    κ = 'auto'. In B, in all 10 folds, the two-release `cs.calibrate` at a·B_y also refuses at the table's κ, so σ
+    comes from `calibrate_plain` (`source='plain'`). These are informational, not integrity failures; the σ difference
+    is negligible. Any other such case is reported as found.
 
 **(c) σ on B and C drops by the predicted factor** (`smoke_check_sigma.json`: pass).
 
