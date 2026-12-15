@@ -21,7 +21,7 @@ se_med = float(np.median([c['wald']['se_at_target'] for c in cells]))
 
 plt.rcParams.update({'font.size': 7, 'font.family': 'serif', 'axes.edgecolor': INK2, 'axes.labelcolor': INK,
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.linewidth': 0.6})
-fig, ax = plt.subplots(figsize=(3.33, 0.95))
+fig, ax = plt.subplots(figsize=(3.33, 0.9))
 ax.axhspan(target - 1.96 * se_med, target + 1.96 * se_med, color='#efefef', lw=0, zorder=0)
 ax.axhline(target, color=INK2, lw=0.8, ls='--', zorder=1)
 rng = np.random.default_rng(0)
