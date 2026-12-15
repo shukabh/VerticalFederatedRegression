@@ -16,6 +16,12 @@ byte-identical to 8e8a83d apart from the new keys. The outputs and the wire form
 - a request for a stage outside the schedule is now refused by O ('release s not in the schedule') instead of
   crashing O.
 
+**Rescaling of y (since 2026-12-15, `Agreement.rescale_y = True`, the default; DEVIATIONS A32).** Calibrate rescales
+the clipped response by the public a = min(1, sqrt((B_R² + 2B_O²)/B_y²)) (`dp.y_scale`), so y'y is always free and
+separate mode no longer occurs: a one-release run makes exactly one release (n_rel = 1), with y'y in it. R reports in
+the original units of y (`solve.unscale_y`). The separate-mode text below applies only with `rescale_y=False`, kept to
+reproduce earlier results. Tests: `tests/test_rescale_y.py`.
+
 ## What changed, by place
 
 | place | `'two'` (default) | `'one'` |

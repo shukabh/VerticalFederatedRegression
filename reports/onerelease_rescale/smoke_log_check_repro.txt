@@ -1,0 +1,4 @@
+R: 227 values over 6 cells, max relative difference 0.0
+B: 1505 values over 5 datasets, max relative difference 0.0
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/smoke_check_repro.json
+pass: True

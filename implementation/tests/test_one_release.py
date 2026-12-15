@@ -29,7 +29,9 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 TOY_JSON = os.path.join(ROOT, 'reports', 'toy_example', 'toy.json')
 
 JOINT = dict(B_R=5.59, B_O=6.24, B_y=2.89)         # y'y free: one release (plus none)
-SEPARATE = dict(B_R=1.5, B_O=1.0, B_y=5.0)        # y'y raises the sensitivity: its own release
+# y'y raises the sensitivity: its own release.  Only without the rescaling of y (rescale_y=False, the earlier
+# behaviour kept to reproduce earlier results); with it (the default) y'y is always free (tests/test_rescale_y.py).
+SEPARATE = dict(B_R=1.5, B_O=1.0, B_y=5.0, rescale_y=False)
 
 
 @pytest.fixture(scope='module')
@@ -216,10 +218,11 @@ def test_toy_one_release_exact(debug_env, workdir):
 
 
 def test_toy_one_release_separate_yy(debug_env, workdir):
-    """Separate mode (B_y = 5 makes y'y raise the sensitivity): the one release plus y'y's own release."""
+    """Separate mode (B_y = 5 makes y'y raise the sensitivity without the rescaling of y): the one release plus y'y's
+    own release."""
     dR_, dO_, b = data.toy()
     b = dict(b, B_y=5.0)
-    ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, releases='one', **b)
+    ag = dp.Agreement(n_R_max=4, n_bar_O=6, d_R=2, d_O=2, releases='one', rescale_y=False, **b)
     R, O = protocol.run(ag, C.CKKSParams(), dR_, dO_, {},
                         dict(debug_no_dp=True, ledger_path=os.path.join(workdir, 'l_toy_one_sep.json')))
     assert not R['joint'] and R['calibration']['n_rel'] == 2 and list(R['sigma']) == ['2', 'y']
@@ -327,7 +330,7 @@ def noise_on_one_separate(tmp_path_factory):
     wd = tmp_path_factory.mktemp('one_sep')
     dR_, dO_, truth, b = data.synthetic(4096, 3500, 500, 300, seed=13)
     b = dict(b, B_y=50.0)
-    ag = dp.Agreement(n_R_max=600, n_bar_O=4096, d_R=4, d_O=6, releases='one', **b)
+    ag = dp.Agreement(n_R_max=600, n_bar_O=4096, d_R=4, d_O=6, releases='one', rescale_y=False, **b)
     R, O = protocol.run(ag, C.CKKSParams(), dR_, dO_, dict(solve_seed=321, Bboot=2000, keep_raw=True),
                         dict(ledger_path=str(wd / 'l.json'), keep_raw=True), timeout=900)
     return dR_, dO_, b, ag, R, O, wd

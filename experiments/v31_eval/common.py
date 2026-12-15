@@ -105,7 +105,7 @@ def calibrate(eps, B_R, B_O, B_y, d_R, d_O, delta=DELTA, n_bar_O=32768):
     N, q1, q2, q0, gadget = _ckks()
     ag = dp.Agreement(n_R_max=1, n_bar_O=n_bar_O, d_R=d_R, d_O=d_O, B_R=B_R, B_O=B_O, B_y=B_y, eps_run=eps,
                       delta_run=delta, f1=F1, f_y=F_Y, theta_star=THETA_STAR, alpha=ALPHA, kappa_Psi=KAPPA_PSI,
-                      kappa=kappa)
+                      kappa=kappa, rescale_y=False)     # closed reports: y in its own units (no rescaling)
     try:
         cal = dp.calibrate(ag, N, q1, q2, q0, gadget)
     except RuntimeError:

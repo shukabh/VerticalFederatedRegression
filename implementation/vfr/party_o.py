@@ -104,7 +104,9 @@ def run_O(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     t0 = time.time()
     ids = [str(i) for i in data['ids']]
     X = _clip_rows(np.asarray(data['X'], float).reshape(len(ids), ag.d_O), ag.B_O)
-    y = np.clip(np.asarray(data['y'], float), -ag.B_y, ag.B_y)
+    # clip at B_y, then the public change of units y' = a y (rescale_y, dp.y_scale): |y'| <= a B_y, the bound Calibrate
+    # uses; a = 1 (nothing changes) unless y'y would otherwise need its own release
+    y = dp.y_scale_of(ag) * np.clip(np.asarray(data['y'], float), -ag.B_y, ag.B_y)
     if len(ids) > ag.n_bar_O:
         raise ValueError('scope larger than n_bar_O')
     n_dummy = ag.n_bar_O - len(ids)

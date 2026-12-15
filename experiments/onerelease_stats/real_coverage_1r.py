@@ -20,6 +20,9 @@ common1.NEW_BASE_SEED in the counted run; a recheck (stream s) uses SeedSequence
     python experiments/onerelease_stats/real_coverage_1r.py run [--reps 400] [--reps-gas 100] [--workers 3]
     python experiments/onerelease_stats/real_coverage_1r.py summarize
     python experiments/onerelease_stats/real_coverage_1r.py recheck [--workers 3]   # PLAN.md rule 4: stream 2
+With ONEREL_STUDY=rescale the same script runs the rescale study (reports/onerelease_rescale/PREREGISTRATION.md): the
+response is rescaled by the public a = vfr/dp.py y_scale of the bounds (common1.RESCALE), its own report and work
+directories and seeds (common1); unset, the closed study is unchanged.
 """
 from __future__ import annotations
 
@@ -42,7 +45,8 @@ from common1 import c2, cs, mc  # noqa: E402
 
 import real_coverage as rc  # noqa: E402  (experiments/v2_stats: population, diagnostics, NAMES; imported unchanged)
 
-NAMES = rc.NAMES
+NAMES = rc.NAMES                       # the seed index of a dataset is its index here, in every study
+GRID_NAMES = list(c1.RESCALE_DATASETS) if c1.STUDY == 'rescale' else NAMES   # the datasets of this study's grid
 REPS, REPS_GAS = 400, 100
 REPS_RECHECK, REPS_RECHECK_GAS = 1500, 300
 
@@ -81,8 +85,11 @@ def run_cell(name, eps, reps):
     dA = D.dR + 1
     st = c1.settings()
     dg = rc.diagnostics(Zp, yp, beta, b['B_y'])
-    cal = cs.calibrate(eps, b['B_R'], b['B_O'], b['B_y'], D.dR, D.dO, st['I']['f1'], delta=c1.DELTA,
+    bounds = (b['B_R'], b['B_O'], b['B_y'])
+    a = c1.y_scale(bounds)                       # 1 unless the rescale study rescales y (then cal is at a B_y)
+    cal = cs.calibrate(eps, b['B_R'], b['B_O'], a * b['B_y'], D.dR, D.dO, st['I']['f1'], delta=c1.DELTA,
                        n_bar_O=c2.n_bar_O_for(N))
+    one = c1.one_release_check(eps, bounds, D.dR, D.dO, c1.DELTA, c2.n_bar_O_for(N))
     ent, s_data, s_noise, s_I, s_P = seed_sequences(name, eps)
     rd, rn = np.random.default_rng(s_data), np.random.default_rng(s_noise)
     ri = {'I': np.random.default_rng(s_I), 'P': np.random.default_rng(s_P)}
@@ -106,7 +113,7 @@ def run_cell(name, eps, reps):
             Zw = Zp * w[:, None]
             G, c, yy = Zw.T @ Zp, Zw.T @ yp, float(w @ (yp * yp))
             sc['lmin_G_over_n'][rep] = np.linalg.eigvalsh(G)[0] / N
-            rel = c1.release_1r(G[None], c[None], np.array([yy]), dA, cal, st['I']['f1'], rn)
+            rel = c1.release_1r(G[None], c[None], np.array([yy]), dA, cal, st['I']['f1'], rn, a=a)
             sig = rel['sig']
         except Exception as exc:
             fails.add(exc)
@@ -158,7 +165,8 @@ def run_cell(name, eps, reps):
                  beta=beta, N=N, p=p, dA=dA, eps=eps, sigma1=cal['sigma1'], sigma2=cal['sigma2'],
                  sigma_yy=cal['sigma_yy'], joint=cal['joint'], kappa=cal['kappa'], n_bar_O=c2.n_bar_O_for(N),
                  sigma_o=sig['sigma'] if sig else np.nan, sigma_yy_o=sig['sigma_yy'] if sig else np.nan,
-                 bounds=np.array([b['B_R'], b['B_O'], b['B_y']]),
+                 bounds=np.array([b['B_R'], b['B_O'], b['B_y']]), y_scale=a, one_release=np.array(json.dumps(one)),
+                 cal_source=np.array(cal['source']),
                  clip_y=float(np.mean(np.abs(yp) >= b['B_y'] - 1e-12)))
     cv = {r: mc.coverage_summary(out[f'{r}_cov_theta']) for r in c1.RULES}
     return (f"{name} N={N} p={p} eps={eps:g} R={reps}: " + ' '.join(
@@ -182,7 +190,7 @@ def cmd_run(a):
     if a.cells:
         cells = [(x.split(':')[0], float(x.split(':')[1])) for x in a.cells]
     else:
-        cells = [(nm, e) for nm in (a.datasets or NAMES) for e in (a.eps or c1.EPS)]
+        cells = [(nm, e) for nm in (a.datasets or GRID_NAMES) for e in (a.eps or c1.EPS)]
     jobs = []
     for nm, eps in cells:
         reps = a.reps_gas if nm == 'gas' else a.reps
@@ -190,8 +198,23 @@ def cmd_run(a):
             jobs.append((nm, eps, reps))
     jobs.sort(key=lambda j: j[0] != 'gas')            # the long gas cells first
     print(f'{len(jobs)} cells', flush=True)
+    if c1.STUDY == 'rescale' and c1.RESCALE:
+        check_rescale_datasets()
     c1.run_jobs(_job, jobs, a.workers)
     print(f'[{c1.stamp()}] done', flush=True)
+
+
+def check_rescale_datasets():
+    """The rescale study's grid must be exactly the datasets whose response is rescaled (dp.y_scale < 1 at the
+    population's bounds), as pre-registered; stop otherwise."""
+    aff = []
+    for nm in NAMES:
+        b = rc.population(nm)[3]
+        if c1.y_scale((b['B_R'], b['B_O'], b['B_y'])) < 1.0:
+            aff.append(nm)
+    if sorted(aff) != sorted(c1.RESCALE_DATASETS):
+        raise SystemExit(f'rescaled datasets {aff} differ from the pre-registered list {list(c1.RESCALE_DATASETS)}')
+    print(f'rescaled datasets: {len(aff)}, as pre-registered', flush=True)
 
 
 def _v2_cells():
@@ -206,7 +229,7 @@ def summarize(stream=None, expected=None):
     stream = c1.STREAM if stream is None else stream
     v2 = _v2_cells()
     cells, missing, stale = [], [], []
-    grid = expected or [(nm, e) for nm in NAMES for e in c1.EPS]
+    grid = expected or [(nm, e) for nm in GRID_NAMES for e in c1.EPS]
     for nm, eps in grid:
         f = cell_path(nm, eps, stream)
         if not os.path.exists(f):
@@ -225,6 +248,9 @@ def summarize(stream=None, expected=None):
                        reps=reps, seed_entropy=json.loads(str(d['seed_entropy'])), sigma2=float(d['sigma2']),
                        sigma_o=float(d['sigma_o']), sigma_yy_o=float(d['sigma_yy_o']), joint=bool(d['joint']),
                        kappa=int(d['kappa']), n_bar_O=int(d['n_bar_O']), bounds=d['bounds'].tolist(),
+                       y_scale=float(d['y_scale']) if 'y_scale' in d else 1.0,
+                       one_release=json.loads(str(d['one_release'])) if 'one_release' in d else None,
+                       cal_source=str(d['cal_source']) if 'cal_source' in d else None,
                        clip_y=float(d['clip_y']), diagnostics=dg,
                        failed=int(d[f'{r}_failed'].sum()), failed_cell_total=int(d['n_fail']),
                        fail_types=json.loads(str(d['fail_types'])),
@@ -287,6 +313,8 @@ def summarize(stream=None, expected=None):
                                ba_g_cov_min=min([c['ba_guaranteed']['coverage'] for c in cc
                                                  if c.get('ba_guaranteed', {}).get('releases', 0) > 0], default=None)))
     out = dict(design=__doc__.split('\n\n')[1:4], seeds=c1.SEEDS, base_seed=c1.BASE_SEED, stream=stream,
+               study=c1.STUDY, rescale=c1.RESCALE,
+               one_release_n_rel=sorted({str(c['one_release'] and c['one_release']['n_rel']) for c in cells}),
                settings=c1.settings(), delta=c1.DELTA, eps=c1.EPS,
                target=c1.TARGET, Bboot=c1.BBOOT, n_cells=nc, z_bonferroni=zb,
                bonferroni_family='all Wald cells of this task, both rules (descriptive; I and P share releases)',
