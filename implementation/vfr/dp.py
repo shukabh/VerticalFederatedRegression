@@ -105,6 +105,36 @@ def delta_rep_closed(B_R, B_O, B_y):
     return None
 
 
+def y_scale(B_R, B_O, B_y):
+    """The public rescaling of the response, a = min(1, sqrt((r + 2o) / w)) with r = B_R^2, o = B_O^2, w = B_y^2.
+
+    In the third regime (w > r + 2o) Delta_noyy^2 = 4 w (r + o) grows with B_y and including y'y raises Delta, so y'y
+    would need a release of its own.  Multiplying the clipped response by a (a change of units, from public bounds
+    only) moves the bound to a B_y, at the boundary w' = r + 2o of regime 1, where y'y is free: Delta = Delta_noyy
+    (checked by tests/test_rescale_y.py with delta_rep).  For w <= r + 2o, a = 1 and nothing changes."""
+    r, o, w = float(B_R) ** 2, float(B_O) ** 2, float(B_y) ** 2
+    return 1.0 if w <= r + 2 * o else math.sqrt((r + 2 * o) / w)
+
+
+def y_scale_of(ag: 'Agreement') -> float:
+    """The rescaling a of an agreement: y_scale of its bounds when rescale_y is set (the default), else 1."""
+    return y_scale(ag.B_R, ag.B_O, ag.B_y) if ag.rescale_y else 1.0
+
+
+def scaled_agreement(ag: 'Agreement') -> 'Agreement':
+    """The agreement in the units of the rescaled response y' = a y (a = y_scale_of(ag)): B_y' = a B_y, and the public
+    bounds that involve y scaled with it (sigma_bar2' = a^2 sigma_bar2 when declared, B_beta_pub' = a B_beta_pub).
+    rescale_y is cleared, so a is applied once.  Calibrate, O's encoding of y, R's inference and the publication run
+    on this agreement; R maps its outputs back to the original units with solve.unscale_y.  With a = 1 every field
+    except rescale_y is unchanged."""
+    from dataclasses import replace
+    a = y_scale_of(ag)
+    if a == 1.0:
+        return replace(ag, rescale_y=False)
+    return replace(ag, B_y=a * float(ag.B_y), rescale_y=False, B_beta_pub=a * float(ag.B_beta_pub),
+                   sigma_bar2=None if ag.sigma_bar2 is None else a * a * float(ag.sigma_bar2))
+
+
 def delta_G(B_R, B_O):
     r, o = B_R ** 2, B_O ** 2
     return (2 * o + r) / math.sqrt(2) if r <= 2 * o else 2 * math.sqrt(r * o)
@@ -208,6 +238,11 @@ class Agreement:
     delta_run: float = 1e-9
     f1: float = 0.1
     f_y: float = 0.1               # share of a separate y'y release (the protocol has no default; our choice)
+    # rescale_y (the default): Calibrate, O and R work with the response rescaled by the public a = y_scale(B_R, B_O,
+    # B_y) = min(1, sqrt((B_R^2 + 2 B_O^2) / B_y^2)), so that y'y is always free (one release with y'y included, no
+    # separate y'y release, f_y unused); R reports in the original units of y (solve.unscale_y).  False: the earlier
+    # behaviour (separate y'y release when it is not free), kept only to reproduce earlier results.
+    rescale_y: bool = True
     # release schedule (implementation/ONE_RELEASE.md): 'two' (protocol v3.1: stage 1 at share f1, stage 2 at the
     # rest) or 'one' (no stage 1: the whole rho_run, less f_y rho_run for a separate y'y release, on ONE release of
     # every O-dependent entry; R applies the stage-1 rule, the gate and the solve to that release).  f1 is unused
@@ -546,11 +581,20 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
     security bound for N.  Returns a JSON-able dict with kappa, Omega_f, sigma_c^2 (integers), rho_s, sigma_s,
     B_tot, Delta_x and the q0 and log QP checks.  Raises CalibrationRefused when the parameters are not admissible.
 
+    With ag.rescale_y (the default) the run is calibrated for the rescaled response y' = a y, a = y_scale_of(ag), at
+    the bound a B_y (scaled_agreement): y'y is then always free, so joint is True and n_rel = 1 ('one') or 2 ('two').
+    The result records y_scale = a and B_y_scaled = a B_y; every sigma is in the units of y' (c carries a, y'y a^2).
+
     fullrecord_sens = (Delta, Delta_noyy, Delta_G): calibrate the FULL-RECORD circuit of the full-record SSP baseline
     instead (not a protocol mode; experiments/baselines, experiments/eng): these whole-record sensitivities (computed
     by experiments/baselines/sens_full.py), the full-record entry counts, and B_tot, Delta_x and the decoding offset
     re-derived for that circuit (btot.CircuitParams.fullrecord; Lemma S10e of docs/proofs/stats_s7_s10.tex)."""
     fullrecord = fullrecord_sens is not None
+    # the rescaled response (rescale_y, the default): everything below is in the units of y' = a y, B_y' = a B_y.  The
+    # full-record baseline circuit is calibrated as given (its sensitivities are the caller's, at the caller's B_y).
+    a_y = 1.0 if fullrecord else y_scale_of(ag)
+    if not fullrecord:
+        ag = scaled_agreement(ag)
     if fullrecord:
         Delta, Delta_noyy, DG = (float(v) for v in fullrecord_sens)
     else:
@@ -668,7 +712,7 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
         raise CalibrationRefused(f"q0 = 2^{math.log2(q0):.1f} too small: need 2^{math.log2(q0_need):.1f}; a chain with "
                                  f"that q0 has log QP = {QP_need:.1f}, {verdict} the bound {QP_max} for N = {N}")
     return dict(Delta=Delta, Delta_noyy=Delta_noyy, Delta_G=DG, Delta_y=Dy, joint=joint, n_rel=n_rel,
-                releases_schedule=schedule,
+                releases_schedule=schedule, y_scale=a_y, B_y_scaled=float(ag.B_y),
                 gamma=gamma, slack=(1 + math.exp(ag.eps_run)) * gamma,
                 slack_fraction=(1 + math.exp(ag.eps_run)) * gamma / ag.delta_run, delta_DP=delta_DP,
                 rho_run=rho_run, Omega_f=Om, log2_Omega_f=math.log2(Om),

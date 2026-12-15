@@ -46,7 +46,9 @@ def round_published(x, sigma: float, digits: int = 2):
 def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     """R's side of one run.  The returned dict holds local values only: in particular out['decoded'] holds the
     full decoded slot vectors, which must not be published as such (use round_published on any decoded value
-    that is published)."""
+    that is published).  Units of y (Agreement.rescale_y, the default): the releases (rel2, c2, yy, decoded) carry the
+    response rescaled by the public a = out['y_scale'] (dp.y_scale), and out['result'] (estimate, intervals, bounds)
+    is in the ORIGINAL units of y (solve.unscale_y)."""
     tr = Transcript('R', keep_raw=opts.get('keep_raw', False))
     ch = Channel(sock, tr)
     T = {}
@@ -68,7 +70,7 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     for f in ('n_R_max', 'n_bar_O', 'd_R', 'd_O', 'B_R', 'B_O', 'B_y', 'eps_run', 'delta_run', 'f1', 'f_y', 'kappa',
               'zeta', 'kappa_min', 'delta_B', 't_eta', 'lambda_sec', 'ledger_eps', 'ledger_delta', 'ledger_zeta',
               'ledger_mode', 'ledger_xi', 'ledger_delta_prime', 'variant', 'theta_star', 'kappa_Psi', 'alpha',
-              'alpha_L', 'alpha_U', 'r1_mode', 'sigma_bar2', 'releases',
+              'alpha_L', 'alpha_U', 'r1_mode', 'sigma_bar2', 'releases', 'rescale_y',
               'intervals', 'release_pad', 'release_pad_margin', 'sampler_xi', 'key_proof'):
         if a2[f] != getattr(ag, f):
             raise RuntimeError(f'agreement mismatch on {f}')
@@ -298,10 +300,14 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     t0 = time.time()
     res = None
     if n > G2.shape[0]:
-        res = solve.stage2_infer(G2, c2, yy2, n, dA, s1, sig['2'], sig_yy, ag.B_y, ag.alpha, a_L, a_U,
-                                 ag.B_beta_pub, np.random.default_rng(opts.get('solve_seed')), Bboot=opts.get('Bboot', 2000),
-                                 truncate=True, antithetic=opts.get('antithetic', True), intervals=ag.intervals,
-                                 sigma_bar2=dp.sigma_bar2_of(ag))
+        # the releases are in the units of the rescaled response y' = a y (rescale_y): infer with the bounds in those
+        # units (scaled_agreement), then report in the original units of y (solve.unscale_y)
+        ags = dp.scaled_agreement(ag)
+        res = solve.stage2_infer(G2, c2, yy2, n, dA, s1, sig['2'], sig_yy, ags.B_y, ags.alpha, a_L, a_U,
+                                 ags.B_beta_pub, np.random.default_rng(opts.get('solve_seed')), Bboot=opts.get('Bboot', 2000),
+                                 truncate=True, antithetic=opts.get('antithetic', True), intervals=ags.intervals,
+                                 sigma_bar2=dp.sigma_bar2_of(ags))
+        res = solve.unscale_y(res, cal['y_scale'])
     if one and res is not None and not res.get('refused') and res.get('intervals'):
         res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     T['solve'] = time.time() - t0
@@ -309,6 +315,7 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     out = dict(I=[ids[i] for i in I], pi=pi, n=n, A=A, rel1=rel1, rel2=rel2, yy=yy2, G1=G1, G2=G2, c2=c2,
                stage1={k: v for k, v in s1.items()}, result=res, sigma=sig, Omega_f=float(Omf), releases=ag.releases,
                calibration=cal, timings=T, transcript=tr.records, summary=tr.summary(), joint=joint,
+               y_scale=cal['y_scale'],
                psi_stats=psi_stats, psi_check=psi_check, marks=MK,
                decoded={'1': z1, '2': z2, 'y': zy})
     if opts.get('keep_raw'):

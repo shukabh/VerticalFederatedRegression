@@ -43,6 +43,13 @@ have the same size and differ in one member's full record (x_R, x_O, y) within t
       The code does not compute this delta.
 It is R's own budget, separate from the protocol's (eps_run, delta_run), which protects O's register against R
 under a different adjacency.
+
+Units of y (Agreement.rescale_y, the default; vfr/dp.py y_scale).  The protocol's releases carry the response rescaled
+by the public a = dp.y_scale_of(ag) (y' = a y, |y'| <= a B_y), and the publication keeps those units: the statistics
+passed to publish() are R's decoded releases as they are (c in units of a y, y'y in units of a^2 y^2), the
+full-record sensitivity and the clipping level are computed at the bound a B_y (dp.scaled_agreement), the published
+vectors are in the rescaled units (calibration['y_scale'] = a is public), and infer_published reports the estimate
+and intervals in the original units of y (solve.unscale_y).  With a = 1 (or rescale_y=False) nothing changes.
 """
 from __future__ import annotations
 
@@ -244,6 +251,8 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
     if not 0 < ag.delta_pub < 1:
         raise ValueError('delta_pub must lie in (0, 1)')
     p = ag.d_R + 1 + ag.d_O
+    a_y = dp.y_scale_of(ag)
+    ag = dp.scaled_agreement(ag)                # the published statistics are in the units of y' = a y
     sens = full_record_sensitivity(ag.B_R, ag.B_O, ag.B_y, ag.d_R, ag.d_O)
     rho = dp.rho_tight(float(ag.eps_pub), float(ag.delta_pub))
     one = dp.check_releases(ag) == 'one'
@@ -267,6 +276,7 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
     return dict(eps_pub=float(ag.eps_pub), delta_pub=float(ag.delta_pub), delta_B_event=dB, delta_pub_eff=d_eff,
                 rho_pub=rho, f1_pub=f1, dec_err=float(dec_err), schedule='one' if one else 'two',
                 rho_achieved=rho_ach, grid_log2=int(grid_log2), sensitivity=sens, releases=rel,
+                y_scale=a_y, B_y_scaled=float(ag.B_y),
                 sigma_R1=rel['2' if one else '1']['sigma_eff'], sigma_R2=rel['2']['sigma_eff'],
                 gdp_mu=math.sqrt(2 * rho_ach))
 
@@ -295,7 +305,8 @@ def clip_bound(ag, sig):
     is at most S = n_R^max max(B_R^2, B_O^2, B_y^2) in absolute value, so clipping at X >= S + 2^20 sigma_max binds
     only if the protocol's noise exceeds 2^20 standard deviations.  Clipping is part of R's publication map (applied
     to the decoded values, before E_R), so it costs no privacy; it bounds the floating-point rounding of the decoded
-    values (decoding_fp_error_bound)."""
+    values (decoding_fp_error_bound).  B_y is the bound of the rescaled response (dp.scaled_agreement)."""
+    ag = dp.scaled_agreement(ag)
     S = float(ag.n_R_max) * max(float(ag.B_R) ** 2, float(ag.B_O) ** 2, float(ag.B_y) ** 2)
     s_max = max(float(v) for v in sig.values())
     return 2.0 ** math.ceil(math.log2(S + 2.0 ** 20 * s_max + 1.0))
@@ -397,6 +408,10 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
     rng: numpy Generator for the bootstrap (pure post-processing).  Returns the stage-1 rule and stage2_infer's
     output (theta, gate, refused, half_theta, half_beta_guaranteed, half_beta_model, ...)."""
     cal = release['calibration']
+    a_y = float(cal.get('y_scale', 1.0))
+    if a_y != dp.y_scale_of(ag):
+        raise ValueError('the publication was calibrated for another rescaling of y than the agreement gives')
+    ag = dp.scaled_agreement(ag)                # infer in the units of the published statistics (y' = a y)
     ts = total_sigmas(sig, cal)
     n, p, dA = int(release['n']), ag.d_R + 1 + ag.d_O, ag.d_R + 1
     a_L, a_U, _ = dp.alpha_split(ag)
@@ -416,6 +431,7 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
                                  ag.B_beta_pub, rng if rng is not None else np.random.default_rng(),
                                  Bboot=Bboot, truncate=truncate, antithetic=antithetic, intervals=ag.intervals,
                                  sigma_bar2=dp.sigma_bar2_of(ag), sigma_A=ts['sigma_A2'])
+        res = solve.unscale_y(res, a_y)         # report in the original units of y
         if release['stage1'] is None and not res.get('refused') and res.get('intervals'):
             res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     return dict(stage1=s1, result=res, sigmas=ts)
@@ -437,8 +453,10 @@ def guarantee(cal):
 
 def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, boot_rng=None, Bboot=2000,
             antithetic=True, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
-    """R-side publication.  Inputs: R's decoded protocol statistics (G1 and G2 with R's exact A, c2, yy2), the
-    cohort size n and the protocol's s.d.s sig = {'1', '2', 'yy'}.  Returns the release (n, both published vectors,
+    """R-side publication.  Inputs: R's decoded protocol statistics (G1 and G2 with R's exact A, c2, yy2, in the
+    units of the protocol's release: y' = a y with a = dp.y_scale_of(ag), as party_r returns them), the
+    cohort size n and the protocol's s.d.s sig = {'1', '2', 'yy'} (same units).  The estimate is reported in the
+    original units of y.  Returns the release (n, both published vectors,
     the calibration), the estimate and intervals computed from it by infer_published, and the guarantee.
     dec_err: per-entry bound on the decoding error of the inputs beyond eta (decoding_error_bound; 0 in plaintext).
     n_rel_delta_B: probability of the event on which that bound fails (delta_B_event; from the run's calibration in

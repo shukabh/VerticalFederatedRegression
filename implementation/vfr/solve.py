@@ -362,6 +362,33 @@ def stage2_infer(G2, c2, yy2, n, dA, s1, sigma2, sigma_yy, B_y, alpha, alpha_L, 
     return out
 
 
+# Outputs of stage2_infer by their power of the units of y (rescale_y, vfr/dp.py y_scale): estimates, half-widths and
+# bounds on beta scale with y; variances, the RSS and the bounds on y'y with y^2.  Everything else (the gate, P2,
+# lambda, the kept share, z, alpha_CI) depends on G and its noise only.
+Y_POWER = dict(theta=1, shrinkage=1, sigma2_trP=1, half_theta=1, half_beta=1, half_beta_model=1,
+               half_beta_guaranteed=1, B_beta=1, bbar=1,
+               RSS=2, Corr=2, s2=2, Vmech=2, V=2, V_model=2, V_guaranteed=2, sigma_bar2=2, U_yy=2, U_spec=2)
+
+
+def unscale_y(res, a):
+    """stage2_infer's output for the rescaled response y' = a y, mapped back to the original units of y: each entry of
+    Y_POWER divided by a or a^2 (an interval theta' +- h' becomes theta'/a +- h'/a, a > 0, so it covers theta iff the
+    scaled one covers a theta).  The ridge rule (lambda, Psi, L_hat, the gate) depends on G and its noise only, so it
+    needs no mapping.  a = 1 returns the same values; the result records y_scale = a."""
+    if res is None:
+        return None
+    a = float(a)
+    if not a > 0:
+        raise ValueError('the rescaling a must be positive')
+    out = dict(res)
+    if a != 1.0:
+        for k, pw in Y_POWER.items():
+            if k in out and out[k] is not None:
+                out[k] = out[k] / a ** pw
+    out['y_scale'] = a
+    return out
+
+
 def one_release_interval_labels(lam: float) -> dict:
     """What the intervals of a ONE-release run (Agreement.releases = 'one') are guaranteed to do (paper, Appendix E,
     Section S11; ONE_RELEASE.md).  lambda and L_hat are read from the same noisy release as the estimate, so the
