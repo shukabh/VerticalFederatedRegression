@@ -2,6 +2,11 @@
 Palette and axis style are those of experiments/v2_stats/report.py (imported, not modified).
 
     python experiments/onerelease_stats/figures_1r.py
+    ONEREL_STUDY=rescale python experiments/onerelease_stats/figures_1r.py   # real data: rescaled + closed study
+
+With ONEREL_STUDY=rescale only the real-data figure is drawn, from real_coverage_1r_combined.json
+(experiments/onerelease_rescale/paper_numbers.py: the rescaled study on the 22 datasets with a < 1, the closed study on
+the other 7); the synthetic population has a = 1 and its figure is that of the closed study.
 """
 from __future__ import annotations
 
@@ -110,7 +115,9 @@ def fig_real(rc):
 
 
 def main():
-    for name, fn in (('synthetic_1r.json', fig_cohorts), ('real_coverage_1r.json', fig_real)):
+    inputs = ((('real_coverage_1r_combined.json', fig_real),) if c1.STUDY == 'rescale' else
+              (('synthetic_1r.json', fig_cohorts), ('real_coverage_1r.json', fig_real)))
+    for name, fn in inputs:
         p = c1.report_path(name)
         if os.path.exists(p):
             fn(c1.c2.load_json(p))
