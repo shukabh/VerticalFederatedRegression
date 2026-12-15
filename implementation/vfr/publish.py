@@ -236,10 +236,14 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
     p = ag.d_R + 1 + ag.d_O
     sens = full_record_sensitivity(ag.B_R, ag.B_O, ag.B_y, ag.d_R, ag.d_O)
     rho = dp.rho_tight(float(ag.eps_pub), float(ag.delta_pub))
-    f1 = f1_pub_of(ag)
+    one = dp.check_releases(ag) == 'one'
+    # releases='one' (ONE_RELEASE.md): R publishes ONE release (stage 2's layout) carrying the whole rho_pub, and the
+    # stage-1 rule is applied to it; f1_pub is unused
+    f1 = 0.0 if one else f1_pub_of(ag)
     Om = 2 ** int(grid_log2)
     rel = {}
-    for stage, D, rk in ((1, sens['Delta1'], f1 * rho), (2, sens['Delta2'], (1 - f1) * rho)):
+    plan = ((2, sens['Delta2'], rho),) if one else ((1, sens['Delta1'], f1 * rho), (2, sens['Delta2'], (1 - f1) * rho))
+    for stage, D, rk in plan:
         m = n_entries(p, stage)
         D_eff = D + 2 * math.sqrt(m) * float(dec_err)
         DZ = (D_eff * Om + math.sqrt(m)) * (1 + SAFEGUARD)
@@ -247,13 +251,13 @@ def calibrate_pub(ag, grid_log2=PUB_GRID_LOG2, dec_err=0.0, n_rel_delta_B=None):
         rel[str(stage)] = dict(Delta=D, Delta_eff=D_eff, rho=rk, m=m, Delta_Z=DZ, sigma_c2=s2c,
                                sigma_eff=math.sqrt(s2c) / Om, sigma_cont=D / math.sqrt(2 * rk),
                                rho_achieved=DZ * DZ / (2 * s2c))
-    rho_ach = rel['1']['rho_achieved'] + rel['2']['rho_achieved']
+    rho_ach = sum(r['rho_achieved'] for r in rel.values())
     dB = delta_B_event(ag, dec_err, n_rel_delta_B)
     d_eff = _sum_up(float(ag.delta_pub), dB) if dB > 0 else float(ag.delta_pub)
     return dict(eps_pub=float(ag.eps_pub), delta_pub=float(ag.delta_pub), delta_B_event=dB, delta_pub_eff=d_eff,
-                rho_pub=rho, f1_pub=f1, dec_err=float(dec_err),
+                rho_pub=rho, f1_pub=f1, dec_err=float(dec_err), schedule='one' if one else 'two',
                 rho_achieved=rho_ach, grid_log2=int(grid_log2), sensitivity=sens, releases=rel,
-                sigma_R1=rel['1']['sigma_eff'], sigma_R2=rel['2']['sigma_eff'],
+                sigma_R1=rel['2' if one else '1']['sigma_eff'], sigma_R2=rel['2']['sigma_eff'],
                 gdp_mu=math.sqrt(2 * rho_ach))
 
 
@@ -371,8 +375,10 @@ def add_publication_noise(values, cal, stage, sampler='exact', rng=None):
 
 
 def protocol_sigmas(sig, joint):
-    """{'1', '2', 'yy'} from party_r's sigma dict (keys '1', '2' and, in separate mode, 'y')."""
-    return {'1': float(sig['1']), '2': float(sig['2']), 'yy': float(sig['2'] if joint else sig['y'])}
+    """{'1', '2', 'yy'} from party_r's sigma dict (keys '1', '2' and, in separate mode, 'y').  With one release
+    (no key '1') the stage-1 rule is applied to the stage-2 release, so '1' is sigma_2."""
+    return {'1': float(sig['1'] if '1' in sig else sig['2']), '2': float(sig['2']),
+            'yy': float(sig['2'] if joint else sig['y'])}
 
 
 def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antithetic=True):
@@ -384,16 +390,24 @@ def infer_published(ag, release, sig, rng=None, Bboot=2000, truncate=True, antit
     ts = total_sigmas(sig, cal)
     n, p, dA = int(release['n']), ag.d_R + 1 + ag.d_O, ag.d_R + 1
     a_L, a_U, _ = dp.alpha_split(ag)
-    G1 = from_vector(release['stage1'], n, p, 1)
     G2, c2, yy2 = from_vector(release['stage2'], n, p, 2)
-    s1 = solve.stage1_rule(G1, dA, ts['sigma1'], ts['sigma2'], a_L, ag.theta_star, ag.kappa_Psi,
-                           r1_mode=ag.r1_mode, sigma_A1=ts['sigma_A1'])
+    if (release['stage1'] is None) != (cal.get('schedule') == 'one'):
+        raise ValueError('a published stage-1 vector is present exactly when the publication schedule is two releases')
+    if release['stage1'] is None:               # one release: the rule on the published stage-2 release itself
+        s1 = solve.stage1_rule(G2, dA, ts['sigma2'], ts['sigma2'], a_L, ag.theta_star, ag.kappa_Psi,
+                               r1_mode=ag.r1_mode, sigma_A1=ts['sigma_A2'])
+    else:
+        G1 = from_vector(release['stage1'], n, p, 1)
+        s1 = solve.stage1_rule(G1, dA, ts['sigma1'], ts['sigma2'], a_L, ag.theta_star, ag.kappa_Psi,
+                               r1_mode=ag.r1_mode, sigma_A1=ts['sigma_A1'])
     res = None
     if n > p:
         res = solve.stage2_infer(G2, c2, yy2, n, dA, s1, ts['sigma2'], ts['sigma_yy'], ag.B_y, ag.alpha, a_L, a_U,
                                  ag.B_beta_pub, rng if rng is not None else np.random.default_rng(),
                                  Bboot=Bboot, truncate=truncate, antithetic=antithetic, intervals=ag.intervals,
                                  sigma_bar2=dp.sigma_bar2_of(ag), sigma_A=ts['sigma_A2'])
+        if release['stage1'] is None and not res.get('refused') and res.get('intervals'):
+            res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     return dict(stage1=s1, result=res, sigmas=ts)
 
 
@@ -405,8 +419,10 @@ def guarantee(cal):
     return (f"(eps_pub, delta_pub_eff) = ({cal['eps_pub']:g}, {d_eff:.10g}{extra})-DP (rho = {cal['rho_achieved']:.6g}"
             f"-zCDP, tight conversion at delta_pub) for the replacement of one cohort member's full record (x_R, x_O, y), against "
             f"an adversary who knows eta, O's whole register and O's protocol view (and against third parties); "
-            f"sensitivities Delta_1 = {cal['sensitivity']['Delta1']:.6g}, Delta_2 = {cal['sensitivity']['Delta2']:.6g} "
-            f"({cal['sensitivity']['method']}).")
+            + (f"one published release, sensitivity Delta_2 = {cal['sensitivity']['Delta2']:.6g} "
+               if cal.get('schedule') == 'one' else
+               f"sensitivities Delta_1 = {cal['sensitivity']['Delta1']:.6g}, Delta_2 = {cal['sensitivity']['Delta2']:.6g} ")
+            + f"({cal['sensitivity']['method']}).")
 
 
 def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, boot_rng=None, Bboot=2000,
@@ -424,7 +440,8 @@ def publish(ag, G1, G2, c2, yy2, n, sig, sampler='exact', rng=None, infer=True, 
     cal = calibrate_pub(ag, grid_log2, dec_err, n_rel_delta_B)
     X = clip_bound(ag, sig)                     # public; binds only beyond 2^20 protocol s.d.s (clip_bound)
     cal['clip_X'] = X
-    v1 = add_publication_noise(clip_values(to_vector(G1), X), cal, 1, sampler, rng)
+    one = cal['schedule'] == 'one'
+    v1 = None if one else add_publication_noise(clip_values(to_vector(G1), X), cal, 1, sampler, rng)
     v2 = add_publication_noise(clip_values(to_vector(G2, c2, yy2), X), cal, 2, sampler, rng)
     release = dict(n=int(n), stage1=v1, stage2=v2, calibration=cal, protocol_sigmas=dict(sig))
     out = dict(release=release, guarantee=guarantee(cal))

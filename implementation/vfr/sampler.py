@@ -22,17 +22,48 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 
 
 class CSPRNG:
-    def __init__(self, key: bytes | None = None, chunk: int = 1 << 20):
-        self.key = key or os.urandom(32)
-        self.nonce = os.urandom(16)
-        self._enc = Cipher(algorithms.ChaCha20(self.key, self.nonce), mode=None).encryptor()
+    """ChaCha20 keystream as a CSPRNG.  `cryptography`'s ChaCha20 takes a 16-byte value whose first 4 bytes are the
+    little-endian 32-bit block counter and whose last 12 bytes are the nonce (RFC 7539 layout).  The counter starts at
+    0 and the 12-byte nonce is random, so one key and nonce yield 2^32 blocks (256 GiB); before that limit the stream is
+    rekeyed (fresh key and nonce from os.urandom).  (Until 2026-12-15 the whole 16 bytes were random, so the counter
+    started anywhere in [0, 2^32) and could overflow within a run; DEVIATIONS A31.)"""
+    BLOCK = 64
+    COUNTER_LIMIT = 1 << 32
+
+    def __init__(self, key: bytes | None = None, chunk: int = 1 << 20, _counter_start: int = 0):
+        """_counter_start: test hook only (start the first stream's block counter near the limit)."""
         self.chunk = chunk
         self.buf = b''
         self.pos = 0
+        self.rekeys = 0
+        self._new_stream(key, _counter_start)
+
+    def _new_stream(self, key=None, counter=0):
+        if not 0 <= counter < self.COUNTER_LIMIT:
+            raise ValueError('counter out of range')
+        self.key = key or os.urandom(32)
+        self.nonce = int(counter).to_bytes(4, 'little') + os.urandom(12)
+        self._enc = Cipher(algorithms.ChaCha20(self.key, self.nonce), mode=None).encryptor()
+        self._left = (self.COUNTER_LIMIT - counter) * self.BLOCK      # bytes this key and nonce can still produce
+
+    def _stream(self, m: int) -> bytes:
+        """m keystream bytes (m a multiple of BLOCK, so every stream is consumed in whole blocks), rekeying before
+        the block counter would overflow."""
+        assert m % self.BLOCK == 0
+        out = []
+        while m > 0:
+            if self._left == 0:
+                self._new_stream()
+                self.rekeys += 1
+            take = min(m, self._left)
+            out.append(self._enc.update(b'\0' * take))
+            self._left -= take
+            m -= take
+        return b''.join(out)
 
     def bytes(self, n: int) -> bytes:
         if self.pos + n > len(self.buf):
-            self.buf = self.buf[self.pos:] + self._enc.update(b'\0' * max(self.chunk, n))
+            self.buf = self.buf[self.pos:] + self._stream(-(-max(self.chunk, n) // self.BLOCK) * self.BLOCK)
             self.pos = 0
         out = self.buf[self.pos:self.pos + n]
         self.pos += n

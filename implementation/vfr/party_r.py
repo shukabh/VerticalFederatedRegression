@@ -4,7 +4,8 @@ Phases: verify O's public parameters (recomputes Calibrate), key generation (R a
 sends O its public key and rotation keys; DEVIATIONS A27), Link (padded OPRF queries, labeled PSI under its own BFV
 key, I and pi, exact local A), Upload (seeded symmetric encryption under s of b and xdot in tau-order), Release
 decryption (v = c0 + c1 s of the release ciphertext (c0' + eta, c1'), decode with the exact final scale), Solve and
-infer (Algorithm 6).  R never sends anything that depends on s other than its public key, rotation keys and its
+infer (Algorithm 6).  With Agreement.releases = 'one' there is no stage-1 release: the stage-1 rule, the gate
+and the inference all use the one release (ONE_RELEASE.md).  R never sends anything that depends on s other than its public key, rotation keys and its
 encrypted upload.
 """
 from __future__ import annotations
@@ -67,7 +68,7 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
     for f in ('n_R_max', 'n_bar_O', 'd_R', 'd_O', 'B_R', 'B_O', 'B_y', 'eps_run', 'delta_run', 'f1', 'f_y', 'kappa',
               'zeta', 'kappa_min', 'delta_B', 't_eta', 'lambda_sec', 'ledger_eps', 'ledger_delta', 'ledger_zeta',
               'ledger_mode', 'ledger_xi', 'ledger_delta_prime', 'variant', 'theta_star', 'kappa_Psi', 'alpha',
-              'alpha_L', 'alpha_U', 'r1_mode', 'sigma_bar2',
+              'alpha_L', 'alpha_U', 'r1_mode', 'sigma_bar2', 'releases',
               'intervals', 'release_pad', 'release_pad_margin', 'sampler_xi', 'key_proof'):
         if a2[f] != getattr(ag, f):
             raise RuntimeError(f'agreement mismatch on {f}')
@@ -85,9 +86,19 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
             raise RuntimeError('calibration mismatch')
         if rel['sampler'] != pub['calibration']['releases'][s]['sampler']:   # the public work budget (A24)
             raise RuntimeError('sampler budget mismatch')
+    pc = pub['calibration']
+    if set(cal['releases']) != set(pc['releases']) or cal['n_rel'] != pc['n_rel'] \
+            or cal.get('releases_schedule') != pc.get('releases_schedule') \
+            or set(cal['ledger_cost']) != set(pc['ledger_cost']) \
+            or any(not math.isclose(cal['ledger_cost'][k], pc['ledger_cost'][k], rel_tol=1e-12, abs_tol=0.0)
+                   for k in cal['ledger_cost']):
+        # the releases, n_rel and the charge follow the schedule (the charge to a relative 1e-12: it comes from
+        # numerical minimizations that may differ by an ulp between builds)
+        raise RuntimeError('release schedule mismatch')
     if cal['Omega_V'] != pub['Omega_V']:
         raise RuntimeError('scale mismatch')
     joint = cal['joint']
+    one = ag.releases == 'one'
     # exact final scale Omega_f = Omega_U Omega_V Omega_u / (q1 q2)
     Omf = Fraction(cal['Omega_U']) * Fraction(pub['Omega_V']) * Fraction(cal['Omega_u']) / (q1 * q2)
     Omf_dd = C.dd(Omf)
@@ -239,18 +250,34 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
         Cm = np.array([[vals[f'C_{j}{k}'] for k in range(dO)] for j in range(dA)])
         return B, Cm
 
-    try:
-        rel1, z1 = release(1)
-    except ReleaseRefused as e:
-        return dict(refused=str(e), transcript=tr.records, timings=T)
-    B1, C1 = unpack(rel1)
-    G1 = solve.assemble(A, B1, C1)
-    s1 = solve.stage1_rule(G1, dA, sig['1'], sig['2'], a_L, ag.theta_star, ag.kappa_Psi, r1_mode=ag.r1_mode)
+    extra = opts.get('test_request_stage')              # test only: request a release outside the schedule first
+    if extra is not None:
+        if os.environ.get('VFR_DEBUG_NO_DP') != '1':
+            raise RuntimeError('test_request_stage requires VFR_DEBUG_NO_DP=1 (test-only path)')
+        try:
+            release(extra)
+        except ReleaseRefused as e:
+            return dict(refused=str(e), transcript=tr.records, timings=T)
+    if not one:
+        try:
+            rel1, z1 = release(1)
+        except ReleaseRefused as e:
+            return dict(refused=str(e), transcript=tr.records, timings=T)
+        B1, C1 = unpack(rel1)
+        G1 = solve.assemble(A, B1, C1)
+        s1 = solve.stage1_rule(G1, dA, sig['1'], sig['2'], a_L, ag.theta_star, ag.kappa_Psi, r1_mode=ag.r1_mode)
     try:
         rel2, z2 = release(2)
     except ReleaseRefused as e:
         return dict(refused=str(e), transcript=tr.records, timings=T)
     B2, C2 = unpack(rel2)
+    if one:
+        # one release (ONE_RELEASE.md): the stage-1 rule on THAT release with sigma_1 = sigma_2 = sigma_one, so the
+        # threshold is sigma_one (2 theta* sqrt p + q), q the radius unit of the same (p, d_A, alpha_L); the B, C
+        # noise of the one release has the masked structure of a stage-1 release, so q is r1_unit unchanged
+        rel1, z1, G1 = None, None, None
+        s1 = solve.stage1_rule(solve.assemble(A, B2, C2), dA, sig['2'], sig['2'], a_L, ag.theta_star, ag.kappa_Psi,
+                               r1_mode=ag.r1_mode)
     cR = np.array([rel2[f'cR_{j}'] for j in range(dA)])
     cO = np.array([rel2[f'cO_{k}'] for k in range(dO)])
     if joint:
@@ -275,10 +302,12 @@ def run_R(sock, ag: dp.Agreement, cp: C.CKKSParams, data: dict, opts: dict):
                                  ag.B_beta_pub, np.random.default_rng(opts.get('solve_seed')), Bboot=opts.get('Bboot', 2000),
                                  truncate=True, antithetic=opts.get('antithetic', True), intervals=ag.intervals,
                                  sigma_bar2=dp.sigma_bar2_of(ag))
+    if one and res is not None and not res.get('refused') and res.get('intervals'):
+        res['interval_labels'] = solve.one_release_interval_labels(s1['lam'])
     T['solve'] = time.time() - t0
     C.mark(MK, 'solve')
     out = dict(I=[ids[i] for i in I], pi=pi, n=n, A=A, rel1=rel1, rel2=rel2, yy=yy2, G1=G1, G2=G2, c2=c2,
-               stage1={k: v for k, v in s1.items()}, result=res, sigma=sig, Omega_f=float(Omf),
+               stage1={k: v for k, v in s1.items()}, result=res, sigma=sig, Omega_f=float(Omf), releases=ag.releases,
                calibration=cal, timings=T, transcript=tr.records, summary=tr.summary(), joint=joint,
                psi_stats=psi_stats, psi_check=psi_check, marks=MK,
                decoded={'1': z1, '2': z2, 'y': zy})

@@ -40,8 +40,14 @@ from vfr import psi as P  # noqa: E402
 D_R, D_O = 4, 6
 N_ENT = D_O * (D_O + 1) // 2 + (D_R + 1) * D_O + (D_R + 1) + D_O + 1   # 63 (joint mode)
 N_VEC = D_R + 2
-N_REL = 2
+N_REL = 2                # releases per run (joint mode): 2 with releases='two', 1 with 'one' (n_rel_of)
 MB = 2 ** 20
+
+
+def n_rel_of(releases='two', joint=True):
+    """Releases per run: the schedule's release count (vfr/common.py release_stages), as Calibrate's n_rel."""
+    from vfr import common as VC
+    return len(VC.release_stages(joint, releases))
 
 
 def load(name):
@@ -95,13 +101,15 @@ def polys_time(nbar, mu, pp=None, fill=True, mu4=None):
 
 
 def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batches=False, d_R=D_R, d_O=D_O,
-          oprf='native', fill=True, mu1=None):
+          oprf='native', fill=True, mu1=None, n_rel=N_REL):
     """Single-thread seconds per phase and bytes per message.  mu: micro_t1 (N = 2^14).  felts: field elements per
     PSI item (default PSIParams().felts); legacy_batches: tables filled to 0.9 N_bins (the runs before 2026-10-25).
     d_R, d_O: the run's dimensions (released entries, upload vectors).  oprf: 'native' (the batched OPRF of the current
     code) or 'python' (the item-by-item loop of the runs before 2026-10-26).  fill: interpolation at the actual
     partition fill (polys_time).  mu1: the single-thread inputs when mu holds 4-thread ones (the interpolation is
-    then evaluated under the 4-thread schedule)."""
+    then evaluated under the 4-thread schedule).  n_rel: releases per run (N_REL = 2: two releases, joint; n_rel_of).
+    The aggregation term counts every entry once (stage-1 entries are a subset of stage 2's), so it does not depend
+    on the schedule; the release, decryption and release-message terms scale with n_rel."""
     m14 = mu
     N_ENT_ = n_entries(d_R, d_O)
     N_VEC_ = d_R + 2
@@ -133,13 +141,13 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
     t['O.agg.mul_add'] = N_ENT_ * m * (ck['ckks_mul_plain_L0'] + ck['ckks_add_L0'])
     t['O.agg.evalsum'] = N_ENT_ * ck['ckks_evalsum_L1']
     t['O.agg.rescale_mask'] = N_ENT_ * (ck['ckks_rescale_det_L0'] + ck['ckks_mul_plain_L1'] + ck['ckks_rescale_det_L1'])
-    t['O.release'] = N_REL * (ck['dg_sample_N'] + ck['dg_residues_N'] + ck['ckks_rerand_partial_dec'])
+    t['O.release'] = n_rel * (ck['dg_sample_N'] + ck['dg_residues_N'] + ck['ckks_rerand_partial_dec'])
     # ---------------- R
     t['R.keygen'] = ck['ckks_rotkey_share'] + ck['ckks_pk_share']
     t['R.psi.oprf'] = nRmax * (m14['oprf_client_blind_per_item'] + m14['oprf_client_finalize_per_item'])
     t['R.psi.bfv'] = e2e_fit['bfv_keygen'] + batches * F * (W * m14['bfv_encrypt'] + 2 * alpha * m14['bfv_decrypt'])
     t['R.upload_encrypt'] = N_VEC_ * m * ck['ckks_encrypt_seeded_R']
-    t['R.release'] = N_REL * (ck['ckks_combine_R'] + ck['ckks_decode_dd_R'])
+    t['R.release'] = n_rel * (ck['ckks_combine_R'] + ck['ckks_decode_dd_R'])
     # ---------------- communication
     ct_up = ck['size_seeded_upload_bytes']
     b = {}
@@ -150,7 +158,7 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
     b['R->O PSI query'] = batches * F * W * m14['size_bfv_query_ct_bytes']
     b['O->R PSI reply'] = batches * 2 * alpha * F * m14['size_bfv_reply_ct_bytes']
     b['R->O upload'] = N_VEC_ * m * ct_up
-    b['O->R releases'] = N_REL * ck['size_release_bytes']
+    b['O->R releases'] = n_rel * ck['size_release_bytes']
     # ---------------- memory at O (peak, approximate)
     ct_full = ck['size_ckks_ct_L0_bytes']
     mem = dict(uploaded_cts=N_VEC_ * m * ct_full, rotation_keys=ck['size_rotkey_share_bytes'],
@@ -163,7 +171,7 @@ def model(nbar, nRmax, mu, e2e_fit, logN=14, mu15=None, felts=None, legacy_batch
 
 
 def predict_run(nbar, nRmax, mu1, mu4, fit, sp_agg, threads=4, workers=4, d_R=D_R, d_O=D_O, oprf='native',
-                fill=True, pad_margin=None):
+                fill=True, pad_margin=None, n_rel=N_REL):
     """Per-phase wall seconds of one run in the configuration of the large runs (reports/large/): `threads` OpenMP
     threads per party (OpenFHE, the PSI interpolation and the batched OPRF use them: micro_t4 inputs), `workers`
     parallel entries in O's aggregation (the single-thread aggregation divided by the measured speedup sp_agg of
@@ -171,8 +179,9 @@ def predict_run(nbar, nRmax, mu1, mu4, fit, sp_agg, threads=4, workers=4, d_R=D_
     single-thread inputs.  pad_margin: release padding with release_pad='auto' (each release held for pad_margin x
     its calibrated time).  Returns {phase: seconds} on the implementation's phases, plus the totals."""
     mt = mu4 if threads == 4 else mu1
-    m1 = model(nbar, nRmax, mu1, fit, d_R=d_R, d_O=d_O, oprf=oprf, fill=fill)
-    m4 = model(nbar, nRmax, mt, fit, d_R=d_R, d_O=d_O, oprf=oprf, fill=fill, mu1=mu1 if threads == 4 else None)
+    m1 = model(nbar, nRmax, mu1, fit, d_R=d_R, d_O=d_O, oprf=oprf, fill=fill, n_rel=n_rel)
+    m4 = model(nbar, nRmax, mt, fit, d_R=d_R, d_O=d_O, oprf=oprf, fill=fill, mu1=mu1 if threads == 4 else None,
+               n_rel=n_rel)
     t = dict(m4['t'])
     single = ['O.psi.binning']
     if oprf == 'python':
@@ -230,7 +239,12 @@ def speedups(mu, mu4, e1, e4):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nRmax', type=int, default=2000)
+    ap.add_argument('--releases', default='two', choices=['two', 'one'],
+                    help="release schedule priced in the extrapolation ('one': cost_model_1r.json/.md; the "
+                         "validation rows are the measured two-release runs either way)")
     a = ap.parse_args()
+    nrel = n_rel_of(a.releases)
+    sfx = '' if a.releases == 'two' else '_1r'
     mu = load('micro_t1.json')
     mu4 = load('micro_t4.json')
     mu15 = load('micro_t1_logN15.json')
@@ -249,6 +263,7 @@ def main():
                bfv_keygen=max(0.0, min(r['R']['psi_query'] for r in e1) - pp.windows(pp.sizes(1024)[0]) * mu['bfv_encrypt']))
     sp = speedups(mu, mu4, e1, e4)
     out = dict(fit=fit, speedups_4cores=sp, validation=[], extrapolation=[], nRmax=a.nRmax,
+               **({} if a.releases == 'two' else dict(releases=a.releases, n_rel=nrel)),
                micro_stamp=dict(t1=mu.get('stamp'), t4=mu4.get('stamp')))
     # ---------------- validation against the measured single-thread runs (item-by-item OPRF at the time)
     for r in e1:
@@ -266,21 +281,22 @@ def main():
     # ---------------- extrapolation (batched, parallel OPRF; release padding with margin 2)
     for nbar in (100_000, 300_000, 1_000_000):
         for nR in (a.nRmax, 20_000):
-            rec = model(nbar, nR, mu, fit)
-            run = predict_run(nbar, nR, mu, mu4, fit, sp['aggregate'], pad_margin=2.0)
+            rec = model(nbar, nR, mu, fit, n_rel=nrel)
+            run = predict_run(nbar, nR, mu, mu4, fit, sp['aggregate'], pad_margin=2.0, n_rel=nrel)
             rec['wall_O_4cores'] = run['O_total']
             rec['wall_O_4cores_phases'] = run['phases']
-            rec15 = model(nbar, nR, mu, fit, logN=15, mu15=mu15)
+            rec15 = model(nbar, nR, mu, fit, logN=15, mu15=mu15, n_rel=nrel)
             rec['cpu_O_N15'] = rec15['cpu_O']
             rec['agg_N14'] = sum(v for k, v in rec['t'].items() if k.startswith('O.agg'))
             rec['agg_N15'] = sum(v for k, v in rec15['t'].items() if k.startswith('O.agg'))
             rec['comm_N15'] = rec15['comm']
             rec['n_R_max'] = nR
             out['extrapolation'].append(rec)
-    with open(os.path.join(RES, 'cost_model.json'), 'w') as fh:
+    with open(os.path.join(RES, f'cost_model{sfx}.json'), 'w') as fh:
         json.dump(out, fh, indent=1)
     # ---------------- markdown
-    L = ['# Cost model (single thread unless stated; N = 2^14, d_R = 4, d_O = 6, |E| = 63, 2 releases)', '']
+    L = [f"# Cost model (single thread unless stated; N = 2^14, d_R = 4, d_O = 6, |E| = 63, "
+         f"{'2 releases' if a.releases == 'two' else f'{nrel} release (releases=one)'})", '']
     L.append(f"Inputs measured {mu.get('stamp', '?')} (1 thread) and {mu4.get('stamp', '?')} (4 threads) on the idle "
              f"machine. Fitted: binning {fit['bin_per_item'] * 1e6:.1f} us/row; R's BFV keygen {fit['bfv_keygen']:.2f} s. "
              f"Measured 4-core speedups: aggregation {sp['aggregate']:.2f}x in the run configuration (4 threads x 4 "
@@ -320,7 +336,7 @@ def main():
     L += ['', 'Memory at O at 1M:', '']
     for k, v in r1m['mem'].items():
         L.append(f'- {k}: {v / MB:.0f} MB')
-    with open(os.path.join(RES, 'cost_model.md'), 'w') as fh:
+    with open(os.path.join(RES, f'cost_model{sfx}.md'), 'w') as fh:
         fh.write('\n'.join(L) + '\n')
     print('\n'.join(L))
 

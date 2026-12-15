@@ -360,3 +360,21 @@ def stage2_infer(G2, c2, yy2, n, dA, s1, sigma2, sigma_yy, B_y, alpha, alpha_L, 
                kept=float(keep.mean()), shrinkage=-lam * P2 @ Psi @ th, sigma2_trP=float(sigma2 * np.trace(P2)),
                z=float(z), alpha_CI=float(a_CI), intervals=True)
     return out
+
+
+def one_release_interval_labels(lam: float) -> dict:
+    """What the intervals of a ONE-release run (Agreement.releases = 'one') are guaranteed to do (paper, Appendix E,
+    Section S11; ONE_RELEASE.md).  lambda and L_hat are read from the same noisy release as the estimate, so the
+    two-release guarantees do not carry over:
+      * Wald interval for theta_lambda: only the finite-sample bound of Theorem S11c (alpha_CI plus selection and
+        remainder terms, vacuous at the operating point) and its first-order asymptotics; with the ridge off also
+        Theorem S11b (the two-release bound at sigma_one plus pi_on);
+      * bias-aware intervals for beta: with the ridge off (lambda = 0) the bias term vanishes and Theorem S11b's
+        union bound gives the guarantee; with the ridge on it is open (not proved; simulation evidence only).
+    The two-release outputs carry no labels (their guarantees are those of the paper, unchanged)."""
+    off = float(lam) == 0.0
+    wald = ('one release: Theorem S11c bound (finite sample with selection terms; first-order asymptotic), '
+            + ('and S11b with the ridge off' if off else 'not an exact 1 - alpha_CI guarantee'))
+    ba = 'ridge off: guaranteed (S11b)' if off else 'ridge on: not proved, simulation evidence only'
+    return dict(schedule='one', ridge_on=not off, half_theta=wald, half_beta_guaranteed=ba,
+                half_beta_model=ba + ' (and only under the working model)')

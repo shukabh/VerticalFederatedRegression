@@ -199,7 +199,8 @@ def agreement(cfg, b):
     d_R, d_O = (4, 6) if cfg['data'] == 'paper' else (cfg['d_R'], cfg['d_O'])
     return dp.Agreement(n_R_max=cfg['n_R_max'], n_bar_O=n_bar(cfg['n_scope']), d_R=d_R, d_O=d_O,
                         eps_run=cfg.get('eps', 1.0), delta_run=DELTA, kappa='auto',
-                        key_proof=bool(cfg.get('key_proof', False)), **b, **dp.setting(cfg.get('setting', 'I')))
+                        key_proof=bool(cfg.get('key_proof', False)), releases=cfg.get('releases', 'two'), **b,
+                        **dp.setting(cfg.get('setting', 'I')))
 
 
 def build(cfg):
@@ -540,7 +541,7 @@ def one_run(cfg, built, rep, transport='socketpair', wan=None, publish_bench=Fal
                stamp=time.strftime('%Y-%m-%d %H:%M:%S'), git_head=git_head(), code_version=code_version(),
                threads=THREADS, workers=THREADS,
                n_bar_O=ag.n_bar_O, n_R_max=ag.n_R_max, d_R=ag.d_R, d_O=ag.d_O, p=ag.d_R + ag.d_O + 1,
-               key_proof=ag.key_proof, setting=cfg.get('setting', 'I'), eps=ag.eps_run,
+               key_proof=ag.key_proof, setting=cfg.get('setting', 'I'), eps=ag.eps_run, releases=ag.releases,
                wall=wall, load_before=load_before, cooldown_s=waited, load_after=list(load_after),
                ext_load=ext_load, cpu_ours=ours, mem_before=mem_before, mem_available_min_GB=mem_min[0])
     rec['contended'] = bool(load_before > LOAD_MAX or ext_load > EXT_MAX)

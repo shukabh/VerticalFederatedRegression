@@ -33,7 +33,8 @@ import run_sweep as RS  # noqa: E402
 
 
 def pub_ratio(ag):
-    """sigma_A1 / sigma_1 of the published stage-1 release, as publish.publish_from_run derives it from R's
+    """sigma_A1 / sigma_1 of the published stage-1 release (with one release: of the one published release, to
+    which the rule is applied), as publish.publish_from_run derives it from R's
     calibration (R's calibration is dp.calibrate(ag, ...), recomputed here from public parameters)."""
     from vfr import common as C, dp, publish as PB
     ck = C.make_ckks(C.CKKSParams())
@@ -68,7 +69,7 @@ def _mc(kind, dA, dO, alpha_L, ratio):
 def items():
     from vfr import dp, solve
     seen, out = set(), []
-    cfgs = RS.configs('p') + RS.configs('pcheck') + RS.configs('nbar') + RS.configs('zk')
+    cfgs = RS.configs('p') + RS.configs('pcheck') + RS.configs('nbar') + RS.configs('zk') + RS.configs('onerelease')
     for c in cfgs:
         b = dict(B_R=2 ** 0.5, B_O=1.0, B_y=3.0) if c['data'] == 'dims' else \
             {k: v for k, v in __import__('lcommon').bounds_for('std').items()}

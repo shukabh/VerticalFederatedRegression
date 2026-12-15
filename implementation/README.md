@@ -11,6 +11,8 @@ and run end to end at 100k, 300k and 1M register rows (n_R^max = 20,000 and 100,
 Deviations, choices and open points: [DEVIATIONS.md](DEVIATIONS.md). Results: `bench/results/` (validation.json,
 benchmarks.md, cost_model.md, scale_options.json).
 
+Optional one-release schedule (`Agreement.releases = 'one'`; the default `'two'` is the protocol v3.1): [ONE_RELEASE.md](ONE_RELEASE.md).
+
 ## Versions (as built and tested here)
 
 | component | version |

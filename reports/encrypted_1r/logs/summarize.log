@@ -1,0 +1,46 @@
+{
+ "I2": {
+  "H1a_pooled_not_below": true,
+  "H1b_pooled_within_band": true,
+  "H1c_no_coef_below": true,
+  "H4c_coverage_matches_plain": true,
+  "H3_sd_ci_contains_1": true,
+  "H3_mean_ok": true,
+  "H3_slots_sd_band": true,
+  "H3_slots_mean_band": true,
+  "H4a_lambda_ks": true,
+  "H4b_theta_ks_bonferroni": true,
+  "H4d_reproduced": true,
+  "H4e_no_gate_refusal": true,
+  "H4f_n_rel_one": true
+ },
+ "I8": {
+  "H1a_pooled_not_below": true,
+  "H1b_pooled_within_band": true,
+  "H1c_no_coef_below": true,
+  "H2a_pooled_not_below": true,
+  "H2b_no_coef_below": true,
+  "H4c_coverage_matches_plain": true,
+  "H3_sd_ci_contains_1": true,
+  "H3_mean_ok": true,
+  "H3_slots_sd_band": true,
+  "H3_slots_mean_band": true,
+  "H4a_lambda_ks": true,
+  "H4b_theta_ks_bonferroni": true,
+  "H4d_reproduced": true,
+  "H4e_no_gate_refusal": true,
+  "H4f_n_rel_one": true
+ },
+ "P1": {
+  "H3_sd_ci_contains_1": true,
+  "H3_mean_ok": true,
+  "H3_slots_sd_band": true,
+  "H3_slots_mean_band": true,
+  "H4a_lambda_ks": true,
+  "H4b_theta_ks_bonferroni": true,
+  "H4d_reproduced": true,
+  "H4e_no_gate_refusal": true,
+  "H4f_n_rel_one": true
+ }
+}
+done 0

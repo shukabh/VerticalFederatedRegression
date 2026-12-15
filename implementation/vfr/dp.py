@@ -36,6 +36,7 @@ import numpy as np
 from scipy.optimize import brentq, minimize_scalar
 
 from . import btot as bt
+from . import common as _common
 from . import sampler as smp
 
 # =============================================================================================
@@ -207,6 +208,11 @@ class Agreement:
     delta_run: float = 1e-9
     f1: float = 0.1
     f_y: float = 0.1               # share of a separate y'y release (the protocol has no default; our choice)
+    # release schedule (implementation/ONE_RELEASE.md): 'two' (protocol v3.1: stage 1 at share f1, stage 2 at the
+    # rest) or 'one' (no stage 1: the whole rho_run, less f_y rho_run for a separate y'y release, on ONE release of
+    # every O-dependent entry; R applies the stage-1 rule, the gate and the solve to that release).  f1 is unused
+    # with 'one'.
+    releases: str = 'two'
     theta_star: float = 2.5
     alpha: float = 0.05
     alpha_L: float | None = None   # stage-1 error level; None: alpha / 20
@@ -316,6 +322,7 @@ def alpha_split(ag: 'Agreement'):
         raise ValueError('alpha_L and alpha_U must lie in (0, 1)')
     if ag.r1_mode not in ('union', 'exact'):
         raise ValueError(f"r1_mode must be 'union' or 'exact', not {ag.r1_mode!r}")
+    check_releases(ag)
     aCI = ag.alpha - aL - aU
     if ag.intervals and not aCI > 0:
         raise ValueError('with intervals on, alpha_L + alpha_U must be below alpha')
@@ -324,6 +331,16 @@ def alpha_split(ag: 'Agreement'):
     if not (0 < float(ag.sampler_xi) <= 2.0 ** -40):
         raise ValueError('sampler_xi must lie in (0, 2^-40]')
     return aL, aU, aCI
+
+
+RELEASE_SCHEDULES = _common.RELEASE_SCHEDULES
+
+
+def check_releases(ag: 'Agreement') -> str:
+    """The release schedule of an agreement, 'two' or 'one' (ValueError otherwise)."""
+    if ag.releases not in RELEASE_SCHEDULES:
+        raise ValueError(f"releases must be one of {RELEASE_SCHEDULES}, not {ag.releases!r}")
+    return ag.releases
 
 
 def sigma_bar2_of(ag: 'Agreement') -> float:
@@ -541,7 +558,16 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
         DG = delta_G(ag.B_R, ag.B_O)
     Dy = ag.B_y ** 2
     joint = (Delta - Delta_noyy) <= 1e-9 * Delta
-    n_rel = 2 if joint else 3
+    try:
+        schedule = check_releases(ag)
+    except ValueError as exc:
+        raise CalibrationRefused(str(exc))
+    one = schedule == 'one'
+    if one and fullrecord:
+        raise CalibrationRefused("the full-record SSP baseline is calibrated with releases='two' only")
+    # n_rel: the number of releases of the run (stage 1 only with 'two'; y'y on its own only in separate mode).  It
+    # sets the statistical slack gamma, kappa_run and kappa_L (choose_kappa) and the ledger's charge (run_cost).
+    n_rel = (1 if one else 2) + (0 if joint else 1)
     log2_QP = math.log2(q0) + math.log2(q1) + math.log2(q2) + math.log2(gadget['P'])
     QP_max = LOG2_QP_MAX.get(ag.lambda_sec, {}).get(N)
     if QP_max is None:
@@ -555,18 +581,24 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
         raise CalibrationRefused(f"delta_run too small for the statistical slack at kappa = {kappa}")
     delta_DP = _down(delta_DP)
     rho_run = rho_tight(ag.eps_run, delta_DP)
-    rho = {1: ag.f1 * rho_run}
+    # 'two': stage 1 gets f1 rho_run; 'one': there is no stage 1, so the stage-2 release (the one release) takes the
+    # whole rho_run less a separate y'y release's f_y rho_run, at the stage-2 sensitivity: sigma_one is derived
+    # directly from the budget, sigma_one = Delta_2 / sqrt(2 (1 - f_y [separate]) rho_run) (in the slot domain, up to
+    # the encoding terms of Delta_enc), not by rescaling the two-release sigma_2
+    rho, sens = ({} if one else {1: ag.f1 * rho_run}), ({} if one else {1: DG})
     if joint:
-        sens = {1: DG, 2: Delta}
+        sens[2] = Delta
     else:
         rho['y'] = ag.f_y * rho_run
-        sens = {1: DG, 2: Delta_noyy, 'y': Dy}
+        sens.update({2: Delta_noyy, 'y': Dy})
     # stage 2 takes the rest, rounded down so that the planned costs sum to at most rho_run exactly
     rest = Fraction(rho_run) - sum(Fraction(v) for v in rho.values())
     rho[2] = float(rest) if Fraction(float(rest)) <= rest else _down(float(rest))
     led = ledger_cap(ag)
     ledger_cost = run_cost(n_rel, kappa, ag.delta_B, rho_run, led['xi'], led['delta_prime'], ag.sampler_xi)
     stages = list(sens.keys())
+    if len(stages) != n_rel or [str(x) for x in stages] != [str(x) for x in _common.release_stages(joint, schedule)]:
+        raise CalibrationRefused('internal: the releases calibrated differ from the schedule')
     OmU, Omu = scales_from_primes(q1, q2, resolve_log2_Omega_U(ag.log2_Omega_U, ag.variant))
 
     def cparams(Omega_V):
@@ -636,6 +668,7 @@ def calibrate(ag: Agreement, N: int, q1: int, q2: int, q0: int, gadget: dict, lo
         raise CalibrationRefused(f"q0 = 2^{math.log2(q0):.1f} too small: need 2^{math.log2(q0_need):.1f}; a chain with "
                                  f"that q0 has log QP = {QP_need:.1f}, {verdict} the bound {QP_max} for N = {N}")
     return dict(Delta=Delta, Delta_noyy=Delta_noyy, Delta_G=DG, Delta_y=Dy, joint=joint, n_rel=n_rel,
+                releases_schedule=schedule,
                 gamma=gamma, slack=(1 + math.exp(ag.eps_run)) * gamma,
                 slack_fraction=(1 + math.exp(ag.eps_run)) * gamma / ag.delta_run, delta_DP=delta_DP,
                 rho_run=rho_run, Omega_f=Om, log2_Omega_f=math.log2(Om),
