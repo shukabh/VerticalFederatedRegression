@@ -1,0 +1,340 @@
+[2026-12-15T18:48:24+00:00] start real
+[2026-12-15T18:48:25] real_coverage_1r.py run: STUDY=rescale RESCALE=True SEEDS=new (base 20261217, B base 20261215) STREAM=0 SMOKE=False VFR_NATIVE_DIR=/home/user/VerticalFederatedRegression/implementation/vfr -> COUNTED files
+110 cells
+rescaled datasets: 22, as pre-registered
+[19:11:33] gas N=2309 p=129 eps=0.5 R=100: I: Wald 0.9595 ridge on 1.00 refused 0.000 P: Wald 0.9626 ridge on 1.00 refused 0.000 failed 0 identified True [1381s]
+[19:11:35] gas N=2309 p=129 eps=2 R=100: I: Wald 0.9602 ridge on 1.00 refused 0.000 P: Wald 0.9636 ridge on 1.00 refused 0.000 failed 0 identified True [1382s]
+[19:11:39] gas N=2309 p=129 eps=1 R=100: I: Wald 0.9591 ridge on 1.00 refused 0.000 P: Wald 0.9626 ridge on 1.00 refused 0.000 failed 0 identified True [1386s]
+[19:12:07] 3droad N=391387 p=4 eps=0.5 R=400: I: Wald 0.9563 ridge on 0.00 refused 0.000 P: Wald 0.9563 ridge on 0.00 refused 0.000 failed 0 identified True [28s]
+[19:12:31] 3droad N=391387 p=4 eps=1 R=400: I: Wald 0.9569 ridge on 0.00 refused 0.000 P: Wald 0.9587 ridge on 0.00 refused 0.000 failed 0 identified True [24s]
+[19:12:56] 3droad N=391387 p=4 eps=2 R=400: I: Wald 0.9525 ridge on 0.00 refused 0.000 P: Wald 0.9537 ridge on 0.00 refused 0.000 failed 0 identified True [25s]
+[19:13:23] 3droad N=391387 p=4 eps=4 R=400: I: Wald 0.9550 ridge on 0.00 refused 0.000 P: Wald 0.9537 ridge on 0.00 refused 0.000 failed 0 identified True [27s]
+[19:13:51] 3droad N=391387 p=4 eps=8 R=400: I: Wald 0.9594 ridge on 0.00 refused 0.000 P: Wald 0.9600 ridge on 0.00 refused 0.000 failed 0 identified True [28s]
+[19:14:09] airfoil N=1353 p=6 eps=0.5 R=400: I: Wald 0.9563 ridge on 1.00 refused 0.000 P: Wald 0.9642 ridge on 1.00 refused 0.000 failed 0 identified True [19s]
+[19:14:28] airfoil N=1353 p=6 eps=1 R=400: I: Wald 0.9637 ridge on 1.00 refused 0.000 P: Wald 0.9708 ridge on 1.00 refused 0.000 failed 0 identified True [18s]
+[19:14:51] airfoil N=1353 p=6 eps=2 R=400: I: Wald 0.9625 ridge on 1.00 refused 0.000 P: Wald 0.9642 ridge on 1.00 refused 0.000 failed 0 identified True [23s]
+[19:15:24] airfoil N=1353 p=6 eps=4 R=400: I: Wald 0.9583 ridge on 1.00 refused 0.000 P: Wald 0.9663 ridge on 1.00 refused 0.000 failed 0 identified True [33s]
+[19:15:56] airfoil N=1353 p=6 eps=8 R=400: I: Wald 0.9613 ridge on 1.00 refused 0.000 P: Wald 0.9675 ridge on 0.11 refused 0.000 failed 0 identified True [32s]
+[19:16:22] autompg N=353 p=8 eps=0.5 R=400: I: Wald 0.9634 ridge on 1.00 refused 0.000 P: Wald 0.9728 ridge on 1.00 refused 0.000 failed 0 identified True [26s]
+[19:16:46] autompg N=353 p=8 eps=1 R=400: I: Wald 0.9603 ridge on 1.00 refused 0.000 P: Wald 0.9681 ridge on 1.00 refused 0.000 failed 0 identified True [24s]
+[19:17:12] autompg N=353 p=8 eps=2 R=400: I: Wald 0.9619 ridge on 1.00 refused 0.000 P: Wald 0.9688 ridge on 1.00 refused 0.000 failed 0 identified True [26s]
+[19:17:39] autompg N=353 p=8 eps=4 R=400: I: Wald 0.9647 ridge on 1.00 refused 0.000 P: Wald 0.9734 ridge on 1.00 refused 0.000 failed 0 identified True [27s]
+[19:18:08] autompg N=353 p=8 eps=8 R=400: I: Wald 0.9581 ridge on 1.00 refused 0.000 P: Wald 0.9619 ridge on 1.00 refused 0.000 failed 0 identified True [29s]
+[19:19:52] bike N=15641 p=18 eps=0.5 R=400: I: Wald 0.9574 ridge on 1.00 refused 0.000 P: Wald 0.9600 ridge on 1.00 refused 0.000 failed 0 identified False [104s]
+[19:21:27] bike N=15641 p=18 eps=1 R=400: I: Wald 0.9578 ridge on 1.00 refused 0.000 P: Wald 0.9586 ridge on 1.00 refused 0.000 failed 0 identified False [95s]
+[19:23:07] bike N=15641 p=18 eps=2 R=400: I: Wald 0.9554 ridge on 1.00 refused 0.000 P: Wald 0.9561 ridge on 1.00 refused 0.000 failed 0 identified False [100s]
+[19:24:44] bike N=15641 p=18 eps=4 R=400: I: Wald 0.9510 ridge on 1.00 refused 0.000 P: Wald 0.9542 ridge on 1.00 refused 0.000 failed 0 identified False [97s]
+[19:26:30] bike N=15641 p=18 eps=8 R=400: I: Wald 0.9532 ridge on 1.00 refused 0.000 P: Wald 0.9550 ridge on 1.00 refused 0.000 failed 0 identified False [106s]
+[19:27:01] concrete N=927 p=9 eps=0.5 R=400: I: Wald 0.9606 ridge on 1.00 refused 0.000 P: Wald 0.9658 ridge on 1.00 refused 0.000 failed 0 identified True [31s]
+[19:27:38] concrete N=927 p=9 eps=1 R=400: I: Wald 0.9597 ridge on 1.00 refused 0.000 P: Wald 0.9672 ridge on 1.00 refused 0.000 failed 0 identified True [37s]
+[19:28:10] concrete N=927 p=9 eps=2 R=400: I: Wald 0.9567 ridge on 1.00 refused 0.000 P: Wald 0.9639 ridge on 1.00 refused 0.000 failed 0 identified True [33s]
+[19:28:41] concrete N=927 p=9 eps=4 R=400: I: Wald 0.9569 ridge on 1.00 refused 0.000 P: Wald 0.9622 ridge on 1.00 refused 0.000 failed 0 identified True [30s]
+[19:29:09] concrete N=927 p=9 eps=8 R=400: I: Wald 0.9664 ridge on 1.00 refused 0.000 P: Wald 0.9700 ridge on 1.00 refused 0.000 failed 0 identified True [28s]
+[19:30:54] elevators N=14939 p=19 eps=0.5 R=400: I: Wald 0.9626 ridge on 1.00 refused 0.000 P: Wald 0.9651 ridge on 1.00 refused 0.000 failed 0 identified False [105s]
+[19:32:41] elevators N=14939 p=19 eps=1 R=400: I: Wald 0.9563 ridge on 1.00 refused 0.000 P: Wald 0.9597 ridge on 1.00 refused 0.000 failed 0 identified False [108s]
+[19:34:26] elevators N=14939 p=19 eps=2 R=400: I: Wald 0.9621 ridge on 1.00 refused 0.000 P: Wald 0.9657 ridge on 1.00 refused 0.000 failed 0 identified False [105s]
+[19:34:50] gas N=2309 p=129 eps=8 R=100: I: Wald 0.9591 ridge on 1.00 refused 0.000 P: Wald 0.9628 ridge on 1.00 refused 0.000 failed 0 identified True [1395s]
+[19:34:59] gas N=2309 p=129 eps=4 R=100: I: Wald 0.9630 ridge on 1.00 refused 0.000 P: Wald 0.9664 ridge on 1.00 refused 0.000 failed 0 identified True [1405s]
+[19:35:33] fertility N=90 p=10 eps=0.5 R=400: I: Wald 0.9515 ridge on 1.00 refused 0.000 P: Wald 0.9595 ridge on 1.00 refused 0.000 failed 0 identified True [34s]
+[19:36:07] fertility N=90 p=10 eps=1 R=400: I: Wald 0.9615 ridge on 1.00 refused 0.000 P: Wald 0.9688 ridge on 1.00 refused 0.000 failed 0 identified True [34s]
+[19:36:09] elevators N=14939 p=19 eps=4 R=400: I: Wald 0.9580 ridge on 1.00 refused 0.000 P: Wald 0.9591 ridge on 1.00 refused 0.000 failed 0 identified False [103s]
+[19:36:32] elevators N=14939 p=19 eps=8 R=400: I: Wald 0.9576 ridge on 1.00 refused 0.000 P: Wald 0.9593 ridge on 1.00 refused 0.000 failed 0 identified False [102s]
+[19:36:42] fertility N=90 p=10 eps=2 R=400: I: Wald 0.9577 ridge on 1.00 refused 0.000 P: Wald 0.9665 ridge on 1.00 refused 0.000 failed 0 identified True [34s]
+[19:36:44] fertility N=90 p=10 eps=4 R=400: I: Wald 0.9560 ridge on 1.00 refused 0.000 P: Wald 0.9627 ridge on 1.00 refused 0.000 failed 0 identified True [35s]
+[19:37:09] fertility N=90 p=10 eps=8 R=400: I: Wald 0.9623 ridge on 1.00 refused 0.000 P: Wald 0.9690 ridge on 1.00 refused 0.000 failed 0 identified True [37s]
+[19:37:40] forest N=465 p=13 eps=0.5 R=400: I: Wald 0.9577 ridge on 1.00 refused 0.000 P: Wald 0.9644 ridge on 1.00 refused 0.000 failed 0 identified True [59s]
+[19:37:42] forest N=465 p=13 eps=1 R=400: I: Wald 0.9652 ridge on 1.00 refused 0.000 P: Wald 0.9698 ridge on 1.00 refused 0.000 failed 0 identified True [58s]
+[19:38:07] forest N=465 p=13 eps=2 R=400: I: Wald 0.9579 ridge on 1.00 refused 0.000 P: Wald 0.9631 ridge on 1.00 refused 0.000 failed 0 identified True [59s]
+[19:38:34] forest N=465 p=13 eps=4 R=400: I: Wald 0.9573 ridge on 1.00 refused 0.000 P: Wald 0.9631 ridge on 1.00 refused 0.000 failed 0 identified True [54s]
+[19:38:36] forest N=465 p=13 eps=8 R=400: I: Wald 0.9538 ridge on 1.00 refused 0.000 P: Wald 0.9577 ridge on 1.00 refused 0.000 failed 0 identified True [55s]
+[19:39:06] housing N=455 p=14 eps=0.5 R=400: I: Wald 0.9621 ridge on 1.00 refused 0.000 P: Wald 0.9680 ridge on 1.00 refused 0.000 failed 0 identified True [58s]
+[19:39:34] housing N=455 p=14 eps=1 R=400: I: Wald 0.9587 ridge on 1.00 refused 0.000 P: Wald 0.9627 ridge on 1.00 refused 0.000 failed 0 identified True [60s]
+[19:39:35] housing N=455 p=14 eps=2 R=400: I: Wald 0.9571 ridge on 1.00 refused 0.000 P: Wald 0.9611 ridge on 1.00 refused 0.000 failed 0 identified True [59s]
+[19:40:08] housing N=455 p=14 eps=4 R=400: I: Wald 0.9614 ridge on 1.00 refused 0.000 P: Wald 0.9673 ridge on 1.00 refused 0.000 failed 0 identified True [63s]
+[19:40:28] kin40k N=36000 p=9 eps=0.5 R=400: I: Wald 0.9572 ridge on 0.00 refused 0.000 P: Wald 0.9572 ridge on 0.00 refused 0.000 failed 0 identified True [53s]
+[19:40:39] housing N=455 p=14 eps=8 R=400: I: Wald 0.9611 ridge on 1.00 refused 0.000 P: Wald 0.9652 ridge on 1.00 refused 0.000 failed 0 identified True [65s]
+[19:41:01] kin40k N=36000 p=9 eps=1 R=400: I: Wald 0.9556 ridge on 0.00 refused 0.000 P: Wald 0.9567 ridge on 0.00 refused 0.000 failed 0 identified True [53s]
+[19:41:21] kin40k N=36000 p=9 eps=2 R=400: I: Wald 0.9539 ridge on 0.00 refused 0.000 P: Wald 0.9550 ridge on 0.00 refused 0.000 failed 0 identified True [53s]
+[19:41:34] kin40k N=36000 p=9 eps=4 R=400: I: Wald 0.9547 ridge on 0.00 refused 0.000 P: Wald 0.9550 ridge on 0.00 refused 0.000 failed 0 identified True [56s]
+[19:41:45] machine N=188 p=8 eps=0.5 R=400: I: Wald 0.9606 ridge on 1.00 refused 0.000 P: Wald 0.9666 ridge on 1.00 refused 0.000 failed 0 identified True [24s]
+[19:41:55] kin40k N=36000 p=9 eps=8 R=400: I: Wald 0.9478 ridge on 0.00 refused 0.000 P: Wald 0.9475 ridge on 0.00 refused 0.000 failed 0 identified True [54s]
+[19:41:59] machine N=188 p=8 eps=1 R=400: I: Wald 0.9609 ridge on 1.00 refused 0.000 P: Wald 0.9691 ridge on 1.00 refused 0.000 failed 0 identified True [25s]
+[19:42:11] machine N=188 p=8 eps=2 R=400: I: Wald 0.9587 ridge on 1.00 refused 0.000 P: Wald 0.9681 ridge on 1.00 refused 0.000 failed 0 identified True [26s]
+[19:42:19] machine N=188 p=8 eps=4 R=400: I: Wald 0.9578 ridge on 1.00 refused 0.000 P: Wald 0.9663 ridge on 1.00 refused 0.000 failed 0 identified True [24s]
+[19:42:23] machine N=188 p=8 eps=8 R=400: I: Wald 0.9663 ridge on 1.00 refused 0.000 P: Wald 0.9722 ridge on 1.00 refused 0.000 failed 0 identified True [24s]
+[19:44:24] parkinsons N=5287 p=21 eps=0.5 R=400: I: Wald 0.9606 ridge on 1.00 refused 0.000 P: Wald 0.9652 ridge on 1.00 refused 0.000 failed 0 identified True [133s]
+[19:44:29] parkinsons N=5287 p=21 eps=1 R=400: I: Wald 0.9587 ridge on 1.00 refused 0.000 P: Wald 0.9624 ridge on 1.00 refused 0.000 failed 0 identified True [130s]
+[19:44:33] parkinsons N=5287 p=21 eps=2 R=400: I: Wald 0.9535 ridge on 1.00 refused 0.000 P: Wald 0.9568 ridge on 1.00 refused 0.000 failed 0 identified True [130s]
+[19:45:07] pendulum N=567 p=10 eps=0.5 R=400: I: Wald 0.9613 ridge on 1.00 refused 0.000 P: Wald 0.9680 ridge on 1.00 refused 0.000 failed 0 identified True [35s]
+[19:45:44] pendulum N=567 p=10 eps=1 R=400: I: Wald 0.9580 ridge on 1.00 refused 0.000 P: Wald 0.9630 ridge on 1.00 refused 0.000 failed 0 identified True [37s]
+[19:46:21] pendulum N=567 p=10 eps=2 R=400: I: Wald 0.9580 ridge on 1.00 refused 0.000 P: Wald 0.9655 ridge on 1.00 refused 0.000 failed 0 identified True [37s]
+[19:46:32] parkinsons N=5287 p=21 eps=4 R=400: I: Wald 0.9585 ridge on 1.00 refused 0.000 P: Wald 0.9620 ridge on 1.00 refused 0.000 failed 0 identified True [128s]
+[19:46:36] parkinsons N=5287 p=21 eps=8 R=400: I: Wald 0.9549 ridge on 1.00 refused 0.000 P: Wald 0.9557 ridge on 1.00 refused 0.000 failed 0 identified True [127s]
+[19:46:54] pendulum N=567 p=10 eps=4 R=400: I: Wald 0.9615 ridge on 1.00 refused 0.000 P: Wald 0.9655 ridge on 1.00 refused 0.000 failed 0 identified True [34s]
+[19:47:10] protein N=41157 p=10 eps=0.5 R=400: I: Wald 0.9563 ridge on 1.00 refused 0.000 P: Wald 0.9593 ridge on 1.00 refused 0.000 failed 0 identified True [34s]
+[19:47:19] pendulum N=567 p=10 eps=8 R=400: I: Wald 0.9587 ridge on 1.00 refused 0.000 P: Wald 0.9663 ridge on 1.00 refused 0.000 failed 0 identified True [47s]
+[19:47:30] protein N=41157 p=10 eps=1 R=400: I: Wald 0.9517 ridge on 1.00 refused 0.000 P: Wald 0.9527 ridge on 1.00 refused 0.000 failed 0 identified True [35s]
+[19:47:47] protein N=41157 p=10 eps=2 R=400: I: Wald 0.9553 ridge on 1.00 refused 0.000 P: Wald 0.9570 ridge on 1.00 refused 0.000 failed 0 identified True [37s]
+[19:48:19] protein N=41157 p=10 eps=4 R=400: I: Wald 0.9565 ridge on 1.00 refused 0.000 P: Wald 0.9567 ridge on 1.00 refused 0.000 failed 0 identified True [60s]
+[19:48:28] protein N=41157 p=10 eps=8 R=400: I: Wald 0.9495 ridge on 1.00 refused 0.000 P: Wald 0.9467 ridge on 0.00 refused 0.000 failed 0 identified True [58s]
+[19:53:12] pumadyn32nm N=7373 p=33 eps=0.5 R=400: I: Wald 0.9590 ridge on 1.00 refused 0.000 P: Wald 0.9642 ridge on 1.00 refused 0.000 failed 0 identified True [325s]
+[19:53:43] pumadyn32nm N=7373 p=33 eps=1 R=400: I: Wald 0.9593 ridge on 1.00 refused 0.000 P: Wald 0.9630 ridge on 1.00 refused 0.000 failed 0 identified True [324s]
+[19:55:12] pumadyn32nm N=7373 p=33 eps=2 R=400: I: Wald 0.9608 ridge on 1.00 refused 0.000 P: Wald 0.9648 ridge on 1.00 refused 0.000 failed 0 identified True [404s]
+[19:57:09] skillcraft N=3004 p=20 eps=0.5 R=400: I: Wald 0.9614 ridge on 1.00 refused 0.000 P: Wald 0.9651 ridge on 1.00 refused 0.000 failed 0 identified True [116s]
+[19:59:08] skillcraft N=3004 p=20 eps=1 R=400: I: Wald 0.9574 ridge on 1.00 refused 0.000 P: Wald 0.9609 ridge on 1.00 refused 0.000 failed 0 identified True [120s]
+[20:00:10] pumadyn32nm N=7373 p=33 eps=4 R=400: I: Wald 0.9582 ridge on 1.00 refused 0.000 P: Wald 0.9607 ridge on 0.00 refused 0.000 failed 0 identified True [418s]
+[20:00:39] pumadyn32nm N=7373 p=33 eps=8 R=400: I: Wald 0.9555 ridge on 0.00 refused 0.000 P: Wald 0.9559 ridge on 0.00 refused 0.000 failed 0 identified True [416s]
+[20:01:02] skillcraft N=3004 p=20 eps=2 R=400: I: Wald 0.9554 ridge on 1.00 refused 0.000 P: Wald 0.9596 ridge on 1.00 refused 0.000 failed 0 identified True [113s]
+[20:01:59] skillcraft N=3004 p=20 eps=4 R=400: I: Wald 0.9556 ridge on 1.00 refused 0.000 P: Wald 0.9596 ridge on 1.00 refused 0.000 failed 0 identified True [109s]
+[20:02:28] skillcraft N=3004 p=20 eps=8 R=400: I: Wald 0.9563 ridge on 1.00 refused 0.000 P: Wald 0.9571 ridge on 1.00 refused 0.000 failed 0 identified True [109s]
+[20:04:14] sml N=3723 p=27 eps=0.5 R=400: I: Wald 0.9596 ridge on 1.00 refused 0.000 P: Wald 0.9642 ridge on 1.00 refused 0.000 failed 0 identified False [192s]
+[20:05:09] sml N=3723 p=27 eps=1 R=400: I: Wald 0.9599 ridge on 1.00 refused 0.000 P: Wald 0.9650 ridge on 1.00 refused 0.000 failed 0 identified False [190s]
+[20:05:38] sml N=3723 p=27 eps=2 R=400: I: Wald 0.9573 ridge on 1.00 refused 0.000 P: Wald 0.9616 ridge on 1.00 refused 0.000 failed 0 identified False [190s]
+[20:06:15] solar N=959 p=11 eps=0.5 R=400: I: Wald 0.9598 ridge on 1.00 refused 0.000 P: Wald 0.9682 ridge on 1.00 refused 0.000 failed 0 identified False [36s]
+[20:06:51] solar N=959 p=11 eps=1 R=400: I: Wald 0.9577 ridge on 1.00 refused 0.000 P: Wald 0.9634 ridge on 1.00 refused 0.000 failed 0 identified False [36s]
+[20:07:23] sml N=3723 p=27 eps=4 R=400: I: Wald 0.9610 ridge on 1.00 refused 0.000 P: Wald 0.9643 ridge on 1.00 refused 0.000 failed 0 identified False [189s]
+[20:07:28] solar N=959 p=11 eps=2 R=400: I: Wald 0.9593 ridge on 1.00 refused 0.000 P: Wald 0.9645 ridge on 1.00 refused 0.000 failed 0 identified False [37s]
+[20:08:03] solar N=959 p=11 eps=4 R=400: I: Wald 0.9618 ridge on 1.00 refused 0.000 P: Wald 0.9650 ridge on 1.00 refused 0.000 failed 0 identified False [41s]
+[20:08:08] solar N=959 p=11 eps=8 R=400: I: Wald 0.9548 ridge on 1.00 refused 0.000 P: Wald 0.9593 ridge on 1.00 refused 0.000 failed 0 identified False [40s]
+[20:08:21] sml N=3723 p=27 eps=8 R=400: I: Wald 0.9629 ridge on 1.00 refused 0.000 P: Wald 0.9656 ridge on 1.00 refused 0.000 failed 0 identified False [192s]
+[20:08:47] stock N=482 p=12 eps=0.5 R=400: I: Wald 0.9615 ridge on 1.00 refused 0.000 P: Wald 0.9648 ridge on 1.00 refused 0.000 failed 0 identified True [44s]
+[20:08:52] stock N=482 p=12 eps=1 R=400: I: Wald 0.9604 ridge on 1.00 refused 0.000 P: Wald 0.9663 ridge on 1.00 refused 0.000 failed 0 identified True [44s]
+[20:09:03] stock N=482 p=12 eps=2 R=400: I: Wald 0.9571 ridge on 1.00 refused 0.000 P: Wald 0.9644 ridge on 1.00 refused 0.000 failed 0 identified True [43s]
+[20:09:29] stock N=482 p=12 eps=4 R=400: I: Wald 0.9565 ridge on 1.00 refused 0.000 P: Wald 0.9619 ridge on 1.00 refused 0.000 failed 0 identified True [42s]
+[20:09:34] stock N=482 p=12 eps=8 R=400: I: Wald 0.9615 ridge on 1.00 refused 0.000 P: Wald 0.9671 ridge on 1.00 refused 0.000 failed 0 identified True [42s]
+[20:09:46] wine N=1439 p=12 eps=0.5 R=400: I: Wald 0.9631 ridge on 1.00 refused 0.000 P: Wald 0.9681 ridge on 1.00 refused 0.000 failed 0 identified True [43s]
+[20:10:12] wine N=1439 p=12 eps=1 R=400: I: Wald 0.9608 ridge on 1.00 refused 0.000 P: Wald 0.9650 ridge on 1.00 refused 0.000 failed 0 identified True [43s]
+[20:10:16] wine N=1439 p=12 eps=2 R=400: I: Wald 0.9581 ridge on 1.00 refused 0.000 P: Wald 0.9633 ridge on 1.00 refused 0.000 failed 0 identified True [42s]
+[20:10:29] wine N=1439 p=12 eps=4 R=400: I: Wald 0.9556 ridge on 1.00 refused 0.000 P: Wald 0.9617 ridge on 1.00 refused 0.000 failed 0 identified True [43s]
+[20:10:33] yacht N=277 p=7 eps=0.5 R=400: I: Wald 0.9543 ridge on 1.00 refused 0.000 P: Wald 0.9661 ridge on 1.00 refused 0.000 failed 0 identified True [17s]
+[20:10:46] yacht N=277 p=7 eps=1 R=400: I: Wald 0.9621 ridge on 1.00 refused 0.000 P: Wald 0.9700 ridge on 1.00 refused 0.000 failed 0 identified True [17s]
+[20:10:51] yacht N=277 p=7 eps=2 R=400: I: Wald 0.9575 ridge on 1.00 refused 0.000 P: Wald 0.9639 ridge on 1.00 refused 0.000 failed 0 identified True [17s]
+[20:11:03] yacht N=277 p=7 eps=4 R=400: I: Wald 0.9571 ridge on 1.00 refused 0.000 P: Wald 0.9693 ridge on 1.00 refused 0.000 failed 0 identified True [18s]
+[20:11:09] yacht N=277 p=7 eps=8 R=400: I: Wald 0.9596 ridge on 1.00 refused 0.000 P: Wald 0.9675 ridge on 1.00 refused 0.000 failed 0 identified True [18s]
+[20:11:13] wine N=1439 p=12 eps=8 R=400: I: Wald 0.9625 ridge on 1.00 refused 0.000 P: Wald 0.9706 ridge on 1.00 refused 0.000 failed 0 identified True [62s]
+[20:11:13] done
+[2026-12-15T20:11:14+00:00] end (status 0)
+[2026-12-15T20:11:14+00:00] start real-s
+wrote /home/user/VerticalFederatedRegression/.claude/worktrees/agent-afe1446dd63bc944e/reports/onerelease_rescale/real_coverage_1r.json
+3droad        N=391387 p=  4 eps=0.5 I ridge=0.00 ref=0.000 Wald=0.9563+-0.0056 z=+0.22 fin=1.00 BAg=1.000 BAm|fin=0.965
+3droad        N=391387 p=  4 eps=0.5 P ridge=0.00 ref=0.000 Wald=0.9563+-0.0057 z=+0.22
+3droad        N=391387 p=  4 eps=  1 I ridge=0.00 ref=0.000 Wald=0.9569+-0.0056 z=+0.33 fin=1.00 BAg=1.000 BAm|fin=0.961
+3droad        N=391387 p=  4 eps=  1 P ridge=0.00 ref=0.000 Wald=0.9587+-0.0055 z=+0.65
+3droad        N=391387 p=  4 eps=  2 I ridge=0.00 ref=0.000 Wald=0.9525+-0.0061 z=-0.42 fin=1.00 BAg=1.000 BAm|fin=0.966
+3droad        N=391387 p=  4 eps=  2 P ridge=0.00 ref=0.000 Wald=0.9537+-0.0061 z=-0.21
+3droad        N=391387 p=  4 eps=  4 I ridge=0.00 ref=0.000 Wald=0.9550+-0.0058 z=+0.00 fin=1.00 BAg=1.000 BAm|fin=0.951
+3droad        N=391387 p=  4 eps=  4 P ridge=0.00 ref=0.000 Wald=0.9537+-0.0059 z=-0.22
+3droad        N=391387 p=  4 eps=  8 I ridge=0.00 ref=0.000 Wald=0.9594+-0.0050 z=+0.83 fin=1.00 BAg=1.000 BAm|fin=0.961
+3droad        N=391387 p=  4 eps=  8 P ridge=0.00 ref=0.000 Wald=0.9600+-0.0050 z=+0.95
+airfoil       N=  1353 p=  6 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0042 z=+0.29 fin=0.00 BAg=1.000 BAm|fin=nan
+airfoil       N=  1353 p=  6 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9642+-0.0038 z=+2.17  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9637+-0.0039 z=+2.04 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9708+-0.0034 z=+3.74  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0043 z=+1.60 fin=0.01 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9642+-0.0044 z=+1.87
+airfoil       N=  1353 p=  6 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9583+-0.0051 z=+0.63 fin=0.58 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9663+-0.0045 z=+2.16  <-- outside 95% band
+airfoil       N=  1353 p=  6 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9613+-0.0051 z=+1.13 fin=1.00 BAg=1.000 BAm|fin=1.000
+airfoil       N=  1353 p=  6 eps=  8 P ridge=0.11 ref=0.000 Wald=0.9675+-0.0047 z=+2.26  <-- outside 95% band
+autompg       N=   353 p=  8 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9634+-0.0034 z=+2.28 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+autompg       N=   353 p=  8 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9728+-0.0029 z=+4.81  <-- outside 95% band
+autompg       N=   353 p=  8 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9603+-0.0032 z=+1.45 fin=0.00 BAg=1.000 BAm|fin=nan
+autompg       N=   353 p=  8 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9681+-0.0031 z=+3.58  <-- outside 95% band
+autompg       N=   353 p=  8 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9619+-0.0034 z=+1.88 fin=0.00 BAg=1.000 BAm|fin=nan
+autompg       N=   353 p=  8 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0031 z=+3.71  <-- outside 95% band
+autompg       N=   353 p=  8 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9647+-0.0032 z=+2.64 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+autompg       N=   353 p=  8 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9734+-0.0030 z=+4.69  <-- outside 95% band
+autompg       N=   353 p=  8 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9581+-0.0035 z=+0.85 fin=0.00 BAg=1.000 BAm|fin=nan
+autompg       N=   353 p=  8 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9619+-0.0037 z=+1.71
+bike          N= 15641 p= 18 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9574+-0.0024 z=+0.96 fin=0.00
+bike          N= 15641 p= 18 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9600+-0.0024 z=+2.00  <-- outside 95% band
+bike          N= 15641 p= 18 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9578+-0.0027 z=+1.01 fin=0.00
+bike          N= 15641 p= 18 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9586+-0.0027 z=+1.30
+bike          N= 15641 p= 18 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9554+-0.0028 z=+0.15 fin=0.00
+bike          N= 15641 p= 18 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9561+-0.0028 z=+0.39
+bike          N= 15641 p= 18 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9510+-0.0030 z=-1.42 fin=0.00
+bike          N= 15641 p= 18 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9542+-0.0029 z=-0.29
+bike          N= 15641 p= 18 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9532+-0.0029 z=-0.64 fin=0.00
+bike          N= 15641 p= 18 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9550+-0.0029 z=+0.00
+concrete      N=   927 p=  9 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9606+-0.0031 z=+1.61 fin=0.00 BAg=1.000 BAm|fin=nan
+concrete      N=   927 p=  9 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9658+-0.0029 z=+3.14  <-- outside 95% band
+concrete      N=   927 p=  9 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9597+-0.0034 z=+1.33 fin=0.00 BAg=1.000 BAm|fin=nan
+concrete      N=   927 p=  9 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9672+-0.0031 z=+3.37  <-- outside 95% band
+concrete      N=   927 p=  9 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9567+-0.0036 z=+0.46 fin=0.00 BAg=1.000 BAm|fin=nan
+concrete      N=   927 p=  9 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9639+-0.0033 z=+2.43  <-- outside 95% band
+concrete      N=   927 p=  9 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9569+-0.0039 z=+0.48 fin=0.00 BAg=1.000 BAm|fin=nan
+concrete      N=   927 p=  9 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9622+-0.0040 z=+1.65
+concrete      N=   927 p=  9 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9664+-0.0039 z=+2.57 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+concrete      N=   927 p=  9 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9700+-0.0041 z=+3.01  <-- outside 95% band
+elevators     N= 14939 p= 19 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9626+-0.0023 z=+3.09 fin=0.00  <-- outside 95% band
+elevators     N= 14939 p= 19 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0023 z=+3.93  <-- outside 95% band
+elevators     N= 14939 p= 19 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0024 z=+0.53 fin=0.00
+elevators     N= 14939 p= 19 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9597+-0.0024 z=+1.84
+elevators     N= 14939 p= 19 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9621+-0.0023 z=+2.84 fin=0.00  <-- outside 95% band
+elevators     N= 14939 p= 19 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9657+-0.0023 z=+4.10  <-- outside 95% band
+elevators     N= 14939 p= 19 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9580+-0.0026 z=+1.10 fin=0.00
+elevators     N= 14939 p= 19 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9591+-0.0026 z=+1.47
+elevators     N= 14939 p= 19 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9576+-0.0027 z=+0.95 fin=0.00
+elevators     N= 14939 p= 19 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9593+-0.0027 z=+1.53
+fertility     N=    90 p= 10 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9515+-0.0034 z=-1.07 fin=0.00 BAg=1.000 BAm|fin=nan
+fertility     N=    90 p= 10 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9595+-0.0031 z=+1.37
+fertility     N=    90 p= 10 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9615+-0.0031 z=+1.94 fin=0.00 BAg=1.000 BAm|fin=nan
+fertility     N=    90 p= 10 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9688+-0.0027 z=+4.19  <-- outside 95% band
+fertility     N=    90 p= 10 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9577+-0.0031 z=+0.84 fin=0.00 BAg=1.000 BAm|fin=nan
+fertility     N=    90 p= 10 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9665+-0.0029 z=+3.48  <-- outside 95% band
+fertility     N=    90 p= 10 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9560+-0.0035 z=+0.28 fin=0.00 BAg=1.000 BAm|fin=nan
+fertility     N=    90 p= 10 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9627+-0.0032 z=+2.23  <-- outside 95% band
+fertility     N=    90 p= 10 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9623+-0.0031 z=+2.13 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+fertility     N=    90 p= 10 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9690+-0.0029 z=+4.08  <-- outside 95% band
+forest        N=   465 p= 13 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9577+-0.0028 z=+0.94 fin=0.00 BAg=1.000 BAm|fin=nan
+forest        N=   465 p= 13 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9644+-0.0026 z=+3.23  <-- outside 95% band
+forest        N=   465 p= 13 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9652+-0.0025 z=+3.54 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+forest        N=   465 p= 13 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9698+-0.0023 z=+5.15  <-- outside 95% band
+forest        N=   465 p= 13 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9579+-0.0026 z=+1.00 fin=0.00 BAg=1.000 BAm|fin=nan
+forest        N=   465 p= 13 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9631+-0.0025 z=+2.81  <-- outside 95% band
+forest        N=   465 p= 13 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9573+-0.0029 z=+0.77 fin=0.00 BAg=1.000 BAm|fin=nan
+forest        N=   465 p= 13 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9631+-0.0028 z=+2.62  <-- outside 95% band
+forest        N=   465 p= 13 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9538+-0.0031 z=-0.37 fin=0.00 BAg=1.000 BAm|fin=nan
+forest        N=   465 p= 13 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9577+-0.0030 z=+0.87
+gas           N=  2309 p=129 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9595+-0.0016 z=+2.48 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+gas           N=  2309 p=129 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9626+-0.0016 z=+4.14  <-- outside 95% band
+gas           N=  2309 p=129 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9591+-0.0017 z=+2.27 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+gas           N=  2309 p=129 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9626+-0.0016 z=+4.14  <-- outside 95% band
+gas           N=  2309 p=129 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9602+-0.0016 z=+2.87 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+gas           N=  2309 p=129 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9636+-0.0017 z=+4.73  <-- outside 95% band
+gas           N=  2309 p=129 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9630+-0.0015 z=+4.40 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+gas           N=  2309 p=129 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9664+-0.0015 z=+6.26  <-- outside 95% band
+gas           N=  2309 p=129 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9591+-0.0016 z=+2.27 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+gas           N=  2309 p=129 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9628+-0.0016 z=+4.27  <-- outside 95% band
+housing       N=   455 p= 14 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9621+-0.0027 z=+2.41 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+housing       N=   455 p= 14 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9680+-0.0026 z=+4.28  <-- outside 95% band
+housing       N=   455 p= 14 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9587+-0.0027 z=+1.34 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9627+-0.0026 z=+2.69  <-- outside 95% band
+housing       N=   455 p= 14 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9571+-0.0029 z=+0.72 fin=0.00 BAg=1.000 BAm|fin=nan
+housing       N=   455 p= 14 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9611+-0.0028 z=+2.02  <-- outside 95% band
+housing       N=   455 p= 14 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9614+-0.0025 z=+2.32 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+housing       N=   455 p= 14 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9673+-0.0024 z=+4.41  <-- outside 95% band
+housing       N=   455 p= 14 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9611+-0.0026 z=+2.15 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+housing       N=   455 p= 14 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9652+-0.0027 z=+3.36  <-- outside 95% band
+kin40k        N= 36000 p=  9 eps=0.5 I ridge=0.00 ref=0.000 Wald=0.9572+-0.0033 z=+0.64 fin=1.00 BAg=1.000 BAm|fin=0.952
+kin40k        N= 36000 p=  9 eps=0.5 P ridge=0.00 ref=0.000 Wald=0.9572+-0.0033 z=+0.64
+kin40k        N= 36000 p=  9 eps=  1 I ridge=0.00 ref=0.000 Wald=0.9556+-0.0036 z=+0.15 fin=1.00 BAg=1.000 BAm|fin=0.960
+kin40k        N= 36000 p=  9 eps=  1 P ridge=0.00 ref=0.000 Wald=0.9567+-0.0035 z=+0.47
+kin40k        N= 36000 p=  9 eps=  2 I ridge=0.00 ref=0.000 Wald=0.9539+-0.0036 z=-0.31 fin=1.00 BAg=1.000 BAm|fin=0.951
+kin40k        N= 36000 p=  9 eps=  2 P ridge=0.00 ref=0.000 Wald=0.9550+-0.0036 z=+0.00
+kin40k        N= 36000 p=  9 eps=  4 I ridge=0.00 ref=0.000 Wald=0.9547+-0.0035 z=-0.08 fin=1.00 BAg=1.000 BAm|fin=0.954
+kin40k        N= 36000 p=  9 eps=  4 P ridge=0.00 ref=0.000 Wald=0.9550+-0.0036 z=+0.00
+kin40k        N= 36000 p=  9 eps=  8 I ridge=0.00 ref=0.000 Wald=0.9478+-0.0036 z=-2.09 fin=1.00 BAg=1.000 BAm|fin=0.958  <-- outside 95% band
+kin40k        N= 36000 p=  9 eps=  8 P ridge=0.00 ref=0.000 Wald=0.9475+-0.0037 z=-2.17  <-- outside 95% band
+machine       N=   188 p=  8 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9606+-0.0035 z=+1.51 fin=0.00 BAg=1.000 BAm|fin=nan
+machine       N=   188 p=  8 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9666+-0.0030 z=+3.16  <-- outside 95% band
+machine       N=   188 p=  8 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9609+-0.0034 z=+1.62 fin=0.00 BAg=1.000 BAm|fin=nan
+machine       N=   188 p=  8 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9691+-0.0031 z=+3.82  <-- outside 95% band
+machine       N=   188 p=  8 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9587+-0.0038 z=+0.94 fin=0.00 BAg=1.000 BAm|fin=nan
+machine       N=   188 p=  8 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9681+-0.0033 z=+3.39  <-- outside 95% band
+machine       N=   188 p=  8 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9578+-0.0035 z=+0.77 fin=0.00 BAg=1.000 BAm|fin=nan
+machine       N=   188 p=  8 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9663+-0.0033 z=+2.97  <-- outside 95% band
+machine       N=   188 p=  8 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9663+-0.0032 z=+3.06 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+machine       N=   188 p=  8 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9722+-0.0030 z=+4.56  <-- outside 95% band
+parkinsons    N=  5287 p= 21 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9606+-0.0022 z=+2.36 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+parkinsons    N=  5287 p= 21 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9652+-0.0021 z=+4.32  <-- outside 95% band
+parkinsons    N=  5287 p= 21 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9587+-0.0022 z=+1.58 fin=0.00 BAg=1.000 BAm|fin=nan
+parkinsons    N=  5287 p= 21 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9624+-0.0021 z=+3.17  <-- outside 95% band
+parkinsons    N=  5287 p= 21 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9535+-0.0025 z=-0.63 fin=0.00 BAg=1.000 BAm|fin=nan
+parkinsons    N=  5287 p= 21 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9568+-0.0024 z=+0.73
+parkinsons    N=  5287 p= 21 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9585+-0.0023 z=+1.44 fin=0.00 BAg=1.000 BAm|fin=nan
+parkinsons    N=  5287 p= 21 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9620+-0.0022 z=+2.96  <-- outside 95% band
+parkinsons    N=  5287 p= 21 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9549+-0.0025 z=-0.05 fin=0.00 BAg=1.000 BAm|fin=nan
+parkinsons    N=  5287 p= 21 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9557+-0.0024 z=+0.29
+pendulum      N=   567 p= 10 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9613+-0.0030 z=+1.91 fin=0.00 BAg=1.000 BAm|fin=nan
+pendulum      N=   567 p= 10 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9680+-0.0027 z=+3.97  <-- outside 95% band
+pendulum      N=   567 p= 10 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9580+-0.0032 z=+0.90 fin=0.00 BAg=1.000 BAm|fin=nan
+pendulum      N=   567 p= 10 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9630+-0.0031 z=+2.37  <-- outside 95% band
+pendulum      N=   567 p= 10 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9580+-0.0033 z=+0.88 fin=0.00 BAg=1.000 BAm|fin=nan
+pendulum      N=   567 p= 10 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9655+-0.0030 z=+3.05  <-- outside 95% band
+pendulum      N=   567 p= 10 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9615+-0.0030 z=+1.98 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+pendulum      N=   567 p= 10 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9655+-0.0029 z=+3.19  <-- outside 95% band
+pendulum      N=   567 p= 10 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9587+-0.0033 z=+1.09 fin=0.09 BAg=1.000 BAm|fin=1.000
+pendulum      N=   567 p= 10 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9663+-0.0030 z=+3.29  <-- outside 95% band
+protein       N= 41157 p= 10 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0038 z=+0.32 fin=0.00 BAg=1.000 BAm|fin=nan
+protein       N= 41157 p= 10 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9593+-0.0038 z=+1.08
+protein       N= 41157 p= 10 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9517+-0.0042 z=-0.80 fin=0.00 BAg=1.000 BAm|fin=nan
+protein       N= 41157 p= 10 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9527+-0.0043 z=-0.53
+protein       N= 41157 p= 10 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9553+-0.0041 z=+0.06 fin=0.00 BAg=1.000 BAm|fin=nan
+protein       N= 41157 p= 10 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9570+-0.0041 z=+0.48
+protein       N= 41157 p= 10 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9565+-0.0044 z=+0.34 fin=1.00 BAg=1.000 BAm|fin=1.000
+protein       N= 41157 p= 10 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9567+-0.0046 z=+0.37
+protein       N= 41157 p= 10 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9495+-0.0050 z=-1.16 fin=1.00 BAg=1.000 BAm|fin=1.000
+protein       N= 41157 p= 10 eps=  8 P ridge=0.00 ref=0.000 Wald=0.9467+-0.0053 z=-1.68
+pumadyn32nm   N=  7373 p= 33 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9590+-0.0018 z=+2.13 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9642+-0.0017 z=+4.79  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9593+-0.0017 z=+2.38 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9630+-0.0016 z=+4.45  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9608+-0.0017 z=+3.19 fin=0.70 BAg=1.000 BAm|fin=1.000  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9648+-0.0016 z=+5.46  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9582+-0.0017 z=+1.76 fin=1.00 BAg=1.000 BAm|fin=1.000
+pumadyn32nm   N=  7373 p= 33 eps=  4 P ridge=0.00 ref=0.000 Wald=0.9607+-0.0017 z=+3.15  <-- outside 95% band
+pumadyn32nm   N=  7373 p= 33 eps=  8 I ridge=0.00 ref=0.000 Wald=0.9555+-0.0018 z=+0.29 fin=1.00 BAg=1.000 BAm|fin=0.955
+pumadyn32nm   N=  7373 p= 33 eps=  8 P ridge=0.00 ref=0.000 Wald=0.9559+-0.0018 z=+0.50
+skillcraft    N=  3004 p= 20 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9614+-0.0022 z=+2.64 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+skillcraft    N=  3004 p= 20 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9651+-0.0022 z=+4.10  <-- outside 95% band
+skillcraft    N=  3004 p= 20 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9574+-0.0023 z=+1.01 fin=0.00 BAg=1.000 BAm|fin=nan
+skillcraft    N=  3004 p= 20 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9609+-0.0023 z=+2.42  <-- outside 95% band
+skillcraft    N=  3004 p= 20 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9554+-0.0024 z=+0.16 fin=0.00 BAg=1.000 BAm|fin=nan
+skillcraft    N=  3004 p= 20 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9596+-0.0022 z=+1.96  <-- outside 95% band
+skillcraft    N=  3004 p= 20 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9556+-0.0024 z=+0.26 fin=0.00 BAg=1.000 BAm|fin=nan
+skillcraft    N=  3004 p= 20 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9596+-0.0023 z=+1.90
+skillcraft    N=  3004 p= 20 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9563+-0.0026 z=+0.48 fin=0.00 BAg=1.000 BAm|fin=nan
+skillcraft    N=  3004 p= 20 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9571+-0.0026 z=+0.80
+sml           N=  3723 p= 27 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9596+-0.0020 z=+2.25 fin=0.00  <-- outside 95% band
+sml           N=  3723 p= 27 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9642+-0.0018 z=+4.53  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9599+-0.0019 z=+2.38 fin=0.00  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9650+-0.0018 z=+4.93  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9573+-0.0020 z=+1.13 fin=0.00
+sml           N=  3723 p= 27 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9616+-0.0019 z=+3.18  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9610+-0.0020 z=+2.88 fin=0.00  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9643+-0.0019 z=+4.32  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9629+-0.0020 z=+3.63 fin=0.00  <-- outside 95% band
+sml           N=  3723 p= 27 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9656+-0.0019 z=+4.82  <-- outside 95% band
+solar         N=   959 p= 11 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9598+-0.0030 z=+1.49 fin=0.00
+solar         N=   959 p= 11 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9682+-0.0028 z=+4.05  <-- outside 95% band
+solar         N=   959 p= 11 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9577+-0.0032 z=+0.83 fin=0.00
+solar         N=   959 p= 11 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9634+-0.0030 z=+2.57  <-- outside 95% band
+solar         N=   959 p= 11 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9593+-0.0031 z=+1.32 fin=0.00
+solar         N=   959 p= 11 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9645+-0.0029 z=+2.95  <-- outside 95% band
+solar         N=   959 p= 11 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9618+-0.0031 z=+2.03 fin=0.00  <-- outside 95% band
+solar         N=   959 p= 11 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9650+-0.0031 z=+2.87  <-- outside 95% band
+solar         N=   959 p= 11 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9548+-0.0035 z=-0.07 fin=0.00
+solar         N=   959 p= 11 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9593+-0.0033 z=+1.24
+stock         N=   482 p= 12 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9615+-0.0027 z=+2.16 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+stock         N=   482 p= 12 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9648+-0.0027 z=+3.22  <-- outside 95% band
+stock         N=   482 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9604+-0.0029 z=+1.77 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9663+-0.0027 z=+3.69  <-- outside 95% band
+stock         N=   482 p= 12 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9571+-0.0029 z=+0.69 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9644+-0.0028 z=+3.05  <-- outside 95% band
+stock         N=   482 p= 12 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9565+-0.0030 z=+0.48 fin=0.00 BAg=1.000 BAm|fin=nan
+stock         N=   482 p= 12 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9619+-0.0028 z=+2.25  <-- outside 95% band
+stock         N=   482 p= 12 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9615+-0.0028 z=+2.16 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+stock         N=   482 p= 12 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9671+-0.0026 z=+3.95  <-- outside 95% band
+wine          N=  1439 p= 12 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9631+-0.0027 z=+2.72 fin=0.00 BAg=1.000 BAm|fin=nan  <-- outside 95% band
+wine          N=  1439 p= 12 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9681+-0.0026 z=+4.26  <-- outside 95% band
+wine          N=  1439 p= 12 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9608+-0.0028 z=+1.94 fin=0.00 BAg=1.000 BAm|fin=nan
+wine          N=  1439 p= 12 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9650+-0.0027 z=+3.32  <-- outside 95% band
+wine          N=  1439 p= 12 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9581+-0.0030 z=+1.00 fin=0.00 BAg=1.000 BAm|fin=nan
+wine          N=  1439 p= 12 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9633+-0.0029 z=+2.62  <-- outside 95% band
+wine          N=  1439 p= 12 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9556+-0.0032 z=+0.19 fin=0.00 BAg=1.000 BAm|fin=nan
+wine          N=  1439 p= 12 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9617+-0.0030 z=+2.07  <-- outside 95% band
+wine          N=  1439 p= 12 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9625+-0.0028 z=+2.46 fin=0.41 BAg=1.000 BAm|fin=1.000  <-- outside 95% band
+wine          N=  1439 p= 12 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9706+-0.0027 z=+4.69  <-- outside 95% band
+yacht         N=   277 p=  7 eps=0.5 I ridge=1.00 ref=0.000 Wald=0.9543+-0.0040 z=-0.18 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=0.5 P ridge=1.00 ref=0.000 Wald=0.9661+-0.0034 z=+2.81  <-- outside 95% band
+yacht         N=   277 p=  7 eps=  1 I ridge=1.00 ref=0.000 Wald=0.9621+-0.0035 z=+1.82 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=  1 P ridge=1.00 ref=0.000 Wald=0.9700+-0.0032 z=+3.83  <-- outside 95% band
+yacht         N=   277 p=  7 eps=  2 I ridge=1.00 ref=0.000 Wald=0.9575+-0.0037 z=+0.64 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=  2 P ridge=1.00 ref=0.000 Wald=0.9639+-0.0036 z=+2.25  <-- outside 95% band
+yacht         N=   277 p=  7 eps=  4 I ridge=1.00 ref=0.000 Wald=0.9571+-0.0038 z=+0.55 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=  4 P ridge=1.00 ref=0.000 Wald=0.9693+-0.0035 z=+3.44  <-- outside 95% band
+yacht         N=   277 p=  7 eps=  8 I ridge=1.00 ref=0.000 Wald=0.9596+-0.0038 z=+1.16 fin=0.00 BAg=1.000 BAm|fin=nan
+yacht         N=   277 p=  7 eps=  8 P ridge=1.00 ref=0.000 Wald=0.9675+-0.0038 z=+2.85  <-- outside 95% band
+outside 95% band: 111 of 220 (expected 11.0; below 2); Bonferroni: 35 (below 0); refused 0, failed 0 of 85000
+[2026-12-15T20:11:26+00:00] end (status 0)
