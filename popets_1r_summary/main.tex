@@ -147,26 +147,26 @@ $\bA$ is $\Rp$'s own block, and $\bB$, $\bC$, $\bc$ and $\by^\top\by$ depend on 
 \section{The protocol}
 \label{sec:protocol}
 
-Figure~\ref{fig:protocol} lists the phases of one run.
+\textbf{Overview.} A run has six phases (Figure~\ref{fig:protocol}). The idea is that $\Rp$ encrypts its side of the data under its own key, $\Op$ computes every statistic that touches its data on those ciphertexts and adds the privacy noise before anything leaves, and $\Rp$ decrypts only noisy statistics. Two choices make this work: $\Op$ holds no key, so it never sees a decryption; and the noise $\Op$ adds is the only noise in $\Rp$'s output, so a single draw can be both the DP noise and the mask for the encryption error. Each phase below says who acts, what is sent, and what the receiver learns.
 
 \begin{figure}[t]
 \footnotesize
 \fbox{\begin{minipage}{0.96\columnwidth}
 \textbf{Protocol} (one run). \Rp: researcher, holds the only key. \Op: organization, no key.\\[2pt]
 \textbf{0 Setup.} Agree on public parameters (scope, caps, budget, ledger, statistical constants). \Op{} runs \textsc{Calibrate}, which derives $\kappa$, $\Omega_f$, $\sigma_{c,\ell}$ from public values or refuses; the ledger admits the run and charges its full cost, or refuses. \Rp{} repeats \textsc{Calibrate}. \Rp{} draws a fresh ternary secret $s$ and sends its public key $p_0 = -as + e$ and rotation keys, with $a$ expanded from a joint seed. \Op{} draws a fresh OPRF key $k$ and shuffle $\tau$.\\[2pt]
-\textbf{1 Link.} Labeled PSI on 2HashDH OPRF values $F_k(\rmd{id})$~\cite{jarecki2014round,rfc9497,chen2018labeled}; the label of row $j$ is its shuffled position $\tau(j)$, masked. \Rp{} learns $I$ and positions $\pi(i) = \tau(j)$, and computes $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$ exactly and locally.\\[2pt]
-\textbf{2 Upload.} \Rp{} encrypts, under $s$ with seeded randomness, the selection vector $\bb \in \{0,1\}^{\bar n_O}$ and the columns of $\dXR$, in $\tau$-order and zero off the match.\\[2pt]
-\textbf{3 Aggregate.} \Op{} multiplies \Rp's ciphertexts by its plaintext columns and sums slots, e.g.\ $\mathsf{Enc}(B_{jk}) = \sum_t \mathsf{Enc}(b_t)X_{O,tj}X_{O,tk}$, and packs all of $\triu\bB$, $\bC$, $\bc$, $\by^\top\by$ into one ciphertext $\ctxt = (c_0, c_1)$. Depth two, no ciphertext--ciphertext products.\\[2pt]
+\textbf{1 Link.} Labeled PSI on 2HashDH OPRF values $F_k(\rmd{id})$~\cite{jarecki2014round,rfc9497,chen2018labeled}; the label of row $j$ is its shuffled position $\tau(j)$, masked. \Rp{} sends exactly $n_R^{\max}$ blinded queries. \emph{\Rp{} learns} which cohort members match ($I$) and their positions $\pi(i) = \tau(j)$ in $\Op$'s shuffled register, nothing else; \emph{\Op{} learns} nothing (only the public sizes). \Rp{} computes its own block $\bA = \sum_{i \in I}\bxd_i\bxd_i^\top$ exactly and locally.\\[2pt]
+\textbf{2 Upload.} \Rp{} builds, in $\Op$'s shuffled order, the selection vector $\bb \in \{0,1\}^{\bar n_O}$ ($b_t = 1$ iff row $t$ is matched) and its own feature columns placed at the matched positions and zero elsewhere, and sends them encrypted under $s$. \emph{\Op{} learns} nothing: the ciphertexts are pseudorandom under RLWE.\\[2pt]
+\textbf{3 Aggregate.} \Op{} multiplies \Rp's ciphertexts by its plaintext columns and sums slots, e.g.\ $\mathsf{Enc}(B_{jk}) = \sum_t \mathsf{Enc}(b_t)X_{O,tj}X_{O,tk}$, and packs all of $\triu\bB$, $\bC$, $\bc$, $\by^\top\by$ into one ciphertext $\ctxt = (c_0, c_1)$. Depth two, no ciphertext--ciphertext products; unmatched and dummy rows contribute zero because $b_t = 0$ there. Nothing is sent.\\[2pt]
 \textbf{4 Release.} \Op{} re-randomizes under \Rp's key and adds one exact discrete-Gaussian draw $\eta \sim \DG(0, \sigma_c^2)^N$:
 \[ c_0'' = c_0 + p_0u + e_0 + \eta,\quad c_1' = c_1 + au + e_1, \]
-and sends $(c_0'', c_1')$ at a deadline fixed in advance. \Rp{} decrypts $v = f(D) + e_{\rmd{tot}} + \eta$ and decodes. Only if $\by^\top\by$ is not free (Prop.~\ref{prop:sens}) is it released alone from a second ciphertext.\\[2pt]
-\textbf{5 Solve.} From the release and $\bA$, \Rp{} selects $(\hat\lambda, \hat\Psi)$, computes $\tilde\btheta$ and the intervals.
+and sends $(c_0'', c_1')$ at a deadline fixed in advance. \Rp{} decrypts $v = f(D) + e_{\rmd{tot}} + \eta$: the statistic, a small encryption error, and the noise. \emph{\Rp{} learns} only these noisy statistics (Theorem~\ref{thm:output}). Only if $\by^\top\by$ is not free (Prop.~\ref{prop:sens}) is it released alone from a second ciphertext.\\[2pt]
+\textbf{5 Solve.} Locally, from the release and $\bA$: \Rp{} chooses the ridge $(\hat\lambda, \hat\Psi)$, computes $\tilde\btheta$ and the intervals, and optionally adds its own noise before publishing (Theorem~\ref{thm:publish}).
 \end{minipage}}
 \caption{The protocol. \Op{} never decrypts.}
 \label{fig:protocol}
 \end{figure}
 
-\textbf{Why this format.} $\Rp$ holds the only key, so the noise must be inside the ciphertext before it leaves $\Op$, and re-randomization hides $c_1$, computed from $\Op$'s columns. The noise is drawn by an exact, fixed-work rejection sampler that fails (and the release is refused) with probability at most $\xi_T$. In slot units $\eta$ is Gaussian noise of s.d.\ $\sigma_\ell = \sigma_{c,\ell}\sqrt{N/2}/\Omega_f$ on each entry. \textsc{Calibrate} sets the scale $\Omega_f$ so that $\sigma_{c,\ell} \ge 2^\kappa B_{\rmd{tot},\ell}/\sqrt{2\pi}$: the same draw that gives DP floods the CKKS error, at no cost in accuracy; the price is a longer modulus chain.
+\textbf{Why this format.} Re-randomization hides $c_1$, which is computed from $\Op$'s columns. The noise is drawn by an exact, fixed-work rejection sampler that fails (and the release is refused) with probability at most $\xi_T$. In slot units $\eta$ is Gaussian noise of s.d.\ $\sigma_\ell = \sigma_{c,\ell}\sqrt{N/2}/\Omega_f$ on each entry. \textsc{Calibrate} sets the scale $\Omega_f$ so that $\sigma_{c,\ell} \ge 2^\kappa B_{\rmd{tot},\ell}/\sqrt{2\pi}$: the same draw that gives DP floods the CKKS error, at no cost in accuracy; the price is a longer modulus chain.
 
 \textbf{Estimate.} $\Rp$ sees $\hat\bG = \bG + \bE$ ($\bE$ symmetric, zero on $\bA$) and $\hat\bc = \bc + \bff$, each released entry with s.d.\ $\sigma$. It computes $\tilde\btheta = \tilde\bP\hat\bc$, $\tilde\bP = (\hat\bG + \hat\lambda\hat\Psi)^{-1}$, whose target is $\btheta_{\hat\lambda} = (\bG + \hat\lambda\hat\Psi)^{-1}\bc$; since $\hat\lambda$ is read from the release, this target depends on the noise.
 
@@ -318,8 +318,8 @@ All four pre-registered hypotheses passed.
 \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
   \item \emph{Coverage (H1).} The Wald interval covered $\btheta_{\hat\lambda}$ at $0.9676$ ($\varepsilon = 2$) and $0.9602$ ($\varepsilon = 8$), against $0.9605$ and $0.9555$ for the plaintext replicates (Figure~\ref{fig:coverage}, orange).
   \item \emph{Bias-aware interval (H2).} With the ridge off it covered $\bbeta^*$ in every run.
-  \item \emph{Noise (H3).} The decrypted noise on the released entries, divided by $\sigma$, had s.d.\ $0.992$, $0.998$ and $1.010$ and mean consistent with $0$: the encryption adds no visible error.
-  \item \emph{Agreement (H4).} $\hat\lambda$ and the coefficients agreed in law with the plaintext replicates; every run replayed exactly from its recorded noise; no run was refused, and each made one release.
+  \item \emph{Noise (H3).} The decrypted noise divided by $\sigma$ had s.d.\ $0.992$, $0.998$ and $1.010$ and mean consistent with $0$.
+  \item \emph{Agreement (H4).} $\hat\lambda$ and the coefficients agreed in law with the plaintext replicates, and every run replayed exactly from its recorded noise.
 \end{itemize}
 
 \textbf{2. The intervals cover in practice.} Since the encrypted runs match the plaintext mechanism, the larger studies simulate the release in plaintext: Gaussian noise at the calibrated $\sigma$, followed by the implementation's own rule and inference (setting I).
