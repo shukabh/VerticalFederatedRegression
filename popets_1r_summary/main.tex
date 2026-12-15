@@ -329,13 +329,20 @@ All four pre-registered hypotheses passed.
   \item \emph{Bias-aware interval.} Where finite, it covered $\bbeta^*$ at least $0.991$ of the time on the identified datasets. It is conservative and often unavailable: it was finite in some releases of only 24 of the 145 cells.
 \end{itemize}
 
-\textbf{3. Accuracy against other DP regressions.} On the 29 datasets (10-fold cross-validation, $\delta = 10^{-6}$) we compare test error.
+\textbf{3. Accuracy against other DP regressions.} On the 29 datasets (10-fold cross-validation, $\delta = 10^{-6}$) we compare test error (Figure~\ref{fig:accuracy}).
 \begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
   \item \emph{Inference costs accuracy.} Setting P was more accurate than setting I on 22--23 datasets at every $\varepsilon$.
   \item \emph{Functional mechanism of Xu et al.} Under its own whole-record pure DP it was more accurate than P on at most 3 datasets and less accurate on 10--20. Under our adjacency it was at least as accurate as P: more accurate on 8--13 datasets and less on 6--11, with median gaps of $0.0$--$0.9\%$ in its favour.
   \item \emph{Idealized AdaSSP}~\cite{wang2018revisiting}, which needs the joint Gram matrix that no party holds, beat P on 16--19 datasets by $1.0$--$2.8\%$ in median. Its median is the lowest of all arms for $\varepsilon \le 4$; at $\varepsilon = 8$ the functional mechanism under our adjacency is lower ($1.121$ against $1.126$).
 \end{itemize}
 In short, the protocol's accuracy is close to that of the other DP regressions; what it adds is the linkage, the absence of a trusted party, the ledger and the intervals.
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=\columnwidth]{figures/accuracy.pdf}
+\caption{Accuracy on the 29 real datasets: median over datasets of test MSE relative to non-private least squares (10-fold cross-validation, $\delta = 10^{-6}$). Lower is better.}
+\label{fig:accuracy}
+\end{figure}
 
 \section{Limitations}
 \label{sec:limits}
