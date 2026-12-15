@@ -102,7 +102,7 @@ Table~\ref{tab:litsummary} compares the closest systems with our four requiremen
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{The closest prior work against the four requirements of our setting. ``Aligned'': rows assumed already linked; ``split columns'': the analysis runs on variables held by different parties; ``DP output'': the released result is differentially private (in parentheses: DP protects only part of the computation, as noted; for Xu et al., DP protects against the server and the model's readers, but the parties see exact cross-party sums); ``repeated runs'': what the paper specifies for the privacy loss when the analysis is run many times on the same data (\emph{ledger}: a total over all researchers and runs, enforced by the protected data holder; \emph{composition}: each run is DP and losses compose by the standard theorems, with the total tracked by the deployment; \emph{one-shot}: each party releases DP data once, after which every analysis is post-processing at no further cost; \emph{none}: each run discloses an exact result). Classification at the level of each paper's stated model.}
+\caption{Closest prior work. ``(\checkmark)'': DP covers only part of the computation (for Xu et al., the parties see exact cross-party sums). Repeated runs: \emph{ledger}, a total enforced by the data holder; \emph{composition}, losses compose and the deployment tracks them; \emph{one-shot}, DP data released once; \emph{none}, exact results.}
 \label{tab:litsummary}
 \setlength{\tabcolsep}{4pt}
 \newcommand{\y}{\checkmark}
