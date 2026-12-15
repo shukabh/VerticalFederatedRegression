@@ -1,6 +1,6 @@
 """Figure for popets_1r_summary: Wald coverage of theta_lambda-hat, rule I, 29 real datasets x 5 eps (plaintext
 simulations, reports/onerelease_stats/real_coverage_1r.json), with the pre-registered encrypted runs
-(reports/encrypted_1r/results.json) overlaid.  Run from the repository root."""
+(reports/encrypted_1r/results.json: eps 2, 8; reports/encrypted_1r_lowe/results.json: eps 0.5, 1) overlaid.  Run from the repository root."""
 import json, os
 import numpy as np
 import matplotlib
@@ -11,6 +11,8 @@ import matplotlib.ticker
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = json.load(open(os.path.join(ROOT, 'reports/onerelease_stats/real_coverage_1r.json')))
 E = json.load(open(os.path.join(ROOT, 'reports/encrypted_1r/results.json')))
+EL = json.load(open(os.path.join(ROOT, 'reports/encrypted_1r_lowe/results.json')))
+ENC = {'I05': (0.5, EL), 'I1': (1, EL), 'I2': (2, E), 'I8': (8, E)}
 BLUE, ORANGE, INK, INK2 = '#257de0', '#f47230', '#191919', '#666666'
 EPS = [0.5, 1, 2, 4, 8]
 target = R['target']
@@ -32,15 +34,15 @@ for i, e in enumerate(EPS):
                label='plaintext, real' if i == 0 else None)
     ax.scatter(x[off], cov[off], s=8, facecolor='white', edgecolor=BLUE, linewidth=0.7, zorder=3,
                label='ridge off' if i == 0 else None)
-for cfg, e in (('I2', 2), ('I8', 8)):
-    h = E['results'][cfg]['H1_wald_theta_lambda']
+for cfg, (e, src) in ENC.items():
+    h = src['results'][cfg]['H1_wald_theta_lambda']
     i = EPS.index(e)
     ax.errorbar(i + 0.22, h['coverage'], yerr=1.96 * h['mc_se_clustered'], fmt='D', ms=4, color=ORANGE,
                 mec='white', mew=0.5, elinewidth=1, capsize=1.5, zorder=4,
-                label='encrypted (95% CI)' if cfg == 'I2' else None)
-    pc = E['results'][cfg]['plain']['wald']['coverage']  # plaintext comparator of H1
+                label='encrypted (95% CI)' if cfg == 'I05' else None)
+    pc = src['results'][cfg]['plain']['wald']['coverage']  # plaintext comparator of H1
     ax.plot([i + 0.33, i + 0.45], [pc, pc], color=INK, lw=1.0, zorder=4,
-            label='plaintext ref.' if cfg == 'I2' else None)
+            label='plaintext ref.' if cfg == 'I05' else None)
 ax.set_xticks(range(len(EPS)), [f'{e:g}' for e in EPS])
 ax.set_xlabel(r'$\varepsilon$', labelpad=0)
 ax.set_ylabel(r"coverage", labelpad=1)
