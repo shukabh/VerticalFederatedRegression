@@ -19,7 +19,7 @@ se_med = float(np.median([c['wald']['se_at_target'] for c in cells]))
 
 plt.rcParams.update({'font.size': 7, 'font.family': 'serif', 'axes.edgecolor': INK2, 'axes.labelcolor': INK,
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.linewidth': 0.6})
-fig, ax = plt.subplots(figsize=(3.33, 1.55))
+fig, ax = plt.subplots(figsize=(3.33, 0.85))
 ax.axhspan(target - 1.96 * se_med, target + 1.96 * se_med, color='#efefef', lw=0, zorder=0)
 ax.axhline(target, color=INK2, lw=0.8, ls='--', zorder=1)
 rng = np.random.default_rng(0)
@@ -35,9 +35,11 @@ for cfg, e in (('I2', 2), ('I8', 8)):
                 mec='white', mew=0.5, elinewidth=1, capsize=1.5, zorder=4,
                 label='encrypted, synthetic (95% CI)' if cfg == 'I2' else None)
 ax.set_xticks(range(len(EPS)), [f'{e:g}' for e in EPS])
-ax.set_xlabel(r'$\varepsilon$')
-ax.set_ylabel(r'Wald coverage of $\theta_{\hat\lambda}$')
+ax.set_xlabel(r'$\varepsilon$', labelpad=0)
+ax.set_ylabel(r"coverage", labelpad=1)
 ax.set_ylim(0.93, 0.98)
+ax.set_yticks([0.94, 0.96, 0.98])
+ax.tick_params(length=2, pad=1)
 ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter('%.2f'))
 ax.set_xlim(-0.55, len(EPS) - 0.45)
 for s in ('top', 'right'):

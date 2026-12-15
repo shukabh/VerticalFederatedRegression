@@ -19,19 +19,22 @@ ARMS = [('SSP1_I', 'this protocol, setting I', '#257de0', 'o'),
 INK, INK2 = '#191919', '#666666'
 plt.rcParams.update({'font.size': 7, 'font.family': 'serif', 'axes.edgecolor': INK2, 'axes.labelcolor': INK,
                      'xtick.color': INK2, 'ytick.color': INK2, 'axes.linewidth': 0.6})
-fig, ax = plt.subplots(figsize=(3.33, 1.75))
+fig, ax = plt.subplots(figsize=(3.33, 1.05))
 for arm, lab, col, m in ARMS:
     y = [agg[key(e)]['median_ratio_np'][arm] for e in EPS]
     ax.plot(EPS, y, color=col, lw=1.4, marker=m, ms=3.5, mec='white', mew=0.5, label=lab, zorder=3)
 ax.set_xscale('log', base=2)
 ax.set_xticks(EPS, [f'{e:g}' for e in EPS])
 ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-ax.set_xlabel(r'$\varepsilon$')
-ax.set_ylabel('median test MSE /\nnon-private')
+ax.set_xlabel(r'$\varepsilon$', labelpad=0)
+ax.set_ylabel('MSE ratio', labelpad=2)
+ax.set_yticks([1.2, 1.4, 1.6])
+ax.tick_params(length=2, pad=1)
 ax.grid(axis='y', color='#e6e6e6', lw=0.5, zorder=0)
 for s in ('top', 'right'):
     ax.spines[s].set_visible(False)
-ax.legend(frameon=False, fontsize=6, loc='upper right', handlelength=1.6)
+ax.legend(frameon=False, fontsize=6, loc='center left', bbox_to_anchor=(1.0, 0.5), handlelength=1.6,
+          borderaxespad=0.2)
 fig.tight_layout(pad=0.3)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures', 'accuracy.pdf')
 fig.savefig(out); fig.savefig(out.replace('.pdf', '.png'), dpi=200)
