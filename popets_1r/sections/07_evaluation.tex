@@ -12,17 +12,63 @@
 
 \paragraph{Data.} The synthetic population has $d_R = 4$ and $d_O = 6$ Toeplitz-correlated features on realistic raw scales, standardized with public constants and clipped to $99.5\%$ bounds ($B_R = 5.59$, $B_O = 6.24$, $B_y = 2.89$); $\Delta = 86.2$ and $\lambda_\Sigma = 0.599$. It is studied at $n = 1$k--$50$k matched records and $\varepsilon \in \{0.5, 1, 2, 4, 8\}$ ($35$ cells, $1{,}000$ cohorts per cell up to $5$k and $500$ above). For real data we use all 29 UCI datasets~\cite{dua2019uci} of Wang's AdaSSP evaluation~\cite{wang2018revisiting}. A public $10\%$ of the rows fixes constants and bounds; $\Rp$ holds the first $\lfloor d/2 \rfloor$ features and $\Op$ the rest and $y$, and each party scales its block to unit norm. Coverage studies resample cohorts of the population size from the other rows, whose least-squares fit is $\bbeta^\ast$ ($400$ cohorts per cell, $100$ on gas); the benchmarks use 10-fold cross-validation, 50 draws per fold. Unless stated otherwise $\delta = 10^{-9}$; the benchmarks use $\delta = 10^{-6}$, as Wang does.
 
+\paragraph{Two settings.}\label{sec:stats:settings} The evaluation uses two settings of the same protocol, which differ only in statistical parameters and so have the same privacy guarantee (Table~\ref{tab:settings}). Setting I (inference) is the one with intervals; setting P (prediction) is tuned for test error ($\vartheta^\star \le 2$ and $\alpha_E > \alpha$), so the results of Section~\ref{sec:stats:guarantees} do not apply to it and its Wald interval is only a diagnostic. In P, $\alpha_E = 0.75$ is a tuning constant, not an error level: its radius $\sigma F_W^{-1}(0.25)$ is the lower quartile of $\lambda_{\max}$ of the noise ($\lambda_E/\sigma = 4.44$), so the noise exceeds it with probability $0.75$, Lemma~\ref{lem:rule}(d) holds with probability only $0.25$, and $\hat L$ is not a confidence bound. A smaller radius gives a smaller ridge. Both were fixed in earlier simulation work on synthetic data only, by rules written down before any selection (I minimizes the mean log ratio of slope RMSE to least squares over a grid of $(n, \varepsilon)$ cells, P the mean ratio of test MSE), and before any run reported here. They were not re-tuned for this paper, so they need not be optimal for it.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Evaluation settings. $\sigma$ and $n_{\mathrm{off}}$ for the synthetic population ($p = 11$) at $\varepsilon = 1$, $\delta = 10^{-9}$.}
+\label{tab:settings}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & I (inference) & P (prediction) \\
+\midrule
+radius $\lambda_E/\sigma$ & exact, $7.42$ & exact, $4.44$ \\
+$\vartheta^\star$; $c_\Psi$ & $2.5$; $2$ & $1.5$; $2$ \\
+$\alpha_E$; intervals & $0.0025$; yes & $0.75$; diagnostic \\
+$g/\sigma = 2\vartheta^\star\sqrt p + \lambda_E/\sigma$ & $24.0$ & $14.4$ \\
+floor of $\hat\vartheta$, $\vartheta^\star + \lambda_E/(2\sigma\sqrt p)$ & $3.62$ & $2.17$ \\
+$\sigma$; $n_{\mathrm{off}}$ & $498$; $20.0$k & $498$; $12.0$k \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Calibration at the evaluation setting: $N = 2^{14}$; synthetic population, joint mode, $\varepsilon_{\mathrm{run}} = 1$, $\delta_{\mathrm{run}} = 10^{-9}$, $\zeta = 0.1$ unless stated.}
+\label{tab:calib}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Quantity & Value \\
+\midrule
+modulus chain & $q_0 \approx 2^{119}$; $\log_2(QP) = 357$, with $QP$ the product of all moduli of the chain, against a limit of $438$ for $128$-bit security \\
+flooding $\kappa$ & $\kappa = \kappa_{\min} = 40$ for $\varepsilon_{\mathrm{run}} \le 2$; larger above \\
+lattice noise & $\sigma_c \ge 2^{55}$, so the floor $2^{42}$ never binds \\
+error bound & $B_{\mathrm{tot}} \approx 2^{26.1}$ for the release of $\ctxt$ (honest key); $2^{31.4}$ with the key proof, about $5.3$ more bits of scale, same $\kappa$ and $\rho$ \\
+centre correction & $\Delta_x \approx 2^{27.6}$ against $\sqrt{2/N}\,\Omega_f\Delta \approx 2^{62.7}$; changes $\rho_\ell$ by a relative $2^{-34}$ \\
+budget and noise & $\rho_{\mathrm{run}} = 0.01497$, $\sigma = 498$; \eqref{eq:sigmas} holds up to a relative $10^{-10}$; $f_y = 0.1$ \\
+smudging cost & $\varepsilon'(40) = 2.7 \cdot 10^{-11}$ at $\delta' = 2^{-100}$ \\
+ledger & at $(\varepsilon_L, \delta_L, \zeta_L, \zeta^\varepsilon_L) = (10, 10^{-6}, 0.1, 10^{-3})$: $\kappa_L \le 22 < \kappa_{\min}$; the reserved smudging share costs $0.2\%$ of $\rho_L$ \\
+radius ($p = 11$) & $F_W^{-1}(0.9975) = 7.42$ (upper $99\%$ bound from $10^6$ Monte Carlo draws) against $11.53$ for the comparison bound; the coupling costs about $10^{-37}$ in probability and a relative $10^{-8}$ in the radius \\
+cuckoo failure & at most $2^{-40}$ up to a load of $0.64$; $2^{-43.4}$ at $20{,}000$ queries split into two tables \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{The encrypted mechanism is the specified one}
 \label{sec:eval:exact}
 
-We pre-registered an encrypted replication before any counted run (hypotheses, counts, seeds, crash and acceptance rules): $380$ two-process runs on one synthetic design ($n = 10{,}000$ matched records, $16{,}384$ padded register rows, fresh outcome noise per run), $160$ of setting I at $\varepsilon = 2$ (ridge on), $160$ at $\varepsilon = 8$ (ridge off) and $60$ of P at $\varepsilon = 1$, each compared with $10{,}000$ plaintext replicates at the run's calibrated $\sigma$ ($257.27$, $71.21$, $498.06$). \emph{H1}: the Wald interval covers $\btheta_{\hat\lambda}$ at $0.955$ (an empirical check at $\varepsilon = 2$, where Theorem~\ref{thm:any} is vacuous). \emph{H2}: with the ridge off, the guaranteed bias-aware interval covers $\bbeta^\ast$ at $0.95$. \emph{H3}: the decrypted noise divided by $\sigma$ has mean $0$ and s.d.\ $1$ on the $63$ released entries and on every other slot. \emph{H4}: $\hat\lambda$, the coefficients and the coverage agree with the plaintext replicates; every run, replayed from its recorded noise, reproduces $\hat\lambda$, $\hat\Psi$, $\tilde\btheta$ and the half-widths within $10^{-10} + 10^{-9}|x|$; no gate refuses; every run makes one release.
+\paragraph{Encryption error.} In $24$ releases of the aggregation circuit with the noise switched off, $\|e_{\mathrm{tot},\ell}\|_2$ stayed $7.80$--$8.60$ bits below the bound $B_{\mathrm{tot},\ell}$ of Theorem~\ref{thm:btot} (mean $8.15$, MC s.e.\ $0.05$). In the same releases the deterministic part of $f_\ell(D)$ that centring accounts for reached $2^{24.8}$ on our data at the bounds ($2^{29.6}$ on more extreme data in an earlier measurement), comparable to the error itself: a mechanism centred at the encoded statistic alone would be wrong (Section~\ref{sec:privacy:mech}).
+
+\paragraph{Pre-registered replication.} We pre-registered an encrypted replication before any counted run (hypotheses, counts, seeds, crash and acceptance rules): $380$ two-process runs on one synthetic design ($n = 10{,}000$ matched records, $16{,}384$ padded register rows, fresh outcome noise per run), $160$ of setting I at $\varepsilon = 2$ (ridge on), $160$ at $\varepsilon = 8$ (ridge off) and $60$ of P at $\varepsilon = 1$, each compared with $10{,}000$ plaintext replicates at the run's calibrated $\sigma$ ($257.27$, $71.21$, $498.06$). \emph{H1}: the Wald interval covers $\btheta_{\hat\lambda}$ at $0.955$ (an empirical check at $\varepsilon = 2$, where Theorem~\ref{thm:any} is vacuous). \emph{H2}: with the ridge off, the guaranteed bias-aware interval covers $\bbeta^\ast$ at $0.95$. \emph{H3}: the decrypted noise divided by $\sigma$ has mean $0$ and s.d.\ $1$ on the $63$ released entries and on every other slot. \emph{H4}: $\hat\lambda$, the coefficients and the coverage agree with the plaintext replicates; every run, replayed from its recorded noise, reproduces $\hat\lambda$, $\hat\Psi$, $\tilde\btheta$ and the half-widths within $10^{-10} + 10^{-9}|x|$; no gate refuses; every run makes one release.
 
 \todo{ENC-1R: verdicts of H1--H4; Wald coverage (run-clustered MC s.e.) at $\varepsilon = 2$ and $8$ against the comparator; H2 coverage; noise s.d.; largest replay error; refusals and crashes.}
 
 \subsection{Interval coverage}
 \label{sec:eval:coverage}
 
-Table~\ref{tab:coverage} collects the coverage results; Figures~\ref{fig:cohorts} and~\ref{fig:realcov} (Appendix~\ref{app:experiments}) show every synthetic and real-data cell. Under setting I the Wald interval covers $\btheta_{\hat\lambda}$ with the ridge on or off. With the ridge on it slightly over-covers, on synthetic and real data, because the bootstrap is centred at the noisy release. On the synthetic population no cell is below its $95\%$ band and $17$ rule-I cells are above it. On real data $144$ of $290$ cells (rules I and P, which share releases) lie outside their $95\%$ band, $142$ above and $2$ below; the $31$ outside the Bonferroni band are all above. The two below are 3droad at $\varepsilon = 2$ ($0.9394$ under I, $0.9381$ under P); the pre-specified recheck with $1{,}500$ fresh replicates gave $0.9570$ ($0.0029$) and $0.9578$ ($0.0028$), no shortfall. 3droad ($N = 391$k, $p = 4$, ridge off) is the lowest dataset: its coverage averaged over the five values of $\varepsilon$ has $z = -1.94$ under I ($-2.32$ under P); no other dataset has such a $z$ below $-0.2$.
+Table~\ref{tab:coverage} collects the coverage results; Figures~\ref{fig:cohorts} and~\ref{fig:realcov} (Appendix~\ref{app:experiments}) show every synthetic and real-data cell. Under setting I the Wald interval covers $\btheta_{\hat\lambda}$ with the ridge on or off. With the ridge on it slightly over-covers, on synthetic and real data, because the bootstrap is centred at the noisy release. On the synthetic population no cell is below its $95\%$ band and $17$ rule-I cells are above it. On real data $144$ of $290$ cells (rules I and P, which share releases) lie outside their $95\%$ band, $142$ above and $2$ below; the $31$ outside the Bonferroni band are all above. The two below are 3droad at $\varepsilon = 2$ ($0.9394$ under I, $0.9381$ under P); the pre-specified recheck with $1{,}500$ fresh replicates gave $0.9570$ ($0.0029$) and $0.9578$ ($0.0028$), no shortfall. 3droad ($391$k rows, $p = 4$, ridge off) is the lowest dataset: its coverage averaged over the five values of $\varepsilon$ has $z = -1.94$ under I ($-2.32$ under P); no other dataset has such a $z$ below $-0.2$.
 
 Read as an interval for the least-squares coefficient $\btheta_0$, the same Wald interval covers only $0.23$--$0.96$ in synthetic cells where the ridge is on. The guaranteed bias-aware interval ($\bar\sigma^2 = B_y^2$) covers the clipped-population $\bbeta$ in every synthetic cell, very conservatively; with the ridge on this is simulation evidence only. It is finite only where the ridge is off or $\hat L > 0$: on real data, of the $145$ rule-I cells, in at least one release of $24$, and in every release of $19$ (3droad, kin40k and tamielectric at every $\varepsilon$, pumadyn32nm at $\varepsilon \ge 4$, protein and airfoil at $\varepsilon = 8$); in the other five (airfoil at $\varepsilon = 2$ and $4$, servo at $\varepsilon = 4$ and $8$, wine at $\varepsilon = 8$) only in a share of releases, which for airfoil at $\varepsilon = 2$ rounds to $0.00$. It is reported for the $23$ datasets on which $\bbeta^\ast$ is identified; for autos, bike, elevators, energy, sml and solar, block normalization leaves a zero column or $\lambda_{\min}/\lambda_{\max} < 10^{-10}$.
 
@@ -57,7 +103,7 @@ Interval, target, study & coverage \\
 \subsection{Accuracy against the intersection size}
 \label{sec:eval:accuracy}
 
-Figure~\ref{fig:cohorts} (top; Appendix~\ref{app:experiments}) shows accuracy against $n$ on the synthetic population. The ridge switches off where~\eqref{eq:noff} predicts: $n_{\mathrm{off}} = 38{,}869$, $19{,}973$, $10{,}318$, $5{,}380$ and $2{,}856$ under I and $23{,}310$, $11{,}978$, $6{,}188$, $3{,}227$ and $1{,}713$ under P, for $\varepsilon = 0.5$ to $8$. Prediction recovers first: once the ridge is off, prediction MSE is within $1\%$ of least squares from $5$k records at $\varepsilon = 8$ and from $10$k at $\varepsilon = 4$. While the ridge is on, setting P has the lowest prediction error of all arms of Section~\ref{sec:eval:baselines} in every cell but two, where idealized AdaSSP is lower by at most $0.3\%$; e.g.\ $1.197$ at $(2\text{k}, \varepsilon = 4)$ against $1.248$ for AdaSSP and $1.468$ for the functional mechanism. Once the ridge is off the two settings coincide and beat every baseline; the slope RMSE relative to least squares at $(5\text{k}, \varepsilon = 8)$ is $2.19$, against $2.59$ for AdaSSP, $2.46$ for the whole-record variant and $5.99$ for the functional mechanism ($5.20$ under our adjacency), and at $(50\text{k}, \varepsilon = 1)$ it is $4.17$, against $5.00$ and $15.2$.
+Figure~\ref{fig:cohorts} (top; Appendix~\ref{app:experiments}) shows accuracy against $n$ on the synthetic population. The ridge switches off where~\eqref{eq:noff} predicts: $n_{\mathrm{off}} = 38{,}869$, $19{,}973$, $10{,}318$, $5{,}380$ and $2{,}856$ under I and $23{,}310$, $11{,}978$, $6{,}188$, $3{,}227$ and $1{,}713$ under P, for $\varepsilon = 0.5$ to $8$. The switch happens just above $n_{\mathrm{off}}$: under setting I at $\varepsilon = 1$ ($n_{\mathrm{off}} = 19{,}973$) the ridge is on in $92.0\%$ of releases at $n = 20$k and in none at $50$k; at $\varepsilon = 8$ ($n_{\mathrm{off}} = 2{,}856$) in $68.7\%$ at $3$k and in none at $5$k. The private bound $\hat L$ becomes positive from about $0.31\,n_{\mathrm{off}}$ under setting I. Prediction recovers first: once the ridge is off, prediction MSE is within $1\%$ of least squares from $5$k records at $\varepsilon = 8$ and from $10$k at $\varepsilon = 4$. While the ridge is on, setting P has the lowest prediction error of all arms of Section~\ref{sec:eval:baselines} in every cell but two, where idealized AdaSSP is lower by at most $0.3\%$; e.g.\ $1.197$ at $(2\text{k}, \varepsilon = 4)$ against $1.248$ for AdaSSP and $1.468$ for the functional mechanism. Once the ridge is off the two settings coincide and beat every baseline; the slope RMSE relative to least squares at $(5\text{k}, \varepsilon = 8)$ is $2.19$, against $2.59$ for AdaSSP, $2.46$ for the whole-record variant and $5.99$ for the functional mechanism ($5.20$ under our adjacency), and at $(50\text{k}, \varepsilon = 1)$ it is $4.17$, against $5.00$ and $15.2$.
 
 \subsection{Comparison with other mechanisms}
 \label{sec:eval:baselines}
