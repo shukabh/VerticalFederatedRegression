@@ -57,6 +57,13 @@ Let $d_O\ge2$ and $b>0$ ($b=0$ is covered by setting $w=0$).
 
 The protocol's sensitivity routine is therefore exact in regimes 1--2 and, after the reduction~(i), in regime 3, where (iv) replaces a grid search by an exact finite computation. For $d_O=1$ see Proposition~\ref{B:prop:dO1}.
 
+\begin{lemma}[Add/remove sandwich]\label{B:lem:addsandwich}
+Let $\Delta_{\mathrm{add}}^2=(o+r)(o+w)+w^2$. For every $d_O\ge1$, $\Delta_{\mathrm{add}}\le\Delta\le2\Delta_{\mathrm{add}}$.
+\end{lemma}
+\begin{proof}
+Write $\varphi(\ba,\bx,y)=(\triu(\bx\bx^\top),\ba\bx^\top,\ba y,\bx y,y^2)$ for one matched row's contribution; the change above is $\varphi(\ba,\bx,y)-\varphi(\ba,\bx',y')$. Since $\|\triu(\bx\bx^\top)\|\le\|\bx\|^2$, $\|\varphi\|^2\le o^2+ro+rw+ow+w^2=\Delta_{\mathrm{add}}^2$ on $\mathcal D$, with equality at $\|\ba\|=B_R$, $\bx=B_O\be_1$, $|y|=B_y$. \emph{Lower bound:} replacing $(\bx,y)$ by $(\mathbf 0,0)$ stays inside the bounds and changes the release by $\varphi(\ba,\bx,y)$, so $\Delta\ge\Delta_{\mathrm{add}}$. \emph{Upper bound:} by the triangle inequality, $\|\varphi(\ba,\bx,y)-\varphi(\ba,\bx',y')\|\le2\Delta_{\mathrm{add}}$.
+\end{proof}
+
 \begin{lemma}[$\triu$ versus Frobenius]\label{B:lem:triu}
 For all $\bx,\bx'$: $\|\triu\bD\|^2=\tfrac12\bigl(\|\bD\|_F^2+\sum_jD_{jj}^2\bigr)\le\|\bD\|_F^2$, with equality iff $\bD$ is diagonal. If $d_O\ge2$, there is an orthogonal $\bQ$ such that $\bQ\bD\bQ^\top$ is diagonal; replacing $(\bx,\bx')$ by $(\bQ\bx,\bQ\bx')$ changes $\bD$ into $\bQ\bD\bQ^\top$ and leaves every other term of $\Phi$ and the constraints unchanged. Hence $\max\Phi_{\triu}=\max\Phi_F$. For $d_O=1$, $\triu\bD=\bD$.
 \end{lemma}

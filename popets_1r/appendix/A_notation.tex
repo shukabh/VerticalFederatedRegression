@@ -18,20 +18,27 @@ $d_R$, $d_O$, $p$ & features of $\Rp$ and $\Op$; $p = d_R + 1 + d_O$ (with $\Rp$
 $\bxd$, $\dXR$, $\bb$ & $\Rp$'s row $(1, \bx_R)$; its rows in $\tau$-order, zero off the match; selection vector \\
 $\bA$, $\bB$, $\bC$, $\bc$ & Gram blocks and moment vector, \eqref{eq:gram}; $\bA$ exact at $\Rp$ \\
 $B_R$, $B_O$, $B_y$; $r, o, w$ & clipping bounds on $\|\bxd\|$, $\|\bx_O\|$, $|y|$; their squares ($r = B_R^2$ only) \\
-$\Delta$, $\Delta_{\neg yy}$ & replace-one sensitivity of the release with and without $\by^\top\by$ \\
+$\Delta$, $\Delta_{\neg yy}$; $\Delta_\ell$ & replace-one sensitivity of the release with and without $\by^\top\by$; sensitivity of release $\ell$ \\
 $\varepsilon_{\mathrm{run}}, \delta_{\mathrm{run}}$; $\rho_{\mathrm{run}}$, $\rho_\ell$ & budget of a run; its zCDP cost and that of release $\ell$ \\
 $\ell$; $n_{\mathrm{rel}}$, $f_y$, $\zeta$ & index of a release in a run; releases per run ($1$, or $2$ with a separate $\by^\top\by$ release); share of $\rho_{\mathrm{run}}$ on that release; largest share of $\delta_{\mathrm{run}}$ for the statistical error \\
 $\gamma$, $\delta_{\mathrm{DP}}$ & statistical error of a run; part of $\delta_{\mathrm{run}}$ left to the mechanism \\
-$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\xi_L$, $\delta'$ & ledger cap; its shares for statistical error and smudging; per-release hockey-stick $\delta$ of smudging \\
+$(\varepsilon_L, \delta_L)$, $\zeta_L$, $\zeta^\varepsilon_L$, $\delta'$ & ledger cap; its shares for statistical error and smudging; per-release hockey-stick $\delta$ of smudging \\
+$\varepsilon'(\kappa)$, $\hat\gamma_{\mathrm{run}}$ & hockey-stick smudging cost per release; statistical error of a run in the ledger \\
+$\rho_{\mathrm{sp}}, \varepsilon'_{\mathrm{sp}}, \Gamma_{\mathrm{sp}}$ & ledger sums (spent); totals $\rho^*, \varepsilon^{\prime*}, \Gamma^*$ (rule (C)) or capacities $\rho_L, \varepsilon'_L, \Gamma'_L$ (rule (F$'$)) \\
 $s$; $\varsigma_O$, $\varsigma_R$; $\eta$ & $\Rp$'s CKKS secret key, fresh per run; seeds of its keys' uniform parts; $\Op$'s release noise \\
+$\ctxt$, $\ctxt_y$ & packed ciphertext of the release; that of $\by^\top\by$ in separate mode \\
 $N$, $q_0$, $\Omega_U$, $\Omega_V$, $\Omega_u$, $\Omega_f$ & ring dimension; last modulus; scales of $\Rp$'s vectors, $\Op$'s data, masks; exact final scale \\
-$\sigma_{c,\ell}$, $\sigma_\ell$; $\sigma$, $\sigma_y$ & lattice noise parameter of release $\ell$; slot-domain s.d.\ $\sigma_\ell = \sigma_{c,\ell}\sqrt{N/2}/\Omega_f$; $\sigma_\ell$ of the release of $M$ and of $M_y$ \\
+$\sigma_{c,\ell}$, $\sigma_\ell$; $\sigma$, $\sigma_y$ & lattice noise parameter of release $\ell$; slot-domain s.d.\ $\sigma_\ell = \sigma_{c,\ell}\sqrt{N/2}/\Omega_f$; $\sigma_\ell$ of the release of $\ctxt$ and of $\ctxt_y$ \\
 $f_\ell(D)$, $e_{\mathrm{tot},\ell}$, $B_{\mathrm{tot},\ell}$ & centre of release $\ell$; its error; worst-case bound on $\|e_{\mathrm{tot},\ell}\|_2$ w.p.\ $\ge 1 - \delta_B$ \\
-$\kappa$, $\xi_T$ & flooding parameter; failure bound of the budgeted sampler \\
-$\hat\lambda$, $\hat\Psi$, $\lambda_E$, $q$, $\hat L$ & selected ridge and its penalty matrix ($\bI$ or $\PiO$); radius (bound on $\lambda_{\max}$ of the noise) and $q = \lambda_E/\sigma$; private bound on $\lambda_{\min}(\bG)$ \\
+$\kappa$, $\gamma'(\kappa)$, $\xi_T$ & flooding parameter; smudging error in statistical distance; failure bound of the budgeted sampler \\
+$\hat\lambda$, $\hat\Psi$, $c_\Psi$, $\hat L$ & selected ridge and its penalty matrix ($\bI$ or $\PiO$); branch ratio of the rule; private bound on $\lambda_{\min}(\bG)$ \\
+$\lambda_E$, $\alpha_E$, $F_W$, $\mathcal E_{\mathrm{rad}}$ & radius, $\Pr[\lambda_{\max}(\bE) > \lambda_E] \le \alpha_E$; law of $\lambda_{\max}$ of the unit noise; the event $\{\lambda_{\max}(\bE) \le \lambda_E\}$ \\
 $\bE$, $\bff$, $g_y$ & release noise on $\bG$ (zero on $\bA$), on $\bc$, on $\by^\top\by$ \\
-$\vartheta^\star$, $g^\star$, $g$, $\hat\vartheta$ & validity target; $g^\star = 2\vartheta^\star\sigma\sqrt p$; ridge threshold $g = \sigma(2\vartheta^\star\sqrt p + q)$; validity ratio $\lambda_{\min}/(2\sigma\sqrt p)$ \\
+$\vartheta(\cdot)$; $\hat\vartheta$, $\vartheta_{\hat\lambda}$, $\vartheta_G$ & validity ratio $\lambda_{\min}(\cdot)/(2\sigma\sqrt p)$; at $\hat\bG + \hat\lambda\hat\Psi$, $\bG + \hat\lambda\hat\Psi$, $\bG$ \\
+$\vartheta^\star$, $g^\star$, $g$ & validity target; $g^\star = 2\vartheta^\star\sigma\sqrt p$; ridge threshold $g = g^\star + \lambda_E$ \\
+$\chi_B$ & truncation level of the bootstrap \\
 $s_j(M)$, $\bh_j(M)$, $L_j$ & mechanism s.d.\ of $\tilde\theta_j$ at fixed penalty $M$; its influence direction; selection term (arc length) \\
+$\lambda_{\mathrm{op}}$, $\mathcal K$, $R_j$ & operator-norm radius of Theorem~\ref{thm:any}; penalties the rule can return within it; remainder \\
 $\btheta_\lambda$, $\bbeta$, $\tilde\btheta$ & ridge target ($\btheta_0$: least squares); regression coefficient; estimate \\
 $\bar\sigma^2$, $B_\beta^{\mathrm{pub}}$ & public bound on $\operatorname{Var}(\tilde y_i \mid \bX)$; public bound on $\|\bbeta\|$ \\
 $\lambda_\Sigma$, $n_{\mathrm{off}}$ & $\lambda_{\min}$ of the per-record second moment; ridge threshold~\eqref{eq:noff} \\
