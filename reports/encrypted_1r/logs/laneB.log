@@ -1,0 +1,7 @@
+[I2] 10000 plaintext replicates in 836s
+plain I2 exit 0
+[I8] 10000 plaintext replicates in 797s
+plain I8 exit 0
+[P1] 10000 plaintext replicates in 4s
+plain P1 exit 0
+lane B exit 0
